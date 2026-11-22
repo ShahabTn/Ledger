@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self';" />
+  <title>Trading Cockpit</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="titlebar">
+    <span class="dot off" id="dot"></span>
+    <div class="acct">
+      <div class="acct-line" id="acctLine">Not connected</div>
+      <div class="acct-pl" id="acctPl">—</div>
+    </div>
+    <span class="badge mock hidden" id="modeBadge">MOCK</span>
+    <button class="icon-btn" id="pinBtn" title="Keep on top">📌</button>
+  </div>
+
+  <main>
+    <div class="card">
+      <div class="row"><label for="symbol">Symbol</label><input id="symbol" value="XAUUSD" spellcheck="false" /></div>
+      <div class="row"><label for="volume">Lot size</label><input id="volume" value="0.01" inputmode="decimal" /></div>
+      <div class="row"><label for="sl">Stop loss</label><input id="sl" placeholder="optional" inputmode="numeric" /><span class="unit">pts</span></div>
+      <div class="row"><label for="tp">Take profit</label><input id="tp" placeholder="optional" inputmode="numeric" /><span class="unit">pts</span></div>
+      <div class="row"><label for="dev">Deviation</label><input id="dev" value="20" inputmode="numeric" /><span class="unit">pts</span></div>
+    </div>
+
+    <button class="arm" id="armBtn">HOTKEYS OFF</button>
+
+    <div class="acts">
+      <button class="buy" id="buyBtn">BUY · F13</button>
+      <button class="sell" id="sellBtn">SELL · F14</button>
+    </div>
+    <button class="wide" id="winsBtn">CLOSE WINS · F15</button>
+    <button class="wide half" id="halfBtn" title="Close half of every winner, then trail what is left">CLOSE 50% · TRAIL REST</button>
+    <p class="hint" id="hint">Turn them on to trade from the keyboard. The buttons below work either way.</p>
+
+    <div class="logwrap">
+      <h2>Activity</h2>
+      <div class="log" id="log"></div>
+    </div>
+  </main>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

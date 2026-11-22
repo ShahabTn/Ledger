@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+  <title>MT5 TP Manager</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="titlebar">
+    <span id="connDot" class="dot off" title="Connection"></span>
+    <div class="acct">
+      <div id="acctLine" class="acct-line">Not connected</div>
+      <div id="plLine" class="acct-pl"></div>
+    </div>
+    <span id="mockBadge" class="badge hidden" title="Simulated positions, no real trades">MOCK</span>
+    <button id="btnPin" class="icon-btn" title="Keep window on top" aria-label="Keep window on top">
+      <svg viewBox="0 0 24 24"><path d="M15 4.5l4.5 4.5-3 1.5-3 3 .5 4-1.5 1.5-3.5-3.5L5 20l-1-1 4.5-4-3.5-3.5L6.5 10l4 .5 3-3z"/></svg>
+    </button>
+    <button id="btnSettings" class="icon-btn" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <section id="settings" class="settings hidden">
+    <div class="sect">Lock profit</div>
+    <div class="grid2">
+      <label class="field">SL distance (points)<input id="setDist" type="text" inputmode="decimal"></label>
+      <label class="field">Trail step (points)<input id="setStep" type="text" inputmode="decimal"></label>
+    </div>
+    <div id="distHint" class="note"></div>
+    <label class="check"><input id="setTrail" type="checkbox"> Trail the SL after locking</label>
+    <label class="field">If the broker's minimum distance is bigger
+      <select id="setTooClose">
+        <option value="">Ask me</option>
+        <option value="minimum">Use the broker minimum</option>
+        <option value="close">Close at market instead</option>
+      </select>
+    </label>
+    <label class="field">Shortcut key (works while MT5 is in front)
+      <span class="setrow"><input id="setHotkey" type="text" spellcheck="false" placeholder="F20"><button id="btnHotkey" class="ghost">Save</button></span>
+    </label>
+    <label class="check"><input id="setHotkeyConfirm" type="checkbox"> Shortcut key also needs a second press</label>
+    <p class="note">The red button always needs two clicks within 3 seconds.</p>
+
+    <div class="sect">Connection</div>
+    <button id="btnConnect" class="primary wide">Connect</button>
+    <label class="field">MT5 terminal path (optional)
+      <input id="terminalPath" type="text" spellcheck="false" placeholder="C:\Program Files\MetaTrader 5\terminal64.exe">
+    </label>
+    <label class="check"><input id="mockToggle" type="checkbox"> Mock mode: simulated positions, no real trades</label>
+  </section>
+
+  <section id="lockbar" class="lockbar hidden">
+    <button id="btnLock" class="lock-btn"><span id="lockLabel">LOCK PROFIT</span><span id="lockSub" class="lock-sub"></span></button>
+    <div id="trailBar" class="trailbar hidden"><span id="trailText"></span><button id="btnTrailStop" class="ghost small">Stop trailing</button></div>
+    <div id="askBox" class="ask hidden"></div>
+  </section>
+
+  <main id="cards"></main>
+
+  <div id="empty" class="empty">
+    <svg class="empty-icon" viewBox="0 0 64 64"><rect x="14" y="34" width="7" height="18" rx="2"/><rect x="24" y="28" width="7" height="24" rx="2"/><rect x="34" y="38" width="7" height="14" rx="2"/><rect x="44" y="30" width="7" height="22" rx="2"/><line x1="10" y1="18" x2="54" y2="18"/></svg>
+    <p id="emptyText">Open MT5, log in, then connect.</p>
+    <button id="btnEmptyConnect" class="primary">Connect</button>
+  </div>
+
+  <footer id="logbar" class="logbar" title="Click to show the full log">
+    <div id="lastLog" class="last-log"></div>
+    <div id="log" class="log hidden"></div>
+  </footer>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

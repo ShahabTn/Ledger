@@ -1,0 +1,128 @@
+{
+  "name": "ledger-xau",
+  "version": "1.0.0",
+  "description": "XAUUSD scalping trading journal — offline desktop app",
+  "main": "main.js",
+  "author": "ShahabTn (https://github.com/ShahabTn)",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder",
+    "build:mac": "electron-builder --mac",
+    "build:win": "electron-builder --win",
+    "build:engine": "pyinstaller --onefile --name engine --distpath tp/build/engine --workpath tp/build/pyi --specpath tp/build tp/python/engine.py",
+    "build:mac:fast": "electron-builder --mac --dir -c.npmRebuild=false",
+    "build:win:fast": "electron-builder --win --dir -c.npmRebuild=false",
+    "build:win:setup": "electron-builder --win nsis -c.npmRebuild=false",
+    "build:mac:dmg": "electron-builder --mac dmg -c.npmRebuild=false"
+  },
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.shahab.ledgerxau",
+    "productName": "Ledger XAU",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "resources/**/*",
+      "tp/**/*",
+      "cockpit/**/*",
+      "!tp/build/**",
+      "!tp/python/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.finance",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "Ledger XAU Installer",
+      "contents": [
+        {
+          "x": 130,
+          "y": 220,
+          "type": "file"
+        },
+        {
+          "x": 410,
+          "y": 220,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "extraResources": [
+        {
+          "from": "resources/tessdata",
+          "to": "tessdata"
+        },
+        {
+          "from": "tp/python",
+          "to": "python",
+          "filter": [
+            "*.py"
+          ]
+        },
+        {
+          "from": "tp/build/engine",
+          "to": "engine"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "asarUnpack": [
+      "**/node_modules/**"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/tessdata",
+        "to": "tessdata"
+      },
+      {
+        "from": "tp/python",
+        "to": "python",
+        "filter": [
+          "*.py"
+        ]
+      }
+    ]
+  },
+  "overrides": {
+    "wasm-feature-detect": "1.2.11"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0",
+    "tesseract.js": "5.1.1"
+  }
+}

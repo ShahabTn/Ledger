@@ -1,0 +1,56 @@
+  <div class="panel" id="panel-questions">
+    <div class="card">
+      <h3 data-i="qTitle" style="margin:0 0 10px;">New Question</h3>
+      <!-- Same eight units as the Log form: Date 2, Time 2, Now 1 -->
+      <div class="urow">
+        <div class="field u2">
+          <label data-i="date">Date</label>
+          <input type="date" id="q_date" class="mono-keep">
+        </div>
+        <div class="field u2">
+          <label data-i="timeNY">Time (New York)</label>
+          <input type="time" id="q_time" class="mono-keep">
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn secondary" id="qNowBtn" type="button" data-i="dtNow">Now</button>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label data-i="notes">Question / What I don't understand</label>
+        <textarea id="q_notes" data-i-ph="qNotesPh" style="min-height:70px;"></textarea>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label data-i="qAnswerLabel">Answer / Resolution (fill in later)</label>
+        <textarea id="q_answer" data-i-ph="qAnswerPh" style="min-height:50px;"></textarea>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label data-i="setupTags">Tags</label>
+        <div class="chips" id="qTagChips"></div>
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label data-i="screenshots">Screenshots</label>
+        <div class="shotlist" id="qShotList"></div>
+        <button class="addshotbtn" id="qAddShotBtn" type="button" data-i="addScreenshot">+ Add Screenshot Slot</button>
+      </div>
+      <div class="urow">
+        <div class="field u2">
+          <button class="btn" id="saveQBtn" data-i="qSaveBtn">Save Question</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filterbar" style="margin-bottom:10px;">
+        <select id="q_filt_status">
+          <option value="" data-i="qFiltAll">All questions</option>
+          <option value="open" data-i="qStatusOpen">Open</option>
+          <option value="resolved" data-i="qStatusResolved">Resolved</option>
+        </select>
+        <input type="text" id="q_filt_search" data-i-ph="searchNotes" style="width:200px;">
+        <span id="qCount" class="hint" style="margin:0;"></span>
+      </div>
+      <div id="qList"></div>
+      <div class="emptylog" id="qEmptyMsg" style="display:none;" data-i="qEmptyLog">No questions saved yet.</div>
+    </div>
+  </div>

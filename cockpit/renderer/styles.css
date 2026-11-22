@@ -1,0 +1,134 @@
+/* Trading Cockpit — same palette and proportions as the TP Manager window,
+   so the two tools look like halves of one thing. */
+:root {
+  --bg: #0f141a;
+  --card: #161d26;
+  --card-2: #1c2531;
+  --line: #263241;
+  --text: #dbe3ec;
+  --muted: #8494a7;
+  --faint: #5d6b7c;
+  --accent: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --amber: #f59e0b;
+}
+
+* { box-sizing: border-box; }
+.hidden { display: none !important; }
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font: 12.5px/1.35 -apple-system, "Segoe UI", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  user-select: none;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+/* ---------- title bar ---------- */
+.titlebar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid var(--line);
+  -webkit-app-region: drag;
+  min-height: 42px;
+}
+body.mac .titlebar { padding-left: 78px; }
+.titlebar button { -webkit-app-region: no-drag; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dot.on { background: var(--green); }
+.dot.off { background: #4b5563; }
+.acct { flex: 1; min-width: 0; }
+.acct-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-size: 11.5px; }
+.acct-pl { font-weight: 600; font-size: 13px; font-variant-numeric: tabular-nums; }
+.badge { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; letter-spacing: .04em; }
+.badge.live { background: var(--green); color: #04230f; }
+.badge.mock { background: var(--amber); color: #1a1200; }
+.icon-btn {
+  width: 28px; height: 28px; display: grid; place-items: center;
+  background: transparent; border: 1px solid transparent; border-radius: 6px;
+  color: var(--muted);
+}
+.icon-btn:hover { background: var(--card-2); color: var(--text); }
+.icon-btn.active { color: var(--accent); }
+
+/* ---------- body ---------- */
+main { flex: 1; overflow-y: auto; padding: 10px 12px 12px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.row:last-child { margin-bottom: 0; }
+.row label { width: 96px; flex: none; color: var(--muted); }
+.row input {
+  flex: 1; min-width: 0; background: var(--card-2); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 8px; font-variant-numeric: tabular-nums;
+}
+.row input:focus { outline: none; border-color: var(--accent); }
+.row .unit { color: var(--faint); font-size: 11px; width: 34px; flex: none; }
+
+/* ---------- arm ---------- */
+.arm {
+  width: 100%; height: 46px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--card-2); color: var(--muted);
+  font-size: 15px; font-weight: 700; letter-spacing: .08em;
+  margin-bottom: 10px;
+}
+.arm.on { background: var(--red); border-color: var(--red); color: #fff; }
+.arm:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- actions ---------- */
+.acts { display: flex; gap: 6px; margin-bottom: 6px; }
+.acts button, .wide {
+  flex: 1; height: 38px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--card-2); font-weight: 700; letter-spacing: .03em;
+}
+.acts .buy { background: #15803d; border-color: #15803d; color: #eafff1; }
+.acts .sell { background: #b91c1c; border-color: #b91c1c; color: #ffeded; }
+.wide { width: 100%; background: #0E7C6B; border-color: #0E7C6B; color: #ecfdf8; }
+.wide:hover:not(:disabled) { background: #11907C; border-color: #11907C; }
+.wide.half { margin-top: 6px; background: transparent; border-color: #0E7C6B; color: #2BBBA4; }
+.wide.half:hover:not(:disabled) { background: rgba(14,124,107,.16); }
+body.light .wide.half { color: #0B6659; }
+.acts button:disabled, .wide:disabled { opacity: .45; cursor: not-allowed; }
+.hint { color: var(--faint); font-size: 11px; margin: 8px 2px 0; }
+
+/* ---------- log ---------- */
+.logwrap { margin-top: 10px; }
+.logwrap h2 { font-size: 11px; font-weight: 600; color: var(--muted); margin: 0 0 5px 2px; letter-spacing: .06em; text-transform: uppercase; }
+.log {
+  height: 150px; overflow-y: auto; background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 9px; user-select: text;
+  font: 11.5px/1.5 ui-monospace, "SF Mono", Consolas, monospace;
+}
+.log div { white-space: pre-wrap; word-break: break-word; }
+.log .ok { color: var(--green); }
+.log .err { color: var(--red); }
+.log .warn { color: var(--amber); }
+.log .dim { color: var(--faint); }
+
+/* ---------- light theme ----------
+   Follows Ledger's dark-mode switch, using the app's paper palette. */
+body.light {
+  --bg: #ECE7DA;
+  --card: #F3EFE4;
+  --card-2: #E2DBC9;
+  --line: #C9C0AA;
+  --text: #2A2620;
+  --muted: #6B6457;
+  --faint: #8A8273;
+  --accent: #1A6FA8;
+  --green: #2F9E52;
+  --red: #D1453A;
+  --amber: #B07A0C;
+}
+body.light .dot.off { background: #A79E8A; }
+body.light .arm { background: #E2DBC9; color: #6B6457; }
+body.light .arm.on { background: var(--red); border-color: var(--red); color: #fff; }
+body.light .badge.live { color: #04230f; }
+body.light .badge.mock { color: #231600; }

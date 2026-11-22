@@ -1,0 +1,327 @@
+# Ledger XAU — version marker
+
+## graphs-26  (current)  ·  EA 1.36
+
+The real reason the Mac showed no day or period curves.
+
+- MetaTrader under Wine reported TimeGMT() about 43 hours out, so the EA
+  stamped every record "2026-11-03T10:48:03-43:36". No UTC offset exists
+  outside -12:00..+14:00, so Date.parse refused the whole string and every
+  clock-based figure went blank -- day curve, worst and best point, average
+  hold. The date grouping kept working because it compares text, which is why
+  the popup still said "15 campaigns" over an empty chart.
+- The app now reads trade times through one tolerant parser: if a stamp will
+  not parse, it is read without its offset, as local time. Existing history
+  works immediately, with no resync and no EA update.
+- EA 1.36 validates the offset before writing it. Outside the real range it
+  writes no offset at all -- a stamp with none still parses and still says the
+  right local time, which is what every figure here is measured in.
+- Two tests: a day built entirely from "-43:36" stamps, and a static check
+  that TimeIso range-checks the offset.
+
+## graphs-25  ·  EA 1.35
+
+- Days and periods where the baskets have no open time drew no curve at all,
+  and "worst point", "best point" and average hold all showed a dash -- while
+  every basket's OWN chart drew perfectly, which is what made it baffling.
+  A basket with no span was treated as an instant, and an instant cannot carry
+  a shape, so every shaped basket was dropped from the curve.
+- The span now comes from the shape when the timestamps cannot give it: the EA
+  sets step_sec to the basket's span over the points it kept, so step x
+  (points - 1) is that span again. Same fix as the campaign chart, which is
+  exactly why that one kept working while these did not.
+- Average hold time falls back to the same source instead of a dash.
+
+## graphs-24  ·  EA 1.35
+
+- A fifth button in the MT5 row: "EA guide (PDF)". It saves a bundled
+  six-page guide and opens it. English first, then the same guide in Persian:
+  written for someone who has never put an expert on a chart, with the data
+  folder, F7, Algo Trading and the Experts log all named, plus the settings
+  and a troubleshooting table.
+- The row is a five-column grid instead of four, so the fifth box sits on the
+  same line rather than wrapping onto one of its own. Two labels were
+  shortened to fit: "Find MT5 accounts" and "EA file (.mq5)", the latter now
+  pairing with "EA guide (PDF)". Drops to three per line under 1150px.
+- The guide ships in resources/, which package.json already packs, so it is
+  in the installer as well as the dev build.
+- A test checks that the shipped EA is byte-identical to the source tree and
+  matches the version the app expects, that the PDF holds both alphabets, and
+  that the five buttons are wired from renderer through preload to main.
+
+## graphs-23  ·  EA 1.35
+
+- "Net per lot" in the day popup, in the slot that was empty: the day's result
+  divided by the lots traded, so a $400 day on 2.5 lots and a $400 day on 0.4
+  lots stop reading as the same day. Amber, and a fixed hex rather than
+  var(--gold) -- under the midnight skin --gold resolves to the same blue as a
+  winning figure, which is what this row must not be.
+- For gold the figure does double duty: contract size 100 means $160 a lot is
+  a $1.60 move, which is 160 pips at the usual $0.01 pip.
+
+## graphs-22  ·  EA 1.35
+
+- The day popup is one type size throughout -- 15.5px for the title, labels,
+  balances, stat tiles, every row, the chart's value labels and the hour
+  marks. The day's net figure is the single exception and stays at 27px: the
+  card answers "what did this day make" first.
+- The popup is 700px wide, up from 640. Type size and card width are not
+  independent: at 15.5px the longest labels no longer fit beside their numbers
+  in half of 640 and wrapped to a second line. The chart gains the same 60px.
+  A test now fails if any row wraps.
+- An "Off" box on the campaign chart, left of 5 min: the basket alone, with
+  no counterfactual after it, using the full width. Remembered between
+  sessions.
+- Two instances of the same bug found while adding it: `Number(x) || 15`
+  turns a stored "off" back into fifteen minutes, because 0 is falsy -- and
+  `Number(null)` is 0, so a plain numeric read of an absent setting lands on
+  "off" and would have shipped the feature switched off for everybody.
+
+## graphs-21  ·  EA 1.35
+
+- The "no after-close data" line now names the ACCOUNT whose EA is old. With
+  two terminals, one updated and one not, every basket from the second looks
+  broken while the first is perfect -- and a message that only said "update
+  the EA" sent you back to the terminal you had already updated.
+
+## graphs-20  ·  EA 1.35
+
+- "No after-close data -- update the EA" was being said for all four possible
+  reasons, including to someone already running the newest EA, which is worse
+  than saying nothing. The export carries the EA's own tally, so the app now
+  reads the real reason off it: capture switched off, sweep not finished, a
+  genuine gap for this basket while the EA reports N others, or a record that
+  came out of the archive from before capture existed. The gap message names
+  the file it read, which is what distinguishes a stale second export from a
+  real gap -- the app connects every analyser_export*.json it finds.
+
+## graphs-19  ·  EA 1.35
+
+EA 1.35: baskets that had a chart but no dotted tail.
+
+- CopyRates returns nothing and starts a download the first time it is asked
+  for a window the terminal has not fetched. The hour AFTER a basket is
+  exactly such a window -- nothing else ever asks for it -- so the first
+  attempt often came back empty. 1.34 read that as "this basket can never
+  have a tail" and remembered the refusal for good. Which baskets it hit
+  depended on what happened to be cached, which is why it looked random.
+- An empty fetch is now a retry, not a refusal, capped at ten attempts per
+  basket so one unfetchable window cannot starve the sweep -- that cap is
+  what the 1.33 jam at "21 of 56" taught.
+- The Experts line now reports both states: waiting on history, and gave up.
+
+## graphs-18  ·  EA 1.34
+
+Campaigns whose timestamps never reached the archive drew a broken chart.
+
+- The whole basket collapsed onto the left edge of the chart, and the header
+  read "Invalid Date". One cause: the split between the basket and its tail
+  was worked out from the timestamps, and Math.max(1, NaN) is NaN rather than
+  1 -- then an SVG attribute of NaN is silently read as 0, so every x became
+  the left edge. No error anywhere; just a wrong picture.
+- Duration now comes from the timestamps when they parse and from the SHAPE
+  when they do not: the EA sets step_sec to the basket's span over the points
+  it kept, so step x (points - 1) is that span again. "Held" is filled in for
+  these campaigns too, where it used to be a dash.
+- Any date is parsed through a helper that returns null rather than an
+  Invalid Date, and the header prints only the parts that are known -- a blank
+  reads as "not recorded", "Invalid Date" reads as a broken app.
+
+## graphs-17  ·  EA 1.34
+
+The campaign graph.
+
+- A Graph column in the campaign table: a 46x18 shape per row, every one the
+  same size so a column of them can be compared at a glance. Blank where the
+  EA built no shape, so an empty cell means "unknown" and never "flat".
+- Click a shape and the campaign chart opens: the basket's own line, then
+  dotted, what the market did after you were out. Dotted and never solid,
+  because that half is a counterfactual and not something that happened to
+  the account.
+- 5 / 15 / 60 minute windows, remembered between sessions. The EA always
+  captures 60, so switching costs nothing and needs no resync.
+- The split between the two halves is time-proportional, clamped to 45-80%:
+  without the clamp a two-minute scalp against a sixty-minute tail would
+  squeeze the part you actually traded into nothing.
+- "Leaving early cost" is the tail's end against what you banked. Positive
+  means holding would have paid more; negative means the exit saved you.
+- MAE % is gone from the table -- the same event as MAE/R in a second unit.
+  MAE/R, MFE/R and Left on Table stay, because a picture cannot be sorted and
+  those are how you find the bad ones among two hundred.
+- The archive now backfills 'tail' as it already did 'path', so campaigns
+  stored before EA 1.34 gain theirs on the next sync.
+
+## graphs-16  ·  EA 1.34
+
+EA 1.34 captures what happened AFTER each basket closed.
+
+- Two new inputs: InpTailMinutes = 60 and InpTailPoints = 40. Sixty minutes is
+  captured whatever the app ends up showing, because a tail that was never
+  captured cannot be recovered once the one-minute history is gone.
+- The tail is the counterfactual: legs that closed WITH the basket are carried
+  forward at market, legs closed earlier keep what they banked. So it answers
+  one question -- if you had not closed when you did, where would this have
+  gone.
+- NOTHING CHANGES ON DISK. Shapes were never in the FileWriteStruct history
+  file and neither is the tail: both are built from M1 history, cached in
+  memory and written into the JSON export. STORE_VERSION stays 3, the structs
+  are untouched, and the 1.25 "array out of range" cannot repeat here.
+- The tail has its own per-export budget, the same size as the shape budget.
+  Without it, every in-window basket would call CopyRates on every two-second
+  export -- the storm that brought the terminal down at 1.27.
+- A tail for a basket that closed minutes ago is still growing, so it is drawn
+  but not cached; only a tail whose whole window is in the past settles.
+- The Experts log reports tails on their own line, with a count that moves.
+
+The app does not draw tails yet -- that is the next step.
+
+## graphs-15
+
+- The figures on the day curve and its hour labels are a step larger again.
+
+## graphs-14
+
+The equity curve now covers weeks and months, not only days.
+
+- A curve in Period performance, under the strip. Pick a week or a month box
+  and it becomes that window; pick nothing and it is the whole span. Weekday
+  names along the bottom for a week, dates for a month, months for a long span
+  -- always on a real boundary, never on an even fraction of the span.
+- The curve is sampled eight times finer than it is drawn and then thinned by
+  MIN/MAX DECIMATION: each slice keeps its lowest and highest value, in the
+  order they happened. Without this a 70-minute hole falls between two samples
+  of a three-week chart and vanishes -- a week that went $1,310 under water
+  would have been drawn as though it never passed $800. The day chart gets the
+  same treatment, so its spikes are exact too.
+- Four rows removed from the period panel: Sharpe/Sortino (daily-return
+  statistics on a few dozen discretionary days), Current drawdown (identical to
+  Max drawdown whenever the account sits at its low), Equity (an unfilled EA
+  field showing the starting balance while Balance showed something else), and
+  Commissions / swaps (reading $0.00 / $0.00, which says trading is free).
+
+## graphs-13
+
+- The figures on the day curve and the hour labels are a step larger again,
+  and the percentage pill beside the headline is larger still.
+
+## graphs-12
+
+Readability pass on the day popup.
+
+- Rough hours along the bottom of the curve, on the hour itself rather than at
+  even fractions of the span, with the step growing on longer days so the
+  labels never crowd. A band is kept clear for them, and a value label flips to
+  the other side of its dot rather than landing in it.
+- Every figure in the panel is a step larger.
+- Whole dollars, no cents: $220, not $220.02. Lots and R keep their decimals,
+  being different units. Rounded for reading only -- the stored figures are
+  untouched, and the rest of the app still shows cents.
+
+## graphs-11
+
+- Baskets opened and closed inside the same second are on the day line again.
+  They were being dropped for having no duration, and their money went with
+  them: 17 November ended at +$314 on a day that made +$422.33. A scalp is an
+  instant, so it is now drawn as an instant -- a step at the moment it closed.
+- The line's end is taken over the whole day rather than over the baskets that
+  made it onto the clock, so a basket with an unreadable open time can no
+  longer go missing from the total.
+- The coverage note counts every basket of the day.
+
+## graphs-10
+
+The day popup's numbers and its picture now come from the same place.
+
+- Every basket of the day is on the curve, not only the ones the EA drew a
+  shape for. A shapeless basket used to contribute nothing at all -- not even
+  the money it banked -- so the line finished where the day never finished:
+  -$85 on 9 November, a day that made +$47.74. The line now ends on the day's
+  net by arithmetic.
+- "Max drawdown in the day" is gone. It walked the realized staircase leg by
+  leg, which on a hedged account measures nothing real: the losing leg of a
+  pair banks first, so the staircase dives and recovers on money that never
+  left the account. It read $862 on a day the equity never went below -$344.
+- In its place, two rows read straight off the curve: "Worst point in the day"
+  and "Best point in the day" -- the reddest and the bluest figure the terminal
+  showed. Baskets open at the same minute stack; baskets that merely follow
+  each other do not. The MAE/MFE rows are gone, being the same two numbers.
+- When some baskets of a day carry no shape, a line under the chart says so:
+  the worst point may have been deeper than the one drawn.
+- Marks are painted after the curve, so a sharp peak no longer draws the line
+  through its own label.
+
+EA unchanged at 1.33.
+
+## graphs-9
+
+- Day popup is 640px wide instead of 352: the chart is 606x190 rather than a
+  thin strip, and the statistics sit in two columns instead of one long list.
+- The day's best, worst and closing points are marked and labelled, in three
+  colours that stay distinct in every skin.
+- Green above where the day started, red below, split on the zero line.
+
+## graphs-8
+
+- EA 1.33: loads its own one-minute history, basket shapes on by default,
+  and a basket that cannot make a line is settled instead of retried for
+  ever (which had jammed the queue at 21 of 56).
+- Confirmed working: 68 of 77 baskets in the last 45 days, 9 too short to draw.
+
+## graphs-6
+
+- EA 1.31: the Experts log now says why no shape was built -- switched off,
+  every basket older than the window, still waiting on the one-minute
+  history, or finished -- and repeats every 30s while work remains.
+
+## graphs-5
+
+- EA 1.30 fixes the real crash: "array out of range" on start-up. Adding two
+  fields to the stored campaign record in 1.25 changed its on-disk size, but
+  the reader ignored the version int and kept reading the new, larger shape
+  from an old file. Old files are now read with their own shapes and upgraded,
+  and a damaged record stops the read instead of crashing.
+
+## graphs-4
+
+- EA 1.29 prints its version loudly on start and on stop, so the Experts tab
+  says which build MT5 actually compiled.
+- Basket shapes are OFF by default (InpPathDays = 0). With it off the EA does
+  exactly what the stable 1.25 did. Turn it on once the EA is seen running.
+- The MT5 tab tells "EA too old" and "feature switched off" apart.
+
+## graphs-3
+
+- EA 1.28: basket shapes are reconstructed once and cached, a few per export.
+  1.26/1.27 rebuilt all of them every two seconds, which crashed the terminal.
+- EA 1.28 also persists equity low/high across restarts and bounds the legs read.
+- Settings shows which build is running and which EA it expects.
+
+## graphs-1
+
+First step of the trade-path work:
+
+- EA 1.26 reconstructs each basket's shape from the one-minute chart
+  (`InpPathDays`, default 45 days back; `InpPathPoints`, default 60)
+- The app stores that path permanently in the monthly archive and in the
+  snapshot that travels inside the ledger file
+- The day popup now draws the real equity line, floating P/L included,
+  with the day's deepest point marked and a tick per basket closed
+- 21 test suites passing
+
+To go back, use the stable zip below.
+
+## stable-2026-11-22  (pre-graph baseline)
+
+This is the last build before the trade-path / excursion-graph work began.
+Everything in it is tested and working:
+
+- EA 1.25: per-campaign equity low/high, commission and swap kept apart,
+  deposits and withdrawals, timestamps with the server's UTC offset
+- Period performance follows week/month selection; hold-time chart follows it too
+- Setup tags in two columns, costing money / making money
+- World map popup on the New York clock, identical in all three skins
+- All five Review folds closed by default
+- 18 test suites passing
+
+Keep this file. If the graph work turns out not to help, this is the build to
+come back to.

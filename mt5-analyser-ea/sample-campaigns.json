@@ -1,0 +1,152 @@
+{
+  "account": {
+    "starting_balance": 4000,
+    "currency": "USD",
+    "broker": "Fusion Markets"
+  },
+  "campaigns": [
+    {
+      "id": "C-1001",
+      "direction": "LONG",
+      "symbol": "XAUUSD",
+      "open_time": "2026-09-10T08:15:00",
+      "close_time": "2026-09-10T11:42:00",
+      "volume": 0.05,
+      "realized_pl_usd": 210.5,
+      "planned_risk_r_usd": 120.0,
+      "basket_mae_usd": -182.4,
+      "basket_mfe_usd": 268.9,
+      "starting_balance": 4000,
+      "legs": [
+        {
+          "ticket": 900123456,
+          "type": "BUY",
+          "volume": 0.01,
+          "entry_price": 2345.12,
+          "close_price": 2351.4,
+          "open_time": "2026-09-10T08:15:00",
+          "close_time": "2026-09-10T11:42:00",
+          "pl_usd": 62.8,
+          "mae_usd": -20.0,
+          "mfe_usd": 77.8,
+          "mae_price": -2.0,
+          "mfe_price": 7.78
+        },
+        {
+          "ticket": 900123457,
+          "type": "BUY",
+          "volume": 0.01,
+          "entry_price": 2343.0,
+          "close_price": 2351.4,
+          "open_time": "2026-09-10T08:32:00",
+          "close_time": "2026-09-10T11:42:00",
+          "pl_usd": 84.0,
+          "mae_usd": -20.0,
+          "mfe_usd": 99.0,
+          "mae_price": -2.0,
+          "mfe_price": 9.9
+        },
+        {
+          "ticket": 900123458,
+          "type": "BUY",
+          "volume": 0.01,
+          "entry_price": 2340.5,
+          "close_price": 2351.4,
+          "open_time": "2026-09-10T09:05:00",
+          "close_time": "2026-09-10T11:42:00",
+          "pl_usd": 109.0,
+          "mae_usd": -20.0,
+          "mfe_usd": 124.0,
+          "mae_price": -2.0,
+          "mfe_price": 12.4
+        }
+      ]
+    },
+    {
+      "id": "C-1002",
+      "direction": "SHORT",
+      "symbol": "XAUUSD",
+      "open_time": "2026-09-11T13:05:00",
+      "close_time": "2026-09-11T14:20:00",
+      "volume": 0.03,
+      "realized_pl_usd": -95.2,
+      "planned_risk_r_usd": 90.0,
+      "basket_mae_usd": -142.75,
+      "basket_mfe_usd": 31.1,
+      "starting_balance": 4210.5,
+      "legs": [
+        {
+          "ticket": 900123460,
+          "type": "SELL",
+          "volume": 0.01,
+          "entry_price": 2360.8,
+          "close_price": 2367.5,
+          "open_time": "2026-09-11T13:05:00",
+          "close_time": "2026-09-11T14:20:00",
+          "pl_usd": -67.0,
+          "mae_usd": -87.0,
+          "mfe_usd": 15.0,
+          "mae_price": -8.7,
+          "mfe_price": 1.5
+        },
+        {
+          "ticket": 900123461,
+          "type": "SELL",
+          "volume": 0.02,
+          "entry_price": 2363.2,
+          "close_price": 2367.5,
+          "open_time": "2026-09-11T13:18:00",
+          "close_time": "2026-09-11T14:20:00",
+          "pl_usd": -28.2,
+          "mae_usd": -41.32,
+          "mfe_usd": 9.84,
+          "mae_price": -6.3,
+          "mfe_price": 1.5
+        }
+      ]
+    },
+    {
+      "id": "C-1003",
+      "direction": "LONG",
+      "symbol": "XAUUSD",
+      "open_time": "2026-09-12T07:40:00",
+      "close_time": "2026-09-12T09:02:00",
+      "volume": 0.02,
+      "realized_pl_usd": 44.3,
+      "planned_risk_r_usd": 60.0,
+      "basket_mae_usd": -18.6,
+      "basket_mfe_usd": 51.2,
+      "starting_balance": 4115.3,
+      "legs": [
+        {
+          "ticket": 900123465,
+          "type": "BUY",
+          "volume": 0.01,
+          "entry_price": 2371.4,
+          "close_price": 2374.5,
+          "open_time": "2026-09-12T07:40:00",
+          "close_time": "2026-09-12T09:02:00",
+          "pl_usd": 31.0,
+          "mae_usd": -20.0,
+          "mfe_usd": 46.0,
+          "mae_price": -2.0,
+          "mfe_price": 4.6
+        },
+        {
+          "ticket": 900123466,
+          "type": "BUY",
+          "volume": 0.01,
+          "entry_price": 2372.1,
+          "close_price": 2374.5,
+          "open_time": "2026-09-12T07:58:00",
+          "close_time": "2026-09-12T09:02:00",
+          "pl_usd": 13.3,
+          "mae_usd": -11.08,
+          "mfe_usd": 21.61,
+          "mae_price": -2.0,
+          "mfe_price": 3.9
+        }
+      ]
+    }
+  ]
+}
