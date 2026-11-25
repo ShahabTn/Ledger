@@ -1,5 +1,9 @@
 # Ledger XAU — version marker
 
+## Logo (brand pack)
+New icon "One line, one gold point" (ivory line + gold dot on ink). Replaced `build/icon.png`, `build/icon.ico` and the macOS `build/icon.iconset/`; small sizes (16/32) use the thicker-line variant. Brand files are in `brand/`. No code changes.
+
+
 ## graphs-26  (current)  ·  EA 1.36
 
 The real reason the Mac showed no day or period curves.

@@ -1,3 +1,5 @@
+<p align="center"><img src="brand/png/ledger-xau-rounded-256.png" width="128" alt="Ledger XAU"></p>
+
 # Ledger XAU — Desktop App (Electron)
 
 Trading journal for XAUUSD with an MT5 analyser. Build, install and EA
