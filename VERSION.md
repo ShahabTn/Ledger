@@ -1,7 +1,8 @@
 # Ledger XAU — version marker
 
 ## Logo (brand pack)
-New icon "One line, one gold point" (ivory line + gold dot on ink). Replaced `build/icon.png`, `build/icon.ico` and the macOS `build/icon.iconset/`; small sizes (16/32) use the thicker-line variant. Brand files are in `brand/`. No code changes.
+New icon "One line, one gold point" (ivory line + gold dot on ink). Replaced `build/icon.png`, `build/icon.ico` and the macOS `build/icon.iconset/`; small sizes (16/32) use the thicker-line variant. Brand files are in `brand/`.
+In the app header the one-line wordmark is now tile + stacked LEDGER / XAU▾ (same clickable buttons; the old wordmark stays as an invisible spacer so no switch or box moves).
 
 
 ## graphs-26  (current)  ·  EA 1.36

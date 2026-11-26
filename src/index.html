@@ -225,11 +225,19 @@
   /* The globe is gone: the logo itself opens the language menu. The caret is
      the only hint that it does, so it stays even though it is tiny. */
   .langswitch{position:relative;}
-  .langswitch h1{cursor:pointer; user-select:none; display:flex; align-items:baseline; gap:6px;}
+  /* Logo = tile + stacked wordmark. Both are laid over the old one-line
+     wordmark's footprint, which stays in the flow as an invisible spacer, so
+     no switch or box next to it moves — in any font. */
+  .brandspacer{display:flex; gap:6px; align-items:baseline; visibility:hidden; pointer-events:none;
+    font-family:var(--grot); font-weight:800; font-size:26px; letter-spacing:-0.02em; text-transform:uppercase; margin:0;}
+  .brandtile{position:absolute; left:0; top:-13px; width:54px; height:54px; pointer-events:none;}
+  .langswitch h1{cursor:pointer; user-select:none; position:absolute; left:64px; top:-12px; height:56px; direction:ltr;
+    display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+    font-size:21px; line-height:22px; letter-spacing:-0.015em;}
   .langswitch h1:focus-visible{outline:2px solid var(--gold); outline-offset:3px; border-radius:3px;}
   .brandcaret{font-family:var(--grot); font-size:12px; font-style:normal; color:var(--ink-soft);}
   .langmenu{
-    display:none; position:absolute; top:36px; left:0; background:var(--paper);
+    display:none; position:absolute; top:46px; left:0; background:var(--paper);
     border:1px solid var(--ink); border-radius:var(--r); min-width:140px; z-index:40;
     box-shadow:0 4px 10px rgba(0,0,0,0.15);
   }
@@ -2202,6 +2210,8 @@
       <div class="langswitch">
         <!-- Two buttons in one logo: LEDGER opens the gold price, XAU ▾ opens
              the languages, as it always did. -->
+        <svg class="brandtile" viewBox="0 0 120 120" aria-hidden="true"><rect x="1" y="1" width="118" height="118" rx="26" fill="#0C0E12" stroke="#2A2F38" stroke-width="2"/><path d="M34 28V86H54L67 69L77 78L85 65" fill="none" stroke="#F4EEDF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="91" cy="55" r="8" fill="#E8B94A"/></svg>
+        <div class="brandspacer" aria-hidden="true"><span>LEDGER</span><span>XAU<em class="brandcaret">▾</em></span></div>
         <h1 id="brandBtn"><span id="brandLedger" role="button" tabindex="0">LEDGER</span> <span
             id="brandXau" role="button" tabindex="0" title="Language / زبان / Sprache">XAU<em class="brandcaret">▾</em></span></h1>
         <div class="langmenu" id="langMenu">
@@ -5293,7 +5303,8 @@ async function spotLoad(force){
   spotRender();
 }
 function spotPlace(){
-  const anchor = document.getElementById('brandLedger');
+  // Anchor to the whole two-line logo, so the pop-up opens below XAU instead of covering it.
+  const anchor = document.getElementById('brandBtn') || document.getElementById('brandLedger');
   if(!spotPop || !anchor) return;
   const r = anchor.getBoundingClientRect(), pad = 12;
   let left = r.left;
