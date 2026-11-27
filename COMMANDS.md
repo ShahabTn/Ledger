@@ -192,12 +192,19 @@ affected.
 
 # Mac
 
+> **Mac blocks run inside their own `bash`.** Terminal uses zsh, and zsh aborts
+> a command outright when a `*.zip` pattern matches nothing. A failure inside a
+> block also can no longer close your Terminal window (that is what
+> `set -e` did in zsh). Paste the whole block, including the first and last
+> line.
+
 ## M1 · Run the app without installing
 
 Works in `~/Developer/LedgerApp` (that is `/Users/shahab/Developer/LedgerApp`).
 The zip itself can be in Downloads or in Developer.
 
 ```bash
+bash -c "$(cat <<'LEDGER_SH'
 set -e
 DEV="$HOME/Developer"
 mkdir -p "$DEV"
@@ -211,6 +218,8 @@ unzip -q "$ZIP" -d LedgerApp
 cd LedgerApp/ledger-electron
 npm install --no-audit --no-fund
 npx electron .
+LEDGER_SH
+)"
 ```
 
 ## M2 · Install the app properly
@@ -221,6 +230,7 @@ quarantine flag, opens Finder on the app and launches it. If an older copy
 sits in `/Applications` it is removed, so there is only one.
 
 ```bash
+bash -c "$(cat <<'LEDGER_SH'
 set -e
 DEV="$HOME/Developer"
 mkdir -p "$DEV"
@@ -259,6 +269,8 @@ echo "INSTALLED: $DEV/Ledger XAU.app"
 killall Dock 2>/dev/null || true
 open -R "$DEV/Ledger XAU.app"
 open "$DEV/Ledger XAU.app"
+LEDGER_SH
+)"
 ```
 
 The `xattr -cr` line is required, not optional. The build is unsigned, so
@@ -273,6 +285,7 @@ On a Mac, MT5 runs inside a Wine wrapper, so the Experts folder sits deep in a
 prefix whose path depends on the wrapper. This searches all of them.
 
 ```bash
+bash -c "$(cat <<'LEDGER_SH'
 cd ~/Downloads
 # Safari sometimes saves the file as .txt
 for f in Analyser_CampaignExport*.txt; do [ -e "$f" ] && mv "$f" "${f%.txt}"; done
@@ -290,6 +303,8 @@ else
   echo "COPIED TO $n TERMINAL(S)"
   [ "$n" -gt 0 ] || echo "None found. Use MT5: File > Open Data Folder > MQL5 > Experts, and drag it in."
 fi
+LEDGER_SH
+)"
 ```
 
 Then in each MT5: **F4**, open the file, **F7**, re-attach the EA.
@@ -300,6 +315,7 @@ This is the command that found the `-43:36` timestamp bug. Run it before
 reporting anything missing.
 
 ```bash
+bash -c "$(cat <<'LEDGER_SH'
 cat > /tmp/probe.js <<'EOF'
 const fs=require("fs");
 const f=process.argv[2], day=process.argv[3];
@@ -322,6 +338,8 @@ EOF
 find ~/Library -name "analyser_export*.json" -not -path "*Trash*" 2>/dev/null | while IFS= read -r f; do
   echo "$f"; node /tmp/probe.js "$f"
 done
+LEDGER_SH
+)"
 ```
 
 Add a date to look at one day: `node /tmp/probe.js "$f" 2026-11-03`.
@@ -329,11 +347,14 @@ Add a date to look at one day: `node /tmp/probe.js "$f" 2026-11-03`.
 ## M5 · Start completely clean
 
 ```bash
+bash -c "$(cat <<'LEDGER_SH'
 osascript -e 'quit app "Ledger XAU"' 2>/dev/null || true
 pkill -f "LedgerApp/ledger-electron" 2>/dev/null || true
 rm -rf ~/Developer/LedgerApp
 rm -rf ~/Developer/"Ledger XAU.app" "/Applications/Ledger XAU.app"
 echo "Removed the build folder and the installed app. Trade data and archive untouched."
+LEDGER_SH
+)"
 ```
 
 ---
