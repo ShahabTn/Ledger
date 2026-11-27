@@ -1,4 +1,36 @@
+<p align="center"><img src="brand/png/ledger-xau-rounded-256.png" width="128" alt="Ledger XAU"></p>
+
 # Ledger XAU — Desktop App (Electron)
+
+Trading journal for XAUUSD with an MT5 analyser. Build, install and EA
+setup commands for Windows and Mac are in **[COMMANDS.md](COMMANDS.md)**;
+version notes are in [VERSION.md](VERSION.md).
+
+## Screenshots
+
+*Made-up demo trades, not a real account.*
+
+**Calendar** — daily P&L for the month, with the MT5 columns alongside.
+
+![Calendar](docs/screenshots/calendar.png)
+
+**Day overview** — equity through the day, the best and worst point you actually saw, and net per lot.
+
+![Day overview](docs/screenshots/day-overview.png)
+
+**Single position** — the path of one position, with an optional dotted line for what happened after the close (Off / 5 / 15 / 60 min).
+
+![Position graph](docs/screenshots/position-graph.png)
+
+**MT5 analyser** — EA setup buttons and the campaign list with a mini graph per row.
+
+![MT5 campaigns](docs/screenshots/mt5-campaigns.png)
+
+<details><summary>Light theme</summary>
+
+![Day overview, light](docs/screenshots/day-overview-light.png)
+
+</details>
 
 This folder turns your XAUUSD journal into a real installable Mac app
 (.dmg) and, optionally, a Windows installer (.exe). You'll run a couple
