@@ -194,13 +194,18 @@ affected.
 
 ## M1 · Run the app without installing
 
+Works in `~/Developer/LedgerApp` (that is `/Users/shahab/Developer/LedgerApp`).
+The zip itself can be in Downloads or in Developer.
+
 ```bash
 set -e
-cd ~/Downloads
-ZIP=$(ls -t ~/Downloads/ledger-electron*.zip 2>/dev/null | head -1)
-[ -n "$ZIP" ] || { echo "No ledger-electron*.zip in ~/Downloads"; exit 1; }
+DEV="$HOME/Developer"
+mkdir -p "$DEV"
+ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$DEV"/ledger-electron*.zip 2>/dev/null | head -1)
+[ -n "$ZIP" ] || { echo "No ledger-electron*.zip in ~/Downloads or ~/Developer"; exit 1; }
 echo "USING: $ZIP"
 pkill -f "LedgerApp/ledger-electron" 2>/dev/null || true
+cd "$DEV"
 rm -rf LedgerApp && mkdir LedgerApp
 unzip -q "$ZIP" -d LedgerApp
 cd LedgerApp/ledger-electron
@@ -210,15 +215,17 @@ npx electron .
 
 ## M2 · Install the app properly
 
-Builds the `.dmg`, copies the app into `/Applications`, clears Gatekeeper's
-quarantine flag, and launches it. Afterwards it is a normal Mac app in
-Launchpad and Spotlight.
+Builds the `.dmg` in `~/Developer/LedgerApp`, installs the app into
+**`/Users/shahab/Developer`** (`Ledger XAU.app`), clears Gatekeeper's
+quarantine flag, opens Finder on the app and launches it. If an older copy
+sits in `/Applications` it is removed, so there is only one.
 
 ```bash
 set -e
-cd ~/Downloads
-ZIP=$(ls -t ~/Downloads/ledger-electron*.zip 2>/dev/null | head -1)
-[ -n "$ZIP" ] || { echo "No ledger-electron*.zip in ~/Downloads"; exit 1; }
+DEV="$HOME/Developer"
+mkdir -p "$DEV"
+ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$DEV"/ledger-electron*.zip 2>/dev/null | head -1)
+[ -n "$ZIP" ] || { echo "No ledger-electron*.zip in ~/Downloads or ~/Developer"; exit 1; }
 echo "USING: $ZIP"
 [ "$(uname -m)" = "arm64" ] || echo "WARNING: this build targets Apple Silicon (arm64); you are on $(uname -m)"
 
@@ -226,6 +233,7 @@ osascript -e 'quit app "Ledger XAU"' 2>/dev/null || true
 pkill -f "LedgerApp/ledger-electron" 2>/dev/null || true
 sleep 1
 
+cd "$DEV"
 rm -rf LedgerApp && mkdir LedgerApp
 unzip -q "$ZIP" -d LedgerApp
 cd LedgerApp/ledger-electron
@@ -241,17 +249,23 @@ hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT"
 if [ ! -d "$MNT/Ledger XAU.app" ]; then
   echo "App not found inside the image"; hdiutil detach "$MNT" -quiet; exit 1
 fi
-rm -rf "/Applications/Ledger XAU.app"
-cp -R "$MNT/Ledger XAU.app" /Applications/
+rm -rf "$DEV/Ledger XAU.app"
+cp -R "$MNT/Ledger XAU.app" "$DEV/"
 hdiutil detach "$MNT" -quiet
-xattr -cr "/Applications/Ledger XAU.app"
-echo "INSTALLED: /Applications/Ledger XAU.app"
-open "/Applications/Ledger XAU.app"
+xattr -cr "$DEV/Ledger XAU.app"
+rm -rf "/Applications/Ledger XAU.app" 2>/dev/null || true   # older copy, if any
+echo "INSTALLED: $DEV/Ledger XAU.app"
+
+killall Dock 2>/dev/null || true
+open -R "$DEV/Ledger XAU.app"
+open "$DEV/Ledger XAU.app"
 ```
 
 The `xattr -cr` line is required, not optional. The build is unsigned, so
 without it macOS says *"Ledger XAU is damaged and can't be opened"* on first
 launch. The app is not damaged — that is Gatekeeper refusing an unsigned app.
+
+To use another folder, change the one line `DEV="$HOME/Developer"`.
 
 ## M3 · Install the EA into MetaTrader
 
@@ -317,8 +331,8 @@ Add a date to look at one day: `node /tmp/probe.js "$f" 2026-11-03`.
 ```bash
 osascript -e 'quit app "Ledger XAU"' 2>/dev/null || true
 pkill -f "LedgerApp/ledger-electron" 2>/dev/null || true
-rm -rf ~/Downloads/LedgerApp
-rm -rf "/Applications/Ledger XAU.app"
+rm -rf ~/Developer/LedgerApp
+rm -rf ~/Developer/"Ledger XAU.app" "/Applications/Ledger XAU.app"
 echo "Removed the build folder and the installed app. Trade data and archive untouched."
 ```
 
@@ -396,7 +410,7 @@ wide now, choose later.
 | Error mentioning `C:\Windows\System32` | A block was pasted whose first line failed, and PowerShell carried on in the wrong folder. Nothing is broken. Re-run the whole block from the top. |
 | `ENOENT ... open '.npmRebuild=false'` | The flag was written unquoted. Use `"--config.npmRebuild=false"` exactly as in **W2** / **M2**. |
 | `Cannot find path ... LedgerApp` | An old command that assumed a previous step. Every block here is self-contained; use **W2**. |
-| *"Ledger XAU is damaged and can't be opened"* | Gatekeeper, because the build is unsigned. `xattr -cr "/Applications/Ledger XAU.app"` — already inside **M2**. |
+| *"Ledger XAU is damaged and can't be opened"* | Gatekeeper, because the build is unsigned. `xattr -cr "$HOME/Developer/Ledger XAU.app"` — already inside **M2**. |
 | Settings shows an old build | The install did not take. Run **W5** / **M5**, then **W2** / **M2**. |
 | App finds no MT5 account | The EA has not written its file yet. Wait for the first lines in the Experts tab, then press **Find MT5 accounts**. |
 | Charts but no dotted line after the close | That account's EA is older than 1.34. The app names the account in the message. Run **W3** / **M3** and re-attach on that terminal. |
@@ -411,9 +425,9 @@ wide now, choose later.
 | | Windows | Mac |
 |---|---|---|
 | Build folder, installer (**W2**) | `%TEMP%\LedgerBuild`, deleted after | — |
-| Build folder, portable (**W1**/**M1**) | `%USERPROFILE%\Downloads\LedgerApp` | `~/Downloads/LedgerApp` |
-| Finished installer | `%USERPROFILE%\Downloads\Ledger XAU Setup*.exe` | `/Applications/Ledger XAU.app` |
-| Installed app | wherever Setup.exe put it | `/Applications/Ledger XAU.app` |
+| Build folder, portable (**W1**/**M1**) | `%USERPROFILE%\Downloads\LedgerApp` | `~/Developer/LedgerApp` |
+| Finished installer | `%USERPROFILE%\Downloads\Ledger XAU Setup*.exe` | `~/Developer/LedgerApp/ledger-electron/dist/*.dmg` |
+| Installed app | wherever Setup.exe put it | `/Users/shahab/Developer/Ledger XAU.app` |
 | MT5 Experts folder | `%APPDATA%\MetaQuotes\Terminal\<id>\MQL5\Experts` | inside the Wine prefix — reach it via **File → Open Data Folder** |
 | EA export file | `...\MQL5\Files\analyser_export*.json` | same, inside the prefix |
 
