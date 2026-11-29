@@ -1,9 +1,0 @@
-node_modules/
-dist/
-*.zip
-*.dmg
-*.exe
-.env
-*.key
-.DS_Store
-Thumbs.db

@@ -214,6 +214,47 @@
   .switchstack .theme-toggle > span:first-child{
     width:18px; flex-shrink:0; text-align:center; font-size:14px; line-height:1;
   }
+  /* ---- Sent to tutor ---- */
+  .tab{position:relative;}
+  .tabbadge{position:absolute; top:5px; right:-9px; width:8px; height:8px; border-radius:50%;
+    background:#E8B94A; box-shadow:0 0 6px 1px rgba(232,185,74,.8); font-style:normal;}
+  .tabbadge[hidden]{display:none;}
+  .sentbar{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:14px;}
+  .sentfilters{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+  .sentrange{display:inline-grid; grid-template-columns:auto auto; height:var(--ctl-h);}
+  .sentrange.dirtoggle button{padding:0 16px;}
+  .sentrange button.sel{background:var(--gold); color:var(--paper);}
+  .sentfolder{display:flex; align-items:center; gap:10px; min-width:0;}
+  .sentfolder .setval{max-width:330px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:ltr;}
+  .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px;}
+  .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
+    display:flex; flex-direction:column; cursor:pointer;}
+  .sentcard:hover{border-color:color-mix(in srgb, var(--gold) 55%, var(--line));}
+  .sentthumbbox{height:190px; background:var(--paper-deep); display:flex; align-items:center; justify-content:center;}
+  .sentthumbbox img{max-width:100%; max-height:100%; object-fit:contain; display:block;}
+  .sentcardbody{padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px;}
+  .sentmeta{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  .sentmeta .when{font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
+  .sentchips{display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+  .sentchip{font-family:var(--grot); font-size:11px; font-weight:700; letter-spacing:.04em; padding:2px 8px;
+    border-radius:10px; border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap;}
+  .sentchip.ok{color:var(--win); border-color:color-mix(in srgb, var(--win) 45%, var(--line));}
+  .sentchip.link{color:var(--gold); border-color:color-mix(in srgb, var(--gold) 45%, var(--line));}
+  .sentnote{direction:rtl; text-align:right; unicode-bidi:plaintext; white-space:pre-wrap; line-height:1.7; font-size:15px;
+    font-family:"Vazirmatn","Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif; color:var(--ink);}
+  .sentnote.none{direction:ltr; text-align:left; color:var(--ink-soft); font-size:12px;}
+  .sentx{background:none; border:0; color:var(--ink-soft); cursor:pointer; font-size:14px; padding:0 2px;}
+  .sentx:hover{color:var(--loss);}
+  .sentmore{display:flex; justify-content:center; margin-top:14px;}
+  .sentbig{display:flex; justify-content:center; margin:10px 0 6px;}
+  .sentbig img{max-width:100%; max-height:52vh; object-fit:contain; border:1px solid var(--line); border-radius:var(--r); cursor:zoom-in;}
+  .sentstrip{margin-top:10px; padding-top:10px; border-top:1px solid var(--line);}
+  .sentstriphead{font-family:var(--grot); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--ink-soft); margin-bottom:6px;}
+  .sentstriphead em{font-style:normal; color:var(--gold); margin-left:4px;}
+  .sentstripimgs{display:flex; gap:8px; flex-wrap:wrap;}
+  .sentthumb{width:84px; height:54px; border:1px solid var(--line); border-radius:6px; background:var(--paper-deep) center/cover no-repeat; cursor:pointer; padding:0;}
+  .sentthumb:hover{border-color:var(--gold);}
   /* Two glowing dots replace the two ⚡ switches: the upper one is watch folder
      1, the lower one is folder 2, bright = on. The column keeps the 70 x 50 px
      it had, so nothing next to it moves, and the whole 70 px is clickable. */
@@ -224,9 +265,8 @@
   .flashdots .toggle-track::after{content:''; position:absolute; left:50%; top:50%; width:14px; height:14px;
     margin:-7px 0 0 -7px; border-radius:50%; background:rgba(255,255,255,.16); transition:background .2s, box-shadow .2s;}
   [data-theme="light"] .flashdots .toggle-track::after{ background:rgba(0,0,0,.16); }
-  .flashdots .toggle-track.on::after{ background:#F7CB52; box-shadow:0 0 10px 3px rgba(247,203,82,.8); }
-  [data-theme="light"] .flashdots .toggle-track.on::after{ background:#E3A726; box-shadow:0 0 9px 2px rgba(227,167,38,.7); }
-  .flashdots .toggle-track.trailing::after{ background:rgba(232,185,74,.5); box-shadow:none; }
+  .flashdots .toggle-track.on::after{ background:color-mix(in srgb, var(--gold) 88%, white); box-shadow:0 0 10px 3px color-mix(in srgb, var(--gold) 75%, transparent); }
+  .flashdots .toggle-track.trailing::after{ background:color-mix(in srgb, var(--gold) 50%, transparent); box-shadow:none; }
   .flashicon{width:24px !important; display:inline-flex; align-items:center; justify-content:center; gap:1px;}
   .flashicon b{font-family:var(--grot); font-size:11px; font-weight:800; color:var(--gold);}
   /* Each switch is named by its own symbol, so the On/Off words are gone. The
@@ -604,10 +644,9 @@
   .sclkrow.live .sclktrack i{background:linear-gradient(90deg,#48B5D0,#1874DD);}
   .sclkhrs{text-align:right; font-family:var(--mono); font-size:11px; color:var(--ink-soft);}
   .sclkrow.live .sclkhrs{color:var(--ink);}
-  .sclknow{position:absolute; width:1px; pointer-events:none;
-    background:color-mix(in srgb, var(--ink) 65%, transparent);}
-  .sclknow::before{content:""; position:absolute; top:-5px; left:-4px; width:9px; height:9px;
-    border-radius:50%; background:var(--ink);}
+  .sclknow{position:absolute; width:2px; margin-left:-.5px; pointer-events:none; background:#E8B94A;}
+  .sclknow::before{content:""; position:absolute; top:-5px; left:-3.5px; width:9px; height:9px;
+    border-radius:50%; background:#E8B94A;}
   .sclkaxis{display:grid; grid-template-columns:112px minmax(0,1fr) 98px; gap:10px;}
   .sclkticks{position:relative; height:18px;}
   .sclkticks span{position:absolute; top:2px; transform:translateX(-50%); font-family:var(--mono);
@@ -2243,7 +2282,7 @@
       <div class="langswitch">
         <!-- Two buttons in one logo: LEDGER opens the gold price, XAU ▾ opens
              the languages, as it always did. -->
-        <svg class="brandtile" viewBox="0 0 1500 1500" aria-hidden="true"><rect x="6" y="6" width="1488" height="1488" rx="380" fill="#232428" stroke="#34363c" stroke-width="12"/><path d="M238 275V1224H1181" fill="none" stroke="#F2ECDB" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/><path d="M489.1 876.1 C494.9 867.3 513.4 839.6 523.6 823.7 C533.8 807.7 541.5 795.4 550.2 780.4 C559.0 765.4 567.1 749.9 576.1 733.9 C585.1 717.9 593.8 699.7 604.2 684.2 C614.7 668.7 625.5 652.5 638.6 640.8 C651.6 629.2 667.0 618.6 682.4 614.3 C697.9 609.9 715.9 609.8 731.2 614.5 C746.4 619.2 761.7 630.5 773.9 642.5 C786.0 654.4 795.1 670.4 804.2 686.1 C813.3 701.8 819.8 720.0 828.5 736.7 C837.2 753.4 845.5 771.7 856.4 786.5 C867.3 801.3 880.0 816.4 894.0 825.5 C908.0 834.6 925.3 841.0 940.2 841.2 C955.1 841.3 970.3 835.3 983.4 826.3 C996.6 817.3 1008.3 802.1 1019.0 787.4 C1029.7 772.7 1039.1 754.5 1047.8 738.1 C1056.5 721.8 1064.0 705.3 1071.2 689.2 C1078.5 673.2 1084.8 657.5 1091.3 641.7 C1097.9 625.9 1103.9 610.4 1110.5 594.5 C1117.2 578.6 1123.1 564.0 1131.2 546.4 C1139.3 528.9 1154.5 498.8 1159.2 489.3" fill="none" stroke="#F2ECDB" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1214" cy="348" r="94.3" fill="#D7AC50"/><circle cx="408" cy="1007" r="94.3" fill="#D7AC50"/></svg>
+        <svg class="brandtile" viewBox="0 0 1500 1500" aria-hidden="true"><rect x="6" y="6" width="1488" height="1488" rx="380" fill="#000000" stroke="#1f2024" stroke-width="12"/><path d="M238 275V1224H1181" fill="none" stroke="#F2ECDB" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/><path d="M489.1 876.1 C494.9 867.3 513.4 839.6 523.6 823.7 C533.8 807.7 541.5 795.4 550.2 780.4 C559.0 765.4 567.1 749.9 576.1 733.9 C585.1 717.9 593.8 699.7 604.2 684.2 C614.7 668.7 625.5 652.5 638.6 640.8 C651.6 629.2 667.0 618.6 682.4 614.3 C697.9 609.9 715.9 609.8 731.2 614.5 C746.4 619.2 761.7 630.5 773.9 642.5 C786.0 654.4 795.1 670.4 804.2 686.1 C813.3 701.8 819.8 720.0 828.5 736.7 C837.2 753.4 845.5 771.7 856.4 786.5 C867.3 801.3 880.0 816.4 894.0 825.5 C908.0 834.6 925.3 841.0 940.2 841.2 C955.1 841.3 970.3 835.3 983.4 826.3 C996.6 817.3 1008.3 802.1 1019.0 787.4 C1029.7 772.7 1039.1 754.5 1047.8 738.1 C1056.5 721.8 1064.0 705.3 1071.2 689.2 C1078.5 673.2 1084.8 657.5 1091.3 641.7 C1097.9 625.9 1103.9 610.4 1110.5 594.5 C1117.2 578.6 1123.1 564.0 1131.2 546.4 C1139.3 528.9 1154.5 498.8 1159.2 489.3" fill="none" stroke="#F2ECDB" stroke-width="92" stroke-linecap="round" stroke-linejoin="round"/><circle cx="1214" cy="348" r="94.3" fill="#D7AC50"/><circle cx="408" cy="1007" r="94.3" fill="#D7AC50"/></svg>
         <div class="brandspacer" aria-hidden="true"><span>LEDGER</span><span>XAU<em class="brandcaret">▾</em></span></div>
         <h1 id="brandBtn"><span id="brandLedger" role="button" tabindex="0">LEDGER</span> <span
             id="brandXau" role="button" tabindex="0" title="Language / زبان / Sprache">XAU<em class="brandcaret">▾</em></span></h1>
@@ -2306,7 +2345,7 @@
     <div class="tab" data-tab="history" data-i="tabHistory">Trades</div>
     <div class="tab" data-tab="opphistory" data-i="tabOppHistory">Opps and Tips</div>
     <div class="tab" data-tab="forecast" data-i="tabForecast">Forecast</div>
-    <div class="tab" data-tab="questions" data-i="tabQuestions">Questions</div>
+    <div class="tab" data-tab="questions"><span data-i="tabQuestions">Sent to tutor</span><i class="tabbadge" id="sentBadge" hidden></i></div>
     <div class="tab" data-tab="calendar" data-i="tabCalendar">Review</div>
     <div class="tab" data-tab="stats" data-i="tabStats">MT5</div>
     <div class="tab" data-tab="data" data-i="tabBackup">Settings</div>
@@ -2783,6 +2822,29 @@
 
   <!-- ===================== QUESTIONS TAB ===================== -->
   <div class="panel" id="panel-questions">
+    <div class="card" id="sentCard">
+      <div class="sentbar">
+        <div class="sentfilters">
+          <div class="dirtoggle sentrange" id="sentRange">
+            <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
+            <button type="button" data-range="month" data-i="sentMonth">This month</button>
+          </div>
+          <select id="sentDest" class="mono-keep"></select>
+          <input type="text" id="sentSearch" data-i-ph="sentSearchPh" style="width:200px;">
+          <span id="sentCount" class="hint" style="margin:0;"></span>
+        </div>
+        <div class="sentfolder">
+          <span class="setval mono-keep" id="sentFolderBox" title=""></span>
+          <button class="btn secondary" id="sentChooseBtn" type="button" data-i="sentChange">Change…</button>
+        </div>
+      </div>
+      <div id="sentList" class="sentgrid"></div>
+      <div class="emptylog" id="sentEmpty" style="display:none;"></div>
+      <div class="sentmore"><button class="btn secondary" id="sentMoreBtn" type="button" style="display:none;" data-i="sentMore">Show more</button></div>
+    </div>
+    <!-- The old question form is not shown any more. It stays here, hidden, so
+         the questions already saved (and their backups) keep working. -->
+    <div id="qLegacy" hidden>
     <div class="card">
       <h3 data-i="qTitle" style="margin:0 0 10px;">New Question</h3>
       <!-- Three boxes of one and a half units, as wide as they would be in
@@ -2837,6 +2899,7 @@
       </div>
       <div id="qList"></div>
       <div class="emptylog" id="qEmptyMsg" style="display:none;" data-i="qEmptyLog">No questions saved yet.</div>
+    </div>
     </div>
   </div>
 
@@ -3436,6 +3499,19 @@
           <label>&nbsp;</label>
           <button class="btn secondary" id="ocrDiagBtn" data-i="setTestOcr">Test OCR</button>
         </div>
+
+        <div class="field s65">
+          <label data-i="setSnapFolder">Snap · pictures sent to the tutor</label>
+          <div class="setval mono-keep" id="snapFolderStatusBox"></div>
+        </div>
+        <div class="field s15">
+          <label>&nbsp;</label>
+          <button class="btn secondary" id="resetSnapFolderBtn" data-i="sentDefaultBtn">Default</button>
+        </div>
+        <div class="field s15">
+          <label>&nbsp;</label>
+          <button class="btn secondary" id="chooseSnapFolderBtn" data-i="setChoose">Choose…</button>
+        </div>
       </div>
       <pre id="ocrDiagOutput" class="setpre"></pre>
     </div>
@@ -3814,7 +3890,7 @@ function wire(id, ev, fn, opts){
 /* ===================== I18N ===================== */
 const I18N = {
   en: {
-    tabLog:"Log", tabFastLog:"⚡ Fast", tabHistory:"Trades", tabOppHistory:"Opps and Tips", tabForecast:"Forecast", tabQuestions:"Questions", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
+    tabLog:"Log", tabFastLog:"⚡ Fast", tabHistory:"Trades", tabOppHistory:"Opps and Tips", tabForecast:"Forecast", tabQuestions:"Sent to tutor", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"no red news",
     spotTitle:"Gold — spot", spotPerOz:"per ounce", spotPerGram:"Per gram",
     spotSilver:"Silver / oz", spotRatio:"Gold : silver",
@@ -3988,6 +4064,15 @@ const I18N = {
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Forecast", entryTypeTips:"💡 Tips", dtNow:"Now", entryTypeLabel:"Type", kindOpps:"Opps", kindTips:"Tips",
     showPricesLabel:"Show price fields",
     fcSaveBtn:"Save Forecast", tipsSaveBtn:"Save Tip", fcToastSaved:"Forecast saved ✓",
+    sentAll:"All", sentMonth:"This month", sentDestAll:"All destinations", sentSearchPh:"Search the text…",
+    sentCount:"{n} shown · {total} in total", sentChange:"Change…", sentMore:"Show more", sentDefaultBtn:"Default",
+    sentEmpty:"Nothing here yet. Pictures that Snap sends to your tutor appear here by themselves.",
+    sentNoFolder:"Snap's folder does not exist yet:", sentSent:"Sent", sentDefault:"default",
+    sentDest:"Destination", sentStatus:"Status", sentLinked:"Linked to", sentNoText:"(no text)",
+    sentOpenDay:"Open day", sentOpenPos:"Open position", sentDayWord:"Day", sentPosWord:"Position",
+    sentInDay:"Sent to tutor", sentDouble:"2 charts", sentAsFile:"as file",
+    sentToast:"{n} new from Snap", sentNeedFolder:"Choose the Ledger app folder first (Settings) — pictures from Snap are waiting.",
+    setSnapFolder:"Snap · pictures sent to the tutor",
     qTitle:"New Question", qNotesPh:"Write your question — what you don't understand yet…",
     qAnswerLabel:"Answer / Resolution", qAnswerPh:"Fill this in later when you find the answer…",
     qSaveBtn:"Save Question", qToastSaved:"Question saved ✓", qToastNeedContent:"Add a note or screenshot first.",
@@ -4209,7 +4294,7 @@ const I18N = {
     tradeOf:"trade",
   },
   de: {
-    tabLog:"Log", tabFastLog:"⚡ Schnell", tabHistory:"Trades", tabOppHistory:"Opps und Tipps", tabForecast:"Prognose", tabQuestions:"Fragen", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
+    tabLog:"Log", tabFastLog:"⚡ Schnell", tabHistory:"Trades", tabOppHistory:"Opps und Tipps", tabForecast:"Prognose", tabQuestions:"An Tutor gesendet", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"keine roten News",
     spotTitle:"Gold — Spot", spotPerOz:"pro Unze", spotPerGram:"Pro Gramm",
     spotSilver:"Silber / Unze", spotRatio:"Gold : Silber",
@@ -4381,6 +4466,15 @@ const I18N = {
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Prognose", entryTypeTips:"💡 Tipps", dtNow:"Jetzt", entryTypeLabel:"Typ", kindOpps:"Opps", kindTips:"Tipps",
     showPricesLabel:"Preisfelder anzeigen",
     fcSaveBtn:"Prognose speichern", tipsSaveBtn:"Tipp speichern", fcToastSaved:"Prognose gespeichert ✓",
+    sentAll:"Alle", sentMonth:"Dieser Monat", sentDestAll:"Alle Ziele", sentSearchPh:"Text durchsuchen…",
+    sentCount:"{n} angezeigt · {total} gesamt", sentChange:"Ändern…", sentMore:"Mehr anzeigen", sentDefaultBtn:"Standard",
+    sentEmpty:"Noch nichts da. Bilder, die Snap an deinen Tutor schickt, erscheinen hier von selbst.",
+    sentNoFolder:"Der Snap-Ordner existiert noch nicht:", sentSent:"Gesendet", sentDefault:"Standard",
+    sentDest:"Ziel", sentStatus:"Status", sentLinked:"Verknüpft mit", sentNoText:"(kein Text)",
+    sentOpenDay:"Tag öffnen", sentOpenPos:"Position öffnen", sentDayWord:"Tag", sentPosWord:"Position",
+    sentInDay:"An Tutor gesendet", sentDouble:"2 Charts", sentAsFile:"als Datei",
+    sentToast:"{n} neu von Snap", sentNeedFolder:"Wähle zuerst den Ledger-App-Ordner (Einstellungen) — Bilder von Snap warten.",
+    setSnapFolder:"Snap · an den Tutor gesendete Bilder",
     qTitle:"Neue Frage", qNotesPh:"Frage schreiben — was du noch nicht verstehst…",
     qAnswerLabel:"Antwort / Lösung", qAnswerPh:"Später ausfüllen, wenn du die Antwort gefunden hast…",
     qSaveBtn:"Frage speichern", qToastSaved:"Frage gespeichert ✓", qToastNeedContent:"Zuerst Notiz oder Screenshot hinzufügen.",
@@ -4602,7 +4696,7 @@ const I18N = {
     tradeOf:"Trade",
   },
   fa: {
-    tabLog:"ثبت", tabFastLog:"⚡ سریع", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها و نکته‌ها", tabForecast:"پیش‌بینی", tabQuestions:"سوالات", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
+    tabLog:"ثبت", tabFastLog:"⚡ سریع", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها و نکته‌ها", tabForecast:"پیش‌بینی", tabQuestions:"ارسال‌شده به مربی", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
     newsLabel:"خبر دلار", newsNone:"خبر مهمی نیست",
     spotTitle:"طلا — اسپات", spotPerOz:"هر اونس", spotPerGram:"هر گرم",
     spotSilver:"نقره / اونس", spotRatio:"طلا : نقره",
@@ -4774,6 +4868,15 @@ const I18N = {
     entryTypeTrade:"📈 معامله", entryTypeOpp:"🔍 فرصت", entryTypeForecast:"🔮 پیش‌بینی", entryTypeTips:"💡 نکات", dtNow:"اکنون", entryTypeLabel:"نوع", kindOpps:"فرصت", kindTips:"نکات",
     showPricesLabel:"نمایش فیلدهای قیمت",
     fcSaveBtn:"ذخیرهٔ پیش‌بینی", tipsSaveBtn:"ذخیرهٔ نکته", fcToastSaved:"پیش‌بینی ذخیره شد ✓",
+    sentAll:"همه", sentMonth:"این ماه", sentDestAll:"همه مقصدها", sentSearchPh:"جستجو در متن…",
+    sentCount:"{n} نمایش · {total} کل", sentChange:"تغییر…", sentMore:"نمایش بیشتر", sentDefaultBtn:"پیش‌فرض",
+    sentEmpty:"هنوز چیزی نیست. تصویرهایی که Snap برای مربی می‌فرستد خودکار اینجا می‌آیند.",
+    sentNoFolder:"پوشهٔ Snap هنوز وجود ندارد:", sentSent:"ارسال شد", sentDefault:"پیش‌فرض",
+    sentDest:"مقصد", sentStatus:"وضعیت", sentLinked:"مرتبط با", sentNoText:"(بدون متن)",
+    sentOpenDay:"باز کردن روز", sentOpenPos:"باز کردن پوزیشن", sentDayWord:"روز", sentPosWord:"پوزیشن",
+    sentInDay:"ارسال‌شده به مربی", sentDouble:"۲ نمودار", sentAsFile:"به‌صورت فایل",
+    sentToast:"{n} مورد جدید از Snap", sentNeedFolder:"ابتدا پوشهٔ برنامهٔ Ledger را انتخاب کنید (تنظیمات) — تصویرهای Snap منتظرند.",
+    setSnapFolder:"Snap · تصویرهای ارسال‌شده به مربی",
     qTitle:"سوال جدید", qNotesPh:"سوالت را بنویس — چی هنوز نمی‌فهمی…",
     qAnswerLabel:"جواب / راه‌حل", qAnswerPh:"بعداً که جواب پیدا کردی اینجا بنویس…",
     qSaveBtn:"ذخیرهٔ سوال", qToastSaved:"سوال ذخیره شد ✓", qToastNeedContent:"اول یادداشت یا اسکرین‌شات اضافه کن.",
@@ -7702,7 +7805,277 @@ async function editQuestion(id){
   document.getElementById('q_notes').focus();
 }
 
+/* ===================== SENT TO TUTOR =====================
+   The Snap app sends chart pictures (with notes written on them) to the tutor
+   on Telegram, then leaves a copy of each in a folder. The main process reads
+   that folder (snap-reader.js, read-only); this side turns every new pair into
+   an entry. The entries live in the same list the Questions tab used, so
+   backup, merge and the screenshot folder need no second system. */
+const SNAP_SEEN_KEY = 'ledger_xau_snap_seen_v1';
+let snapRange = 'all', snapDest = '', snapSearch = '', snapShown = 60;
+let snapBusy = false, snapInfo = null, snapWarned = false;
+const snapEntries = () => questions.filter(q => q && q.source === 'snap');
+const snapSeenAt = () => Number(localStorage.getItem(SNAP_SEEN_KEY)) || 0;
+const snapTabOpen = () => !!document.getElementById('panel-questions')?.classList.contains('active');
+const snapEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+function snapRelPath(date, id, ext){
+  const months = ['','01_January','02_February','03_March','04_April','05_May','06_June','07_July','08_August','09_September','10_October','11_November','12_December'];
+  const [y, m] = date.split('-');
+  return `Questions/${y}/${months[parseInt(m, 10)]}/${date}/${String(id).replace(/[^A-Za-z0-9._-]/g, '_')}_Sent.${ext}`;
+}
+function snapTimeFromSentAt(iso){
+  const d = new Date(iso);
+  return isFinite(d) ? `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : '';
+}
+
+async function snapImport(){
+  if(!isElectron || !window.ledgerFS || !window.ledgerFS.snapScan || snapBusy) return;
+  snapBusy = true;
+  try{
+    // Ids already imported, plus ones deleted here, so a deleted card does not come back.
+    const known = snapEntries().map(q => q.snapId)
+      .concat(Object.keys(deletedIds || {}).filter(k => k.startsWith('snap_')).map(k => k.slice(5)));
+    const r = await window.ledgerFS.snapScan(known);
+    snapInfo = r;
+    if(r && r.items && r.items.length){
+      if(!(screenshotFolder && !screenshotFolderMissing)){
+        if(!snapWarned){ snapWarned = true; showToast(t('sentNeedFolder')); }
+      } else {
+        const added = [];
+        for(const it of r.items){
+          const m = it.meta || {};
+          const time = /^\d{2}:\d{2}/.test(String(m.localTime || '')) ? String(m.localTime).slice(0, 5) : snapTimeFromSentAt(m.sentAt);
+          const relPath = snapRelPath(m.localDate, it.id, it.ext);
+          const res = await window.ledgerFS.writeScreenshot(relPath, it.dataUrl);
+          if(!res || !res.ok) continue;
+          const now = Date.now(), tg = m.telegram || {};
+          added.push({
+            id: 'snap_' + it.id, source: 'snap', snapId: it.id,
+            date: m.localDate, time, notes: String(m.text || ''), answer: '', status: 'resolved', tags: [],
+            shots: [{ timeframe: 'Sent', ba: 'after', relPath }],
+            sentAt: String(m.sentAt || ''), destination: String(m.destination || ''),
+            layout: m.layout === 'double' ? 'double' : 'single',
+            messageId: tg.messageId == null ? null : tg.messageId, tgLink: String(tg.link || ''), asFile: !!tg.asFile,
+            sources: Array.isArray(m.sources) ? m.sources.map(String) : [],
+            createdAt: now, updatedAt: now
+          });
+        }
+        if(added.length){
+          questions = mergeById([...questions, ...added]);
+          saveQuestions();
+          if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
+          showToast(t('sentToast').replace('{n}', added.length));
+        }
+      }
+    }
+  }catch(e){ console.warn('[Ledger] Snap import:', e && e.message); }
+  finally{ snapBusy = false; }
+  snapRefreshUI();
+}
+
+/* The day always; the position too when one is clearly the match: the picture
+   went out while it was open, or within half an hour either side of it. */
+function snapLinkFor(q){
+  const out = { day: q.date, camp: null };
+  const sent = Date.parse(q.sentAt);
+  let camps = [];
+  try{ camps = mtAnCampaigns || []; }catch(e){ camps = []; }   // not created yet while the page is still loading
+  if(!isFinite(sent) || !camps.length) return out;
+  let best = null, bestD = Infinity, bestO = -Infinity;
+  for(const c of camps){
+    const o = mtAnTime(c.openTime), cl = mtAnTime(c.closeTime);
+    if(!isFinite(o)) continue;
+    const end = isFinite(cl) ? cl : o;
+    const d = sent < o ? o - sent : (sent > end ? sent - end : 0);
+    if(d > 30 * 60000) continue;
+    if(d < bestD || (d === bestD && o > bestO)){ best = c; bestD = d; bestO = o; }
+  }
+  out.camp = best;
+  return out;
+}
+
+function snapRefreshUI(){
+  const n = snapEntries().filter(q => (q.createdAt || 0) > snapSeenAt()).length;
+  const b = document.getElementById('sentBadge');
+  if(b){ b.hidden = !(n > 0) || snapTabOpen(); b.title = n ? `${n} ${t('sentToast').replace('{n} ', '')}` : ''; }
+  if(snapTabOpen()) renderSent();
+}
+
+function snapUpdateFolderBoxes(){
+  if(!isElectron || !window.ledgerFS || !window.ledgerFS.getSnapFolder) return;
+  window.ledgerFS.getSnapFolder().then(info => {
+    if(!info) return;
+    const tag = info.isDefault ? ` (${t('sentDefault')})` : '';
+    const a = document.getElementById('snapFolderStatusBox'); if(a) a.textContent = info.folder + tag;
+    const f = document.getElementById('sentFolderBox');
+    if(f){ f.textContent = info.folder; f.title = info.folder + (info.exists ? '' : '  —  ' + t('sentNoFolder')); }
+    const r = document.getElementById('resetSnapFolderBtn'); if(r) r.disabled = info.isDefault;
+  }).catch(()=>{});
+}
+
+async function renderSent(){
+  const list = document.getElementById('sentList');
+  if(!list) return;
+  const all = snapEntries().sort((a, b) => String(b.sentAt || b.date).localeCompare(String(a.sentAt || a.date)));
+  // destinations for the filter
+  const dests = [...new Set(all.map(q => q.destination).filter(Boolean))].sort();
+  const sel = document.getElementById('sentDest');
+  if(sel){
+    const want = ['', ...dests];
+    if(sel.options.length !== want.length || want.some((v, i) => sel.options[i].value !== v)){
+      sel.innerHTML = want.map(v => `<option value="${snapEsc(v)}">${snapEsc(v || t('sentDestAll'))}</option>`).join('');
+    }
+    if(!want.includes(snapDest)) snapDest = '';
+    sel.value = snapDest;
+  }
+  const d = new Date(), ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  const q0 = snapSearch.toLowerCase().trim();
+  const rows = all.filter(q =>
+    (snapRange !== 'month' || String(q.date).startsWith(ym)) &&
+    (!snapDest || q.destination === snapDest) &&
+    (!q0 || String(q.notes || '').toLowerCase().includes(q0) || String(q.destination || '').toLowerCase().includes(q0)));
+  document.getElementById('sentCount').textContent =
+    t('sentCount').replace('{n}', rows.length).replace('{total}', all.length);
+  const empty = document.getElementById('sentEmpty'), more = document.getElementById('sentMoreBtn');
+  if(!rows.length){
+    list.innerHTML = '';
+    const missing = snapInfo && snapInfo.exists === false;
+    empty.innerHTML = snapEsc(all.length ? t('sentEmpty') : t('sentEmpty'))
+      + (missing ? `<br><span class="mono-keep">${snapEsc(t('sentNoFolder'))} ${snapEsc(snapInfo.folder)}</span>` : '');
+    empty.style.display = 'block'; if(more) more.style.display = 'none';
+  } else {
+    empty.style.display = 'none';
+    const shown = rows.slice(0, snapShown);
+    if(more) more.style.display = rows.length > shown.length ? '' : 'none';
+    list.innerHTML = shown.map(q => {
+      const link = snapLinkFor(q);
+      const chips = [
+        `<span class="sentchip ok">✓ ${snapEsc(t('sentSent'))}</span>`,
+        q.destination ? `<span class="sentchip">${snapEsc(q.destination)}</span>` : '',
+        q.layout === 'double' ? `<span class="sentchip">${snapEsc(t('sentDouble'))}</span>` : '',
+        q.asFile ? `<span class="sentchip">${snapEsc(t('sentAsFile'))}</span>` : '',
+        link.camp ? `<span class="sentchip link">${snapEsc(t('sentPosWord'))} ${snapEsc(link.camp.id)}</span>` : ''
+      ].join('');
+      return `<div class="sentcard" data-id="${snapEsc(q.id)}">
+        <div class="sentthumbbox"><span class="hint">…</span></div>
+        <div class="sentcardbody">
+          <div class="sentmeta"><span class="when">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</span>
+            <button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></div>
+          <div class="sentchips">${chips}</div>
+          ${q.notes ? `<div class="sentnote" dir="auto">${snapEsc(q.notes)}</div>` : `<div class="sentnote none">${snapEsc(t('sentNoText'))}</div>`}
+        </div></div>`;
+    }).join('');
+    list.querySelectorAll('.sentcard').forEach(card => {
+      const id = card.dataset.id, q = questions.find(x => x.id === id);
+      if(q && q.shots && q.shots[0]) resolveShotDataUrl(q.shots[0]).then(u => {
+        if(u) card.querySelector('.sentthumbbox').innerHTML = `<img src="${u}" alt="">`;
+      });
+      card.addEventListener('click', e => { if(e.target.closest('[data-del]')) return; snapOpenModal(id); });
+      card.querySelector('[data-del]').addEventListener('click', async e => {
+        e.stopPropagation();
+        if(!confirm(t('confirmDelete'))) return;
+        await snapDelete(id);
+      });
+    });
+  }
+  // looking at the tab is what clears the badge
+  if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
+  const b = document.getElementById('sentBadge'); if(b && snapTabOpen()) b.hidden = true;
+}
+
+async function snapDelete(id){
+  const q = questions.find(x => x.id === id);
+  if(!q) return;
+  markDeleted(q.id, q);                 // also removes Ledger's own copy of the picture
+  questions = questions.filter(x => x.id !== id);
+  saveQuestions();
+  renderSent();
+}
+
+async function snapOpenModal(id){
+  const q = questions.find(x => x.id === id);
+  if(!q) return;
+  const link = snapLinkFor(q);
+  const u = (q.shots && q.shots[0]) ? await resolveShotDataUrl(q.shots[0]) : null;
+  const linked = `${snapEsc(t('sentDayWord'))} ${snapEsc(q.date)}` + (link.camp ? ` · ${snapEsc(t('sentPosWord'))} ${snapEsc(link.camp.id)}` : '');
+  document.getElementById('modalContent').innerHTML = `
+    <h2 class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''} · ✓ ${snapEsc(t('sentSent'))}</h2>
+    <div class="sentbig">${u ? `<img src="${u}" alt="">` : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
+    ${q.notes ? `<div class="sentnote" dir="auto" style="margin:8px 0;">${snapEsc(q.notes)}</div>` : ''}
+    <div class="kv"><b>${snapEsc(t('sentDest'))}</b><span>${snapEsc(q.destination) || '—'}</span></div>
+    <div class="kv"><b>${snapEsc(t('sentStatus'))}</b><span>✓ ${snapEsc(t('sentSent'))}${q.messageId ? ' · #' + snapEsc(q.messageId) : ''}</span></div>
+    <div class="kv"><b>${snapEsc(t('sentLinked'))}</b><span>${linked}</span></div>
+    <div class="footrow footgrid">
+      <button class="btn secondary g1" id="sentGoDay">${snapEsc(t('sentOpenDay'))}</button>
+      <button class="btn secondary g1" id="sentGoPos" ${link.camp ? '' : 'disabled'}>${snapEsc(t('sentOpenPos'))}</button>
+      <button class="btn secondary g1" id="closeModalBtn">${snapEsc(t('modalClose'))}</button>
+      <button class="btn danger g1" id="sentDelBtn">${snapEsc(t('modalDelete'))}</button>
+    </div>`;
+  document.getElementById('modalBg').classList.add('show');
+  document.querySelector('#modalContent .sentbig img')?.addEventListener('click', e => openLightbox(e.target.src));
+  wire('closeModalBtn', 'click', closeModal);
+  wire('sentGoDay', 'click', () => {
+    closeModal();
+    document.querySelector('.tab[data-tab="calendar"]')?.click();
+    setTimeout(() => { try{ calOpenDayPop(q.date); }catch(e){} }, 120);
+  });
+  wire('sentGoPos', 'click', () => { if(link.camp){ closeModal(); try{ mtAnOpenCampaignPop(link.camp); }catch(e){} } });
+  wire('sentDelBtn', 'click', async () => {
+    if(!confirm(t('confirmDelete'))) return;
+    closeModal(); await snapDelete(id);
+  });
+}
+
+/* A row of thumbnails for the day panel and the position panel. Fixed size from
+   the start, so the panel does not change height when the pictures arrive. */
+function snapStripHtml(dayKey, camp){
+  const items = snapEntries().filter(q => {
+    if(camp){ const c = snapLinkFor(q).camp; return !!c && c.id === camp.id && c.accountKey === camp.accountKey; }
+    return q.date === dayKey;
+  }).sort((a, b) => String(a.sentAt || '').localeCompare(String(b.sentAt || '')));
+  if(!items.length) return '';
+  return `<div class="sentstrip"><div class="sentstriphead">${snapEsc(t('sentInDay'))}<em>${items.length}</em></div>`
+       + `<div class="sentstripimgs">${items.map(q => `<button type="button" class="sentthumb" data-snapid="${snapEsc(q.id)}" title="${snapEsc(q.time || '')}"></button>`).join('')}</div></div>`;
+}
+function snapFillStrips(root){
+  root.querySelectorAll('.sentthumb').forEach(b => {
+    const q = questions.find(x => x.id === b.dataset.snapid);
+    if(q && q.shots && q.shots[0]) resolveShotDataUrl(q.shots[0]).then(u => { if(u) b.style.backgroundImage = `url("${u}")`; });
+    b.addEventListener('click', e => { e.stopPropagation(); if(q) snapOpenModal(q.id); });
+  });
+}
+
+(function snapInit(){
+  document.querySelectorAll('#sentRange button').forEach(btn => btn.addEventListener('click', () => {
+    snapRange = btn.dataset.range; snapShown = 60;
+    document.querySelectorAll('#sentRange button').forEach(x => x.classList.toggle('sel', x === btn));
+    renderSent();
+  }));
+  document.getElementById('sentDest')?.addEventListener('change', e => { snapDest = e.target.value; snapShown = 60; renderSent(); });
+  document.getElementById('sentSearch')?.addEventListener('input', e => { snapSearch = e.target.value; snapShown = 60; renderSent(); });
+  document.getElementById('sentMoreBtn')?.addEventListener('click', () => { snapShown += 60; renderSent(); });
+  const pick = async () => {
+    if(!isElectron || !window.ledgerFS.chooseSnapFolder) return;
+    const r = await window.ledgerFS.chooseSnapFolder();
+    if(r){ snapUpdateFolderBoxes(); snapImport(); }
+  };
+  document.getElementById('sentChooseBtn')?.addEventListener('click', pick);
+  document.getElementById('chooseSnapFolderBtn')?.addEventListener('click', pick);
+  document.getElementById('resetSnapFolderBtn')?.addEventListener('click', async () => {
+    if(!isElectron || !window.ledgerFS.resetSnapFolder) return;
+    await window.ledgerFS.resetSnapFolder(); snapUpdateFolderBoxes(); snapImport();
+  });
+  // once at start, then every 2 s while the window is visible
+  setTimeout(() => { snapUpdateFolderBoxes(); snapImport(); }, 900);
+  setInterval(() => { if(!document.hidden) snapImport(); }, 2000);
+})();
+
 async function renderQuestions(){
+  // The Questions tab is now "Sent to tutor". The old form is hidden and the
+  // questions already saved stay in the data (and in every backup).
+  renderSent();
+  return;
   // The Questions tab was replaced by the TP Manager. Everything below still
   // works and your questions are still saved and synced — there is simply
   // nowhere to draw them. Restoring the tab: see extras/questions-tab/.
@@ -11764,6 +12137,7 @@ function calOpenDayPop(key, anchorEl){
           + `</div>`
         : `<p class="hint calpopnone">${mtAnEscapeHtml(t('calDayNoAnalyser'))}</p>`)
     + (rows ? `<div class="calpoprows">${rows}</div>` : '')
+    + snapStripHtml(key)
     + (st.hasData
         // Two halves: the campaigns in the analyser, and the journal entries
         // for the same day. The second lights up only when there is something
@@ -11783,6 +12157,7 @@ function calOpenDayPop(key, anchorEl){
         : '');
 
   document.body.appendChild(pop);
+  snapFillStrips(pop);
 
   // Beside the cell when there is room, otherwise flipped or clamped. Measured
   // after insertion because the panel's height depends on what is in it.
@@ -14816,9 +15191,11 @@ function mtAnOpenCampaignPop(c){
     +   row(t('mtAnExitCost'),
             costOfExit === null ? '—' : plain(costOfExit),
             costOfExit === null ? '' : (costOfExit > 0 ? 'neg' : 'pos'))
-    + `</div>`;
+    + `</div>`
+    + snapStripHtml(null, c);
 
   document.body.appendChild(pop);
+  snapFillStrips(pop);
   pop.querySelector('.calpopx').addEventListener('click', mtAnCloseCampaignPop);
   pop.addEventListener('click', e => e.stopPropagation());
   pop.querySelectorAll('.mtanpoptab').forEach(btn =>

@@ -8,6 +8,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
+    "test": "node test/snap-reader.test.js",
     "build": "electron-builder",
     "build:mac": "electron-builder --mac",
     "build:win": "electron-builder --win",
@@ -26,6 +27,7 @@
     "productName": "Ledger XAU",
     "files": [
       "main.js",
+      "snap-reader.js",
       "preload.js",
       "src/**/*",
       "resources/**/*",

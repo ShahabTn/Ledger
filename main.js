@@ -2,6 +2,7 @@ const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron')
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { scanSnapFolder, defaultSnapFolder } = require('./snap-reader');
 
 // ── Global safety net ─────────────────────────────────────────────
 // Background work (OCR, folder watching) must never be able to crash the app.
@@ -3121,6 +3122,52 @@ ipcMain.handle('pick-bundle', async () => {
     console.error('[Bundle] Read failed:', e.message);
     return { ok: false, error: e.message };
   }
+});
+
+/* ===================== SNAP "SENT TO TUTOR" FOLDER =====================
+   The Snap app leaves a copy of every picture it sent (picture + .json) in one
+   folder. Ledger only reads it -- see snap-reader.js. Nothing in that folder
+   is ever edited, moved or deleted from here. */
+function getSnapFolderInfo() {
+  const custom = readSettings().snapFolder;
+  const folder = custom || defaultSnapFolder();
+  let exists = false;
+  try { exists = fs.statSync(folder).isDirectory(); } catch (e) { exists = false; }
+  return { folder, isDefault: !custom, exists };
+}
+ipcMain.handle('get-snap-folder', () => getSnapFolderInfo());
+ipcMain.handle('choose-snap-folder', async () => {
+  const cur = getSnapFolderInfo();
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: 'Choose the folder where Snap keeps the pictures it sent',
+    defaultPath: cur.exists ? cur.folder : undefined,
+    properties: ['openDirectory']
+  });
+  if (result.canceled || result.filePaths.length === 0) return null;
+  const settings = readSettings();
+  settings.snapFolder = result.filePaths[0];
+  writeSettings(settings);
+  return getSnapFolderInfo();
+});
+ipcMain.handle('reset-snap-folder', () => {
+  const settings = readSettings();
+  delete settings.snapFolder;
+  writeSettings(settings);
+  return getSnapFolderInfo();
+});
+// Returns the complete pairs not yet imported (at most 25 per call, so a big
+// backlog does not freeze the window). The caller remembers the ids.
+ipcMain.handle('snap-scan', (_e, knownIds) => {
+  const info = getSnapFolderInfo();
+  const r = scanSnapFolder(info.folder, Array.isArray(knownIds) ? knownIds : []);
+  const items = [];
+  for (const it of r.items.slice(0, 25)) {
+    try {
+      const buf = fs.readFileSync(it.imagePath);
+      items.push({ id: it.id, meta: it.meta, ext: it.ext.slice(1), dataUrl: bufferToDataUrl(buf, it.ext.slice(1)) });
+    } catch (e) { /* unreadable right now: picked up on the next scan */ }
+  }
+  return { exists: r.exists, folder: info.folder, isDefault: info.isDefault, skipped: r.skipped, more: Math.max(0, r.items.length - items.length), items };
 });
 
 ipcMain.handle('get-tw-folder', () => getTWFolder());

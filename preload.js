@@ -153,6 +153,10 @@ contextBridge.exposeInMainWorld('ledgerFS', {
   // ── TradingView fast capture ──────────────────────────────────
   // Gets/sets the TradingView screenshot folder (separate from main folder)
   getTWFolder: () => ipcRenderer.invoke('get-tw-folder'),
+  getSnapFolder: () => ipcRenderer.invoke('get-snap-folder'),
+  chooseSnapFolder: () => ipcRenderer.invoke('choose-snap-folder'),
+  resetSnapFolder: () => ipcRenderer.invoke('reset-snap-folder'),
+  snapScan: (knownIds) => ipcRenderer.invoke('snap-scan', knownIds),
   // Today's gold-relevant USD news from the ForexFactory weekly feed
   getGoldNews: (opts) => ipcRenderer.invoke('get-gold-news', opts || {}),
   getGoldSpot: (opts) => ipcRenderer.invoke('get-gold-spot', opts || {}),

@@ -336,3 +336,11 @@ Everything in it is tested and working:
 
 Keep this file. If the graph work turns out not to help, this is the build to
 come back to.
+
+## graphs-26 + Sent to tutor  (2026-11-30)
+
+- Flash dots follow the skin colour; icon tile pure black; session "now" line yellow
+- Questions tab became "Sent to tutor": reads Snap's folder, imports each id once,
+  links to day / position, filters, badge, shown in day and position panels
+- New file snap-reader.js (read-only folder reader) with 8 unit tests
+- Previous version stays on GitHub branches `ledger-old` and `ledger`
