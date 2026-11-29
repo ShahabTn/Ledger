@@ -1,5 +1,11 @@
 # Ledger XAU — version marker
 
+## Family look + new icon (graphs-26)
+- **Dark** theme now uses the colours of the app family (SmarTag, SnapShot, Vira): charcoal, one gold accent, green profit, coral loss. Light and the blue Midnight skin are unchanged.
+- **New app icon** (axes, wave, two gold points) in the installer, Dock/taskbar and the header tile. Source image in `brand/source/`.
+- The two ⚡ switches are replaced by two glowing gold dots: upper = watch folder 1, lower = folder 2, bright = on. Same 70 x 50 px footprint, same click behaviour.
+
+
 ## Logo (brand pack)
 New icon "One line, one gold point" (ivory line + gold dot on ink). Replaced `build/icon.png`, `build/icon.ico` and the macOS `build/icon.iconset/`; small sizes (16/32) use the thicker-line variant. Brand files are in `brand/`.
 In the app header the one-line wordmark is now tile + stacked LEDGER / XAU▾ (same clickable buttons; the old wordmark stays as an invisible spacer so no switch or box moves).
