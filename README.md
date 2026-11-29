@@ -6,6 +6,13 @@ Trading journal for XAUUSD with an MT5 analyser. Build, install and EA
 setup commands for Windows and Mac are in **[COMMANDS.md](COMMANDS.md)**;
 version notes are in [VERSION.md](VERSION.md).
 
+## Versions
+
+| Name | Where | What |
+|---|---|---|
+| **Ledger** | branch `main` (this page) | Current version: family look in the Dark theme, new icon, two glowing dots for the watch folders |
+| **Ledger-Old** | branch [`ledger-old`](../../tree/ledger-old) | The version just before that skin change (old Dark theme, ⚡ switches) |
+
 ## Screenshots
 
 *Made-up demo trades, not a real account.*
