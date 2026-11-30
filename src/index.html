@@ -219,13 +219,19 @@
   .tabbadge{position:absolute; top:5px; right:-9px; width:8px; height:8px; border-radius:50%;
     background:#E8B94A; box-shadow:0 0 6px 1px rgba(232,185,74,.8); font-style:normal;}
   .tabbadge[hidden]{display:none;}
-  .sentbar{display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:14px;}
-  .sentfilters{display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
-  .sentrange{display:inline-grid; grid-template-columns:auto auto; height:var(--ctl-h);}
-  .sentrange.dirtoggle button{padding:0 16px;}
-  .sentrange button.sel{background:var(--gold); color:var(--paper);}
-  .sentfolder{display:flex; align-items:center; gap:10px; min-width:0;}
-  .sentfolder .setval{max-width:330px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; direction:ltr;}
+  /* Six boxes of one size in one row: All, This month, destination, search, folder, change */
+  .sentbar{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:6px;}
+  .sentbar > *{height:var(--ctl-h); min-width:0; box-sizing:border-box; width:100%; margin:0;}
+  .sentbar button, .sentbar select, .sentbar input, .sentbar .sentpath{
+    font-family:var(--mono); font-size:13px; letter-spacing:.04em; border:1px solid var(--ink); border-radius:var(--r);
+    background:var(--paper); color:var(--ink); padding:0 10px; text-align:center; cursor:pointer;}
+  .sentbar input{cursor:text;}
+  .sentbar button{font-weight:700; text-transform:uppercase;}
+  .sentbar button.sel{background:var(--gold); color:var(--paper);}
+  .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
+  .sentcountline{margin:0 0 14px; font-size:13px;}
+  @media (max-width:900px){ .sentbar{grid-template-columns:repeat(3,minmax(0,1fr));} }
   .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px;}
   .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
     display:flex; flex-direction:column; cursor:pointer;}
@@ -287,7 +293,8 @@
   /* padding-right: the logo now ends in a caret, which would otherwise sit
      right up against the first switch on a narrow window. */
   .masthead-left{display:flex; align-items:center; gap:14px; flex-shrink:0; padding-right:4px;}
-  .clockbar{flex:0 1 auto; min-width:0;}
+  /* the box is half as wide as the rule under the header, columns spread evenly */
+  .clockbar{flex:0 1 50%; max-width:50%; min-width:0; justify-content:space-evenly; box-sizing:border-box;}
   .masthead h1{
     font-family:var(--grot); font-weight:800; font-size:26px; letter-spacing:-0.02em;
     margin:0; text-transform:uppercase;
@@ -2823,21 +2830,15 @@
   <!-- ===================== QUESTIONS TAB ===================== -->
   <div class="panel" id="panel-questions">
     <div class="card" id="sentCard">
-      <div class="sentbar">
-        <div class="sentfilters">
-          <div class="dirtoggle sentrange" id="sentRange">
-            <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
-            <button type="button" data-range="month" data-i="sentMonth">This month</button>
-          </div>
-          <select id="sentDest" class="mono-keep"></select>
-          <input type="text" id="sentSearch" data-i-ph="sentSearchPh" style="width:200px;">
-          <span id="sentCount" class="hint" style="margin:0;"></span>
-        </div>
-        <div class="sentfolder">
-          <span class="setval mono-keep" id="sentFolderBox" title=""></span>
-          <button class="btn secondary" id="sentChooseBtn" type="button" data-i="sentChange">Change…</button>
-        </div>
+      <div class="sentbar" id="sentRange">
+        <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
+        <button type="button" data-range="month" data-i="sentMonth">This month</button>
+        <select id="sentDest" class="mono-keep"></select>
+        <input type="text" id="sentSearch" data-i-ph="sentSearchPh">
+        <div class="sentpath" id="sentFolderBox" title=""></div>
+        <button type="button" id="sentChooseBtn" data-i="sentChange">Change…</button>
       </div>
+      <div class="hint sentcountline" id="sentCount"></div>
       <div id="sentList" class="sentgrid"></div>
       <div class="emptylog" id="sentEmpty" style="display:none;"></div>
       <div class="sentmore"><button class="btn secondary" id="sentMoreBtn" type="button" style="display:none;" data-i="sentMore">Show more</button></div>
@@ -8047,9 +8048,9 @@ function snapFillStrips(root){
 }
 
 (function snapInit(){
-  document.querySelectorAll('#sentRange button').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('#sentRange button[data-range]').forEach(btn => btn.addEventListener('click', () => {
     snapRange = btn.dataset.range; snapShown = 60;
-    document.querySelectorAll('#sentRange button').forEach(x => x.classList.toggle('sel', x === btn));
+    document.querySelectorAll('#sentRange button[data-range]').forEach(x => x.classList.toggle('sel', x === btn));
     renderSent();
   }));
   document.getElementById('sentDest')?.addEventListener('change', e => { snapDest = e.target.value; snapShown = 60; renderSent(); });
