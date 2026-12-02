@@ -1854,6 +1854,14 @@
      is an id selector, so a plain `tr.mtAnDetailRow td` loses to it. */
   #mtAnCampaignsTable tr.mtAnDetailRow td{white-space:normal; overflow:visible;
     text-overflow:clip; padding-inline:0;}
+  /* Trades, Opps & Tips and Forecast share the same first five columns (picture,
+     date, session, direction, setup) at the same widths, so nothing jumps when
+     you switch between the three pages. */
+  .logtable.fixedcols{table-layout:fixed;}
+  .logtable.fixedcols col.c-thumb{width:56px;} .logtable.fixedcols col.c-date{width:116px;}
+  .logtable.fixedcols col.c-sess{width:98px;} .logtable.fixedcols col.c-dir{width:150px;}
+  .logtable.fixedcols col.c-setup{width:160px;}
+  .logtable.fixedcols td, .logtable.fixedcols th{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .logtable th{
     text-align:left; font-size:14px; letter-spacing:0.07em; text-transform:uppercase;
     color:var(--ink-soft); padding:4px 8px; border-bottom:1px solid var(--ink); font-weight:700;
@@ -2775,7 +2783,8 @@
       <div class="listcount hint" id="histCount"></div>
       <div id="histFolders" style="display:none;"></div>
       <div id="histFlatWrap" style="overflow-x:auto;">
-        <table class="logtable" id="historyTable">
+        <table class="logtable fixedcols" id="historyTable">
+          <colgroup><col class="c-thumb"><col class="c-date"><col class="c-sess"><col class="c-dir"><col class="c-setup"><col style="width:120px"><col style="width:44px"><col style="width:84px"><col></colgroup>
           <thead>
             <tr>
               <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th data-i="colDir">Dir</th><th data-i="colSetup">Setup</th><th data-i="colPrice" class="mono-keep">Entry→Exit</th><th>R</th><th data-i="colPnl">P&amp;L</th><th data-i="colGrade">Conv.</th>
@@ -2829,7 +2838,8 @@
       </div>
       <div class="listcount hint" id="oppQueueCount"></div>
       <div style="overflow-x:auto;">
-        <table class="logtable" id="oppTable">
+        <table class="logtable fixedcols" id="oppTable">
+          <colgroup><col class="c-thumb"><col class="c-date"><col class="c-sess"><col class="c-dir"><col class="c-setup"><col><col style="width:170px"></colgroup>
           <thead>
             <tr>
               <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th data-i="colDir">Dir</th><th data-i="colSetup">Setup</th><th data-i="oppColMissReason">Missed Because</th><th data-i="oppColStatus">Status</th>
@@ -2870,10 +2880,11 @@
       </div>
       <div class="listcount hint" id="fcCount"></div>
       <div style="overflow-x:auto;">
-        <table class="logtable" id="fcTable">
+        <table class="logtable fixedcols" id="fcTable">
+          <colgroup><col class="c-thumb"><col class="c-date"><col class="c-sess"><col class="c-dir"><col class="c-setup"><col><col style="width:130px"></colgroup>
           <thead>
             <tr>
-              <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th data-i="colSetup">Tags</th><th data-i="fcColNotes">What I Saw</th><th data-i="fcColResult">Result</th>
+              <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th></th><th data-i="colSetup">Tags</th><th data-i="fcColNotes">What I Saw</th><th data-i="fcColResult">Result</th>
             </tr>
           </thead>
           <tbody id="fcBody"></tbody>
@@ -8746,11 +8757,12 @@ function renderForecasts(){
       <td>${thumb}</td>
       <td class="mono-keep">${fc.date}${fc.time?`<span class="rowtime">${fc.time}</span>`:''}</td>
       <td>${fc.session||'—'}</td>
+      <td></td>
       <td>${(fc.tags||[]).slice(0,3).join(', ')||'—'}</td>
       <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(fc.notes)||'—'}</td>
       <td><span class="tag-r ${resultClass}">${resultLabel}</span></td>
     </tr>`;
-  }, xsExtra, false, 6);
+  }, xsExtra, true, 7);
   fillMiniThumbs(body);
 
   body.querySelectorAll('tr:not([data-xs])').forEach(row=>{
