@@ -2489,12 +2489,13 @@
           <label>&nbsp;</label>
           <button class="btn secondary" id="logNowBtn" type="button" data-i="dtNow">Now</button>
         </div>
-        <div class="field dtspacer">
-          <label data-i="showPricesLabel" id="priceToggleLabel">Price fields</label>
-          <div class="togrow">
-            <div class="toggle-track" id="priceToggleSwitch" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
-            <input type="checkbox" id="showPricesToggle" style="display:none;">
-          </div>
+        <div class="field">
+          <label data-i="tradedTf">Traded TF</label>
+          <select id="f_tf" class="mono-keep">
+            <option value="">—</option>
+            <option>1m</option><option>3m</option><option>5m</option><option>15m</option>
+            <option>30m</option><option>1H</option><option>4H</option><option>D</option>
+          </select>
         </div>
       </div>
 
@@ -4125,7 +4126,7 @@ const I18N = {
     flSaveBtn:"⚡ Save Fast Entry",
     btnTypeTrade:"Trade", btnTypeOpp:"Opportunity", btnTypeForecast:"Forecast", btnTypeTips:"Tips",
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Forecast", entryTypeTips:"💡 Tips", dtNow:"Now", entryTypeLabel:"Type", kindOpps:"Opps", kindTips:"Tips",
-    showPricesLabel:"Show price fields",
+    showPricesLabel:"Show price fields", tradedTf:"Traded TF",
     fcSaveBtn:"Save Forecast", tipsSaveBtn:"Save Tip", fcToastSaved:"Forecast saved ✓",
     sentAll:"All", sentMonth:"This month", sentDestAll:"All destinations", sentSearchPh:"Search the text…",
     sentCount:"{n} shown · {total} in total", sentChange:"Change…", sentMore:"Show more", sentDefaultBtn:"Default",
@@ -4528,7 +4529,7 @@ const I18N = {
     flSaveBtn:"⚡ Schnell speichern",
     btnTypeTrade:"Trade", btnTypeOpp:"Chance", btnTypeForecast:"Prognose", btnTypeTips:"Tipps",
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Prognose", entryTypeTips:"💡 Tipps", dtNow:"Jetzt", entryTypeLabel:"Typ", kindOpps:"Opps", kindTips:"Tipps",
-    showPricesLabel:"Preisfelder anzeigen",
+    showPricesLabel:"Preisfelder anzeigen", tradedTf:"Gehandelte TF",
     fcSaveBtn:"Prognose speichern", tipsSaveBtn:"Tipp speichern", fcToastSaved:"Prognose gespeichert ✓",
     sentAll:"Alle", sentMonth:"Dieser Monat", sentDestAll:"Alle Ziele", sentSearchPh:"Text durchsuchen…",
     sentCount:"{n} angezeigt · {total} gesamt", sentChange:"Ändern…", sentMore:"Mehr anzeigen", sentDefaultBtn:"Standard",
@@ -4931,7 +4932,7 @@ const I18N = {
     flSaveBtn:"⚡ ذخیرهٔ سریع",
     btnTypeTrade:"معامله", btnTypeOpp:"فرصت", btnTypeForecast:"پیش‌بینی", btnTypeTips:"نکات",
     entryTypeTrade:"📈 معامله", entryTypeOpp:"🔍 فرصت", entryTypeForecast:"🔮 پیش‌بینی", entryTypeTips:"💡 نکات", dtNow:"اکنون", entryTypeLabel:"نوع", kindOpps:"فرصت", kindTips:"نکات",
-    showPricesLabel:"نمایش فیلدهای قیمت",
+    showPricesLabel:"نمایش فیلدهای قیمت", tradedTf:"تایم‌فریم معامله",
     fcSaveBtn:"ذخیرهٔ پیش‌بینی", tipsSaveBtn:"ذخیرهٔ نکته", fcToastSaved:"پیش‌بینی ذخیره شد ✓",
     sentAll:"همه", sentMonth:"این ماه", sentDestAll:"همه مقصدها", sentSearchPh:"جستجو در متن…",
     sentCount:"{n} نمایش · {total} کل", sentChange:"تغییر…", sentMore:"نمایش بیشتر", sentDefaultBtn:"پیش‌فرض",
@@ -7354,7 +7355,7 @@ function setEntryMode(mode){
   // to switch it on by itself, which meant the price boxes were always there
   // whether you wanted them or not.
   priceToggleRow.style.display = '';
-  document.getElementById('showPricesToggle').checked = false;
+  const spt = document.getElementById('showPricesToggle'); if(spt) spt.checked = false;
 
   applyPriceToggle();
   updatePriceToggleVisibility();
@@ -7405,7 +7406,7 @@ function setEntryMode(mode){
 }
 
 function applyPriceToggle(){
-  const showPrices = document.getElementById('showPricesToggle').checked;
+  const showPrices = false; // price boxes retired: the MT5 Analyser supplies the numbers
   // Trade and Forecast use the six price boxes; Opportunity swaps in its own
   // four. Tips needs neither — it's just a note with screenshots.
   const useOppBoxes = entryMode === 'opportunity';
@@ -7425,7 +7426,6 @@ function applyPriceToggle(){
   // — they are controlled by setEntryMode, not the price toggle
 }
 
-wire('showPricesToggle', 'change', applyPriceToggle);
 // Tips has nothing to reveal, so the toggle hides itself in that mode
 function updatePriceToggleVisibility(){
   // The Now button lives in this group too, so hide the switch and its label
@@ -7433,6 +7433,7 @@ function updatePriceToggleVisibility(){
   const hide = entryMode === 'tips';
   const sw  = document.getElementById('priceToggleSwitch');
   const lbl = document.getElementById('priceToggleLabel');
+  if(!sw) return;
   if(sw)  sw.style.visibility  = hide ? 'hidden' : '';
   if(lbl) lbl.style.visibility = hide ? 'hidden' : '';
 }
@@ -7441,7 +7442,8 @@ function updatePriceToggleVisibility(){
 function syncPriceToggleSwitch(){
   const track = document.getElementById('priceToggleSwitch');
   const thumb = track?.querySelector('.toggle-thumb');
-  const checked = document.getElementById('showPricesToggle').checked;
+  const spt = document.getElementById('showPricesToggle');
+  const checked = !!(spt && spt.checked);
   if(track) track.style.background = checked ? 'var(--gold)' : '';
   if(thumb) thumb.style.left = checked ? '20px' : '2px';
 }
@@ -7453,24 +7455,13 @@ function revealPricesIfFilled(){
     const el = document.getElementById(id);
     return el && String(el.value).trim() !== '';
   });
+  return; // price boxes are retired
   if(!hasValue) return;
   document.getElementById('showPricesToggle').checked = true;
   syncPriceToggleSwitch();
   applyPriceToggle();
 }
 
-wire('priceToggleSwitch', 'click', ()=>{
-  const cb = document.getElementById('showPricesToggle');
-  cb.checked = !cb.checked;
-  syncPriceToggleSwitch();
-  applyPriceToggle();
-});
-wire('priceToggleLabel', 'click', ()=>{
-  const cb = document.getElementById('showPricesToggle');
-  cb.checked = !cb.checked;
-  syncPriceToggleSwitch();
-  applyPriceToggle();
-});
 wire('entryTypeTrade', 'click', ()=> setEntryMode('trade'));
 wire('entryTypeOpp', 'click', ()=> setEntryMode('opportunity'));
 wire('entryTypeTips', 'click', ()=> setEntryMode('tips'));
@@ -8341,6 +8332,7 @@ wire('saveTradeBtn', 'click', async ()=>{
       date: draftForNaming.date,
       time: draftForNaming.time,
       session: document.getElementById('sessionField').value,
+      tf: document.getElementById('f_tf').value || '',
       direction,
       target: parseFloat(document.getElementById('f_fc_target').value) || null,
       result: document.getElementById('f_fc_result').value || 'pending',
@@ -8385,6 +8377,7 @@ wire('saveTradeBtn', 'click', async ()=>{
       date: draftForNaming.date,
       time: draftForNaming.time,
       session: document.getElementById('f_opp_session').value || document.getElementById('sessionField').value,
+      tf: document.getElementById('f_tf').value || '',
       direction,
       hypEntry: entry || null,
       hypSL: parseFloat(document.getElementById('f_opp_sl').value) || null,
@@ -8440,6 +8433,7 @@ wire('saveTradeBtn', 'click', async ()=>{
       date: draftTrade.date,
       time: draftTrade.time,
       session: document.getElementById('sessionField').value,
+      tf: document.getElementById('f_tf').value || '',
       direction, entry, exit,
       sl: parseFloat(document.getElementById('f_sl').value) || null,
       tp: parseFloat(document.getElementById('f_tp').value) || null,
@@ -8489,7 +8483,7 @@ wire('saveTradeBtn', 'click', async ()=>{
   document.getElementById('btnShort').classList.remove('sel');
   outcome = null; paintOutcome();
   ['f_entry','f_exit','f_sl','f_tp','f_lot','f_pnl','f_notes',
-   'f_opp_sl','f_opp_tp','f_opp_outcome','f_fc_target'].forEach(id=>{
+   'f_opp_sl','f_opp_tp','f_opp_outcome','f_fc_target','f_tf'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.value='';
   });
   const fcResult = document.getElementById('f_fc_result');
@@ -9894,6 +9888,7 @@ async function editTrade(id){
   // Populate price fields
   document.getElementById('f_date').value = tr.date || '';
   document.getElementById('f_time').value = tr.time || '';
+  document.getElementById('f_tf').value = tr.tf || '';
   document.getElementById('f_entry').value = tr.entry ?? '';
   document.getElementById('f_exit').value = tr.exit ?? '';
   document.getElementById('f_sl').value = tr.sl ?? '';
@@ -9965,6 +9960,7 @@ async function editOpportunity(id){
   // Populate shared fields
   document.getElementById('f_date').value = o.date || '';
   document.getElementById('f_time').value = o.time || '';
+  document.getElementById('f_tf').value = o.tf || '';
   document.getElementById('f_entry').value = o.hypEntry ?? '';
   document.getElementById('f_notes').value = o.notes || '';
 
@@ -10031,6 +10027,7 @@ async function editForecast(id){
   // Populate fields
   document.getElementById('f_date').value = fc.date || '';
   document.getElementById('f_time').value = fc.time || '';
+  document.getElementById('f_tf').value = fc.tf || '';
   document.getElementById('sessionField').value = fc.session || getSessionLabel();
   document.getElementById('f_notes').value = fc.notes || '';
   const fcTarget = document.getElementById('f_fc_target');
