@@ -242,23 +242,23 @@
   .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
   .sentcountline{margin:0 0 14px; font-size:13px;}
-  .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px;}
+  .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,170px)); gap:10px;}
   .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
     display:flex; flex-direction:column; cursor:pointer;}
   .sentcard:hover{border-color:color-mix(in srgb, var(--gold) 55%, var(--line));}
-  .sentthumbbox{height:190px; background:var(--paper-deep); display:flex; align-items:center; justify-content:center;}
+  .sentthumbbox{height:96px; background:var(--paper-deep); display:flex; align-items:center; justify-content:center;}
   .sentthumbbox img{max-width:100%; max-height:100%; object-fit:contain; display:block;}
-  .sentcardbody{padding:10px 12px 12px; display:flex; flex-direction:column; gap:8px;}
+  .sentcardbody{padding:6px 8px 8px; display:flex; flex-direction:column; gap:5px;}
   .sentmeta{display:flex; align-items:center; justify-content:space-between; gap:8px;}
-  .sentmeta .when{font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
-  .sentchips{display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+  .sentmeta .when{font-family:var(--mono); font-size:10px; color:var(--ink-soft);}
+  .sentchips{display:flex; flex-wrap:wrap; gap:4px; align-items:center;}
   .sentchip{font-family:var(--grot); font-size:10px; font-weight:600; letter-spacing:.02em; padding:0 6px; line-height:16px;
     border-radius:8px; border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap;}
   .sentchip.ok{color:var(--win); border-color:color-mix(in srgb, var(--win) 45%, var(--line));}
   .sentchip.link{color:var(--gold); border-color:color-mix(in srgb, var(--gold) 45%, var(--line));}
-  .sentnote{direction:rtl; text-align:right; unicode-bidi:plaintext; white-space:pre-wrap; line-height:1.7; font-size:15px;
+  .sentnote{direction:rtl; text-align:right; unicode-bidi:plaintext; white-space:pre-wrap; line-height:1.5; font-size:12px;
     font-family:"Vazirmatn","Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif; color:var(--ink);}
-  .sentnote.none{direction:ltr; text-align:left; color:var(--ink-soft); font-size:12px;}
+  .sentnote.none{direction:ltr; text-align:left; color:var(--ink-soft); font-size:10px;}
   .sentx{background:none; border:0; color:var(--ink-soft); cursor:pointer; font-size:14px; padding:0 2px;}
   .sentx:hover{color:var(--loss);}
   .sentmore{display:flex; justify-content:center; margin-top:14px;}
