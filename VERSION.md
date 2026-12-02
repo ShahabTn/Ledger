@@ -357,3 +357,5 @@ come back to.
 ## ledger – trade popup  (2026-12-02)
 
 - Trade popup compact: notes + MT5 account side by side, one combined legs bar, slim legs table (3 shown, rest on "Show all"), screenshots as small thumbnails in one row, bigger readable type; long "Synced with this trade" text removed
+
+- Opportunity, Tip, Forecast and Tutor popups use the same compact layout (two-column facts, chips, notes box, small screenshot row)

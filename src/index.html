@@ -263,7 +263,7 @@
   .sentx:hover{color:var(--loss);}
   .sentmore{display:flex; justify-content:center; margin-top:14px;}
   .sentbig{display:flex; justify-content:center; margin:10px 0 6px;}
-  .sentbig img{max-width:100%; max-height:52vh; object-fit:contain; border:1px solid var(--line); border-radius:var(--r); cursor:zoom-in;}
+  .sentbig img{max-width:100%; max-height:240px; object-fit:contain; border:1px solid var(--line); border-radius:var(--r); cursor:zoom-in;}
   .sentstrip{margin-top:10px; padding-top:10px; border-top:1px solid var(--line);}
   .sentstriphead{font-family:var(--grot); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
     color:var(--ink-soft); margin-bottom:6px;}
@@ -8079,11 +8079,14 @@ async function snapOpenModal(id){
   const linked = `${snapEsc(t('sentDayWord'))} ${snapEsc(q.date)}` + (link.camp ? ` · ${snapEsc(t('sentPosWord'))} ${snapEsc(link.camp.id)}` : '');
   document.getElementById('modalContent').innerHTML = `
     <h2 class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''} · ✓ ${snapEsc(t('sentSent'))}</h2>
+    <div class="kvcols">
+      <div><div class="kv2"><b>${snapEsc(t('sentDest'))}</b><span>${snapEsc(q.destination) || '—'}</span></div>
+           <div class="kv2"><b>${snapEsc(t('sentLinked'))}</b><span>${linked}</span></div></div>
+      <div><div class="kv2"><b>${snapEsc(t('sentStatus'))}</b><span>✓ ${snapEsc(t('sentSent'))}${q.messageId ? ' · #' + snapEsc(q.messageId) : ''}</span></div>
+           <div class="kv2"><b>${snapEsc(t('sentDouble'))}</b><span>${q.layout === 'double' ? '✓' : '—'}</span></div></div>
+    </div>
+    ${q.notes ? `<div class="kvsec">${snapEsc(t('notes'))}</div><div class="sentnote" dir="auto">${snapEsc(q.notes)}</div>` : ''}
     <div class="sentbig">${u ? `<img src="${u}" alt="">` : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
-    ${q.notes ? `<div class="sentnote" dir="auto" style="margin:8px 0;">${snapEsc(q.notes)}</div>` : ''}
-    <div class="kv"><b>${snapEsc(t('sentDest'))}</b><span>${snapEsc(q.destination) || '—'}</span></div>
-    <div class="kv"><b>${snapEsc(t('sentStatus'))}</b><span>✓ ${snapEsc(t('sentSent'))}${q.messageId ? ' · #' + snapEsc(q.messageId) : ''}</span></div>
-    <div class="kv"><b>${snapEsc(t('sentLinked'))}</b><span>${linked}</span></div>
     <div class="footrow footgrid">
       <button class="btn secondary g1" id="sentGoDay">${snapEsc(t('sentOpenDay'))}</button>
       <button class="btn secondary g1" id="sentGoPos" ${link.camp ? '' : 'disabled'}>${snapEsc(t('sentOpenPos'))}</button>
@@ -8624,14 +8627,24 @@ async function openOppModal(id){
 
   document.getElementById('modalContent').innerHTML = `
     <h2 class="mono-keep">${o.date}${o.time?' · '+o.time:''} · ${(o.direction||'').toUpperCase()} · ${o.session||'—'}</h2>
-    <div class="kv"><b>${t('oppHypEntry')}</b><span class="mono-keep">${fmt(o.hypEntry)}</span></div>
-    <div class="kv"><b>${t('oppHypSL')}</b><span class="mono-keep">${fmt(o.hypSL)}</span></div>
-    <div class="kv"><b>${t('oppHypTP')}</b><span class="mono-keep">${fmt(o.hypTP)}</span></div>
-    <div class="kv"><b>${t('oppHypOutcome')}</b><span class="mono-keep">${fmt(o.hypOutcome)}</span></div>
-    <div class="kv"><b>${t('oppHypR')}</b><span class="mono-keep">${(o.hypR!=null)?o.hypR.toFixed(2)+'R':'—'}</span></div>
-    <div class="kv"><b>${t('setupTags')}</b><span>${(o.tags||[]).join(', ')||'—'}</span></div>
-    <div class="kv"><b>${t('oppMissReason')}</b><span>${(o.missReasons||[]).map(k=>t(k)).join(', ')||'—'}</span></div>
-    <div class="kv"><b>${t('notes')}</b><span style="white-space:pre-wrap;">${escHtml(o.notes)||'—'}</span></div>
+    <div class="kvcols">
+      <div>
+        <div class="kvsec">${t('mdSecTrade')}</div>
+        <div class="kv2"><b>${t('oppHypEntry')}</b><span class="mono-keep">${fmt(o.hypEntry)}</span></div>
+        <div class="kv2"><b>${t('oppHypSL')}</b><span class="mono-keep">${fmt(o.hypSL)}</span></div>
+        <div class="kv2"><b>${t('oppHypTP')}</b><span class="mono-keep">${fmt(o.hypTP)}</span></div>
+      </div>
+      <div>
+        <div class="kvsec">${t('mdSecOutcome')}</div>
+        <div class="kv2"><b>${t('oppHypOutcome')}</b><span class="mono-keep">${fmt(o.hypOutcome)}</span></div>
+        <div class="kv2"><b>${t('oppHypR')}</b><span class="mono-keep">${(o.hypR!=null)?o.hypR.toFixed(2)+'R':'—'}</span></div>
+        <div class="kv2"><b>${t('oppMissReason')}</b><span>${(o.missReasons||[]).map(k=>t(k)).join(', ')||'—'}</span></div>
+      </div>
+    </div>
+    <div class="kvsec">${t('setupTags')}</div>
+    <div class="kvchips">${(o.tags||[]).length ? (o.tags||[]).map(x=>`<i>${escHtml(x)}</i>`).join('') : '<span class="hint" style="margin:0">—</span>'}</div>
+    <div class="kvsec">${t('notes')}</div>
+    <div class="kvnotes">${escHtml(o.notes)||'—'}</div>
     <div class="modal-shots">${shotsHtml}</div>
     ${oppKind(o)==='tip' ? '' : `<div class="field" style="margin-top:14px;">
       <label>${t('oppColStatus')}</label>
@@ -8766,9 +8779,14 @@ async function openForecastModal(id){
 
   document.getElementById('modalContent').innerHTML = `
     <h2 class="mono-keep">${fc.date}${fc.time?' · '+fc.time:''} · ${fc.session}</h2>
-    <div class="kv"><b>${t('setupTags')}</b><span>${(fc.tags||[]).join(', ')||'—'}</span></div>
-    <div class="kv"><b>${t('fcTargetLabel')}</b><span class="mono-keep">${fc.target ? fmt(fc.target) : '—'}</span></div>
-    <div class="kv"><b>${t('notes')}</b><span style="white-space:pre-wrap;">${escHtml(fc.notes)||'—'}</span></div>
+    <div class="kvcols">
+      <div><div class="kv2"><b>${t('fcTargetLabel')}</b><span class="mono-keep">${fc.target ? fmt(fc.target) : '—'}</span></div></div>
+      <div><div class="kv2"><b>${t('fcResultLabel')}</b><span>${t('fcResult_'+fc.result)||fc.result||'—'}</span></div></div>
+    </div>
+    <div class="kvsec">${t('setupTags')}</div>
+    <div class="kvchips">${(fc.tags||[]).length ? (fc.tags||[]).map(x=>`<i>${escHtml(x)}</i>`).join('') : '<span class="hint" style="margin:0">—</span>'}</div>
+    <div class="kvsec">${t('notes')}</div>
+    <div class="kvnotes">${escHtml(fc.notes)||'—'}</div>
     <div class="modal-shots">${shotsHtml}</div>
     <div class="field" style="margin-top:14px;">
       <label>${t('fcResultLabel')}</label>
