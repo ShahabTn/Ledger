@@ -230,10 +230,10 @@
     background:#E8B94A; box-shadow:0 0 6px 1px rgba(232,185,74,.8); font-style:normal;}
   .tabbadge[hidden]{display:none;}
   /* Six boxes of one size in one row: All, This month, destination, search, folder, change */
-  .sentbar{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px; margin-bottom:6px;}
-  .sentbar > *{height:var(--ctl-h); min-width:0; box-sizing:border-box; width:100%; margin:0;}
+  .sentbar{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:6px;}
+  .sentbar > *{height:calc(var(--ctl-h) * 2); min-width:0; box-sizing:border-box; width:100%; margin:0;}
   .sentbar button, .sentbar select, .sentbar input, .sentbar .sentpath{
-    font-family:var(--mono); font-size:13px; letter-spacing:.04em; border:1px solid var(--ink); border-radius:var(--r);
+    font-family:var(--mono); font-size:16px; letter-spacing:.05em; border:1px solid var(--ink); border-radius:var(--r);
     background:var(--paper); color:var(--ink); padding:0 10px; text-align:center; cursor:pointer;}
   .sentbar input{cursor:text;}
   .sentbar button{font-weight:700; text-transform:uppercase;}
@@ -241,7 +241,7 @@
   .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
   .sentcountline{margin:0 0 14px; font-size:13px;}
-  @media (max-width:900px){ .sentbar{grid-template-columns:repeat(3,minmax(0,1fr));} }
+  @media (max-width:900px){ .sentbar{grid-template-columns:repeat(2,minmax(0,1fr));} }
   .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px;}
   .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
     display:flex; flex-direction:column; cursor:pointer;}
@@ -2395,7 +2395,6 @@
   <!-- ===================== LOG TAB ===================== -->
   <div class="panel active" id="panel-log">
     <div class="card">
-      <h3 id="logFormHeading" data-i="newEntry">New Entry</h3>
 
       <!-- Row of 8 units: 2 for Direction, 2 for Result, 4 for Type -->
       <div class="urow">
@@ -2607,14 +2606,6 @@
   <!-- ===================== FAST LOG TAB ===================== -->
   <div class="panel" id="panel-fastlog">
     <div class="card">
-      <!-- Watcher status bar -->
-      <div id="fastLogStatusBar" style="display:flex; align-items:center; gap:10px; margin-bottom:14px; padding:8px; border-radius:var(--r); background:var(--paper-deep); border:1px solid var(--line);">
-        <span id="fastLogWatcherDot" style="width:10px;height:10px;border-radius:50%;background:var(--ink-soft);flex-shrink:0;"></span>
-        <span id="fastLogWatcherLabel" class="hint" style="margin:0; flex:1;" data-i="twWatcherOff">Watcher Off</span>
-        <button class="btn small" id="fastLogToggleBtn" data-i="twWatcherOff" style="display:none;">Activate</button>
-        <span class="hint" style="margin:0; font-size:11px;" data-i="toggleFromTopBar">toggle with ⚡ in top bar</span>
-      </div>
-
       <!-- Captured screenshots staging area -->
       <div style="margin-bottom:12px;">
         <label class="stagelbl" data-i="fastLogStagingLabel">Captured Screenshots</label>
@@ -2869,8 +2860,6 @@
         <button type="button" data-range="month" data-i="sentMonth">This month</button>
         <select id="sentDest" class="mono-keep"></select>
         <input type="text" id="sentSearch" data-i-ph="sentSearchPh">
-        <div class="sentpath" id="sentFolderBox" title=""></div>
-        <button type="button" id="sentChooseBtn" data-i="sentChange">Change…</button>
       </div>
       <div class="hint sentcountline" id="sentCount"></div>
       <div id="sentList" class="sentgrid"></div>
@@ -3480,11 +3469,6 @@
 
     <!-- One shared grid of 16 columns = 8 units. Every control is a whole or
          half unit wide, so edges line up across every card on the page. -->
-
-    <!-- Which build is actually running. Without this there is no way to tell
-         a freshly built app from the one that was already installed, which has
-         cost us several rounds of "nothing changed". -->
-    <div class="buildstamp" id="buildStamp"></div>
 
     <div class="card setcard">
       <h3 data-i="setFoldersTitle">Folders</h3>
@@ -13659,17 +13643,16 @@ function updateFLWatcherUI(){
   const label = document.getElementById('fastLogWatcherLabel');
   const twDot = document.getElementById('twWatcherStatusDot');
   const twLabel = document.getElementById('twWatcherStatusLabel');
-  if(!dot) return;
 
   // The Fast tab and Backup tab indicators show whether capture is running at
   // all — i.e. whether either folder is being watched.
   if(twWatcherActive){
-    dot.style.background='#30D158';
+    if(dot) dot.style.background='#30D158';
     if(label) label.textContent=t('twWatcherOn');
     if(twDot) twDot.style.background='#30D158';
     if(twLabel) twLabel.textContent=t('twWatcherOn');
   } else {
-    dot.style.background='var(--ink-soft)';
+    if(dot) dot.style.background='var(--ink-soft)';
     if(label) label.textContent=t('twWatcherOff');
     if(twDot) twDot.style.background='var(--ink-soft)';
     if(twLabel) twLabel.textContent=t('twWatcherOff');
