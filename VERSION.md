@@ -353,3 +353,7 @@ come back to.
 - Light/dark switch removed from the header (logic kept); the two MT5 switches and two dots sit left of the clock box
 - "Today" chip (net P&L and R of today) where the switch was
 - Previous version: branch `ledger_old`
+
+## ledger – trade popup  (2026-12-02)
+
+- Trade popup compact: notes + MT5 account side by side, one combined legs bar, slim legs table (3 shown, rest on "Show all"), screenshots as small thumbnails in one row, bigger readable type; long "Synced with this trade" text removed

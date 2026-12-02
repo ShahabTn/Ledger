@@ -719,18 +719,18 @@
   .resultpill.loss{background:var(--loss);}
   .kvcols{display:grid; grid-template-columns:1fr 1fr; gap:0 22px; margin-top:4px;}
   @media(max-width:620px){ .kvcols{grid-template-columns:1fr;} }
-  .kvsec{font-family:var(--grot); font-size:9.5px; font-weight:800; letter-spacing:.12em;
+  .kvsec{font-family:var(--grot); font-size:11.5px; font-weight:800; letter-spacing:.12em;
     text-transform:uppercase; color:var(--ink-soft); margin:14px 0 4px;}
   .kvcols .kvsec{margin-top:6px;}
   .kv2{display:flex; align-items:baseline; justify-content:space-between; gap:10px;
-    padding:5px 0; border-bottom:1px solid var(--line); font-size:12.5px; min-width:0;}
-  .kv2 b{font-family:var(--grot); font-size:10px; letter-spacing:.07em; text-transform:uppercase;
+    padding:7px 0; border-bottom:1px solid var(--line); font-size:14.5px; min-width:0;}
+  .kv2 b{font-family:var(--grot); font-size:11.5px; letter-spacing:.07em; text-transform:uppercase;
     color:var(--ink-soft); font-weight:700; white-space:nowrap;}
   .kv2 span{text-align:end; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .kvchips{display:flex; flex-wrap:wrap; gap:5px;}
-  .kvchips i{font-style:normal; font-family:var(--mono); font-size:10.5px; color:var(--ink);
-    border:1px solid var(--line); border-radius:3px; padding:2px 7px; background:var(--paper-deep);}
-  .kvnotes{font-family:var(--grot); font-size:12.5px; line-height:1.55; color:var(--ink);
+  .kvchips i{font-style:normal; font-family:var(--mono); font-size:13.5px; color:var(--ink);
+    border:1px solid var(--line); border-radius:5px; padding:4px 11px; background:var(--paper-deep);}
+  .kvnotes{font-family:var(--grot); font-size:14.5px; line-height:1.55; color:var(--ink);
     background:var(--paper-deep); border:1px solid var(--line); border-radius:5px;
     padding:9px 11px; white-space:pre-wrap;}
 
@@ -2194,13 +2194,13 @@
   /* Compact gallery: every screenshot is a thumbnail of the same height, packed
      left to right and wrapping onto new lines — wide and tall charts sit side by
      side with no empty space. Click a thumbnail for the full-size viewer. */
-  .modal-shots{display:flex; flex-wrap:wrap; gap:10px 10px; align-items:flex-start; margin:14px 0 4px;}
-  .modal-shots .shotcell{display:flex; flex-direction:column; gap:4px; flex:0 0 auto; max-width:100%;}
+  .modal-shots{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; align-items:start; margin:14px 0 4px;}
+  .modal-shots .shotcell{display:flex; flex-direction:column; gap:4px; min-width:0;}
   .modal-shots .shotcell .tflabel{
     font-size:10px; font-weight:700; color:var(--ink-soft);
     text-transform:uppercase; letter-spacing:0.07em;
   }
-  .modal-shots img{height:190px !important; width:auto !important; max-width:100%; object-fit:contain; border-radius:var(--r); border:1px solid var(--line) !important; cursor:zoom-in; background:#fff;}
+  .modal-shots img{height:118px !important; width:100% !important; object-fit:cover; object-position:top; border-radius:var(--r); border:1px solid var(--line) !important; cursor:zoom-in; background:#fff;}
 
   /* Key/value detail rows */
   .kv{
@@ -2295,6 +2295,37 @@
        their own padding, so their text starts further in than this heading
        did. One box's padding plus its border lines all three up. */
     padding-inline-start:9px;}
+  /* trade popup: notes + MT5 account, legs table, actions */
+  .mdtwo{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px;}
+  .mdtwo .kvsec{margin:6px 0 6px;}
+  .mdacc{background:var(--paper-deep); border:1px solid var(--line); border-radius:7px; padding:11px 13px; font-size:14.5px;}
+  .mdacc .top{display:flex; align-items:center; gap:9px; margin-bottom:6px;}
+  .mdacc .top b{font-family:var(--grot); font-size:11.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);}
+  .mdacc .pl{font-family:var(--mono); font-weight:700; font-size:13.5px; padding:2px 9px; border-radius:6px; color:var(--paper); background:var(--win);}
+  .mdacc .pl.neg{background:var(--loss);}
+  .mdacc .sub{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+  .mdband{display:flex; align-items:center; gap:10px; margin:2px 0 4px;}
+  .mdband .end{font-family:var(--mono); font-weight:700; font-size:13px; width:54px;}
+  .mdband .track{flex:1; position:relative; height:16px; border-radius:8px; overflow:visible; display:flex;}
+  .mdband .neg{background:var(--chart-red); border-radius:8px 0 0 8px;} .mdband .pos{background:var(--chart-green); border-radius:0 8px 8px 0;}
+  .mdband .zero,.mdleg .zero{position:absolute; top:-4px; bottom:-4px; border-left:2px dashed var(--ink-soft);}
+  .mdband .dot,.mdleg .dot{position:absolute; top:50%; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; background:var(--ink); border:3px solid var(--paper);}
+  .mdlegsum{display:flex; justify-content:space-between; font-size:13px; color:var(--ink-soft); margin-bottom:6px;}
+  .mdlegsum b{color:var(--win);} .mdlegsum b.neg{color:var(--loss);}
+  .mdlegs .row{display:grid; grid-template-columns:118px 62px 52px 1fr 76px 84px; gap:10px; align-items:center;}
+  .mdlegs .head{padding:5px 0; border-bottom:1px solid var(--ink-soft); font-family:var(--grot); font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-soft);}
+  .mdlegs .head span:nth-child(n+5){text-align:end;}
+  .mdlegs .mdleg{height:40px; border-bottom:1px solid var(--line); font-size:14px;}
+  .mdlegs .mdleg .tk{font-family:var(--mono); font-weight:600;}
+  .mdlegs .mdleg .side{font-family:var(--grot); font-size:11px; font-weight:800; padding:2px 8px; border-radius:5px; justify-self:start; background:#FBEAE6; color:#8A2E1E;}
+  .mdlegs .mdleg .side.buy{background:#E4EDFA; color:#1F4E8C;}
+  .mdlegs .mdleg .bar{position:relative; height:10px; border-radius:5px; display:flex;}
+  .mdlegs .mdleg .res{font-family:var(--mono); font-weight:700; text-align:end;}
+  .mdlegs .mdleg .res.neg{color:var(--loss);} .mdlegs .mdleg .res.pos{color:var(--win);}
+  .mdlegs .mdleg .cap{text-align:end; color:var(--ink-soft); font-size:13px;}
+  .mdlegs .extra{display:none;} .mdlegs.open .extra{display:grid;}
+  .mdlegs .more{padding:8px 0; text-align:center; color:var(--gold); font-weight:700; font-size:13.5px; cursor:pointer;}
+  .mdactions{display:flex; gap:10px; margin:12px 0 2px;} .mdactions .btn{flex:1;} .mdactions .btn.unl{flex:0 0 auto;}
   .pathpreview{
     font-family:var(--mono); font-size:14px; background:var(--paper); border:1px solid var(--line);
     border-radius:var(--r); padding:8px 10px; margin-top:8px; word-break:break-all; color:var(--gold-deep);
@@ -4143,6 +4174,7 @@ const I18N = {
     mt5UnlinkTitle:"Remove the MT5 link?", mt5UnlinkGo:"Unlink", mt5UnlinkThis:"this campaign",
     mt5UnlinkBody:"This trade will no longer be tied to {what}, and the MT5 figures stored with it are dropped. You can link it again later, but only on a computer that still has the analyser file.",
     mt5LinkNotFoundNote:"This trade was linked to an MT5 campaign, but it can't be found right now — the account may not be connected, or hasn't synced yet.",
+    mdLeg:"Leg", mdSide:"Side", mdLots:"Lots", mdStopTarget:"Stop ◂ entry ▸ target", mdResult:"Result", mdOfTarget:"Of target", mdBanked:"Banked", mdOfWay:"of the way to target", mdShowAll:"Show all {n} legs", mdShowFewer:"Show fewer", mdLegsCount:"{n} legs · {lots} lots", mdMt5Acc:"MT5 account", mdRealized:"Realized P/L", mdCampaign:"Campaign",
     mt5LinkAccountLabel:"MT5 Account", mt5LinkCampaignLabel:"MT5 Campaign", mt5LinkPlLabel:"MT5 Realized P/L", mt5LinkMaeMfeLabel:"MT5 MAE/R · MFE/R",
     mt5JumpBtn:"Show in Analyser", mt5OpenBtn:"Open in MT5", mt5OpenToastPrefix:"Ticket copied:", mt5OpenToastSuffix:"— paste into MT5's History search to find it.",
     mtAnChartTitle:"Price Chart", mtAnChartCardTitle:"Price Range per Leg", mtAnChartNote:"One row per leg, centred on its own entry (dashed line). Red = worst heat in dollars, green = best profit; the dot is where it closed. Small grey numbers are real prices. Hover a row for details.",mtAnChartLegWorst:"Worst heat",mtAnChartLegBest:"Best profit",mtAnChartLegPrice:"small grey number = real price",mtAnNeverProfit:"never in profit",mtAnClosedLoss:"closed at a loss",mtAnBreakeven:"breakeven",mtAnCaptured:"captured",mtAnAxisEntry:"entry",
@@ -4545,6 +4577,7 @@ const I18N = {
     mt5UnlinkTitle:"MT5-Verknüpfung entfernen?", mt5UnlinkGo:"Lösen", mt5UnlinkThis:"diese Kampagne",
     mt5UnlinkBody:"Dieser Trade ist dann nicht mehr mit {what} verknüpft, und die mitgespeicherten MT5-Werte gehen verloren. Du kannst später neu verknüpfen, aber nur auf einem Computer, auf dem die Analyser-Datei noch liegt.",
     mt5LinkNotFoundNote:"Dieser Trade war mit einer MT5-Kampagne verknüpft, sie ist aber gerade nicht auffindbar — das Konto ist evtl. nicht verbunden oder noch nicht synchronisiert.",
+    mdLeg:"Leg", mdSide:"Seite", mdLots:"Lots", mdStopTarget:"Stop ◂ Entry ▸ Ziel", mdResult:"Ergebnis", mdOfTarget:"Vom Ziel", mdBanked:"Realisiert", mdOfWay:"des Wegs zum Ziel", mdShowAll:"Alle {n} Legs zeigen", mdShowFewer:"Weniger zeigen", mdLegsCount:"{n} Legs · {lots} Lots", mdMt5Acc:"MT5-Konto", mdRealized:"Realisierter G/V", mdCampaign:"Kampagne",
     mt5LinkAccountLabel:"MT5-Konto", mt5LinkCampaignLabel:"MT5-Kampagne", mt5LinkPlLabel:"MT5 realisierter G/V", mt5LinkMaeMfeLabel:"MT5 MAE/R · MFE/R",
     mt5JumpBtn:"Im Analyser zeigen", mt5OpenBtn:"In MT5 öffnen", mt5OpenToastPrefix:"Ticket kopiert:", mt5OpenToastSuffix:"— in die Verlaufssuche von MT5 einfügen, um es zu finden.",
     mtAnChartTitle:"Preis-Chart", mtAnChartCardTitle:"Preisspanne pro Position", mtAnChartNote:"Eine Zeile pro Position, zentriert auf den eigenen Einstieg (gestrichelte Linie). Rot = schlimmster Rückgang in Dollar, Grün = bester Gewinn; der Punkt ist der Schlusskurs. Kleine graue Zahlen sind echte Preise. Für Details über eine Zeile fahren.",mtAnChartLegWorst:"schlimmster Rückgang",mtAnChartLegBest:"bester Gewinn",mtAnChartLegPrice:"kleine graue Zahl = echter Preis",mtAnNeverProfit:"nie im Gewinn",mtAnClosedLoss:"mit Verlust geschlossen",mtAnBreakeven:"Breakeven",mtAnCaptured:"erfasst",mtAnAxisEntry:"Einstieg",
@@ -4947,6 +4980,7 @@ const I18N = {
     mt5UnlinkTitle:"اتصال MT5 حذف شود؟", mt5UnlinkGo:"قطع کن", mt5UnlinkThis:"این کمپین",
     mt5UnlinkBody:"این ترید دیگر به {what} متصل نخواهد بود و اعداد MT5 ذخیره‌شده با آن حذف می‌شوند. بعداً می‌توانی دوباره وصل کنی، اما فقط روی کامپیوتری که فایل آنالایزر را دارد.",
     mt5LinkNotFoundNote:"این ترید به یک کمپین MT5 متصل بود، اما اکنون پیدا نمی‌شود — شاید حساب وصل نیست یا هنوز همگام‌سازی نشده.",
+    mdLeg:"لگ", mdSide:"سمت", mdLots:"لات", mdStopTarget:"حد ضرر ◂ ورود ▸ هدف", mdResult:"نتیجه", mdOfTarget:"از هدف", mdBanked:"محقق‌شده", mdOfWay:"مسیر تا هدف", mdShowAll:"نمایش هر {n} لگ", mdShowFewer:"نمایش کمتر", mdLegsCount:"{n} لگ · {lots} لات", mdMt5Acc:"حساب MT5", mdRealized:"سود/زیان محقق", mdCampaign:"کمپین",
     mt5LinkAccountLabel:"حساب MT5", mt5LinkCampaignLabel:"کمپین MT5", mt5LinkPlLabel:"سود/زیان تحقق‌یافته MT5", mt5LinkMaeMfeLabel:"MT5 MAE/R · MFE/R",
     mt5JumpBtn:"نمایش در تحلیلگر", mt5OpenBtn:"باز کردن در MT5", mt5OpenToastPrefix:"تیکت کپی شد:", mt5OpenToastSuffix:"— برای پیدا کردنش در جستجوی تاریخچه MT5 جستجو کن.",
     mtAnChartTitle:"نمودار قیمت", mtAnChartCardTitle:"بازه قیمت هر پوزیشن", mtAnChartNote:"یک ردیف برای هر پوزیشن، با مرکز ورود خودش (خط چین). قرمز = بدترین افت به دلار، سبز = بهترین سود؛ نقطه محل بسته‌شدن است. اعداد ریز خاکستری قیمت واقعی‌اند. برای جزئیات روی ردیف نگه دار.",mtAnChartLegWorst:"بدترین افت",mtAnChartLegBest:"بهترین سود",mtAnChartLegPrice:"عدد خاکستری = قیمت واقعی",mtAnNeverProfit:"هرگز در سود نبود",mtAnClosedLoss:"با ضرر بسته شد",mtAnBreakeven:"سر به سر",mtAnCaptured:"گرفته شد",mtAnAxisEntry:"ورود",
@@ -9725,8 +9759,6 @@ async function openModal(id){
     <div class="kvchips">${(tr.tags||[]).length
         ? (tr.tags||[]).map(x=>`<i>${escHtml(x)}</i>`).join('')
         : '<span class="hint" style="margin:0">—</span>'}</div>
-    ${escHtml(tr.notes) ? `<div class="kvsec">${t('notes')}</div>
-      <div class="kvnotes">${escHtml(tr.notes)}</div>` : ''}
     <div id="mt5LinkSection" style="margin-top:6px;"></div>
     <div class="modal-shots">${shotsHtml}</div>
     <div class="pathpreview mono-keep">${buildFolderPath(tr)}</div>
@@ -16655,12 +16687,82 @@ function mt5MakeSnapshot(c){
     legs: (c.legs || []).map(l => pick(l, ['ticket','type','volume','entryPrice','closePrice','openTime','closeTime','pl','maeUsd','mfeUsd','maePrice','mfePrice'])),
   };
 }
+/* Legs, compact: one combined bar for the whole trade, then one slim row per
+   leg. Three rows show at first, "Show all" opens the rest. Same numbers as the
+   big legs chart in the Analyser (worst, best, where it closed). */
+function mt5LegsCompactHtml(src){
+  const legs = (src && src.legs) || [];
+  if(!legs.length) return '';
+  const rows = legs.map(leg => {
+    const pl = Number.isFinite(leg.pl) ? leg.pl : 0;
+    let worst = Number.isFinite(leg.maeUsd) ? Math.min(0, leg.maeUsd) : 0;
+    let best  = Number.isFinite(leg.mfeUsd) ? Math.max(0, leg.mfeUsd) : 0;
+    if(pl < worst) worst = pl;
+    if(pl > best) best = pl;
+    return { leg, pl, worst, best, sign: mtAnLegSign(leg) };
+  });
+  const sum = k => rows.reduce((a, r) => a + r[k], 0);
+  const tPl = sum('pl'), tWorst = sum('worst'), tBest = sum('best');
+  const lots = legs.reduce((a, l) => a + (Number.isFinite(l.volume) ? l.volume : 0), 0);
+  const span = Math.max(0.01, Math.abs(tWorst) + tBest);
+  const zeroAt = Math.abs(tWorst) / span * 100;
+  const dotAt = Math.max(0, Math.min(100, (tPl + Math.abs(tWorst)) / span * 100));
+  const ofWay = tBest > 0 ? Math.round(Math.max(0, tPl) / tBest * 100) : 0;
+  const axisMax = Math.max(0.01, ...rows.map(r => Math.max(Math.abs(r.worst), Math.abs(r.best), Math.abs(r.pl))));   // longest bar fills the track
+  const money = v => (v < 0 ? '−' : '+') + '$' + Math.abs(v).toFixed(Math.abs(v) < 100 ? 2 : 0);
+  const rowHtml = (r, i) => {
+    const { leg, pl, worst, best, sign } = r;
+    const w = Math.abs(worst) / axisMax * 50, bw = best / axisMax * 50;
+    const dot = 50 + Math.max(-50, Math.min(50, pl / axisMax * 50));
+    let cap;
+    if(pl < 0) cap = t('mtAnClosedLoss'); else if(pl === 0 || best <= 0) cap = t('mtAnBreakeven'); else cap = Math.round(pl / best * 100) + '%';
+    return `<div class="row mdleg ${i >= 3 ? 'extra' : ''}">
+      <span class="tk">#${mtAnEscapeHtml(String(leg.ticket))}</span>
+      <span class="side ${sign >= 0 ? 'buy' : ''}">${sign >= 0 ? 'BUY' : 'SELL'}</span>
+      <span>${Number.isFinite(leg.volume) ? leg.volume.toFixed(2) : '—'}</span>
+      <div class="bar"><span style="width:${50 - w}%"></span><span style="width:${w}%;background:var(--chart-red);border-radius:5px 0 0 5px"></span><span style="width:${bw}%;background:var(--chart-green);border-radius:0 5px 5px 0"></span>
+        <i class="zero" style="left:50%;top:-3px;bottom:-3px"></i><i class="dot" style="left:${dot}%"></i></div>
+      <span class="res ${pl < 0 ? 'neg' : 'pos'}">${money(pl)}</span><span class="cap">${mtAnEscapeHtml(cap)}</span></div>`;
+  };
+  const extra = rows.length - 3;
+  return `
+    <div class="kvsec">${t('mt5SnapLegs')}</div>
+    <div class="mdband"><span class="end" style="color:var(--loss)">${money(tWorst)}</span>
+      <div class="track"><span class="neg" style="width:${zeroAt}%"></span><span class="pos" style="width:${100 - zeroAt}%"></span><i class="zero" style="left:${zeroAt}%"></i><i class="dot" style="left:${dotAt}%"></i></div>
+      <span class="end" style="color:var(--win);text-align:end">${money(tBest)}</span></div>
+    <div class="mdlegsum"><span>${t('mdLegsCount').replace('{n}', legs.length).replace('{lots}', lots.toFixed(2))}</span>
+      <span>${t('mdBanked')} <b class="${tPl < 0 ? 'neg' : ''}">${money(tPl)}</b>${tPl > 0 ? ' · ' + ofWay + '% ' + t('mdOfWay') : ''}</span></div>
+    <div class="mdlegs" id="mdLegs">
+      <div class="row head"><span>${t('mdLeg')}</span><span>${t('mdSide')}</span><span>${t('mdLots')}</span><span>${t('mdStopTarget')}</span><span>${t('mdResult')}</span><span>${t('mdOfTarget')}</span></div>
+      ${rows.map(rowHtml).join('')}
+      ${extra > 0 ? `<div class="more" id="mdLegsMore" data-n="${rows.length}">▾ ${t('mdShowAll').replace('{n}', rows.length)}</div>` : ''}
+    </div>`;
+}
+function mt5WireLegsToggle(){
+  const more = document.getElementById('mdLegsMore'), box = document.getElementById('mdLegs');
+  if(!more || !box) return;
+  more.addEventListener('click', () => {
+    const open = box.classList.toggle('open');
+    more.textContent = open ? '▴ ' + t('mdShowFewer') : '▾ ' + t('mdShowAll').replace('{n}', more.dataset.n);
+  });
+}
+function mt5NotesAccHtml(tr, src){
+  const notes = escHtml(tr.notes || '');
+  const left = `<div><div class="kvsec">${t('notes')}</div>${notes ? `<div class="kvnotes">${notes}</div>` : `<div class="kvnotes" style="color:var(--ink-soft)">—</div>`}</div>`;
+  if(!src) return left;
+  const pl = src.realizedPl;
+  const right = `<div><div class="kvsec">${t('mdMt5Acc')}</div><div class="mdacc">
+      <div class="top"><b>${t('mdRealized')}</b><span class="pl ${pl < 0 ? 'neg' : ''}">${mtAnFmtUsd(pl)}</span></div>
+      <div>${mtAnEscapeHtml(src.accountLabel || '—')}</div>
+      <div class="sub">${t('mdCampaign')} ${mtAnEscapeHtml(src.id || '—')} · MAE ${mtAnFmtR(src.maeR)} · MFE ${mtAnFmtR(src.mfeR)}</div></div></div>`;
+  return `<div class="mdtwo">${left}${right}</div>`;
+}
 function mt5RenderLinkSection(tr){
   const el = document.getElementById('mt5LinkSection');
   if(!el) return;
 
   if(!tr.mt5Link){
-    el.innerHTML = `<div class="u8grid"><button class="btn secondary g2" id="mt5LinkBtn">${t('mt5LinkBtn')}</button></div>`;
+    el.innerHTML = mt5NotesAccHtml(tr, null) + `<div class="mdactions"><button class="btn secondary" id="mt5LinkBtn">${t('mt5LinkBtn')}</button></div>`;
     wire('mt5LinkBtn', 'click', ()=> mt5OpenLinkPicker(tr.id));
     return;
   }
@@ -16673,55 +16775,25 @@ function mt5RenderLinkSection(tr){
     save();
   }
   const snap = tr.mt5Link.snapshot;
-  if(!campaign && snap){
-    el.innerHTML = `
-      <p class="hint">${t('mt5SnapNote')}</p>
-      <div class="kv"><b>${t('mt5LinkAccountLabel')}</b><span>${mtAnEscapeHtml(snap.accountLabel || '—')}</span></div>
-      <div class="kv"><b>${t('mt5LinkCampaignLabel')}</b><span class="mono-keep">${mtAnEscapeHtml(snap.id || '—')}</span></div>
-      <div class="kv"><b>${t('mt5LinkPlLabel')}</b><span class="mono-keep ${mtAnSignClass(snap.realizedPl)}">${mtAnFmtUsd(snap.realizedPl)}</span></div>
-      <div class="kv"><b>${t('mt5LinkMaeMfeLabel')}</b><span class="mono-keep">${mtAnFmtR(snap.maeR)} · ${mtAnFmtR(snap.mfeR)}</span></div>
-      <div class="kv"><b>${t('mt5SnapLegs')}</b><span class="mono-keep" style="font-size:12px;">${(snap.legs||[]).map(l => `#${mtAnEscapeHtml(String(l.ticket))} ${mtAnFmtVol(l.volume)} ${mtAnFmtUsd(l.pl)}`).join('<br>') || '—'}</span></div>
-      <div style="overflow:auto; margin:8px 0;"><svg id="mt5SnapChart" style="display:none; max-width:100%;"></svg></div>
-      <div class="u8grid">
-        <button class="btn secondary g2" id="mt5OpenBtn">${t('mt5OpenBtn')}</button>
-        <button class="btn secondary g2" id="mt5UnlinkBtn">${t('mt5UnlinkBtn')}</button>
-      </div>
-    `;
-    try{ mtAnDrawLegsChart({legs: snap.legs || []}, document.getElementById('mt5SnapChart')); }catch(e){}
-    wire('mt5UnlinkBtn', 'click', ()=> mt5ClearLink(tr.id));
-    wire('mt5OpenBtn', 'click', ()=> mt5OpenInMt5({legs: snap.legs || []}));
-    return;
-  }
-  if(!campaign){
-    el.innerHTML = `
+  if(!campaign && !snap){
+    el.innerHTML = mt5NotesAccHtml(tr, null) + `
       <p class="hint" style="color:var(--loss);">${t('mt5LinkNotFoundNote')}</p>
-      <div class="u8grid"><button class="btn secondary g2" id="mt5UnlinkBtn">${t('mt5UnlinkBtn')}</button></div>
-    `;
+      <div class="mdactions"><button class="btn secondary unl" id="mt5UnlinkBtn">${t('mt5UnlinkBtn')}</button></div>`;
     wire('mt5UnlinkBtn', 'click', ()=> mt5ClearLink(tr.id));
     return;
   }
-
-  el.innerHTML = `
-    <div class="kv"><b>${t('mt5LinkAccountLabel')}</b><span>${mtAnEscapeHtml(campaign.accountLabel || '—')}</span></div>
-    <div class="kv"><b>${t('mt5LinkCampaignLabel')}</b><span class="mono-keep">${mtAnEscapeHtml(campaign.id)}</span></div>
-    <div class="kv"><b>${t('mt5LinkPlLabel')}</b><span class="mono-keep ${mtAnSignClass(campaign.realizedPl)}">${mtAnFmtUsd(campaign.realizedPl)}</span></div>
-    <div class="kv"><b>${t('mt5LinkMaeMfeLabel')}</b><span class="mono-keep">${mtAnFmtR(campaign.maeR)} · ${mtAnFmtR(campaign.mfeR)}</span></div>
-    <div class="kv"><b>${t('mt5SnapLegs')}</b><span class="mono-keep" style="font-size:12px;">${
-      (campaign.legs || []).map(l => `#${mtAnEscapeHtml(String(l.ticket))} ${mtAnFmtVol(l.volume)} ${mtAnFmtUsd(l.pl)}`).join('<br>') || '—'}</span></div>
-    <div style="overflow:auto; margin:8px 0;"><svg id="mt5LiveChart" style="display:none; max-width:100%;"></svg></div>
-    <div class="u8grid">
-      <button class="btn secondary g2" id="mt5JumpBtn">${t('mt5JumpBtn')}</button>
-      <button class="btn secondary g2" id="mt5OpenBtn">${t('mt5OpenBtn')}</button>
-      <button class="btn secondary g2" id="mt5UnlinkBtn">${t('mt5UnlinkBtn')}</button>
-    </div>
-  `;
-  // The legs chart belongs on a live link just as much as on a snapshot --
-  // it was only ever drawn for snapshots, so a trade whose MT5 files are
-  // still present showed less than one whose files are gone.
-  try{ mtAnDrawLegsChart(campaign, document.getElementById('mt5LiveChart')); }catch(e){}
+  // Live data when the MT5 files are here, otherwise the copy stored in the trade.
+  const src = campaign || snap;
+  el.innerHTML = mt5NotesAccHtml(tr, src) + mt5LegsCompactHtml(src) + `
+    <div class="mdactions">
+      ${campaign ? `<button class="btn secondary" id="mt5JumpBtn">${t('mt5JumpBtn')}</button>` : ''}
+      <button class="btn secondary" id="mt5OpenBtn">${t('mt5OpenBtn')}</button>
+      <button class="btn secondary unl" id="mt5UnlinkBtn">${t('mt5UnlinkBtn')}</button>
+    </div>`;
+  mt5WireLegsToggle();
   wire('mt5UnlinkBtn', 'click', ()=> mt5ClearLink(tr.id));
-  wire('mt5OpenBtn', 'click', ()=> mt5OpenInMt5(campaign));
-  wire('mt5JumpBtn', 'click', ()=> mt5JumpToAnalyser(campaign));
+  wire('mt5OpenBtn', 'click', ()=> mt5OpenInMt5(campaign || {legs: snap.legs || []}));
+  if(campaign) wire('mt5JumpBtn', 'click', ()=> mt5JumpToAnalyser(campaign));
 }
 
 // Unlike mt5OpenInMt5 (which leaves the app -- no deep-link into MT5
