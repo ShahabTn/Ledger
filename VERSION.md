@@ -344,3 +344,12 @@ come back to.
   links to day / position, filters, badge, shown in day and position panels
 - New file snap-reader.js (read-only folder reader) with 8 unit tests
 - Previous version stays on GitHub branches `ledger-old` and `ledger`
+
+## ledger – tabs  (2026-12-02)
+
+- Tab bar as pills: [ + Log | Fast-Log ]  [ Trades · Opps and Tips · Forecast · Questions · Tutor · Review ]  …  [ MT5 | gear ]
+- Green dot on Fast-Log (watcher running) and on MT5 (account connected); no lightning symbol
+- Questions tab is back as it was; "Sent to tutor" is now the Tutor tab
+- Light/dark switch removed from the header (logic kept); the two MT5 switches and two dots sit left of the clock box
+- "Today" chip (net P&L and R of today) where the switch was
+- Previous version: branch `ledger_old`

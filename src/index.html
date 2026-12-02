@@ -206,7 +206,17 @@
      logo -> switch -> keys -> clock come out equal on their own, at any
      window width. Growing a spacer could not do this, because half the
      switch's own width always landed on the wrong side of the sum. */
-  .masthead-theme{flex:0 0 auto; display:flex; align-items:center;}
+  /* The light/dark switch is off the header for now (a new place is still to be
+     found). It stays in the page, so the theme logic keeps working. */
+  .masthead-theme{display:none;}
+  .todaychip{flex:0 0 auto; display:flex; flex-direction:column; justify-content:center; gap:1px; padding:5px 13px;
+    border-radius:14px; background:color-mix(in srgb, var(--win) 14%, var(--paper)); font-family:var(--mono);
+    font-size:12px; line-height:1.25; color:var(--ink); white-space:nowrap;}
+  .todaychip b{font-size:13px;}
+  .todaychip .pos{color:var(--win);} .todaychip .neg{color:var(--loss);} .todaychip .r{color:var(--gold);}
+  .todaychip.empty{background:var(--paper-deep); color:var(--ink-soft);}
+  .masthead{justify-content:flex-start;}
+  .masthead-mid{margin-left:auto; margin-right:8px;}
   .switchstack{display:flex; flex-direction:row; gap:12px; align-items:center;}
   .flashcol{display:flex; flex-direction:column; gap:6px; align-items:flex-start;}
   /* Fixed-width icon cell — otherwise ☀ and ⚡ render at different widths and
@@ -216,7 +226,7 @@
   }
   /* ---- Sent to tutor ---- */
   .tab{position:relative;}
-  .tabbadge{position:absolute; top:5px; right:-9px; width:8px; height:8px; border-radius:50%;
+  .tabbadge{position:absolute; top:6px; right:3px; width:8px; height:8px; border-radius:50%;
     background:#E8B94A; box-shadow:0 0 6px 1px rgba(232,185,74,.8); font-style:normal;}
   .tabbadge[hidden]{display:none;}
   /* Six boxes of one size in one row: All, This month, destination, search, folder, change */
@@ -375,17 +385,29 @@
   /* space-between, so the first tab starts at the left edge and the last
      ends at the right one, and what is shared out is only the gaps between
      them -- no dead margin at either end. */
-  .tabs{display:flex; justify-content:space-between; gap:10px;
-    margin:18px 0 0; border-bottom:1px solid var(--line); flex-wrap:nowrap;}
-  .tabs .tab{flex:0 0 auto; text-align:center;}
-  .tab{
-    font-family:var(--grot); font-weight:700; font-size:13px; letter-spacing:0.05em;
-    text-transform:uppercase; padding:11px 0; cursor:pointer; color:var(--ink-soft);
-    border-bottom:2px solid transparent; user-select:none; white-space:nowrap;
+  /* Pill navigation: [ + Log | Fast-Log ]  [ Trades … Review ]   ···   [ MT5 | gear ] */
+  .tabs{display:flex; align-items:center; gap:10px; margin:12px 0 0; padding:0; flex-wrap:nowrap;}
+  .tabspacer{flex:1 1 0; min-width:0;}
+  .tabgroup{display:flex; align-items:center; height:38px; box-sizing:border-box;
+    border:1px solid var(--line); border-radius:19px; background:var(--paper-deep); flex:0 0 auto;}
+  .tabgroup .tab{
+    position:relative; display:flex; align-items:center; justify-content:center; gap:7px;
+    height:100%; padding:0 14px; box-sizing:border-box; flex:0 0 auto;
+    font-family:var(--mono); font-weight:400; font-size:12px; letter-spacing:.04em;
+    text-transform:uppercase; cursor:pointer; color:var(--ink); border:0; border-radius:19px;
+    user-select:none; white-space:nowrap;
   }
-  .tab.active{color:var(--ink); border-bottom-color:var(--gold-deep);}
-  .tab:hover{color:var(--ink);}
-
+  .tabgroup.tg-read .tab + .tab::before{content:""; position:absolute; left:0; top:10px; bottom:10px; width:1px; background:var(--line);}
+  .tabgroup .tab:hover{color:var(--gold);}
+  .tabgroup .tab.active{background:var(--paper); color:var(--gold); box-shadow:inset 0 0 0 1px var(--line);}
+  .tabgroup .tab.tab-log{background:var(--gold); color:var(--paper); font-weight:700; letter-spacing:.06em; margin:2px 0 2px 2px; height:calc(100% - 4px); padding:0 20px;}
+  .tabgroup .tab.tab-log:hover{color:var(--paper); filter:brightness(1.08);}
+  .tabgroup .tab.tab-fast{padding:0 16px 0 14px;}
+  .tabgroup .tab.tab-log.active{box-shadow:none;}
+  .tabgroup .tab.tab-gear{padding:0 13px; color:var(--ink-soft);}
+  .tabgroup.tg-sys .tab + .tab::before{content:""; position:absolute; left:0; top:11px; bottom:11px; width:1px; background:var(--line);}
+  .tabdot{width:9px; height:9px; border-radius:50%; background:var(--line); flex:0 0 auto; display:inline-block; transition:background .2s, box-shadow .2s;}
+  .tabdot.on{background:#30D158; box-shadow:0 0 8px rgba(48,209,88,.7);}
   .panel{display:none; padding-top:20px;}
   .panel.active{display:block;}
 
@@ -2301,6 +2323,8 @@
       </div>
     </div>
 
+    <div class="todaychip empty" id="todayChip" title="Today"><span>TODAY</span><b>—</b></div>
+
     <!-- The three-pole theme switch has the gap between the logo and the other
          switches to itself, and sits in the middle of it. -->
     <div class="masthead-theme">
@@ -2346,16 +2370,26 @@
     <div class="clockbar" id="clockbar"></div>
   </div>
 
+  <!-- Two groups. Left: where things are entered (Log, Fast-Log). Then the
+       places where they are read. Right: MT5 and Settings. -->
   <div class="tabs">
-    <div class="tab active" data-tab="log" data-i="tabLog">Log</div>
-    <div class="tab" data-tab="fastlog" data-i="tabFastLog">⚡ Fast</div>
-    <div class="tab" data-tab="history" data-i="tabHistory">Trades</div>
-    <div class="tab" data-tab="opphistory" data-i="tabOppHistory">Opps and Tips</div>
-    <div class="tab" data-tab="forecast" data-i="tabForecast">Forecast</div>
-    <div class="tab" data-tab="questions"><span data-i="tabQuestions">Sent to tutor</span><i class="tabbadge" id="sentBadge" hidden></i></div>
-    <div class="tab" data-tab="calendar" data-i="tabCalendar">Review</div>
-    <div class="tab" data-tab="stats" data-i="tabStats">MT5</div>
-    <div class="tab" data-tab="data" data-i="tabBackup">Settings</div>
+    <div class="tabgroup tg-enter">
+      <div class="tab tab-log active" data-tab="log" data-i="tabLog">+ Log</div>
+      <div class="tab tab-fast" data-tab="fastlog"><i class="tabdot" id="tabDotFast"></i><span data-i="tabFastLog">Fast-Log</span></div>
+    </div>
+    <div class="tabgroup tg-read">
+      <div class="tab" data-tab="history" data-i="tabHistory">Trades</div>
+      <div class="tab" data-tab="opphistory" data-i="tabOppHistory">Opps and Tips</div>
+      <div class="tab" data-tab="forecast" data-i="tabForecast">Forecast</div>
+      <div class="tab" data-tab="questions" data-i="tabQuestions">Questions</div>
+      <div class="tab" data-tab="tutor"><span data-i="tabTutor">Tutor</span><i class="tabbadge" id="sentBadge" hidden></i></div>
+      <div class="tab" data-tab="calendar" data-i="tabCalendar">Review</div>
+    </div>
+    <span class="tabspacer"></span>
+    <div class="tabgroup tg-sys">
+      <div class="tab" data-tab="stats"><span data-i="tabStats">MT5</span><i class="tabdot" id="tabDotMt5"></i></div>
+      <div class="tab tab-gear" data-tab="data" data-i-title="tabSettings" title="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+    </div>
   </div>
 
   <!-- ===================== LOG TAB ===================== -->
@@ -2828,7 +2862,7 @@
   </div>
 
   <!-- ===================== QUESTIONS TAB ===================== -->
-  <div class="panel" id="panel-questions">
+  <div class="panel" id="panel-tutor">
     <div class="card" id="sentCard">
       <div class="sentbar" id="sentRange">
         <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
@@ -2843,9 +2877,11 @@
       <div class="emptylog" id="sentEmpty" style="display:none;"></div>
       <div class="sentmore"><button class="btn secondary" id="sentMoreBtn" type="button" style="display:none;" data-i="sentMore">Show more</button></div>
     </div>
-    <!-- The old question form is not shown any more. It stays here, hidden, so
-         the questions already saved (and their backups) keep working. -->
-    <div id="qLegacy" hidden>
+  </div>
+
+  <!-- ===================== QUESTIONS TAB (as it was) ===================== -->
+  <div class="panel" id="panel-questions">
+    <div id="qLegacy">
     <div class="card">
       <h3 data-i="qTitle" style="margin:0 0 10px;">New Question</h3>
       <!-- Three boxes of one and a half units, as wide as they would be in
@@ -3891,7 +3927,7 @@ function wire(id, ev, fn, opts){
 /* ===================== I18N ===================== */
 const I18N = {
   en: {
-    tabLog:"Log", tabFastLog:"⚡ Fast", tabHistory:"Trades", tabOppHistory:"Opps and Tips", tabForecast:"Forecast", tabQuestions:"Sent to tutor", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
+    todayWord:"TODAY", tabLog:"+ Log", tabFastLog:"Fast-Log", tabHistory:"Trades", tabOppHistory:"Opps and Tips", tabForecast:"Forecast", tabQuestions:"Questions", tabTutor:"Tutor", tabSettings:"Settings", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"no red news",
     spotTitle:"Gold — spot", spotPerOz:"per ounce", spotPerGram:"Per gram",
     spotSilver:"Silver / oz", spotRatio:"Gold : silver",
@@ -4295,7 +4331,7 @@ const I18N = {
     tradeOf:"trade",
   },
   de: {
-    tabLog:"Log", tabFastLog:"⚡ Schnell", tabHistory:"Trades", tabOppHistory:"Opps und Tipps", tabForecast:"Prognose", tabQuestions:"An Tutor gesendet", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
+    todayWord:"HEUTE", tabLog:"+ Log", tabFastLog:"Fast-Log", tabHistory:"Trades", tabOppHistory:"Opps und Tipps", tabForecast:"Prognose", tabQuestions:"Fragen", tabTutor:"Tutor", tabSettings:"Einstellungen", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"keine roten News",
     spotTitle:"Gold — Spot", spotPerOz:"pro Unze", spotPerGram:"Pro Gramm",
     spotSilver:"Silber / Unze", spotRatio:"Gold : Silber",
@@ -4697,7 +4733,7 @@ const I18N = {
     tradeOf:"Trade",
   },
   fa: {
-    tabLog:"ثبت", tabFastLog:"⚡ سریع", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها و نکته‌ها", tabForecast:"پیش‌بینی", tabQuestions:"ارسال‌شده به مربی", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
+    todayWord:"امروز", tabLog:"+ ثبت", tabFastLog:"ثبت سریع", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها و نکته‌ها", tabForecast:"پیش‌بینی", tabQuestions:"سوالات", tabTutor:"مربی", tabSettings:"تنظیمات", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
     newsLabel:"خبر دلار", newsNone:"خبر مهمی نیست",
     spotTitle:"طلا — اسپات", spotPerOz:"هر اونس", spotPerGram:"هر گرم",
     spotSilver:"نقره / اونس", spotRatio:"طلا : نقره",
@@ -7158,6 +7194,7 @@ document.querySelectorAll('.tab').forEach(tb=>{
     if(tb.dataset.tab==='opphistory') renderOpportunities();
     if(tb.dataset.tab==='forecast') renderForecasts();
     if(tb.dataset.tab==='questions') renderQuestions();
+    if(tb.dataset.tab==='tutor') renderSent();
     if(tb.dataset.tab==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
     if(tb.dataset.tab==='questions') primeDateTime('q_date','q_time');
     if(tb.dataset.tab==='calendar') renderCalendar();
@@ -7165,6 +7202,28 @@ document.querySelectorAll('.tab').forEach(tb=>{
     if(tb.dataset.tab==='data'){ updateFolderPreview(); updateSyncUI(); }
   });
 });
+
+
+/* ===================== TAB DOTS + TODAY CHIP ===================== */
+function updateTabDots(){
+  const f = document.getElementById('tabDotFast'); if(f) f.classList.toggle('on', !!twWatcherActive);
+  const m = document.getElementById('tabDotMt5');
+  let connected = false; try{ connected = (mtAnAccounts || []).length > 0; }catch(e){}
+  if(m) m.classList.toggle('on', connected);
+}
+function updateTodayChip(){
+  const el = document.getElementById('todayChip'); if(!el) return;
+  let st = null;
+  try{ st = calDayStats(calDayKey(new Date())); }catch(e){}
+  const has = st && st.campaigns > 0;
+  if(!has){ el.className = 'todaychip empty'; el.innerHTML = `<span>${snapEsc(t('todayWord'))}</span><b>—</b>`; return; }
+  const n = st.net, money = (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2);
+  const r = (st.dayR === null || st.dayR === undefined) ? '' : ` <span class="r">(${st.dayR >= 0 ? '+' : ''}${st.dayR.toFixed(1)}R)</span>`;
+  el.className = 'todaychip';
+  el.innerHTML = `<span>${snapEsc(t('todayWord'))}</span><span><b class="${n >= 0 ? 'pos' : 'neg'}">${money}</b>${r}</span>`;
+}
+setInterval(()=>{ updateTabDots(); updateTodayChip(); }, 3000);
+setTimeout(()=>{ updateTabDots(); updateTodayChip(); }, 1500);
 
 /* ===================== FORM: tags ===================== */
 /* Tag search — the box at the start of the tag rows on the Log and Fast tabs.
@@ -7817,7 +7876,7 @@ let snapRange = 'all', snapDest = '', snapSearch = '', snapShown = 60;
 let snapBusy = false, snapInfo = null, snapWarned = false;
 const snapEntries = () => questions.filter(q => q && q.source === 'snap');
 const snapSeenAt = () => Number(localStorage.getItem(SNAP_SEEN_KEY)) || 0;
-const snapTabOpen = () => !!document.getElementById('panel-questions')?.classList.contains('active');
+const snapTabOpen = () => !!document.getElementById('panel-tutor')?.classList.contains('active');
 const snapEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 
 function snapRelPath(date, id, ext){
@@ -8073,10 +8132,7 @@ function snapFillStrips(root){
 })();
 
 async function renderQuestions(){
-  // The Questions tab is now "Sent to tutor". The old form is hidden and the
-  // questions already saved stay in the data (and in every backup).
-  renderSent();
-  return;
+
   // The Questions tab was replaced by the TP Manager. Everything below still
   // works and your questions are still saved and synced — there is simply
   // nowhere to draw them. Restoring the tab: see extras/questions-tab/.

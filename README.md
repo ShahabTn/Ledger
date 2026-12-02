@@ -74,7 +74,7 @@ If you're rebuilding after a previous version of this app, see
 
 ## Sent to tutor
 
-The old *Questions* tab is now **Sent to tutor**. The Snap app sends chart pictures
+The **Tutor** tab (earlier "Sent to tutor") shows what Snap sent to your tutor; the Questions tab is back as before. The Snap app sends chart pictures
 (with the Persian note written on them) to the tutor on Telegram and leaves a copy of
 each in a folder. Ledger reads that folder and keeps every picture as an entry.
 
