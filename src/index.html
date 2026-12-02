@@ -229,19 +229,19 @@
   .tabbadge{position:absolute; top:6px; right:3px; width:8px; height:8px; border-radius:50%;
     background:#E8B94A; box-shadow:0 0 6px 1px rgba(232,185,74,.8); font-style:normal;}
   .tabbadge[hidden]{display:none;}
-  /* Six boxes of one size in one row: All, This month, destination, search, folder, change */
-  .sentbar{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:6px;}
-  .sentbar > *{height:calc(var(--ctl-h) * 2); min-width:0; box-sizing:border-box; width:100%; margin:0;}
+  /* Same boxes as the filter bars of the other pages: 160 x 34, 14px text, thin frame */
+  .sentbar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;}
+  .sentbar > *{flex:0 0 160px; width:160px; height:34px; min-width:0; box-sizing:border-box; margin:0;}
   .sentbar button, .sentbar select, .sentbar input, .sentbar .sentpath{
-    font-family:var(--mono); font-size:16px; letter-spacing:.05em; border:1px solid var(--ink); border-radius:var(--r);
-    background:var(--paper); color:var(--ink); padding:0 10px; text-align:center; cursor:pointer;}
+    font-family:var(--mono); font-size:14px; border:1px solid var(--line); border-radius:var(--r);
+    background:var(--paper); color:var(--ink); padding:0 8px; text-align:left; cursor:pointer;
+    -webkit-appearance:none; appearance:none;}
   .sentbar input{cursor:text;}
-  .sentbar button{font-weight:700; text-transform:uppercase;}
-  .sentbar button.sel{background:var(--gold); color:var(--paper);}
+  .sentbar button{text-align:center;}
+  .sentbar button.sel{background:var(--gold); color:var(--paper); border-color:var(--gold);}
   .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
   .sentcountline{margin:0 0 14px; font-size:13px;}
-  @media (max-width:900px){ .sentbar{grid-template-columns:repeat(2,minmax(0,1fr));} }
   .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px;}
   .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
     display:flex; flex-direction:column; cursor:pointer;}
@@ -252,8 +252,8 @@
   .sentmeta{display:flex; align-items:center; justify-content:space-between; gap:8px;}
   .sentmeta .when{font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
   .sentchips{display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
-  .sentchip{font-family:var(--grot); font-size:11px; font-weight:700; letter-spacing:.04em; padding:2px 8px;
-    border-radius:10px; border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap;}
+  .sentchip{font-family:var(--grot); font-size:10px; font-weight:600; letter-spacing:.02em; padding:0 6px; line-height:16px;
+    border-radius:8px; border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap;}
   .sentchip.ok{color:var(--win); border-color:color-mix(in srgb, var(--win) 45%, var(--line));}
   .sentchip.link{color:var(--gold); border-color:color-mix(in srgb, var(--gold) 45%, var(--line));}
   .sentnote{direction:rtl; text-align:right; unicode-bidi:plaintext; white-space:pre-wrap; line-height:1.7; font-size:15px;
