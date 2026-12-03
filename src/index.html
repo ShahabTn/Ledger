@@ -208,7 +208,6 @@
      switch's own width always landed on the wrong side of the sum. */
   /* The light/dark switch is off the header for now (a new place is still to be
      found). It stays in the page, so the theme logic keeps working. */
-  .masthead-theme{display:none;}
   .todaychip{flex:0 0 auto; display:flex; flex-direction:column; justify-content:center; gap:1px; padding:5px 13px;
     border-radius:14px; background:color-mix(in srgb, var(--win) 14%, var(--paper)); font-family:var(--mono);
     font-size:12px; line-height:1.25; color:var(--ink); white-space:nowrap;}
@@ -2375,15 +2374,6 @@
 
     <div class="todaychip empty" id="todayChip" title="Today"><span>TODAY</span><b>—</b></div>
 
-    <!-- The three-pole theme switch has the gap between the logo and the other
-         switches to itself, and sits in the middle of it. -->
-    <div class="masthead-theme">
-      <div class="theme-toggle" title="Toggle dark mode">
-        <span class="flashicon sunicon">☀</span>
-        <div class="toggle-track" id="themeToggle" role="button" tabindex="0"><span class="tridot d1"></span><span class="tridot d2"></span><span class="tridot d3"></span><div class="toggle-thumb"></div></div>
-      </div>
-    </div>
-
     <!-- Switches sit centred in the gap between the logo and the clock box -->
     <div class="masthead-mid">
       <div class="switchstack">
@@ -3567,10 +3557,14 @@
 
     <div class="card setcard">
       <h3 data-i="setTagsTitle">Tags</h3>
-      <p class="note" data-i="setTagsNote">Your own tags can only be deleted while this is on. With it off they behave like every other tag, so a stray click cannot remove one.</p>
-      <div class="setfoot settoggle" style="border-top:none; padding-top:0;">
-        <div class="toggle-track" id="tagUnlockSwitch" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
+      <div class="setfoot settoggle tagsrow" style="border-top:none; padding-top:0;">
+        <div class="toggle-track" id="tagUnlockSwitch" style="cursor:pointer; flex-shrink:0;" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on."><div class="toggle-thumb"></div></div>
         <span data-i="setTagsUnlock">Allow deleting custom tags</span>
+        <span style="flex:1"></span>
+        <span data-i="setTheme">Theme</span>
+        <div class="theme-toggle" id="themeCtl" title="Light · Dark · Blue">
+          <div class="toggle-track" id="themeToggle" role="button" tabindex="0"><span class="tridot d1"></span><span class="tridot d2"></span><span class="tridot d3"></span><div class="toggle-thumb"></div></div>
+        </div>
       </div>
     </div>
 
@@ -4120,7 +4114,7 @@ const I18N = {
     sentOpenDay:"Open day", sentOpenPos:"Open position", sentDayWord:"Day", sentPosWord:"Position",
     sentInDay:"Sent to tutor", sentDouble:"2 charts", sentAsFile:"as file",
     sentToast:"{n} new from Snap", sentNeedFolder:"Choose the Ledger app folder first (Settings) — pictures from Snap are waiting.",
-    setSnapFolder:"Snap · pictures sent to the tutor",
+    setSnapFolder:"Snap · pictures sent to the tutor", setTheme:"Theme",
     qTitle:"New Question", qNotesPh:"Write your question — what you don't understand yet…",
     qAnswerLabel:"Answer / Resolution", qAnswerPh:"Fill this in later when you find the answer…",
     qSaveBtn:"Save Question", qToastSaved:"Question saved ✓", qToastNeedContent:"Add a note or screenshot first.",
@@ -4523,7 +4517,7 @@ const I18N = {
     sentOpenDay:"Tag öffnen", sentOpenPos:"Position öffnen", sentDayWord:"Tag", sentPosWord:"Position",
     sentInDay:"An Tutor gesendet", sentDouble:"2 Charts", sentAsFile:"als Datei",
     sentToast:"{n} neu von Snap", sentNeedFolder:"Wähle zuerst den Ledger-App-Ordner (Einstellungen) — Bilder von Snap warten.",
-    setSnapFolder:"Snap · an den Tutor gesendete Bilder",
+    setSnapFolder:"Snap · an den Tutor gesendete Bilder", setTheme:"Darstellung",
     qTitle:"Neue Frage", qNotesPh:"Frage schreiben — was du noch nicht verstehst…",
     qAnswerLabel:"Antwort / Lösung", qAnswerPh:"Später ausfüllen, wenn du die Antwort gefunden hast…",
     qSaveBtn:"Frage speichern", qToastSaved:"Frage gespeichert ✓", qToastNeedContent:"Zuerst Notiz oder Screenshot hinzufügen.",
@@ -4926,7 +4920,7 @@ const I18N = {
     sentOpenDay:"باز کردن روز", sentOpenPos:"باز کردن پوزیشن", sentDayWord:"روز", sentPosWord:"پوزیشن",
     sentInDay:"ارسال‌شده به مربی", sentDouble:"۲ نمودار", sentAsFile:"به‌صورت فایل",
     sentToast:"{n} مورد جدید از Snap", sentNeedFolder:"ابتدا پوشهٔ برنامهٔ Ledger را انتخاب کنید (تنظیمات) — تصویرهای Snap منتظرند.",
-    setSnapFolder:"Snap · تصویرهای ارسال‌شده به مربی",
+    setSnapFolder:"Snap · تصویرهای ارسال‌شده به مربی", setTheme:"تم",
     qTitle:"سوال جدید", qNotesPh:"سوالت را بنویس — چی هنوز نمی‌فهمی…",
     qAnswerLabel:"جواب / راه‌حل", qAnswerPh:"بعداً که جواب پیدا کردی اینجا بنویس…",
     qSaveBtn:"ذخیرهٔ سوال", qToastSaved:"سوال ذخیره شد ✓", qToastNeedContent:"اول یادداشت یا اسکرین‌شات اضافه کن.",
@@ -13975,7 +13969,7 @@ function stepTheme(){
 // is what made the switch feel like it sometimes ignores a click. The whole
 // control takes the click now, and a click on one of the three dots goes
 // straight to that theme instead of stepping round to it.
-const themeCtl = document.querySelector('.theme-toggle');
+const themeCtl = document.getElementById('themeCtl');
 if(themeCtl) themeCtl.addEventListener('click', e => {
   const dot = e.target.closest && e.target.closest('.tridot');
   if(dot){
