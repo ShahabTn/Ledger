@@ -14899,6 +14899,27 @@ let mtAnShowHidden = localStorage.getItem('ledger_xau_mtan_showhidden_v1') === '
 const MTAN_HIDDEN_KEY = 'ledger_analyser_hidden_v1';
 let mtAnHidden = {};
 try{ mtAnHidden = JSON.parse(localStorage.getItem(MTAN_HIDDEN_KEY) || '{}'); }catch(e){ mtAnHidden = {}; }
+// A hidden flag used to hang on the campaign's id ("C-31"), but the EA numbers
+// campaigns by position, so after a rebuild the same trade comes back as "C-38"
+// and looked un-hidden (while another trade could inherit the flag). The legs'
+// MT5 tickets never change, so the flag is kept under that as well.
+function mtAnTicketSig(c){
+  const t = (c.legs || []).map(l => String(l.ticket)).filter(x => x && x !== '—').sort();
+  return t.length ? `${c.accountKey}::T${t.join(',')}` : null;
+}
+function mtAnIsHidden(c){ const sg = mtAnTicketSig(c); return sg ? !!mtAnHidden[sg] : !!mtAnHidden[c.key]; }
+// Flags saved by id only get their ticket twin once, so from then on the trade
+// itself decides, not whichever number it happens to carry today.
+function mtAnMigrateHidden(list){
+  let ch = false;
+  (list || []).forEach(c => { const sg = mtAnTicketSig(c); if(sg && mtAnHidden[c.key] && !mtAnHidden[sg]){ mtAnHidden[sg] = mtAnHidden[c.key]; ch = true; } });
+  if(ch) mtAnSaveHidden();
+}
+function mtAnSetHidden(c, on){
+  const sg = mtAnTicketSig(c);
+  if(on){ const v = {reason:'', hiddenAt: new Date().toISOString()}; mtAnHidden[c.key] = v; if(sg) mtAnHidden[sg] = v; }
+  else { delete mtAnHidden[c.key]; if(sg) delete mtAnHidden[sg]; }
+}
 function mtAnSaveHidden(){ localStorage.setItem(MTAN_HIDDEN_KEY, JSON.stringify(mtAnHidden)); }
 
 // A campaign "gave back profit" when price gave it at least this much of
@@ -15440,7 +15461,7 @@ function mtAnCampaignsForActiveAccount(){
   return mtAnActiveFilter === 'all' ? mtAnCampaigns : mtAnCampaigns.filter(c => c.accountKey === mtAnActiveFilter);
 }
 function mtAnVisibleCampaigns(){
-  return mtAnCampaignsForActiveAccount().filter(c => !mtAnHidden[c.key]);
+  return mtAnCampaignsForActiveAccount().filter(c => !mtAnIsHidden(c));
 }
 
 // One line saying whether basket shapes are arriving. Without it, a missing
@@ -15533,21 +15554,21 @@ function mtAnSortedCampaigns(list){
 }
 
 function mtAnHideCampaign(c){
-  mtAnHidden[c.key] = {reason:'', hiddenAt: new Date().toISOString()};
+  mtAnSetHidden(c, true);
   mtAnSaveHidden();
   mtAnRenderKpis();
   mtAnShapeStatus();
   mtAnRenderCampaignsTable();
   if(mtAnSelectedKey === c.key){ mtAnSelectedKey = null; mtAnRenderLegsTable(); }
   showUndoToast(t('mtAnHiddenToast') + ` "${c.id}"`, ()=>{
-    delete mtAnHidden[c.key];
+    mtAnSetHidden(c, false);
     mtAnSaveHidden();
     mtAnRenderKpis();
     mtAnRenderCampaignsTable();
   });
 }
 function mtAnUnhideCampaign(c){
-  delete mtAnHidden[c.key];
+  mtAnSetHidden(c, false);
   mtAnSaveHidden();
   mtAnRenderKpis();
   mtAnRenderCampaignsTable();
@@ -15832,7 +15853,7 @@ function mtAnTradeForCampaign(c){
 function mtAnRenderCampaignsTable(){
   const tbody = document.getElementById('mtAnCampaignsBody');
   const hiddenCountEl = document.getElementById('mtAnHiddenCount');
-  const hiddenKeysInAccount = mtAnCampaignsForActiveAccount().filter(c=>mtAnHidden[c.key]).length;
+  const hiddenKeysInAccount = mtAnCampaignsForActiveAccount().filter(c=>mtAnIsHidden(c)).length;
   if(hiddenCountEl) hiddenCountEl.textContent = String(hiddenKeysInAccount);
 
   // Park the detail panel (Legs + Chart) back in its safe home BEFORE
@@ -15896,7 +15917,7 @@ function mtAnRenderCampaignsTable(){
 
   let selectedRow = null;
   for(const c of sorted){
-    const isHidden = !!mtAnHidden[c.key];
+    const isHidden = mtAnIsHidden(c);
     const tr = document.createElement('tr');
     tr.dataset.key = c.key;
     if(isHidden) tr.classList.add('mtAnHiddenRow');
@@ -16533,6 +16554,7 @@ async function mtAnDoSyncAll(){
   allCampaigns = await mtAnMergeArchive(allCampaigns, liveByAccount);
 
   mtAnCampaigns = allCampaigns;
+  mtAnMigrateHidden(mtAnCampaigns);
   if(!mtAnCampaigns.some(c=>c.key === mtAnSelectedKey)) mtAnSelectedKey = null;
   mtAnSetStatus(anyError || '', !!anyError);
   mtAnRenderAccountsList();
@@ -16878,7 +16900,7 @@ function mt5JumpToAnalyser(campaign){
   mtAnRenderAccountTabs();
   mtAnRenderKpis();
 
-  if(mtAnHidden[campaign.key] && !mtAnShowHidden){
+  if(mtAnIsHidden(campaign) && !mtAnShowHidden){
     mtAnShowHidden = true;
     localStorage.setItem('ledger_xau_mtan_showhidden_v1', '1');
     document.getElementById('mtAnShowHiddenSwitch')?.classList.add('on');
