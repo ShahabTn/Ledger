@@ -208,12 +208,28 @@
      switch's own width always landed on the wrong side of the sum. */
   /* The light/dark switch is off the header for now (a new place is still to be
      found). It stays in the page, so the theme logic keeps working. */
-  .todaychip{flex:0 0 auto; display:flex; flex-direction:column; justify-content:center; gap:1px; padding:5px 13px;
-    border-radius:14px; background:color-mix(in srgb, var(--win) 14%, var(--paper)); font-family:var(--mono);
-    font-size:12px; line-height:1.25; color:var(--ink); white-space:nowrap;}
-  .todaychip b{font-size:13px;}
-  .todaychip .pos{color:var(--win);} .todaychip .neg{color:var(--loss);} .todaychip .r{color:var(--gold);}
-  .todaychip.empty{background:var(--paper-deep); color:var(--ink-soft);}
+  /* Day-P&L island: a small pill in the header that grows into a card on click */
+  .todaychip{flex:0 0 auto; position:relative; height:38px; min-width:120px; font-family:var(--mono); font-size:13px; color:#e9e9ec;}
+  .islpill, .islcard{background:#0b0b0d; border:1px solid #2c2d33; box-sizing:border-box;}
+  .islpill{height:38px; border-radius:20px; padding:0 16px; display:flex; align-items:center; gap:8px; cursor:pointer; white-space:nowrap; user-select:none;}
+  .islpill i, .islhead i{width:7px; height:7px; border-radius:50%; background:#4a4b52; display:inline-block; flex:0 0 auto;}
+  .todaychip.up .islpill i, .todaychip.up .islhead i{background:#5ccf6a;}
+  .todaychip.down .islpill i, .todaychip.down .islhead i{background:#ef6a5e;}
+  .todaychip .dim{color:#8a8c93;} .todaychip .pos{color:#5ccf6a;} .todaychip .neg{color:#ef6a5e;} .todaychip .r{color:#e0b95c;}
+  .islcard{position:absolute; left:0; top:0; z-index:60; width:340px; border-radius:24px; padding:12px 16px 14px;
+    box-shadow:0 14px 34px rgba(0,0,0,.55); transform-origin:top left; transform:scale(.55,.2); opacity:0; pointer-events:none;
+    transition:transform .22s cubic-bezier(.2,.9,.3,1), opacity .14s ease;}
+  .todaychip.open .islcard{transform:none; opacity:1; pointer-events:auto;}
+  .todaychip.open .islpill{visibility:hidden;}
+  .islhead{display:flex; align-items:center; gap:8px; cursor:pointer; font-size:11px; letter-spacing:.12em; color:#8a8c93; font-weight:700;}
+  .islhead .cnt{margin-left:auto; letter-spacing:0; font-weight:400; font-size:12px;}
+  .islbig{font-size:24px; margin:6px 0 10px;} .islbig .r{font-size:15px;}
+  .isllab{font-size:10px; letter-spacing:.14em; color:#8a8c93; font-weight:700;}
+  .islbars{display:flex; gap:9px; align-items:flex-end; height:54px; margin:6px 0 3px;}
+  .islbars b{width:30px; border-radius:3px; background:#3a3b42; min-height:3px;}
+  .islbars b.w{background:#5ccf6a;} .islbars b.l{background:#ef6a5e;} .islbars b.t{outline:2px solid #e0b95c; outline-offset:2px;}
+  .isldays{display:flex; gap:9px; font-size:10px; color:#8a8c93;} .isldays span{width:30px; text-align:center;} .isldays span.t{color:#e0b95c;}
+  .islrow{display:flex; justify-content:space-between; margin-top:10px; padding-top:7px; border-top:1px solid #23242a; font-size:13px;}
   .masthead{justify-content:flex-start;}
   .masthead-mid{margin-left:auto; margin-right:8px;}
   .switchstack{display:flex; flex-direction:row; gap:12px; align-items:center;}
@@ -2372,7 +2388,7 @@
       </div>
     </div>
 
-    <div class="todaychip empty" id="todayChip" title="Today"><span>TODAY</span><b>—</b></div>
+    <div class="todaychip empty" id="todayChip"><div class="islpill"><i></i><span class="dim">TODAY</span> <span class="dim">—</span></div></div>
 
     <!-- Switches sit centred in the gap between the logo and the clock box -->
     <div class="masthead-mid">
@@ -3528,7 +3544,6 @@
         <div class="field fcell">
           <label data-i="setSnapFolder">Snap · pictures sent to the tutor</label>
           <div class="frow"><div class="setval mono-keep" id="snapFolderStatusBox"></div>
-            <button class="btn secondary" id="resetSnapFolderBtn" data-i="sentDefaultBtn">Default</button>
             <button class="btn secondary" id="chooseSnapFolderBtn" data-i="setChoose">Choose…</button></div>
         </div>
         <div class="field fcell">
@@ -3539,7 +3554,6 @@
         <div class="field fcell">
           <label><span data-i="setTwFolder2">TradingView 2 (web)</span> <span class="setbadge">⚡2</span> <span class="setopt" data-i="twFolder2Optional">optional</span></label>
           <div class="frow"><div class="setval mono-keep" id="twFolder2StatusBox"></div>
-            <button class="btn secondary" id="clearTWFolder2Btn" data-i="setRemove">Remove</button>
             <button class="btn secondary" id="chooseTWFolder2Btn" data-i="setChoose">Choose…</button></div>
         </div>
         <div class="fstatus">
@@ -7219,17 +7233,76 @@ function updateTabDots(){
   let connected = false; try{ connected = (mtAnAccounts || []).length > 0; }catch(e){}
   if(m) m.classList.toggle('on', connected);
 }
+function islMoney(n){ return (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2); }
 function updateTodayChip(){
   const el = document.getElementById('todayChip'); if(!el) return;
   let st = null;
   try{ st = calDayStats(calDayKey(new Date())); }catch(e){}
   const has = st && st.campaigns > 0;
-  if(!has){ el.className = 'todaychip empty'; el.innerHTML = `<span>${snapEsc(t('todayWord'))}</span><b>—</b>`; return; }
-  const n = st.net, money = (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2);
-  const r = (st.dayR === null || st.dayR === undefined) ? '' : ` <span class="r">(${st.dayR >= 0 ? '+' : ''}${st.dayR.toFixed(1)}R)</span>`;
-  el.className = 'todaychip';
-  el.innerHTML = `<span>${snapEsc(t('todayWord'))}</span><span><b class="${n >= 0 ? 'pos' : 'neg'}">${money}</b>${r}</span>`;
+  const word = snapEsc(t('todayWord'));
+  const open = el.dataset.want === '1';
+  el.classList.remove('empty','up','down');
+  if(!has){
+    el.classList.add('empty');
+    el.innerHTML = `<div class="islpill"><i></i><span class="dim">${word} —</span></div>`;
+    return;
+  }
+  const n = st.net, up = n >= 0;
+  el.classList.add(up ? 'up' : 'down');
+  const r = (st.dayR === null || st.dayR === undefined) ? '' : ` <span class="r">${st.dayR >= 0 ? '+' : ''}${st.dayR.toFixed(1)}R</span>`;
+  let card = '';
+  if(open){
+    // This week (Mon-Fri) and this month, summed from the same per-day figures
+    const now = new Date(), dow = (now.getDay() + 6) % 7;      // Mon = 0
+    const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dow);
+    const names = ['Mo','Di','Mi','Do','Fr'];
+    let wk = 0, wkR = 0, maxAbs = 1; const days = [];
+    for(let i = 0; i < 5; i++){
+      const d = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i);
+      let ds = null; try{ ds = calDayStats(calDayKey(d)); }catch(e){}
+      const v = (ds && ds.campaigns > 0) ? ds.net : null;
+      if(v !== null){ wk += v; if(typeof ds.dayR === 'number') wkR += ds.dayR; maxAbs = Math.max(maxAbs, Math.abs(v)); }
+      days.push({v, today: i === dow});
+    }
+    let mo = 0, moR = 0;
+    for(let d = 1; d <= now.getDate(); d++){
+      let ds = null; try{ ds = calDayStats(calDayKey(new Date(now.getFullYear(), now.getMonth(), d))); }catch(e){}
+      if(ds && ds.campaigns > 0){ mo += ds.net; if(typeof ds.dayR === 'number') moR += ds.dayR; }
+    }
+    const bars = days.map(x => `<b class="${x.v === null ? '' : (x.v >= 0 ? 'w' : 'l')}${x.today ? ' t' : ''}" style="height:${x.v === null ? 3 : Math.max(5, Math.round(Math.abs(x.v) / maxAbs * 50))}px"></b>`).join('');
+    const dl = names.map((nm, i) => `<span class="${i === dow ? 't' : ''}">${nm}</span>`).join('');
+    const sg = v => v >= 0 ? 'pos' : 'neg', rs = v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}R`;
+    card = `<div class="islcard" id="islCard">
+      <div class="islhead" id="islHead"><i></i><span>${word}</span><span class="cnt">${st.campaigns} Trade${st.campaigns === 1 ? '' : 's'}</span></div>
+      <div class="islbig"><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span>${r}</div>
+      <div class="isllab">WOCHE · <span class="${sg(wk)}">${islMoney(wk)}</span> <span class="r">${rs(wkR)}</span></div>
+      <div class="islbars">${bars}</div><div class="isldays">${dl}</div>
+      <div class="islrow"><span class="dim">Monat</span><span><span class="${sg(mo)}">${islMoney(mo)}</span> <span class="r">${rs(moR)}</span></span></div>
+    </div>`;
+  }
+  el.innerHTML = `<div class="islpill" id="islPill"><i></i><span class="dim">${word}</span> <span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span></div>${card}`;
+  if(open && el.classList.contains('open')) { /* card re-rendered while open: keep it open without replaying the grow */ const c = el.querySelector('.islcard'); if(c){ c.style.transition = 'none'; } }
 }
+(function islWire(){
+  const el = document.getElementById('todayChip'); if(!el) return;
+  const setOpen = o => {
+    if(o){
+      el.dataset.want = '1'; updateTodayChip();
+      const c = el.querySelector('.islcard'); if(c) void c.offsetWidth;   // let the start size paint, then grow
+      el.classList.add('open');
+    } else {
+      el.classList.remove('open');
+      setTimeout(() => { if(!el.classList.contains('open')){ delete el.dataset.want; updateTodayChip(); } }, 260);
+    }
+  };
+  el.addEventListener('click', e => {
+    if(el.classList.contains('empty')) return;
+    if(e.target.closest('#islHead')){ setOpen(false); return; }
+    if(e.target.closest('#islPill')) setOpen(true);
+  });
+  document.addEventListener('mousedown', e => { if(el.classList.contains('open') && !el.contains(e.target)) setOpen(false); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape' && el.classList.contains('open')) setOpen(false); });
+})();
 setInterval(()=>{ updateTabDots(); updateTodayChip(); }, 3000);
 setTimeout(()=>{ updateTabDots(); updateTodayChip(); }, 1500);
 
@@ -8123,10 +8196,6 @@ function snapFillStrips(root){
   };
   document.getElementById('sentChooseBtn')?.addEventListener('click', pick);
   document.getElementById('chooseSnapFolderBtn')?.addEventListener('click', pick);
-  document.getElementById('resetSnapFolderBtn')?.addEventListener('click', async () => {
-    if(!isElectron || !window.ledgerFS.resetSnapFolder) return;
-    await window.ledgerFS.resetSnapFolder(); snapUpdateFolderBoxes(); snapImport();
-  });
   // once at start, then every 2 s while the window is visible
   setTimeout(() => { snapUpdateFolderBoxes(); snapImport(); }, 900);
   setInterval(() => { if(!document.hidden) snapImport(); }, 2000);
@@ -13892,12 +13961,6 @@ wire('chooseTWFolder2Btn', 'click', async ()=>{
   }
 });
 
-wire('clearTWFolder2Btn', 'click', async ()=>{
-  if(!isElectron) return;
-  await window.ledgerFS.clearTWFolder2();
-  await updateTWFolderStatusUI();
-  showToast(t('twFolder2Removed'));
-});
 
 wire('ocrDiagBtn', 'click', async ()=>{
   if(!isElectron){ showToast(t('toastFolderBrowserOnly')); return; }
