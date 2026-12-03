@@ -14885,6 +14885,7 @@ function mtAnFiltRenderMeta(total, split, countId, hiddenWrapId, withTotalCols){
    original app's dark theme — same fonts, same light/dark palette as
    everywhere else.
    ========================================================================= */
+const mtAnLastData = {};      // last good export per file, see mtAnDoSyncAll
 let mtAnCampaigns = [];        // normalized campaigns, ALL connected accounts, flat
 // Per account: live equity, balance, and the deposits and withdrawals the EA
 // now reports. Keyed by the export file's path.
@@ -16534,7 +16535,14 @@ async function mtAnDoSyncAll(){
   for(const r of results){
     if(!stillTracked.has(r.filePath)) continue; // dropped by path- or login-dedup above
     if(droppedPaths.has(r.filePath)) continue;
-    if(r.error){ anyError = r.error; continue; }
+    // The EA rewrites its file every minute; a read that lands mid-write fails.
+    // Falling back to the archive then showed an older version of every trade
+    // (other ids, other lots, other MAE/MFE) until the next good read -- the
+    // flicker. The last good read stands in for that one failed beat.
+    if(r.error){
+      anyError = r.error;
+      if(mtAnLastData[r.filePath]) r.data = mtAnLastData[r.filePath]; else continue;
+    } else { mtAnLastData[r.filePath] = r.data; }
     const {list, accountBalance} = mtAnExtractCampaignsArray(r.data);
     const acc = mtAnAccounts.find(a => a.filePath === r.filePath);
     const label = mtAnAccountLabel(acc || {login: r.login, broker: r.broker});
