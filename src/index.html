@@ -216,6 +216,11 @@
   .todaychip.up .islpill i, .todaychip.up .islhead i{background:#5ccf6a;}
   .todaychip.down .islpill i, .todaychip.down .islhead i{background:#ef6a5e;}
   .todaychip .dim{color:#8a8c93;} .todaychip .pos{color:#5ccf6a;} .todaychip .neg{color:#ef6a5e;} .todaychip .r{color:#e0b95c;}
+  /* third state: just a round button with the day's colour, centred in the pill's slot,
+     so nothing around it moves and no amount is shown */
+  .todaychip.hide .islpill{width:38px; margin:0 auto; padding:0; justify-content:center; border-radius:50%;}
+  .todaychip.hide .islpill span{display:none;}
+  .todaychip.hide .islpill i{width:12px; height:12px;}
   .islcard{position:absolute; left:0; top:0; z-index:60; width:250px; border-radius:22px; padding:10px 16px 12px;
     box-shadow:0 14px 34px rgba(0,0,0,.55); transform-origin:top left; transform:scale(.55,.2); opacity:0; pointer-events:none;
     transition:transform .22s cubic-bezier(.2,.9,.3,1), opacity .14s ease;}
@@ -7235,8 +7240,11 @@ function updateTabDots(){
   if(m) m.classList.toggle('on', connected);
 }
 function islMoney(n){ return (n >= 0 ? '+' : '−') + '$' + Math.abs(n).toFixed(2); }
+function islMode(){ try{ return localStorage.getItem('ledger_xau_island_v1') === 'dot' ? 'dot' : 'pill'; }catch(e){ return 'pill'; } }
+function islSetMode(m){ try{ localStorage.setItem('ledger_xau_island_v1', m); }catch(e){} }
 function updateTodayChip(){
   const el = document.getElementById('todayChip'); if(!el) return;
+  el.classList.toggle('hide', islMode() === 'dot');
   let st = null;
   try{ st = calDayStats(calDayKey(new Date())); }catch(e){}
   const nCamp = st ? (Array.isArray(st.campaigns) ? st.campaigns.length : (Number(st.campaigns) || 0)) : 0;
@@ -7264,6 +7272,7 @@ function updateTodayChip(){
 }
 (function islWire(){
   const el = document.getElementById('todayChip'); if(!el) return;
+  // pill -> card -> circle -> pill; the choice (pill or circle) is remembered
   const setOpen = o => {
     if(o){
       el.dataset.want = '1'; updateTodayChip();
@@ -7271,13 +7280,16 @@ function updateTodayChip(){
       el.classList.add('open');
     } else {
       el.classList.remove('open');
+      islSetMode('dot');
       setTimeout(() => { if(!el.classList.contains('open')){ delete el.dataset.want; updateTodayChip(); } }, 260);
     }
   };
   el.addEventListener('click', e => {
-    if(el.classList.contains('empty')) return;
     if(e.target.closest('#islHead')){ setOpen(false); return; }
-    if(e.target.closest('#islPill')) setOpen(true);
+    if(!e.target.closest('#islPill')) return;
+    if(islMode() === 'dot'){ islSetMode('pill'); updateTodayChip(); return; }          // circle -> pill
+    if(el.classList.contains('empty')){ islSetMode('dot'); updateTodayChip(); return; } // nothing to open
+    setOpen(true);                                                                     // pill -> card
   });
   document.addEventListener('mousedown', e => { if(el.classList.contains('open') && !el.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && el.classList.contains('open')) setOpen(false); });
