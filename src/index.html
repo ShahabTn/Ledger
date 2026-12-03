@@ -7238,7 +7238,8 @@ function updateTodayChip(){
   const el = document.getElementById('todayChip'); if(!el) return;
   let st = null;
   try{ st = calDayStats(calDayKey(new Date())); }catch(e){}
-  const has = st && st.campaigns > 0;
+  const nCamp = st ? (Array.isArray(st.campaigns) ? st.campaigns.length : (Number(st.campaigns) || 0)) : 0;
+  const has = nCamp > 0;
   const word = snapEsc(t('todayWord'));
   const open = el.dataset.want === '1';
   el.classList.remove('empty','up','down');
@@ -7253,7 +7254,7 @@ function updateTodayChip(){
   let card = '';
   if(open){
     card = `<div class="islcard" id="islCard">
-      <div class="islhead" id="islHead"><i></i><span>${word}</span><span class="cnt">${st.campaigns} Trade${st.campaigns === 1 ? '' : 's'}</span></div>
+      <div class="islhead" id="islHead"><i></i><span>${word}</span><span class="cnt">${nCamp} Trade${nCamp === 1 ? '' : 's'}</span></div>
       <div class="islbig" style="margin-bottom:0"><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span>${r}</div>
     </div>`;
   }
