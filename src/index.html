@@ -209,9 +209,9 @@
   /* The light/dark switch is off the header for now (a new place is still to be
      found). It stays in the page, so the theme logic keeps working. */
   /* Day-P&L island: a small pill in the header that grows into a card on click */
-  .todaychip{flex:0 0 auto; position:relative; height:38px; min-width:120px; font-family:var(--mono); font-size:13px; color:#e9e9ec;}
+  .todaychip{flex:0 0 auto; position:relative; height:38px; width:120px; font-family:var(--mono); font-size:13px; color:#e9e9ec;}
   .islpill, .islcard{background:#0b0b0d; border:1px solid #2c2d33; box-sizing:border-box;}
-  .islpill{height:38px; border-radius:20px; padding:0 16px; display:flex; align-items:center; gap:8px; cursor:pointer; white-space:nowrap; user-select:none;}
+  .islpill{height:38px; border-radius:20px; padding:0 12px; width:120px; overflow:hidden; font-size:13px; display:flex; align-items:center; gap:8px; cursor:pointer; white-space:nowrap; user-select:none;}
   .islpill i, .islhead i{width:7px; height:7px; border-radius:50%; background:#4a4b52; display:inline-block; flex:0 0 auto;}
   .todaychip.up .islpill i, .todaychip.up .islhead i{background:#5ccf6a;}
   .todaychip.down .islpill i, .todaychip.down .islhead i{background:#ef6a5e;}
@@ -231,7 +231,8 @@
   .isldays{display:flex; gap:9px; font-size:10px; color:#8a8c93;} .isldays span{width:30px; text-align:center;} .isldays span.t{color:#e0b95c;}
   .islrow{display:flex; justify-content:space-between; margin-top:10px; padding-top:7px; border-top:1px solid #23242a; font-size:13px;}
   .masthead{justify-content:flex-start;}
-  .masthead-mid{margin-left:auto; margin-right:8px;}
+  .masthead-mid{flex:1 1 0; margin:0; min-width:0;}
+  .switchstack{flex:1; justify-content:space-evenly; gap:0;}
   .switchstack{display:flex; flex-direction:row; gap:12px; align-items:center;}
   .flashcol{display:flex; flex-direction:column; gap:6px; align-items:flex-start;}
   /* Fixed-width icon cell — otherwise ☀ and ⚡ render at different widths and
@@ -289,10 +290,10 @@
   /* Two glowing dots replace the two ⚡ switches: the upper one is watch folder
      1, the lower one is folder 2, bright = on. The column keeps the 70 x 50 px
      it had, so nothing next to it moves, and the whole 70 px is clickable. */
-  .flashdots{width:70px; align-items:center;}
+  .flashdots{width:14px; align-items:center;}
   .flashdots .flashicon, .flashdots .toggle-thumb{display:none;}
   .flashdots .theme-toggle{width:100%; gap:0; justify-content:center;}
-  .flashdots .toggle-track{width:70px; height:22px; background:transparent !important; border:0 !important; opacity:1 !important;}
+  .flashdots .toggle-track{width:14px; height:22px; background:transparent !important; border:0 !important; opacity:1 !important;}
   .flashdots .toggle-track::after{content:''; position:absolute; left:50%; top:50%; width:14px; height:14px;
     margin:-7px 0 0 -7px; border-radius:50%; background:rgba(255,255,255,.16); transition:background .2s, box-shadow .2s;}
   [data-theme="light"] .flashdots .toggle-track::after{ background:rgba(0,0,0,.16); }
@@ -7258,7 +7259,7 @@ function updateTodayChip(){
       <div class="islbig" style="margin-bottom:0"><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span>${r}</div>
     </div>`;
   }
-  el.innerHTML = `<div class="islpill" id="islPill"><i></i><span class="dim">${word}</span> <span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span></div>${card}`;
+  el.innerHTML = `<div class="islpill" id="islPill"><i></i><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span></div>${card}`;
   if(open && el.classList.contains('open')) { /* card re-rendered while open: keep it open without replaying the grow */ const c = el.querySelector('.islcard'); if(c){ c.style.transition = 'none'; } }
 }
 (function islWire(){
