@@ -1509,6 +1509,17 @@
 
   /* Read-only path display — same height and border as a real input so a row
      of boxes stays visually level. */
+  /* Folders card: two columns, one line per folder */
+  .fgrid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 22px;}
+  .fgrid .fcell{min-width:0;}
+  .fgrid .fcell > label{text-align:left; padding-left:2px;}
+  .fgrid .frow{display:flex; gap:6px; align-items:center; min-width:0;}
+  .fgrid .frow .setval{flex:1 1 0; min-width:0; text-align:left; justify-content:flex-start; font-size:12px;}
+  .fgrid .frow .btn{flex:0 0 auto; width:auto; min-width:78px; height:var(--ctl-h); padding:0 10px; font-size:12px; margin:0;
+                    display:inline-flex; align-items:center; justify-content:center; line-height:1; white-space:nowrap;}
+  .fgrid .fstatus{grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .fgrid .fstatus .btn{width:auto; min-width:78px; height:var(--ctl-h); padding:0 10px; font-size:12px; margin:0;}
+  @media (max-width:900px){ .fgrid{grid-template-columns:1fr;} }
   .setval{
     font-size:12px; color:var(--ink-soft); min-width:0;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
@@ -3517,64 +3528,37 @@
       <h3 data-i="setFoldersTitle">Folders</h3>
       <p class="note" data-i="setFoldersNote">Where screenshots are stored, and which TradingView folders are watched.</p>
 
-      <div class="setgrid">
-        <div class="field s65">
+      <!-- Two columns: each folder is a label over one line (path + small buttons). -->
+      <div class="fgrid">
+        <div class="field fcell">
           <label data-i="setAppFolder">App folder</label>
-          <div class="setval mono-keep" id="folderStatusBox"></div>
+          <div class="frow"><div class="setval mono-keep" id="folderStatusBox"></div>
+            <button class="btn secondary" id="chooseFolderBtn" data-i="setChoose">Choose…</button></div>
         </div>
-        <div class="field s15">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="chooseFolderBtn" data-i="setChoose">Choose…</button>
+        <div class="field fcell">
+          <label data-i="setSnapFolder">Snap · pictures sent to the tutor</label>
+          <div class="frow"><div class="setval mono-keep" id="snapFolderStatusBox"></div>
+            <button class="btn secondary" id="resetSnapFolderBtn" data-i="sentDefaultBtn">Default</button>
+            <button class="btn secondary" id="chooseSnapFolderBtn" data-i="setChoose">Choose…</button></div>
         </div>
-
-        <div class="field s65">
+        <div class="field fcell">
           <label><span data-i="setTwFolder">TradingView 1 (app)</span> <span class="setbadge">⚡1</span></label>
-          <div class="setval mono-keep" id="twFolderStatusBox"></div>
+          <div class="frow"><div class="setval mono-keep" id="twFolderStatusBox"></div>
+            <button class="btn secondary" id="chooseTWFolderBtn" data-i="setChoose">Choose…</button></div>
         </div>
-        <div class="field s15">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="chooseTWFolderBtn" data-i="setChoose">Choose…</button>
-        </div>
-
-        <div class="field s5">
+        <div class="field fcell">
           <label><span data-i="setTwFolder2">TradingView 2 (web)</span> <span class="setbadge">⚡2</span> <span class="setopt" data-i="twFolder2Optional">optional</span></label>
-          <div class="setval mono-keep" id="twFolder2StatusBox"></div>
+          <div class="frow"><div class="setval mono-keep" id="twFolder2StatusBox"></div>
+            <button class="btn secondary" id="clearTWFolder2Btn" data-i="setRemove">Remove</button>
+            <button class="btn secondary" id="chooseTWFolder2Btn" data-i="setChoose">Choose…</button></div>
         </div>
-        <div class="field s15">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="clearTWFolder2Btn" data-i="setRemove">Remove</button>
-        </div>
-        <div class="field s15">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="chooseTWFolder2Btn" data-i="setChoose">Choose…</button>
-        </div>
-
-        <!-- Watcher state on the left, Test OCR on the far right so it lines
-             up with the Choose button directly above it. -->
-        <div class="field s65">
-          <label>&nbsp;</label>
-          <span id="twWatcherStatusText" class="hint setstatus" style="height:38px;">
+        <div class="fstatus">
+          <span id="twWatcherStatusText" class="hint setstatus">
             <span id="twWatcherStatusDot" class="setdot"></span>
             <span id="twWatcherStatusLabel" data-i="twWatcherOff">Watcher Off</span>
             <span data-i="toggleFromTopBar">toggle with ⚡ in top bar</span>
           </span>
-        </div>
-        <div class="field s15">
-          <label>&nbsp;</label>
           <button class="btn secondary" id="ocrDiagBtn" data-i="setTestOcr">Test OCR</button>
-        </div>
-
-        <div class="field s65">
-          <label data-i="setSnapFolder">Snap · pictures sent to the tutor</label>
-          <div class="setval mono-keep" id="snapFolderStatusBox"></div>
-        </div>
-        <div class="field s15">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="resetSnapFolderBtn" data-i="sentDefaultBtn">Default</button>
-        </div>
-        <div class="field s15">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="chooseSnapFolderBtn" data-i="setChoose">Choose…</button>
         </div>
       </div>
       <pre id="ocrDiagOutput" class="setpre"></pre>
@@ -6063,7 +6047,7 @@ function updateFolderStatusUI(){
   } else if(screenshotFolderMissing){
     el.innerHTML = `<span class="hint" style="color:var(--loss);">${t('folderStatusMissing')}: <span class="mono-keep">${screenshotFolder}</span></span>`;
   } else {
-    el.innerHTML = `<span class="hint">${t('folderStatusOk')}: <span class="mono-keep">${screenshotFolder}</span></span>`;
+    el.innerHTML = `<span class="mono-keep" title="${t('folderStatusOk')}">${screenshotFolder}</span>`;
   }
 }
 
