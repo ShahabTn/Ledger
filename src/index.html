@@ -16394,42 +16394,42 @@ async function mtAnMergeArchive(live, liveByAccount){
   try{
     const res = await window.ledgerFS.readArchive(screenshotFolder);
     if(!res || !res.ok || !res.accounts || !res.accounts.length) return live;
-    const seen = new Set(live.map(c => `${c.accountKey}::${c.id}`));
-    // The EA numbers its campaigns by position, so when it rebuilds history the
-    // same basket can come back under another id. Matching on the id alone then
-    // counts one real trade twice (the day's P/L jumped by one loss every few
-    // minutes). A trade's legs carry MT5's own ticket numbers, which never
-    // change, so anything that shares a ticket with a campaign already kept
-    // is the same trade and is skipped.
-    const claimed = new Set();
+    // The EA numbers its campaigns by position, and it can also group the same
+    // legs differently from one export to the next (one 0.17 basket one time,
+    // 0.08 + 0.09 the next). Going by id or by whichever list came last made
+    // the table jump between those versions every few seconds. What never
+    // changes is MT5's ticket numbers, so: every version of a trade is put in
+    // one pool, the fullest one (most legs) wins, a tie goes to the live export,
+    // and anything sharing a ticket with the winner is dropped. The result is
+    // the same on every refresh.
     const tk = c => (c.legs || []).map(l => String(l.ticket)).filter(x => x && x !== '—');
-    live.forEach(c => tk(c).forEach(x => claimed.add(`${c.accountKey}::${x}`)));
-    const extra = [];
-    const cand = [];
+    const pool = live.map((c, i) => ({c, src: 0, ord: i, filePath: c.accountKey}));
+    const have = new Set(live.map(c => `${c.accountKey}::${c.id}`));
     res.accounts.forEach(acc => {
       const match = mtAnAccounts.find(a => String(a.login) === String(acc.login));
       const filePath = match ? match.filePath : `archive::${acc.login}`;
       const label = match ? mtAnAccountLabel(match) : `#${acc.login}`;
       const balance = (liveByAccount[acc.login] || {}).balance;
-      acc.campaigns.forEach(raw => {
+      acc.campaigns.forEach((raw, i) => {
         const id = raw && (raw.id !== undefined ? raw.id : raw.campaign_id);
         if(id === undefined) return;
-        if(seen.has(`${filePath}::${id}`)) return;
         const c = mtAnNormalizeCampaign(raw, balance, filePath, label);
+        if(!tk(c).length && have.has(`${filePath}::${id}`)) return;   // no tickets: fall back to the id
         c.fromArchive = true;
-        cand.push({c, filePath, id});
+        pool.push({c, src: 1, ord: i, filePath});
       });
     });
-    // the fullest record of a trade wins when the archive holds it twice
-    cand.sort((a, b) => (b.c.legs || []).length - (a.c.legs || []).length);
-    cand.forEach(({c, filePath, id}) => {
-      const t2 = tk(c).map(x => `${filePath}::${x}`);
-      if(t2.some(x => claimed.has(x))) return;
-      t2.forEach(x => claimed.add(x));
-      extra.push(c);
-      seen.add(`${filePath}::${id}`);
+    pool.sort((a, b) => ((b.c.legs || []).length - (a.c.legs || []).length) || (a.src - b.src) || (a.ord - b.ord));
+    const claimed = new Set(), keep = new Set();
+    pool.forEach(x => {
+      const t2 = tk(x.c).map(t => `${x.filePath}::${t}`);
+      if(t2.some(t => claimed.has(t))) return;
+      t2.forEach(t => claimed.add(t));
+      keep.add(x);
     });
-    if(extra.length) return live.concat(extra);
+    const outLive = pool.filter(x => x.src === 0 && keep.has(x)).sort((a, b) => a.ord - b.ord).map(x => x.c);
+    const extra = pool.filter(x => x.src === 1 && keep.has(x)).map(x => x.c);
+    return outLive.concat(extra);
   }catch(e){ console.warn('[Archive] read skipped', e && e.message); }
   return live;
 }

@@ -2999,15 +2999,20 @@ ipcMain.handle('archive-campaigns', (_e, folder, login, campaigns) => {
       const file = path.join(dir, month + '.json');
       let have = [];
       try{ have = JSON.parse(fs.readFileSync(file, 'utf8')).campaigns || []; }catch(e){ have = []; }
-      const seen = new Set(have.map(c => String(c.id)));
+      // A campaign is the same trade when it has the same MT5 tickets, not when it
+      // carries the same number: the EA numbers by position, so after a rebuild an
+      // id can belong to a different trade, and the new one was never saved here.
+      const ident = c => {
+        const t = (Array.isArray(c && c.legs) ? c.legs : []).map(l => String(l && l.ticket)).filter(x => x && x !== 'undefined' && x !== 'null').sort();
+        return t.length ? 'T' + t.join(',') : 'id:' + String(c && c.id);
+      };
       const merged = have.slice();
-      const byId = new Map(merged.map((c, i) => [String(c.id), i]));
+      const byId = new Map(merged.map((c, i) => [ident(c), i]));
       for(const c of list){
-        const at = byId.get(String(c.id));
+        const at = byId.get(ident(c));
         if(at === undefined){
           merged.push(c);
-          seen.add(String(c.id));
-          byId.set(String(c.id), merged.length - 1);
+          byId.set(ident(c), merged.length - 1);
           added++;
           continue;
         }
