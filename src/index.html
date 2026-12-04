@@ -16403,7 +16403,7 @@ async function mtAnMergeArchive(live, liveByAccount){
     // and anything sharing a ticket with the winner is dropped. The result is
     // the same on every refresh.
     const tk = c => (c.legs || []).map(l => String(l.ticket)).filter(x => x && x !== '—');
-    const pool = live.map((c, i) => ({c, src: 0, ord: i, filePath: c.accountKey}));
+    const pool = live.map((c, i) => ({c, src: 0, ord: i, filePath: c.accountKey, pri: 1}));
     const have = new Set(live.map(c => `${c.accountKey}::${c.id}`));
     res.accounts.forEach(acc => {
       const match = mtAnAccounts.find(a => String(a.login) === String(acc.login));
@@ -16414,16 +16414,20 @@ async function mtAnMergeArchive(live, liveByAccount){
         const id = raw && (raw.id !== undefined ? raw.id : raw.campaign_id);
         if(id === undefined) return;
         const c = mtAnNormalizeCampaign(raw, balance, filePath, label);
-        if(!tk(c).length && have.has(`${filePath}::${id}`)) return;   // no tickets: fall back to the id
+        if(!tk(c).length) return;   // legless entry: nothing to match it by, only ever a ghost of a snapshot
         c.fromArchive = true;
-        pool.push({c, src: 1, ord: i, filePath});
+        // an entry whose volume is not the sum of its legs was recorded from a
+        // half-grouped export; it must never beat a clean version of the trade
+        const lv = Math.round((c.legs || []).reduce((s, l) => s + (Number(l.volume) || 0), 0) * 100) / 100;
+        const bad = (c.legs || []).length && Math.abs(lv - (Number(c.volume) || 0)) > 0.005;
+        pool.push({c, src: 1, ord: i, filePath, pri: bad ? 2 : 0});
       });
     });
-    // Fullest grouping first. Between equal ones the ARCHIVE goes first: it
-    // holds every closed trade exactly as first recorded, so its id and figures
-    // stay put, while the live export renumbers and re-estimates on every
-    // rebuild. Live-only entries are the still-open campaigns.
-    pool.sort((a, b) => ((b.c.legs || []).length - (a.c.legs || []).length) || (b.src - a.src) || (a.ord - b.ord));
+    // Fullest grouping first. Between equal ones a clean ARCHIVE entry goes
+    // first (it keeps the figures as first recorded; the live export
+    // re-estimates on every rebuild), then the live export, then archive
+    // entries with inconsistent volume (ghosts of half-grouped exports).
+    pool.sort((a, b) => ((b.c.legs || []).length - (a.c.legs || []).length) || (a.pri - b.pri) || (a.ord - b.ord));
     const claimed = new Set(), keep = new Set();
     pool.forEach(x => {
       const t2 = tk(x.c).map(t => `${x.filePath}::${t}`);
@@ -16437,15 +16441,15 @@ async function mtAnMergeArchive(live, liveByAccount){
     const num = c => parseInt(String(c.id).replace(/\D+/g, ''), 10) || 0;
     const out = outLive.concat(extra).sort((a, b) =>
       String(a.openTime || '').localeCompare(String(b.openTime || '')) || (num(a) - num(b)));
-    // Two different trades can still end up with the same EA number (it counts
-    // by position, once per grouping). Same number twice would be one row in
-    // the selection and in the hidden list, so the later one gets a suffix.
-    const used = new Set();
+    // The EA numbers by position and regroups now and then, so its numbers
+    // collide and shift between exports. One fixed numbering instead: per
+    // account, in opening order. Same trades in, same numbers out, whatever
+    // grouping the EA happened to write this minute (hidden flags and the
+    // archive go by ticket, never by this number).
+    const seq = {};
     out.forEach(c => {
-      let k = c.key, n = 1;
-      while(used.has(k)){ n++; k = `${c.accountKey}::${c.id}·${n}`; }
-      if(k !== c.key){ c.id = `${c.id}·${n}`; c.key = k; }
-      used.add(k);
+      const n = seq[c.accountKey] = (seq[c.accountKey] || 0) + 1;
+      c.id = `C-${n}`; c.key = `${c.accountKey}::${c.id}`;
     });
     return out;
   }catch(e){ console.warn('[Archive] read skipped', e && e.message); }
