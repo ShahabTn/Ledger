@@ -16419,7 +16419,11 @@ async function mtAnMergeArchive(live, liveByAccount){
         pool.push({c, src: 1, ord: i, filePath});
       });
     });
-    pool.sort((a, b) => ((b.c.legs || []).length - (a.c.legs || []).length) || (a.src - b.src) || (a.ord - b.ord));
+    // Fullest grouping first. Between equal ones the ARCHIVE goes first: it
+    // holds every closed trade exactly as first recorded, so its id and figures
+    // stay put, while the live export renumbers and re-estimates on every
+    // rebuild. Live-only entries are the still-open campaigns.
+    pool.sort((a, b) => ((b.c.legs || []).length - (a.c.legs || []).length) || (b.src - a.src) || (a.ord - b.ord));
     const claimed = new Set(), keep = new Set();
     pool.forEach(x => {
       const t2 = tk(x.c).map(t => `${x.filePath}::${t}`);
@@ -16429,7 +16433,21 @@ async function mtAnMergeArchive(live, liveByAccount){
     });
     const outLive = pool.filter(x => x.src === 0 && keep.has(x)).sort((a, b) => a.ord - b.ord).map(x => x.c);
     const extra = pool.filter(x => x.src === 1 && keep.has(x)).map(x => x.c);
-    return outLive.concat(extra);
+    // one fixed order, whatever list a trade came from: when it opened, then its number
+    const num = c => parseInt(String(c.id).replace(/\D+/g, ''), 10) || 0;
+    const out = outLive.concat(extra).sort((a, b) =>
+      String(a.openTime || '').localeCompare(String(b.openTime || '')) || (num(a) - num(b)));
+    // Two different trades can still end up with the same EA number (it counts
+    // by position, once per grouping). Same number twice would be one row in
+    // the selection and in the hidden list, so the later one gets a suffix.
+    const used = new Set();
+    out.forEach(c => {
+      let k = c.key, n = 1;
+      while(used.has(k)){ n++; k = `${c.accountKey}::${c.id}·${n}`; }
+      if(k !== c.key){ c.id = `${c.id}·${n}`; c.key = k; }
+      used.add(k);
+    });
+    return out;
   }catch(e){ console.warn('[Archive] read skipped', e && e.message); }
   return live;
 }
