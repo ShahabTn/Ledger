@@ -2315,6 +2315,16 @@
     white-space:normal; overflow:hidden;}
   .u8grid{margin-top:6px;}
   @media(max-width:900px){ .footrow.footgrid, .u8grid{grid-template-columns:repeat(4, minmax(0,1fr));} .footrow.footgrid .g2, .u8grid .g2{grid-column:span 2;} }
+  /* Detail windows: ‹ › ✕ in a bar on top, actions in a bar at the bottom. The windows have one fixed
+     height, so the action bar sits in the same place whatever the entry holds; long entries scroll between. */
+  #modalContent{display:flex; flex-direction:column; height:min(640px, 88vh);}
+  #modalContent .modalnav{position:sticky; top:-22px; z-index:3; display:flex; justify-content:flex-end; gap:8px;
+    margin:-22px -24px 14px; padding:10px 24px; background:var(--paper); border-bottom:1px solid var(--line);}
+  #modalContent .modalnav .btn{width:38px; height:30px; padding:0; margin:0; font-size:16px; line-height:1; display:inline-flex; align-items:center; justify-content:center;}
+  #modalContent .footbar{position:sticky; bottom:-22px; z-index:3; display:flex; gap:10px; align-items:center;
+    margin:auto -24px -22px; padding:10px 24px; background:var(--paper); border-top:1px solid var(--line);}
+  #modalContent .footbar .btn{width:auto; height:32px; padding:0 14px; margin:0; font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center;}
+  #modalContent .footbar .btn.danger{margin-left:auto;}
   .toast:empty{display:none;}
   .toast{
     position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(20px);
@@ -8234,6 +8244,24 @@ function snapFillStrips(root){
     b.addEventListener('click', e => { e.stopPropagation(); if(q) snapOpenModal(q.id); });
   });
 }
+
+(function modalCompactInit(){
+  const c = document.getElementById('modalContent');
+  if(!c) return;
+  const run = () => {
+    if(c.querySelector('.modalnav')) return;
+    const fr = c.querySelector('.footrow.footgrid');
+    const p = fr && fr.querySelector('#modalPrevBtn'), n = fr && fr.querySelector('#modalNextBtn'), x = fr && fr.querySelector('#closeModalBtn');
+    if(!(p && n && x)) return;
+    const nav = document.createElement('div'); nav.className = 'modalnav';
+    p.textContent = '‹'; n.textContent = '›'; x.textContent = '✕';
+    [p, n, x].forEach(b => { b.classList.remove('g1', 'g2'); nav.appendChild(b); });
+    c.insertBefore(nav, c.firstChild);
+    fr.classList.remove('footgrid'); fr.classList.add('footbar');
+    fr.querySelectorAll('.btn').forEach(b => b.classList.remove('g1', 'g2'));
+  };
+  new MutationObserver(run).observe(c, {childList: true});
+})();
 
 (function snapInit(){
   document.querySelectorAll('#sentRange button[data-range]').forEach(btn => btn.addEventListener('click', () => {
