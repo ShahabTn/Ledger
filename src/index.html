@@ -2360,35 +2360,19 @@
   #modalContent .stchip{margin-right:auto; display:inline-flex; align-items:center; gap:6px; border:1px solid var(--gold-deep); color:var(--gold); background:none; border-radius:14px; padding:3px 11px; font-size:11px; cursor:pointer;}
   #modalContent .stchip i{width:7px; height:7px; border-radius:50%; background:var(--gold); display:block;}
   #modalContent .stchip[data-s^="valid"], #modalContent .stchip[data-s^="good"]{color:var(--ink-soft); border-color:var(--line);}
-  #modalContent .labchips{display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 6px;}
-  #modalContent .lc{font-size:11.5px; border:1px solid var(--line); border-radius:6px; padding:2px 8px; color:var(--ink); background:var(--paper-deep); font-family:var(--mono);}
-  #modalContent .lc.g b{color:var(--gold);}
-  #modalContent .labview{flex:1 1 0; min-height:240px; display:flex; flex-direction:column; gap:8px; margin-top:8px;}
-  #modalContent .labtabs{display:flex; flex-wrap:wrap; gap:4px;}
-  #modalContent .labtabs button{border:1px solid var(--line); background:none; color:var(--ink-soft); font-size:11px; padding:3px 10px; border-radius:14px; cursor:pointer; font-family:var(--mono);}
-  #modalContent .labtabs button.on{background:var(--gold); color:var(--paper); border-color:var(--gold); font-weight:700;}
-  #modalContent .labstage{flex:1 1 0; min-height:0; position:relative; border-radius:8px; overflow:hidden; border:1px solid var(--line); background:var(--paper-deep); cursor:zoom-in; display:flex; align-items:center; justify-content:center;}
-  #modalContent .labstage .blur{position:absolute; inset:-20px; background-size:cover; background-position:center; filter:blur(22px) brightness(.55); transform:scale(1.1);}
-  #modalContent .labstage img{position:relative; max-width:100%; max-height:100%; object-fit:contain; display:block; box-shadow:0 2px 14px rgba(0,0,0,.45);}
-  #modalContent .lbadge{position:absolute; left:8px; top:8px; background:rgba(15,16,18,.75); color:#fff; font-size:10px; letter-spacing:.08em; padding:2px 7px; border-radius:5px; font-family:var(--mono); text-transform:uppercase;}
-  #modalContent .larr{position:absolute; top:50%; transform:translateY(-50%); width:26px; height:40px; border:none; border-radius:6px; background:rgba(15,16,18,.6); color:#fff; font-size:17px; cursor:pointer; padding:0;}
-  #modalContent .larr.l{left:6px;} #modalContent .larr.r{right:6px;}
-  #modalContent .labfilm{display:flex; gap:6px;}
-  #modalContent .labfilm button{flex:1 1 0; min-width:0; height:54px; padding:0; border:1px solid var(--line); border-radius:6px; overflow:hidden; position:relative; background:var(--paper-deep); opacity:.7; cursor:pointer;}
-  #modalContent .labfilm button.on{border:2px solid var(--gold); opacity:1;}
-  #modalContent .labfilm img{width:100%; height:100%; object-fit:cover; object-position:top; display:block;}
-  #modalContent .labfilm span{position:absolute; left:3px; bottom:2px; font-size:9px; background:rgba(0,0,0,.72); color:#fff; padding:0 4px; border-radius:3px; font-family:var(--mono);}
-  #modalContent .labseg{display:flex; gap:3px; padding:3px; margin:0 0 8px; border:1px solid var(--line); border-radius:9px; background:var(--paper-deep);}
-  #modalContent .labseg button{flex:1; border:none; background:none; color:var(--ink-soft); font-size:12px; padding:5px 0; border-radius:7px; cursor:pointer;}
-  #modalContent .labseg button.on{background:var(--line); color:var(--gold); font-weight:700;}
-  /* C: three pages */
-  #modalContent[data-var="C"][data-page="d"] .modal-shots, #modalContent[data-var="C"][data-page="d"] #mt5LinkSection{display:none;}
-  #modalContent[data-var="C"][data-page="c"] .kvcols, #modalContent[data-var="C"][data-page="c"] .kvsec, #modalContent[data-var="C"][data-page="c"] .kvchips, #modalContent[data-var="C"][data-page="c"] #mt5LinkSection{display:none;}
-  #modalContent[data-var="C"][data-page="m"] .kvcols, #modalContent[data-var="C"][data-page="m"] .kvsec, #modalContent[data-var="C"][data-page="m"] .kvchips, #modalContent[data-var="C"][data-page="m"] .modal-shots{display:none;}
-  #modalContent[data-var="C"] .modal-shots{display:block; columns:2; column-gap:8px; flex:1 1 auto; overflow:auto; min-height:0; margin-top:0;}
-  #modalContent[data-var="C"] .modal-shots .shotcell{display:block; break-inside:avoid; margin-bottom:8px; overflow:visible; position:relative;}
-  #modalContent[data-var="C"] .modal-shots .shotcell .tflabel{position:absolute; left:6px; top:6px; background:rgba(15,16,18,.75); color:#fff; padding:2px 7px; border-radius:5px; z-index:1;}
-  #modalContent[data-var="C"] .modal-shots img{position:static; flex:none; width:100% !important; height:auto !important; object-fit:fill; display:block; border-radius:7px;}
+  /* screenshot layouts to compare (Layout lab): S1 natural shapes, S2 even tiles, S3 one per row */
+  #modalContent[data-var^="S"] .modal-shots{flex:0 0 auto; overflow:visible; min-height:0; margin-top:12px;}
+  #modalContent[data-var^="S"] .modal-shots .shotcell{position:relative; overflow:hidden; min-height:0; display:block; border-radius:7px;}
+  #modalContent[data-var^="S"] .modal-shots .shotcell .tflabel{position:absolute; left:6px; top:6px; z-index:1; background:rgba(15,16,18,.78); color:#fff; padding:2px 7px; border-radius:5px;}
+  #modalContent[data-var^="S"] .modal-shots img{position:static; flex:none; display:block; width:100% !important; border-radius:7px; background:none; border:1px solid var(--line) !important;}
+  #modalContent[data-var="S1"] .modal-shots{display:block; columns:2; column-gap:8px;}
+  #modalContent[data-var="S1"] .modal-shots .shotcell{break-inside:avoid; margin-bottom:8px;}
+  #modalContent[data-var="S1"] .modal-shots img{height:auto !important; object-fit:fill;}
+  #modalContent[data-var="S2"] .modal-shots{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:auto; gap:8px;}
+  #modalContent[data-var="S2"] .modal-shots .shotcell{aspect-ratio:16/10;}
+  #modalContent[data-var="S2"] .modal-shots img{height:100% !important; object-fit:cover; object-position:top;}
+  #modalContent[data-var="S3"] .modal-shots{display:flex; flex-direction:column; gap:10px;}
+  #modalContent[data-var="S3"] .modal-shots img{height:auto !important; object-fit:fill;}
   .toast:empty{display:none;}
   .toast{
     position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(20px);
@@ -8321,7 +8305,7 @@ function snapFillStrips(root){
 /* ===== Layout lab: switch between detail-window layouts with real data (Settings -> Layout lab) ===== */
 const LAB_KEY = 'ledger_xau_lab_v1', LABVAR_KEY = 'ledger_xau_modalvar_v1';
 function labOn(){ try{ return localStorage.getItem(LAB_KEY) === '1'; }catch(e){ return false; } }
-function labVar(){ if(!labOn()) return 'now'; try{ const v = localStorage.getItem(LABVAR_KEY); return ['now','A','B','C'].includes(v) ? v : 'now'; }catch(e){ return 'now'; } }
+function labVar(){ if(!labOn()) return 'now'; try{ const v = localStorage.getItem(LABVAR_KEY); return ['now','S1','S2','S3'].includes(v) ? v : 'now'; }catch(e){ return 'now'; } }
 function labApplySwitch(){ const sw = document.getElementById('labSwitch'); if(sw) sw.classList.toggle('on', labOn()); }
 function modalLabApply(c){
   const nav = c.querySelector('.modalnav'); if(!nav) return;
@@ -8341,11 +8325,9 @@ function modalLabApply(c){
   const mt = c.querySelector('#mt5LinkSection');
   if(!(c.querySelector('.kvcols') && mt)){ c.dataset.var = ''; return; }
   const v = labVar(); c.dataset.var = v;
-  const h2 = c.querySelector('h2'), shots = c.querySelector('.modal-shots'), path = c.querySelector('.pathpreview');
-  const tagsBox = c.querySelector('.kvchips'), cols = c.querySelector('.kvcols');
   if(labOn()){
     const g = document.createElement('span'); g.className = 'labgrp';
-    g.innerHTML = ['now','A','B','C'].map(x => `<button type="button" data-v="${x}" class="${x === v ? 'on' : ''}">${x === 'now' ? 'Now' : x}</button>`).join('');
+    g.innerHTML = ['now','S1','S2','S3'].map(x => `<button type="button" data-v="${x}" class="${x === v ? 'on' : ''}">${x === 'now' ? 'Now' : x}</button>`).join('');
     g.addEventListener('click', e => {
       const b = e.target.closest('button[data-v]'); if(!b) return;
       try{ localStorage.setItem(LABVAR_KEY, b.dataset.v); }catch(err){}
@@ -8353,59 +8335,7 @@ function modalLabApply(c){
     });
     nav.insertBefore(g, nav.firstChild);
   }
-  if(v === 'now') return;
-  // header: title moves into the bar
-  if(h2){ nav.insertBefore(h2, nav.firstChild); h2.classList.add('navtitle'); }
-  // summary chips replace the key/value table (the full table stays in C / "Now")
-  const kv = [...c.querySelectorAll('.kv2')].map(e => [(e.querySelector('b') || {}).textContent || '', (e.querySelector('span') || {}).textContent || '']);
-  const get = i => (kv[i] && kv[i][1] || '—').trim();
-  if(v !== 'C'){
-    const chips = document.createElement('div'); chips.className = 'labchips';
-    const add = (txt, cls) => { if(txt) chips.insertAdjacentHTML('beforeend', `<span class="lc ${cls || ''}">${txt}</span>`); };
-    add(`${snapEsc(get(0))} → ${snapEsc(get(1))}`);
-    add(`<b>${snapEsc(get(5))}</b>`, 'g');
-    if(get(3) !== '—') add(`Lot ${snapEsc(get(3))}`);
-    if(get(6) !== '—') add(`${snapEsc(t('grade'))} ${snapEsc(get(6))}`);
-    add(`${snapEsc(t('followedPlan'))} ${snapEsc(get(7))}`);
-    cols.parentNode.insertBefore(chips, cols);
-    cols.style.display = 'none'; c.querySelectorAll('.kvsec').forEach(e => e.style.display = 'none');
-  }
-  if(v === 'A' || v === 'B'){
-    const view = document.createElement('div'); view.className = 'labview';
-    shots.parentNode.insertBefore(view, shots); shots.style.display = 'none';
-    let cur = 0;
-    const items = () => [...shots.querySelectorAll('.shotcell')].map(cell => ({
-      label: ((cell.querySelector('.tflabel') || {}).textContent || '').trim(), img: cell.querySelector('img') }));
-    const short = l => l.replace(/\s*·\s*(after|nach)\s*$/i, '').replace(/\s*·\s*(before|vor)\s*$/i, ' (B)');
-    const draw = () => {
-      const it = items();
-      if(!it.length){ view.innerHTML = ''; return; }
-      cur = Math.min(cur, it.length - 1);
-      const x = it[cur], src = x.img ? x.img.src : '';
-      const stage = `<div class="labstage">${src ? `<i class="blur" style="background-image:url('${src}')"></i><img src="${src}" alt="">` : '<span class="hint">…</span>'}<span class="lbadge">${snapEsc(x.label)}</span>${it.length > 1 ? '<button type="button" class="larr l" data-d="-1">‹</button><button type="button" class="larr r" data-d="1">›</button>' : ''}</div>`;
-      const tabs = `<div class="labtabs">${it.map((y, i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}">${snapEsc(short(y.label))}</button>`).join('')}</div>`;
-      const film = `<div class="labfilm">${it.map((y, i) => `<button type="button" data-i="${i}" class="${i === cur ? 'on' : ''}">${y.img ? `<img src="${y.img.src}" alt="">` : ''}<span>${snapEsc(short(y.label))}</span></button>`).join('')}</div>`;
-      view.innerHTML = (v === 'A' ? tabs + stage : stage + film);
-    };
-    view.addEventListener('click', e => {
-      const it = items();
-      const d = e.target.closest('[data-d]'); if(d){ cur = (cur + Number(d.dataset.d) + it.length) % it.length; draw(); return; }
-      const b = e.target.closest('button[data-i]'); if(b){ cur = Number(b.dataset.i); draw(); return; }
-      if(e.target.closest('.labstage') && it[cur] && it[cur].img) it[cur].img.click();   // full-size viewer
-    });
-    new MutationObserver(draw).observe(shots, {childList: true, subtree: true, attributes: true, attributeFilter: ['src']});
-    draw();
-    if(v === 'B'){ view.parentNode.insertBefore(view, c.querySelector('.labchips')); }
-    else { /* A: tabs and stage go last, under chips, tags and notes */ mt.parentNode.insertBefore(view, path || null); }
-    if(v === 'B' && tagsBox){ /* tags, then notes/MT5 stay under the film */ }
-  }
-  if(v === 'C'){
-    const n = shots.querySelectorAll('.shotcell').length;
-    const seg = document.createElement('div'); seg.className = 'labseg';
-    seg.innerHTML = `<button type="button" data-p="d" class="on">Details</button><button type="button" data-p="c">Charts · ${n}</button><button type="button" data-p="m">Notes · MT5</button>`;
-    nav.parentNode.insertBefore(seg, nav.nextSibling); c.dataset.page = 'd';
-    seg.addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if(!b) return; c.dataset.page = b.dataset.p; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
-  }
+  // S1..S3 only change how the screenshots are laid out (CSS, keyed on data-var)
 }
 (function modalCompactInit(){
   const c = document.getElementById('modalContent');
