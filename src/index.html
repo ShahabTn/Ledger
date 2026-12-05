@@ -8273,7 +8273,9 @@ async function renderQuestions(){
   if(!document.getElementById('qList')) return;
   const searchF = (document.getElementById('q_filt_search')?.value || '').toLowerCase().trim();
   const statusF = document.getElementById('q_filt_status')?.value || '';
+  // screenshots sent from the snapshot tool belong to the Tutor tab only
   const rows = questions.filter(q=>{
+    if(q.source === 'snap') return false;
     if(statusF && q.status !== statusF) return false;
     if(searchF && !(q.notes||'').toLowerCase().includes(searchF) &&
                   !(q.answer||'').toLowerCase().includes(searchF)) return false;
@@ -8281,7 +8283,7 @@ async function renderQuestions(){
   });
 
   const countEl = document.getElementById('qCount');
-  const openCount = questions.filter(x=>x.status==='open'||!x.status).length;
+  const openCount = questions.filter(x=>x.source!=='snap' && (x.status==='open'||!x.status)).length;
   if(countEl) countEl.textContent = `${rows.length} shown · ${openCount} open`;
 
   const list = document.getElementById('qList');
@@ -9156,8 +9158,9 @@ function renderHistoryFolders(tradeRows, oppRows){
     const d = byDay[histNav.day];
     const sortFn = (a,b) => ((b.time||'') < (a.time||'') ? -1 : (b.time||'') > (a.time||'') ? 1 : 0);
     const trades = d.trades.slice().sort(sortFn), opps = d.opps.slice().sort(sortFn);
-    currentFilteredIds = trades.map(x=>x.id);
-    currentOppIds = histOppsOn() ? opps.map(x=>x.id) : [];
+    // arrows and Prev/Next walk every position in the list, not just the day's folder
+    currentFilteredIds = tradeRows.map(x=>x.id);
+    currentOppIds = histOppsOn() ? oppRows.map(x=>x.id) : [];
     html = `<div class="hfCrumbs">${rootCrumb}<button type="button" class="hfBack" data-hf="month">‹ ${histMonthLabel(histNav.month)}</button><b>${histDayLabel(histNav.day)}</b></div>`;
     if(trades.length){
       if(histOppsOn()) html += `<div class="hfSecTitle">${t('histPositions')} · ${trades.length}</div>`;
