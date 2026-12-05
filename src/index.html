@@ -2317,7 +2317,7 @@
   @media(max-width:900px){ .footrow.footgrid, .u8grid{grid-template-columns:repeat(4, minmax(0,1fr));} .footrow.footgrid .g2, .u8grid .g2{grid-column:span 2;} }
   /* Detail windows: ‹ › ✕ in a bar on top, actions in a bar at the bottom. The windows have one fixed
      height, so the action bar sits in the same place whatever the entry holds; long entries scroll between. */
-  #modalContent{display:flex; flex-direction:column; height:min(640px, 88vh);}
+  #modalContent{display:flex; flex-direction:column;}
   #modalContent .modalnav{position:sticky; top:-22px; z-index:3; display:flex; justify-content:flex-end; gap:8px;
     margin:-22px -24px 14px; padding:10px 24px; background:var(--paper); border-bottom:1px solid var(--line);}
   #modalContent .modalnav .btn{width:38px; height:30px; padding:0; margin:0; font-size:16px; line-height:1; display:inline-flex; align-items:center; justify-content:center;}
@@ -2325,6 +2325,30 @@
     margin:auto -24px -22px; padding:10px 24px; background:var(--paper); border-top:1px solid var(--line);}
   #modalContent .footbar .btn{width:auto; height:32px; padding:0 14px; margin:0; font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center;}
   #modalContent .footbar .btn.danger{margin-left:auto;}
+  /* Compact detail windows (portrait): small controls, the screenshots take whatever height is left. */
+  #modalContent{height:min(700px, 92vh); max-width:600px; padding-top:22px;}
+  #modalContent h2{font-size:14px; margin:0 0 6px;}
+  #modalContent .resultpill{font-size:11px; padding:1px 7px;}
+  #modalContent .kvsec{font-size:10px; margin:6px 0 2px;}
+  #modalContent .kv2{padding:3px 0; font-size:12px;}
+  #modalContent .kv2 b{font-size:10px;}
+  #modalContent .kvchips i{font-size:11px; padding:1px 7px;}
+  #modalContent .btn{height:26px; padding:0 10px; font-size:11px; letter-spacing:0; text-transform:none; width:auto; margin:0; border-radius:6px;}
+  #modalContent .mdactions{display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 0;}
+  #modalContent .mdactions .btn{flex:0 0 auto;}
+  #modalContent .modalnav .btn{width:28px; padding:0; font-size:15px;}
+  #modalContent .modalnav{padding:7px 24px;}
+  #modalContent .footbar{padding:8px 24px;}
+  #modalContent .footbar .btn{height:26px;}
+  #modalContent .modal-shots{flex:1 1 auto; min-height:calc(var(--shotrows,1) * 96px); margin:10px 0 0;
+    grid-template-columns:repeat(var(--shotcols,1), minmax(0,1fr)); grid-auto-rows:minmax(0,1fr);}
+  #modalContent .modal-shots .shotcell{min-height:0;}
+  #modalContent .modal-shots{overflow:hidden; align-items:stretch;}
+  #modalContent .modal-shots .shotcell{overflow:hidden;}
+  #modalContent .modal-shots .shotcell > .hint{flex:1 1 0; min-height:0;}
+  #modalContent .modal-shots img{flex:1 1 0; min-height:0; width:100% !important; height:0 !important; object-fit:contain; object-position:center; background:var(--paper-deep);}
+  #modalContent .kvnotes{font-size:12px; line-height:1.4; padding:6px 9px; margin:4px 0 0;}
+  #modalContent .pathpreview{font-size:11px; background:none; border:none; padding:0; margin:6px 0 4px;}
   .toast:empty{display:none;}
   .toast{
     position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(20px);
@@ -8257,6 +8281,9 @@ function snapFillStrips(root){
     p.textContent = '‹'; n.textContent = '›'; x.textContent = '✕';
     [p, n, x].forEach(b => { b.classList.remove('g1', 'g2'); nav.appendChild(b); });
     c.insertBefore(nav, c.firstChild);
+    const nShots = c.querySelectorAll('.modal-shots .shotcell').length;
+    c.style.setProperty('--shotcols', nShots >= 3 ? 2 : 1);
+    c.style.setProperty('--shotrows', Math.max(1, Math.ceil(nShots / (nShots >= 3 ? 2 : 1))));
     fr.classList.remove('footgrid'); fr.classList.add('footbar');
     fr.querySelectorAll('.btn').forEach(b => b.classList.remove('g1', 'g2'));
   };
