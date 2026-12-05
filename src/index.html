@@ -228,7 +228,7 @@
     background:conic-gradient(var(--rc,#4a4b52) calc(var(--p,0) * 360deg), #26272b 0);
     -webkit-mask:radial-gradient(circle, transparent 15px, #000 16px); mask:radial-gradient(circle, transparent 15px, #000 16px);}
   .todaychip.hide.up .islpill i{background:var(--rc);}
-  html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot{fill:#D7AC50;}
+  html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot{fill:var(--gold);}
   .todaychip.hide.full .islpill{box-shadow:0 0 12px var(--rc);}
   .todaychip .isltgt{font-size:11px; color:#8a8c93; margin-top:6px;}
   /* the two dots of the logo follow the day: green in profit, red in loss, gold otherwise */
@@ -275,6 +275,10 @@
     -webkit-appearance:none; appearance:none;}
   .sentbar input{cursor:text;}
   .sentbar button{text-align:center;}
+  .sentbar > .sentview{flex:0 0 34px; width:34px; padding:0; display:flex; align-items:center; justify-content:center;}
+  .sentgrp{border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; margin-bottom:8px; background:var(--paper-deep);}
+  .sentgrphead{display:flex; align-items:baseline; gap:12px; margin-bottom:8px; font-family:var(--mono); font-size:13px;}
+  .sentgrphead b{color:var(--gold);} .sentgrphead span{color:var(--ink-soft);} .sentgrphead em{margin-left:auto; font-style:normal; color:var(--ink-soft);}
   .sentbar button.sel{background:var(--gold); color:var(--paper); border-color:var(--gold);}
   .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
@@ -2938,6 +2942,7 @@
         <button type="button" data-range="month" data-i="sentMonth">This month</button>
         <select id="sentDest" class="mono-keep"></select>
         <input type="text" id="sentSearch" data-i-ph="sentSearchPh">
+        <button type="button" id="sentViewBtn" class="sentview" data-i-title="sentViewList" title="Positions as list"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></button>
       </div>
       <div class="hint sentcountline" id="sentCount"></div>
       <div id="sentList" class="sentgrid"></div>
@@ -3597,7 +3602,7 @@
           <div class="toggle-track" id="themeToggle" role="button" tabindex="0"><span class="tridot d1"></span><span class="tridot d2"></span><span class="tridot d3"></span><div class="toggle-thumb"></div></div>
         </div>
         <span data-i="setRingCol" style="margin-left:14px">Ring yellow</span>
-        <div class="toggle-track" id="ringColSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;" data-i-title="setRingColNote" title="Profit ring: green or yellow. Loss stays red."><div class="toggle-thumb"></div></div>
+        <div class="toggle-track" id="ringColSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;" data-i-title="setRingColNote" title="Profit ring: green or the skin colour. Loss stays red."><div class="toggle-thumb"></div></div>
       </div>
     </div>
 
@@ -3983,7 +3988,7 @@ const I18N = {
     calSun:"S", calMon:"M", calTue:"T", calWed:"W", calThu:"T", calFri:"F", calSat:"S",
     calAccountSize:"Account", calTargetLabel:"Target %",
     calTargetNote:"Set a start day above and the plan draws itself. Leave Target % empty to use the program's daily gain, or type one to override that day. For a day you could not trade, cross it out with the mark in the day's corner.",
-    calReadOnly:"calculated", calTgtShort:"tgt", islTarget:"Target", setRingCol:"Ring yellow", setRingColNote:"Profit ring: green or yellow. Loss stays red.", islHint:"Ring = today's P&L as a share of today's calendar target. Full ring = target reached. Green = profit, red = loss. Click to show the amount.",
+    calReadOnly:"calculated", calTgtShort:"tgt", islTarget:"Target", setRingCol:"Ring in skin colour", setRingColNote:"Profit ring: green or the skin colour. Loss stays red.", islHint:"Ring = today's P&L as a share of today's calendar target. Full ring = target reached. Green = profit, red = loss. Click to show the amount.",
     calAcctTypedOnly:"My entries only",
     calDayNet:"Net P&L", calDayAccount:"Account", calDayStartBal:"Start balance",
     calDayEndBal:"End balance", calDayDeposits:"Deposits", calDayCurve:"Balance through the day", calDayCurveLive:"Equity through the day",
@@ -4139,7 +4144,7 @@ const I18N = {
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Forecast", entryTypeTips:"💡 Tips", dtNow:"Now", entryTypeLabel:"Type", kindOpps:"Opps", kindTips:"Tips",
     showPricesLabel:"Show price fields", tradedTf:"Traded TF",
     fcSaveBtn:"Save Forecast", tipsSaveBtn:"Save Tip", fcToastSaved:"Forecast saved ✓",
-    sentAll:"All", sentMonth:"This month", sentDestAll:"All destinations", sentSearchPh:"Search the text…",
+    sentAll:"All", sentViewList:"Positions as list", sentNoPos:"No position", sentMonth:"This month", sentDestAll:"All destinations", sentSearchPh:"Search the text…",
     sentCount:"{n} shown · {total} in total", sentChange:"Change…", sentMore:"Show more", sentDefaultBtn:"Default",
     sentEmpty:"Nothing here yet. Pictures that Snap sends to your tutor appear here by themselves.",
     sentNoFolder:"Snap's folder does not exist yet:", sentSent:"Sent", sentDefault:"default",
@@ -4388,7 +4393,7 @@ const I18N = {
     calSun:"S", calMon:"M", calTue:"D", calWed:"M", calThu:"D", calFri:"F", calSat:"S",
     calAccountSize:"Konto", calTargetLabel:"Ziel %",
     calTargetNote:"Setze oben einen Starttag, dann zeichnet sich der Plan selbst. Ziel % leer lassen heißt: Tagesgewinn des Programms; eine Eingabe überschreibt nur diesen Tag. Einen Tag, an dem du nicht handeln konntest, streichst du mit der Marke in der Ecke des Tages.",
-    calReadOnly:"berechnet", calTgtShort:"Ziel", islTarget:"Ziel", setRingCol:"Ring gelb", setRingColNote:"Gewinn-Ring: grün oder gelb. Verlust bleibt rot.", islHint:"Ring = Tages-P&L im Verhältnis zum Tagesziel aus dem Kalender. Voller Ring = Ziel erreicht. Grün = Gewinn, rot = Verlust. Klick zeigt den Betrag.",
+    calReadOnly:"berechnet", calTgtShort:"Ziel", islTarget:"Ziel", setRingCol:"Ring in Skin-Farbe", setRingColNote:"Gewinn-Ring: grün oder Skin-Farbe. Verlust bleibt rot.", islHint:"Ring = Tages-P&L im Verhältnis zum Tagesziel aus dem Kalender. Voller Ring = Ziel erreicht. Grün = Gewinn, rot = Verlust. Klick zeigt den Betrag.",
     calAcctTypedOnly:"Nur meine Einträge",
     calDayNet:"Netto-P&L", calDayAccount:"Konto", calDayStartBal:"Startguthaben",
     calDayEndBal:"Endguthaben", calDayDeposits:"Einzahlung", calDayCurve:"Verlauf des Tages", calDayCurveLive:"Equity im Tagesverlauf",
@@ -4542,7 +4547,7 @@ const I18N = {
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Prognose", entryTypeTips:"💡 Tipps", dtNow:"Jetzt", entryTypeLabel:"Typ", kindOpps:"Opps", kindTips:"Tipps",
     showPricesLabel:"Preisfelder anzeigen", tradedTf:"Gehandelte TF",
     fcSaveBtn:"Prognose speichern", tipsSaveBtn:"Tipp speichern", fcToastSaved:"Prognose gespeichert ✓",
-    sentAll:"Alle", sentMonth:"Dieser Monat", sentDestAll:"Alle Ziele", sentSearchPh:"Text durchsuchen…",
+    sentAll:"Alle", sentViewList:"Positionen als Liste", sentNoPos:"Ohne Position", sentMonth:"Dieser Monat", sentDestAll:"Alle Ziele", sentSearchPh:"Text durchsuchen…",
     sentCount:"{n} angezeigt · {total} gesamt", sentChange:"Ändern…", sentMore:"Mehr anzeigen", sentDefaultBtn:"Standard",
     sentEmpty:"Noch nichts da. Bilder, die Snap an deinen Tutor schickt, erscheinen hier von selbst.",
     sentNoFolder:"Der Snap-Ordner existiert noch nicht:", sentSent:"Gesendet", sentDefault:"Standard",
@@ -4791,7 +4796,7 @@ const I18N = {
     calSun:"ی", calMon:"د", calTue:"س", calWed:"چ", calThu:"پ", calFri:"ج", calSat:"ش",
     calAccountSize:"اندازهٔ حساب", calTargetLabel:"هدف ٪",
     calTargetNote:"بالا یک روز شروع تعیین کن تا برنامه خودش کشیده شود. هدف ٪ را خالی بگذار تا سود روزانهٔ برنامه به کار رود، یا عددی بنویس تا فقط همان روز جایگزین شود. روزی که نتوانستی معامله کنی را با نشانهٔ گوشهٔ روز خط بزن.",
-    calReadOnly:"محاسبه‌شده", calTgtShort:"هدف", islTarget:"هدف", setRingCol:"حلقه زرد", setRingColNote:"حلقه سود: سبز یا زرد. زیان قرمز می‌ماند.", islHint:"حلقه = سود و زیان امروز نسبت به هدف روزانه تقویم. حلقه کامل = هدف رسیده. سبز = سود، قرمز = زیان. کلیک = نمایش مبلغ.",
+    calReadOnly:"محاسبه‌شده", calTgtShort:"هدف", islTarget:"هدف", setRingCol:"حلقه به رنگ اسکین", setRingColNote:"حلقه سود: سبز یا زرد. زیان قرمز می‌ماند.", islHint:"حلقه = سود و زیان امروز نسبت به هدف روزانه تقویم. حلقه کامل = هدف رسیده. سبز = سود، قرمز = زیان. کلیک = نمایش مبلغ.",
     calAcctTypedOnly:"فقط ورودی‌های خودم",
     calDayNet:"سود/زیان خالص", calDayAccount:"حساب", calDayStartBal:"موجودی ابتدای روز",
     calDayEndBal:"موجودی پایان روز", calDayDeposits:"واریز", calDayCurve:"روند موجودی در طول روز", calDayCurveLive:"روند اکوییتی در طول روز",
@@ -4945,7 +4950,7 @@ const I18N = {
     entryTypeTrade:"📈 معامله", entryTypeOpp:"🔍 فرصت", entryTypeForecast:"🔮 پیش‌بینی", entryTypeTips:"💡 نکات", dtNow:"اکنون", entryTypeLabel:"نوع", kindOpps:"فرصت", kindTips:"نکات",
     showPricesLabel:"نمایش فیلدهای قیمت", tradedTf:"تایم‌فریم معامله",
     fcSaveBtn:"ذخیرهٔ پیش‌بینی", tipsSaveBtn:"ذخیرهٔ نکته", fcToastSaved:"پیش‌بینی ذخیره شد ✓",
-    sentAll:"همه", sentMonth:"این ماه", sentDestAll:"همه مقصدها", sentSearchPh:"جستجو در متن…",
+    sentAll:"همه", sentViewList:"پوزیشن‌ها به‌صورت فهرست", sentNoPos:"بدون پوزیشن", sentMonth:"این ماه", sentDestAll:"همه مقصدها", sentSearchPh:"جستجو در متن…",
     sentCount:"{n} نمایش · {total} کل", sentChange:"تغییر…", sentMore:"نمایش بیشتر", sentDefaultBtn:"پیش‌فرض",
     sentEmpty:"هنوز چیزی نیست. تصویرهایی که Snap برای مربی می‌فرستد خودکار اینجا می‌آیند.",
     sentNoFolder:"پوشهٔ Snap هنوز وجود ندارد:", sentSent:"ارسال شد", sentDefault:"پیش‌فرض",
@@ -7285,7 +7290,7 @@ function updateTodayChip(){
   const n = st.net, up = n >= 0;
   el.classList.add(up ? 'up' : 'down');
   const frac = (tgt > 0 && n !== 0) ? Math.min(Math.abs(n) / tgt, 1) : 0;
-  setRing(frac, n === 0 ? '#4a4b52' : (up ? (ringGold() ? '#E8B94A' : '#5ccf6a') : '#ef6a5e'));
+  setRing(frac, n === 0 ? '#4a4b52' : (up ? (ringGold() ? 'var(--gold)' : '#5ccf6a') : '#ef6a5e'));
   if(logo){ if(n > 0) logo.setAttribute('data-day', 'up'); else if(n < 0) logo.setAttribute('data-day', 'down'); else logo.removeAttribute('data-day'); }
   const tgtLine = tgt > 0 ? `<div class="isltgt">${snapEsc(t('islTarget'))} ${islMoney(tgt).replace('+','')} · ${n < 0 ? '−' : ''}${Math.round(Math.abs(n) / tgt * 100)}%</div>` : '';
   const r = (st.dayR === null || st.dayR === undefined) ? '' : ` <span class="r">${st.dayR >= 0 ? '+' : ''}${st.dayR.toFixed(1)}R</span>`;
@@ -7970,6 +7975,7 @@ async function editQuestion(id){
    backup, merge and the screenshot folder need no second system. */
 const SNAP_SEEN_KEY = 'ledger_xau_snap_seen_v1';
 let snapRange = 'all', snapDest = '', snapSearch = '', snapShown = 60;
+let snapView = (()=>{ try{ return localStorage.getItem('ledger_xau_sentview_v1') === 'list' ? 'list' : 'grid'; }catch(e){ return 'grid'; } })();
 let snapBusy = false, snapInfo = null, snapWarned = false;
 const snapEntries = () => questions.filter(q => q && q.source === 'snap');
 const snapSeenAt = () => Number(localStorage.getItem(SNAP_SEEN_KEY)) || 0;
@@ -8105,6 +8111,29 @@ async function renderSent(){
     empty.style.display = 'none';
     const shown = rows.slice(0, snapShown);
     if(more) more.style.display = rows.length > shown.length ? '' : 'none';
+    list.classList.toggle('sentgrid', snapView !== 'list');
+    if(snapView === 'list'){
+      // the same screenshots, grouped by the position they belong to
+      const groups = new Map();
+      rows.forEach(q => {
+        const c = snapLinkFor(q).camp, k = c ? c.key : '';
+        if(!groups.has(k)) groups.set(k, {c, items: []});
+        groups.get(k).items.push(q);
+      });
+      const ordered = [...groups.values()].sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1));
+      list.innerHTML = ordered.map(g => {
+        const c = g.c;
+        const head = c
+          ? `<b>${snapEsc(t('sentPosWord'))} ${snapEsc(c.id)}</b><span>${snapEsc(String(c.direction || '').toUpperCase())} · ${snapEsc(String(c.volume))} · ${snapEsc(islMoney(Number(c.realizedPl) || 0))}</span><span>${snapEsc(String(c.openTime || '').slice(0, 16).replace('T', ' '))}</span>`
+          : `<b>${snapEsc(t('sentNoPos'))}</b>`;
+        return `<div class="sentgrp"><div class="sentgrphead">${head}<em>${g.items.length}</em></div><div class="sentstripimgs">${g.items.map(q => `<button type="button" class="sentthumb" data-snapid="${snapEsc(q.id)}" title="${snapEsc((q.date || '') + ' ' + (q.time || ''))}"></button>`).join('')}</div></div>`;
+      }).join('');
+      snapFillStrips(list);
+      if(more) more.style.display = 'none';
+      if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
+      const bb = document.getElementById('sentBadge'); if(bb && snapTabOpen()) bb.hidden = true;
+      return;
+    }
     list.innerHTML = shown.map(q => {
       const link = snapLinkFor(q);
       const chips = [
@@ -8212,6 +8241,15 @@ function snapFillStrips(root){
     document.querySelectorAll('#sentRange button[data-range]').forEach(x => x.classList.toggle('sel', x === btn));
     renderSent();
   }));
+  const vb = document.getElementById('sentViewBtn');
+  if(vb){
+    vb.classList.toggle('sel', snapView === 'list');
+    vb.addEventListener('click', () => {
+      snapView = snapView === 'list' ? 'grid' : 'list';
+      try{ localStorage.setItem('ledger_xau_sentview_v1', snapView); }catch(e){}
+      vb.classList.toggle('sel', snapView === 'list'); renderSent();
+    });
+  }
   document.getElementById('sentDest')?.addEventListener('change', e => { snapDest = e.target.value; snapShown = 60; renderSent(); });
   document.getElementById('sentSearch')?.addEventListener('input', e => { snapSearch = e.target.value; snapShown = 60; renderSent(); });
   document.getElementById('sentMoreBtn')?.addEventListener('click', () => { snapShown += 60; renderSent(); });
@@ -9045,7 +9083,7 @@ function histDayLabel(day){
   return `${d} ${histMonthLabel(y+'-'+m).split(' ')[0]} ${y.slice(2)}`;
 }
 function histFolderSvg(){
-  return '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h15l6 6h25a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#3B9FDB"/><path d="M4 18a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#62BDF2"/></svg>';
+  return '<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M4 9a5 5 0 0 1 5-5h15l6 6h25a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" style="fill:var(--gold-deep)"/><path d="M4 18a5 5 0 0 1 5-5h46a5 5 0 0 1 5 5v26a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" style="fill:color-mix(in srgb, var(--gold) 72%, white)"/></svg>';
 }
 function histTileHtml(attr, name, count){
   return `<button type="button" class="hfTile" ${attr}>${histFolderSvg()}<span class="hfBadge">${count}</span><span class="hfName">${name}</span></button>`;
