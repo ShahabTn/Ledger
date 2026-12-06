@@ -2282,6 +2282,7 @@
   /* The image layer sits underneath everything else in the lightbox */
   .lightbox-img-wrap{position:relative; z-index:1; display:flex; align-items:center; justify-content:center; max-width:92%; max-height:76vh;}
   .lightbox-bg img{max-width:100%; max-height:76vh; border-radius:4px; transform-origin:center; transition:transform 0.1s; user-select:none; cursor:grab; display:block;}
+  #lbCardLayer{transform-origin:center; transition:transform 0.1s;}
   .lightbox-bg img.dragging{cursor:grabbing; transition:none;}
 
   /* Nav arrows and the control bar always paint above the image */
@@ -2341,19 +2342,21 @@
   .sentwin .sentfoot{display:flex; gap:6px; align-items:center; margin:10px 0 0; padding-top:8px; border-top:1px solid var(--line);}
   #modalContent .sentwin .sentfoot > .btn{flex:0 0 auto; height:26px; padding:0 10px; font-size:11px; width:auto; margin:0;}
   #modalContent .sentwin .sentfoot > .btn.danger{margin-left:auto; width:34px; padding:0;}
-  .flcardrow{margin:2px 0 6px;} .flcardtick{display:inline-flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; user-select:none;}
-  .flcardtick input{accent-color:var(--gold); width:16px; height:16px; margin:0; cursor:pointer;}
-  .flcardpan{border:1px solid var(--line); border-radius:var(--r); padding:6px 8px; margin:0 0 10px; background:var(--paper-deep,transparent);}
-  .flcardln{display:flex; gap:10px; align-items:center; flex-wrap:wrap;} .flcardln + .flcardln{margin-top:6px;}
-  .flcardln input[type=text], .pcpanel input[type=text]{flex:1; min-width:120px; height:26px; font-size:12px; padding:0 8px; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:var(--r);}
-  .flcardln label{display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--ink-soft);}
-  .flcardln input[type=range]{width:74px; accent-color:var(--gold);}
-  .flcardln .btn{height:26px; padding:0 10px; font-size:11px; width:auto; margin:0;} .flcardln .btn.sel{border-color:var(--gold); color:var(--gold);}
+  .stagehead{display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;}
+  .cardsw{display:inline-flex; align-items:center; gap:7px; background:none; border:0; color:var(--ink-soft); font-size:11px; cursor:pointer; padding:2px 0;}
+  .cardsw i{width:28px; height:15px; border-radius:8px; background:var(--line); position:relative; display:inline-block; transition:background .15s;}
+  .cardsw i:after{content:""; position:absolute; left:2px; top:2px; width:11px; height:11px; border-radius:50%; background:var(--paper); transition:left .15s;}
+  .cardsw.on{color:var(--ink);} .cardsw.on i{background:var(--gold);} .cardsw.on i:after{left:15px;}
+  .thcard{position:absolute; left:4px; top:4px; z-index:3; font-size:10px; line-height:1; padding:3px 6px; border-radius:4px; border:1px solid #666; background:rgba(15,16,18,.78); color:#aaa; cursor:pointer;}
+  .thcard.on{color:#e8c15a; border-color:#e8c15a88;}
+  .lbcardbar{position:fixed; bottom:64px; left:50%; transform:translateX(-50%); z-index:201; display:flex; gap:6px; align-items:center; background:rgba(20,21,23,.96); border:1px solid #555; border-radius:8px; padding:6px 8px; max-width:92vw; width:560px;}
+  .lbcardbar[hidden]{display:none;}
+  .lbcardbar input{flex:1; min-width:100px; height:28px; font-size:13px; padding:0 8px; background:#0f1012; color:#eee; border:1px solid #444; border-radius:6px;}
+  .lbc{height:28px; min-width:30px; padding:0 8px; font-size:13px; border:1px solid #555; border-radius:6px; background:#1b1c1f; color:#eee; cursor:pointer;} .lbc.on{border-color:#e8c15a; color:#e8c15a;}
   .pcl{position:absolute; container-type:inline-size; pointer-events:none; overflow:hidden; z-index:2;}
   .pcard{position:absolute; box-sizing:border-box; border:1px solid #e8c15a; border-radius:.8em; padding:.45em .7em; color:#fff; line-height:1.45; pointer-events:auto; cursor:grab; white-space:pre-wrap; touch-action:none; max-height:96%; overflow:hidden; text-align:start;}
   .pcard .pcs{color:#e8c15a; font-weight:700; font-size:.85em; border-bottom:1px solid #8a7640; padding-bottom:.25em; margin-bottom:.25em;}
-  .pced{position:absolute; right:4px; top:4px; pointer-events:auto; font-size:11px; line-height:1; padding:3px 7px; border-radius:5px; border:1px solid #666; background:rgba(15,16,18,.75); color:#eee; cursor:pointer;}
-  .pcpanel{border:1px solid var(--line); border-radius:var(--r); padding:6px 8px; margin:8px 0 0;}
+  .pced{position:absolute; right:4px; top:4px; pointer-events:auto; font-size:12px; line-height:1; padding:3px 7px; border-radius:5px; border:1px solid #666; background:rgba(15,16,18,.75); color:#eee; cursor:pointer;}
   /* Compact detail windows (portrait): small controls, the screenshots take whatever height is left. */
   #modalContent{height:min(700px, 92vh); max-width:600px; padding-top:22px;}
   #modalContent h2{font-size:14px; margin:0 0 6px;}
@@ -2777,16 +2780,10 @@
     <div class="card">
       <!-- Captured screenshots staging area -->
       <div style="margin-bottom:12px;">
-        <label class="stagelbl" data-i="fastLogStagingLabel">Captured Screenshots</label>
+        <div class="stagehead"><label class="stagelbl" data-i="fastLogStagingLabel">Captured Screenshots</label><button type="button" class="cardsw" id="flCardSw" title="Card on picture"><span data-i="cardsSw">Cards</span><i></i></button></div>
         <div id="fastLogStaging" style="display:flex; gap:8px; flex-wrap:wrap; min-height:76px; border:1px dashed var(--line); border-radius:var(--r); padding:8px; background:var(--paper-deep); transition:border-color .15s, background .15s;">
           <span class="hint" id="fastLogStagingEmpty" data-i="fastLogStagingEmpty">Screenshots captured from TradingView appear here — or drag &amp; drop image files into this box.</span>
         </div>
-      </div>
-
-      <div class="flcardrow"><label class="flcardtick"><input type="checkbox" id="flCardOn"><span data-i="cardOnPic">Card on picture</span></label></div>
-      <div class="flcardpan" id="flCardPan" hidden>
-        <div class="flcardln"><input type="text" id="flCardText" class="mono-keep" dir="auto" data-i-ph="cardTextPh" autocomplete="off"><button class="btn secondary" id="flCardTime" type="button">🕒 NYC</button></div>
-        <div class="flcardln"><label>Text<input type="range" id="flCardSize" min="0.6" max="2" step="0.05"></label><label>Box<input type="range" id="flCardW" min="0.25" max="0.95" step="0.01"></label><label>Opacity<input type="range" id="flCardOp" min="0.3" max="1" step="0.02"></label></div>
       </div>
 
       <!-- Direction / Result / Type comes first, then Date/Time/Now/Clear/Tag
@@ -3978,7 +3975,8 @@
 <!-- Lightbox -->
 <div class="lightbox-bg" id="lightboxBg">
   <button class="lightbox-nav prev" id="lbPrev">←</button>
-  <div class="lightbox-img-wrap"><img id="lightboxImg"></div>
+  <div class="lightbox-img-wrap"><img id="lightboxImg"><div class="pcl" id="lbCardLayer"></div></div>
+  <div class="lbcardbar" id="lbCardBar" hidden></div>
   <button class="lightbox-nav next" id="lbNext">→</button>
   <div class="lightbox-controls">
     <button class="lightbox-ctrl-btn" id="lbZoomOut" title="Zoom out">🔍−</button>
@@ -4226,6 +4224,7 @@ const I18N = {
     toggleFromTopBar:"toggle with ⚡ in top bar",
     fastLogType:"Type",
     cardOnPic:"Card on picture", cardTextPh:"Card text (empty = notes)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Opacity", cardEdit:"Edit card", cardRemove:"Remove card", cardWord:"Card",
+    cardsSw:"Cards", cardCopyAll:"Copy to all pictures",
     fastLogStagingLabel:"Captured Screenshots",
     fastLogClearBtn:"Clear All",
     fastLogStagingEmpty:"Screenshots captured from TradingView appear here — or drag & drop image files into this box.",
@@ -4630,6 +4629,7 @@ const I18N = {
     toggleFromTopBar:"mit ⚡ oben umschalten",
     fastLogType:"Typ",
     cardOnPic:"Karte auf Bild", cardTextPh:"Kartentext (leer = Notiz)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Deckkraft", cardEdit:"Karte bearbeiten", cardRemove:"Karte entfernen", cardWord:"Karte",
+    cardsSw:"Karten", cardCopyAll:"Auf alle Bilder kopieren",
     fastLogStagingLabel:"Erfasste Screenshots",
     fastLogClearBtn:"Alle löschen",
     fastLogStagingEmpty:"Screenshots von TradingView erscheinen hier — oder Bilddateien hierher ziehen.",
@@ -5034,6 +5034,7 @@ const I18N = {
     toggleFromTopBar:"با کلید ⚡ در نوار بالا روشن/خاموش کن",
     fastLogType:"نوع",
     cardOnPic:"کارت روی تصویر", cardTextPh:"متن کارت (خالی = یادداشت)", cardSizeL:"متن", cardBoxL:"کادر", cardOpL:"شفافیت", cardEdit:"ویرایش کارت", cardRemove:"حذف کارت", cardWord:"کارت",
+    cardsSw:"کارت‌ها", cardCopyAll:"کپی روی همه",
     fastLogStagingLabel:"اسکرین‌شات‌های ثبت‌شده",
     fastLogClearBtn:"پاک‌کردن همه",
     fastLogStagingEmpty:"اسکرین‌شات‌های TradingView اینجا می‌آیند — یا فایل تصویر را اینجا بکش و رها کن.",
@@ -6770,19 +6771,19 @@ async function persistShot(shot, entryForNaming, category){
   // If this slot already has a file on disk from a previous save (edit mode),
   // return the existing relPath directly — don't re-write an unchanged file.
   if(shot._existingRelPath && !shot._changedSinceLoad){
-    return { timeframe: shot.timeframe, ba: shot.ba, relPath: shot._existingRelPath };
+    return Object.assign({ timeframe: shot.timeframe, ba: shot.ba, relPath: shot._existingRelPath }, shot.card !== undefined ? {card: shot.card} : {});
   }
   if(isElectron && screenshotFolder && !screenshotFolderMissing && shot.dataUrl){
     const ext = extFromDataUrl(shot.dataUrl);
     const relPath = buildZipEntryPath(entryForNaming, shot, ext, category);
     const result = await window.ledgerFS.writeScreenshot(relPath, shot.dataUrl);
     if(result && result.ok){
-      return { timeframe: shot.timeframe, ba: shot.ba, relPath };
+      return Object.assign({ timeframe: shot.timeframe, ba: shot.ba, relPath }, shot.card !== undefined ? {card: shot.card} : {});
     }
     showToast(t('toastScreenshotWriteFailed'));
-    return { timeframe: shot.timeframe, ba: shot.ba, dataUrl: shot.dataUrl };
+    return Object.assign({ timeframe: shot.timeframe, ba: shot.ba, dataUrl: shot.dataUrl }, shot.card !== undefined ? {card: shot.card} : {});
   }
-  return { timeframe: shot.timeframe, ba: shot.ba, dataUrl: shot.dataUrl };
+  return Object.assign({ timeframe: shot.timeframe, ba: shot.ba, dataUrl: shot.dataUrl }, shot.card !== undefined ? {card: shot.card} : {});
 }
 async function persistAllShots(shotList, entryForNaming, category){
   const results = [];
@@ -8056,7 +8057,7 @@ async function editQuestion(id){
     qShotSlots.push({
       id:'shot_'+Math.random().toString(36).slice(2,9),
       timeframe:s.timeframe, ba:s.ba, dataUrl,
-      _existingRelPath:s.relPath||null
+      _existingRelPath:s.relPath||null, card: s.card
     });
   }
   if(qShotSlots.length === 0){ addQShotSlot('M1','before'); addQShotSlot('M1','after'); }
@@ -10121,7 +10122,8 @@ async function loadModalImages(shotList, slotIdPrefix, entry){
     if(!slot) continue;
     if(dataUrl){
       const label = `${s.timeframe||''} · ${s.ba==='before'?t('before'):t('after')}`;
-      loaded.push({src:dataUrl, label});
+      const cref = entry ? cardRefForShot(entry, s, shotList) : null;
+      loaded.push({src:dataUrl, label, cardRef: cref});
       const safeImg = document.createElement('img');
       safeImg.src = dataUrl;
       safeImg.style.cssText='width:100%; border-radius:3px; border:1px solid var(--line); cursor:zoom-in; display:block;';
@@ -10129,7 +10131,7 @@ async function loadModalImages(shotList, slotIdPrefix, entry){
       const capturedLoaded = loaded; // reference — will grow as more load
       safeImg.addEventListener('click', ()=> openLightbox(capturedDataUrl, capturedLoaded));
       slot.replaceWith(safeImg);
-      cardAttachEntry(safeImg, entry);
+      cardAttachEntry(safeImg, entry, s, () => openLightbox(capturedDataUrl, capturedLoaded, capturedLoaded.findIndex(x => x.src === capturedDataUrl && x.label === label)));
     } else {
       slot.textContent = t('screenshotMissing');
       slot.style.color = 'var(--loss)';
@@ -10202,7 +10204,7 @@ async function editTrade(id){
       ba: s.ba,
       dataUrl,
       // Keep the original relPath so we don't re-write files that already exist
-      _existingRelPath: s.relPath || null,
+      _existingRelPath: s.relPath || null, card: s.card,
     });
   }
   // Add any empty default slots that are missing (so user can paste afters into them)
@@ -10272,7 +10274,7 @@ async function editOpportunity(id){
     shotSlots.push({
       id: 'shot_'+Math.random().toString(36).slice(2,9),
       timeframe: s.timeframe, ba: s.ba, dataUrl,
-      _existingRelPath: s.relPath || null,
+      _existingRelPath: s.relPath || null, card: s.card,
     });
   }
   const defaultSlots = DEFAULT_SHOT_SLOTS;
@@ -10333,7 +10335,7 @@ async function editForecast(id){
     shotSlots.push({
       id: 'shot_'+Math.random().toString(36).slice(2,9),
       timeframe: s.timeframe, ba: s.ba, dataUrl,
-      _existingRelPath: s.relPath || null,
+      _existingRelPath: s.relPath || null, card: s.card,
     });
   }
   // Fill any missing forecast default slots
@@ -10355,10 +10357,10 @@ let lbIndex = 0;
 let lbScale = 1, lbTx = 0, lbTy = 0;
 let lbDragging = false, lbDragStartX, lbDragStartY, lbDragTx, lbDragTy;
 
-function openLightbox(src, images){
+function openLightbox(src, images, idx){
   // images = optional array [{src, label}] for nav; if omitted, single image
   lbImages = images && images.length ? images : [{src, label:''}];
-  lbIndex = lbImages.findIndex(x=>x.src===src);
+  lbIndex = (typeof idx === 'number' && idx >= 0) ? idx : lbImages.findIndex(x=>x.src===src);
   if(lbIndex < 0) lbIndex = 0;
   lbShowCurrent();
   document.getElementById('lightboxBg').classList.add('show');
@@ -10370,6 +10372,8 @@ function lbShowCurrent(){
   lbScale=1; lbTx=0; lbTy=0;
   img.src = item.src;
   img.style.transform='scale(1) translate(0,0)';
+  const lay = document.getElementById('lbCardLayer'); lay.style.transform = 'scale(1) translate(0,0)'; lay.replaceChildren();
+  img.onload = () => lbRenderCard(); if(img.complete) lbRenderCard();
   document.getElementById('lbLabel').textContent =
     (item.label||'') + (lbImages.length>1 ? ` (${lbIndex+1}/${lbImages.length})` : '');
   document.getElementById('lbPrev').disabled = lbIndex <= 0;
@@ -10379,11 +10383,12 @@ function lbShowCurrent(){
 function lbUpdateTransform(){
   const img = document.getElementById('lightboxImg');
   img.style.transform=`scale(${lbScale}) translate(${lbTx/lbScale}px,${lbTy/lbScale}px)`;
+  document.getElementById('lbCardLayer').style.transform = img.style.transform;
 }
 
 function closeLightbox(){
   document.getElementById('lightboxBg').classList.remove('show');
-  lbImages=[];
+  lbImages=[]; document.getElementById('lbCardBar').hidden = true;
 }
 
 // Click anywhere on backdrop to close
@@ -10438,6 +10443,7 @@ document.addEventListener('keydown', e=>{
 document.addEventListener('keydown',e=>{
   if(!document.getElementById('lightboxBg').classList.contains('show'))return;
   if(e.key==='Escape') closeLightbox();
+  if(e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
   if(e.key==='ArrowLeft'&&lbIndex>0){lbIndex--;lbShowCurrent();}
   if(e.key==='ArrowRight'&&lbIndex<lbImages.length-1){lbIndex++;lbShowCurrent();}
   if(e.key==='+'||e.key==='='){ lbScale=Math.min(8,lbScale*1.4); lbUpdateTransform(); }
@@ -13664,15 +13670,20 @@ wire('wipeBtn', 'click', ()=>{
 });
 
 /* ===================== PICTURE CARD (overlay) ===================== */
+// Every picture can carry its own card: shot.card = {text, stamp, x, y, w, size, op}; shot.card === false means "none".
+// Entries saved by an earlier build keep one shared entry.card, used where a shot has none of its own.
 const FLCARD_KEY = 'ledger_xau_flcard_v1';
 const FLCARD_DEF = {on:false, x:.03, y:.04, w:.58, size:1, op:.88, time:true};
-let flCard = Object.assign({text:''}, FLCARD_DEF, (()=>{ try{ return JSON.parse(localStorage.getItem(FLCARD_KEY)||'{}'); }catch(e){ return {}; } })());
-flCard.text = '';
-function flCardSave(){ try{ const o = Object.assign({}, flCard); delete o.text; localStorage.setItem(FLCARD_KEY, JSON.stringify(o)); }catch(e){} }
+let flCard = Object.assign({}, FLCARD_DEF, (()=>{ try{ return JSON.parse(localStorage.getItem(FLCARD_KEY)||'{}'); }catch(e){ return {}; } })());
+function flCardSave(){ try{ localStorage.setItem(FLCARD_KEY, JSON.stringify(flCard)); }catch(e){} }
+function cardLearn(c){ if(!c) return; flCard.x = c.x; flCard.y = c.y; flCard.w = c.w; flCard.size = c.size; flCard.op = c.op; flCardSave(); }
 function cardStamp(date, time){
   const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const p = String(date||'').split('-').map(Number); if(!p[0] || !p[1]) return '';
   return `${p[0]} ${m[p[1]-1]}. ${p[2]}` + (time ? ` | ${time}` : '') + ' NYC';
+}
+function cardMake(date, time, notes){
+  return {text: String(notes || '').trim(), stamp: flCard.time ? cardStamp(date, time) : '', x:flCard.x, y:flCard.y, w:flCard.w, size:flCard.size, op:flCard.op};
 }
 function cardEl(card){
   const d = document.createElement('div'); d.className = 'pcard';
@@ -13681,95 +13692,124 @@ function cardEl(card){
   const b = document.createElement('div'); b.setAttribute('dir', 'auto'); b.textContent = card.text || ''; d.appendChild(b);
   return d;
 }
-// Draws the card over an <img> without touching the layout: a layer is laid exactly over the picture's visible area.
-function cardAttach(img, card, opts){
-  opts = opts || {};
-  const host = img.parentElement; if(!host || !card || !(card.text || card.stamp)) return null;
+function cardBindDrag(c, card, layer, onChange){
+  c.addEventListener('click', e => e.stopPropagation());
+  c.addEventListener('mousedown', e => e.stopPropagation());
+  c.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing';
+    const sx = e.clientX, sy = e.clientY, x0 = card.x, y0 = card.y;
+    const rect = layer.getBoundingClientRect(), lw = rect.width || 1, lh = rect.height || 1;   // on-screen size, so zoom is handled
+    const mv = ev => { card.x = Math.max(0, Math.min(Math.max(0, .98 - card.w), x0 + (ev.clientX - sx)/lw)); card.y = Math.max(0, Math.min(.95, y0 - (ev.clientY - sy)/lh));
+      c.style.left = card.x*100 + '%'; c.style.bottom = card.y*100 + '%'; };
+    const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.style.cursor = ''; if(onChange) onChange(card); };
+    c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up);
+  });
+}
+// Lays a layer exactly over the visible area of an <img> inside its (positioned) parent.
+function cardPlace(img, layer){
+  const nw = img.naturalWidth, nh = img.naturalHeight, bw = img.clientWidth, bh = img.clientHeight; if(!nw || !bw || !bh) return;
+  let rw = bw, rh = bh; const fit = getComputedStyle(img).objectFit;
+  if(fit === 'contain' || fit === 'scale-down'){ const k = Math.min(bw/nw, bh/nh); rw = nw*k; rh = nh*k; }
+  layer.style.left = (img.offsetLeft + (bw - rw)/2) + 'px'; layer.style.top = (img.offsetTop + (bh - rh)/2) + 'px';
+  layer.style.width = rw + 'px'; layer.style.height = rh + 'px';
+}
+// opts.get() -> current card or null; opts.onChange(card); opts.open() -> opens the big editor
+function cardAttach(img, opts){
+  const host = img.parentElement; if(!host) return null;
   if(getComputedStyle(host).position === 'static') host.style.position = 'relative';
   const layer = document.createElement('div'); layer.className = 'pcl'; host.appendChild(layer);
   const h = {layer, img};
-  const place = () => {
-    const nw = img.naturalWidth, nh = img.naturalHeight, bw = img.clientWidth, bh = img.clientHeight; if(!nw || !bw || !bh) return;
-    let rw = bw, rh = bh; const fit = getComputedStyle(img).objectFit;
-    if(fit === 'contain' || fit === 'scale-down'){ const k = Math.min(bw/nw, bh/nh); rw = nw*k; rh = nh*k; }
-    layer.style.left = (img.offsetLeft + (bw - rw)/2) + 'px'; layer.style.top = (img.offsetTop + (bh - rh)/2) + 'px';
-    layer.style.width = rw + 'px'; layer.style.height = rh + 'px';
-  };
   h.refresh = () => {
-    layer.replaceChildren(cardEl(card));
-    if(opts.edit){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pced'; b.textContent = '✎ ' + t('cardWord'); b.title = t('cardEdit');
-      b.addEventListener('click', e => { e.stopPropagation(); opts.edit(); }); layer.appendChild(b); }
-    const c = layer.querySelector('.pcard');
-    c.addEventListener('click', e => e.stopPropagation());
-    c.addEventListener('pointerdown', e => {
-      e.preventDefault(); e.stopPropagation(); c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing';
-      const sx = e.clientX, sy = e.clientY, x0 = card.x, y0 = card.y, lw = layer.clientWidth || 1, lh = layer.clientHeight || 1;
-      const mv = ev => { card.x = Math.max(0, Math.min(.98 - card.w + .0, x0 + (ev.clientX - sx)/lw)); card.y = Math.max(0, Math.min(.95, y0 - (ev.clientY - sy)/lh));
-        c.style.left = card.x*100 + '%'; c.style.bottom = card.y*100 + '%'; };
-      const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.style.cursor = ''; if(opts.onChange) opts.onChange(card); };
-      c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up);
-    });
+    layer.replaceChildren(); const card = opts.get(); if(!card) return;
+    const c = cardEl(card); layer.appendChild(c); cardBindDrag(c, card, layer, opts.onChange);
+    if(opts.open){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pced'; b.textContent = '✎'; b.title = t('cardEdit');
+      b.addEventListener('click', e => { e.stopPropagation(); opts.open(); }); layer.appendChild(b); }
   };
-  h.refresh();
-  if(img.complete) place(); img.addEventListener('load', place);
+  const place = () => cardPlace(img, layer);
+  h.refresh(); if(img.complete) place(); img.addEventListener('load', place);
   try{ new ResizeObserver(place).observe(img); }catch(e){}
   return h;
 }
-const cardReg = new WeakMap();   // entry -> [handles], so editing refreshes every picture of that entry
+const cardReg = new WeakMap();   // entry -> [handles]: editing in the big view refreshes every picture of that entry
 function cardPersist(entry){
   entry.updatedAt = Date.now();
   if(trades.includes(entry)) save(); else if(opportunities.includes(entry)) saveOpportunities();
   else if(forecasts.includes(entry)) saveForecasts(); else if(questions.includes(entry)) saveQuestions();
 }
-function cardAttachEntry(img, entry){
-  if(!entry || !entry.card) return;
+function shotCardOf(entry, shot){ if(shot && shot.card === false) return null; return (shot && shot.card) || (entry && entry.card) || null; }
+function cardRefForShot(entry, shot, shots){
+  return {
+    get: () => shotCardOf(entry, shot),
+    set: c => { shot.card = c === null ? false : c; cardLearn(c); cardPersist(entry); cardRefreshAll(entry); },
+    make: () => cardMake(entry.date, entry.time, entry.notes),
+    stamp: () => cardStamp(entry.date, entry.time),
+    siblings: () => (shots || []).map(s => cardRefForShot(entry, s, shots))
+  };
+}
+function cardAttachEntry(img, entry, shot, openFn){
+  if(!entry || !shot) return;
   const hs = cardReg.get(entry) || []; cardReg.set(entry, hs);
-  const h = cardAttach(img, entry.card, {onChange: () => cardPersist(entry), edit: () => cardEditorToggle(entry)});
+  const h = cardAttach(img, {get: () => shotCardOf(entry, shot), onChange: () => cardPersist(entry), open: openFn});
   if(h) hs.push(h);
 }
 function cardRefreshAll(entry){ (cardReg.get(entry) || []).forEach(h => { if(h.layer.isConnected) h.refresh(); }); }
-function cardEditorToggle(entry){
-  const root = document.getElementById('modalContent'); if(!root) return;
-  const old = root.querySelector('.pcpanel'); if(old){ old.remove(); return; }
-  const c = entry.card, pan = document.createElement('div'); pan.className = 'pcpanel';
-  pan.innerHTML = `<div class="flcardln"><input type="text" class="mono-keep" dir="auto" id="pcT"><button class="btn secondary ${c.stamp ? 'sel' : ''}" type="button" id="pcTm">🕒 NYC</button><button class="btn secondary" type="button" id="pcX">${t('cardRemove')}</button></div>
-    <div class="flcardln"><label>${t('cardSizeL')}<input type="range" id="pcS" min="0.6" max="2" step="0.05"></label><label>${t('cardBoxL')}<input type="range" id="pcW" min="0.25" max="0.95" step="0.01"></label><label>${t('cardOpL')}<input type="range" id="pcO" min="0.3" max="1" step="0.02"></label></div>`;
-  const first = root.querySelector('.modal-shots'); (first ? first.parentNode : root).insertBefore(pan, first || null);
-  const g = id => pan.querySelector('#' + id);
-  g('pcT').value = c.text || ''; g('pcS').value = c.size; g('pcW').value = c.w; g('pcO').value = c.op;
-  const apply = () => { cardRefreshAll(entry); cardPersist(entry); };
-  g('pcT').addEventListener('input', () => { c.text = g('pcT').value; apply(); });
-  g('pcS').addEventListener('input', () => { c.size = +g('pcS').value; apply(); });
-  g('pcW').addEventListener('input', () => { c.w = +g('pcW').value; c.x = Math.min(c.x, Math.max(0, .98 - c.w)); apply(); });
-  g('pcO').addEventListener('input', () => { c.op = +g('pcO').value; apply(); });
-  g('pcTm').addEventListener('click', e => { c.stamp = c.stamp ? '' : cardStamp(entry.date, entry.time); e.currentTarget.classList.toggle('sel', !!c.stamp); apply(); });
-  g('pcX').addEventListener('click', () => { delete entry.card; cardPersist(entry); root.querySelectorAll('.pcl').forEach(l => l.remove()); pan.remove(); });
+// ----- Fast Log staging items: item.card (own) / item.cardOff / else the global default
+function flItemCard(item){
+  if(item.cardOff) return null; if(item.card) return item.card; if(!flCard.on) return null;
+  const dt = readDateTime('fl_date', 'fl_time'); return cardMake(dt.dateStr, dt.timeStr, (document.getElementById('fl_notes') || {}).value);
 }
-// What gets saved with a new Fast Log entry
-function flCardBuild(dateStr, timeStr, notes){
-  if(!flCard.on) return null;
-  const text = (flCard.text || '').trim() || String(notes || '').trim();
-  const stamp = flCard.time ? cardStamp(dateStr, timeStr) : '';
-  if(!text && !stamp) return null;
-  return {text, stamp, x:flCard.x, y:flCard.y, w:flCard.w, size:flCard.size, op:flCard.op};
+function flItemRef(item){
+  return {
+    get: () => flItemCard(item),
+    set: c => { item.card = c; item.cardOff = (c === null); cardLearn(c); renderFLStaging(); },
+    make: () => { const dt = readDateTime('fl_date', 'fl_time'); return cardMake(dt.dateStr, dt.timeStr, (document.getElementById('fl_notes') || {}).value); },
+    stamp: () => { const dt = readDateTime('fl_date', 'fl_time'); return cardStamp(dt.dateStr, dt.timeStr); },
+    siblings: () => flStaging.filter(i => i.dataUrl).map(flItemRef)
+  };
 }
-function flCardPreview(){
-  const dt = readDateTime('fl_date', 'fl_time');
-  return flCardBuild(dt.dateStr, dt.timeStr, (document.getElementById('fl_notes') || {}).value);
+function flOpenEditor(item){
+  const list = flStaging.filter(i => i.dataUrl);
+  openLightbox(item.dataUrl, list.map(i => ({src: i.dataUrl, label: i.timeframe || '', cardRef: flItemRef(i)})), list.indexOf(item));
+}
+// ----- the big view: card on the picture + the icon row
+function lbRenderCard(keepInput){
+  const layer = document.getElementById('lbCardLayer'), bar = document.getElementById('lbCardBar'), img = document.getElementById('lightboxImg');
+  const it = lbImages[lbIndex], ref = it && it.cardRef;
+  layer.replaceChildren();
+  if(!ref){ bar.hidden = true; return; }
+  bar.hidden = false;
+  cardPlace(img, layer);
+  const card = ref.get();
+  if(card){ const c = cardEl(card); layer.appendChild(c); cardBindDrag(c, card, layer, () => ref.set(card)); }
+  if(keepInput) return;
+  if(!card){ bar.innerHTML = `<button class="lbc" id="lbcAdd">🏷 + ${t('cardWord')}</button>`; document.getElementById('lbcAdd').onclick = () => { ref.set(ref.make()); lbRenderCard(); }; return; }
+  bar.innerHTML = `<input type="text" id="lbcText" dir="auto" autocomplete="off" placeholder="${t('cardTextPh')}">
+    <button class="lbc" data-a="s-" title="${t('cardSizeL')} −">A−</button><button class="lbc" data-a="s+" title="${t('cardSizeL')} +">A+</button>
+    <button class="lbc" data-a="w-" title="${t('cardBoxL')} −">⇤</button><button class="lbc" data-a="w+" title="${t('cardBoxL')} +">⇥</button>
+    <button class="lbc" data-a="o" title="${t('cardOpL')}">◑</button><button class="lbc ${card.stamp ? 'on' : ''}" data-a="t" title="NYC">🕒</button>
+    <button class="lbc" data-a="all" title="${t('cardCopyAll')}">⧉</button><button class="lbc" data-a="x" title="${t('cardRemove')}">✕</button>`;
+  const tx = document.getElementById('lbcText'); tx.value = card.text || '';
+  let tm = null;
+  tx.addEventListener('input', () => { card.text = tx.value; const c = layer.querySelector('.pcard'); if(c){ const n = cardEl(card); c.replaceWith(n); cardBindDrag(n, card, layer, () => ref.set(card)); } clearTimeout(tm); tm = setTimeout(() => ref.set(card), 300); });
+  tx.addEventListener('keydown', e => { if(e.key !== 'Escape') e.stopPropagation(); });
+  bar.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => {
+    const a = b.dataset.a, ops = [.55, .72, .88, 1];
+    if(a === 'x'){ ref.set(null); lbRenderCard(); return; }
+    if(a === 's-') card.size = Math.max(.6, +(card.size - .1).toFixed(2)); if(a === 's+') card.size = Math.min(2.4, +(card.size + .1).toFixed(2));
+    if(a === 'w-') card.w = Math.max(.25, +(card.w - .06).toFixed(2)); if(a === 'w+') card.w = Math.min(.95, +(card.w + .06).toFixed(2));
+    if(a === 'o') card.op = ops[(ops.findIndex(v => Math.abs(v - card.op) < .02) + 1) % ops.length];
+    if(a === 't') card.stamp = card.stamp ? '' : ref.stamp();
+    if(a === 'all'){ ref.siblings().forEach(sr => sr.set(Object.assign({}, card, {stamp: card.stamp ? (sr.stamp() || card.stamp) : ''}))); lbRenderCard(); return; }
+    card.x = Math.min(card.x, Math.max(0, .98 - card.w));
+    ref.set(card); lbRenderCard();
+  }));
 }
 (function flCardWire(){
-  const on = document.getElementById('flCardOn'); if(!on) return;
-  const pan = document.getElementById('flCardPan'), tx = document.getElementById('flCardText');
-  const sz = document.getElementById('flCardSize'), wd = document.getElementById('flCardW'), op = document.getElementById('flCardOp'), tm = document.getElementById('flCardTime');
-  let tmr = null; const redraw = () => { clearTimeout(tmr); tmr = setTimeout(() => { renderFLStaging(); }, 120); };
-  const sync = () => { on.checked = flCard.on; pan.hidden = !flCard.on; sz.value = flCard.size; wd.value = flCard.w; op.value = flCard.op; tm.classList.toggle('sel', flCard.time); };
+  const sw = document.getElementById('flCardSw'); if(!sw) return;
+  const sync = () => sw.classList.toggle('on', flCard.on);
   sync();
-  on.addEventListener('change', () => { flCard.on = on.checked; flCardSave(); sync(); renderFLStaging(); });
-  tx.addEventListener('input', () => { flCard.text = tx.value; redraw(); });
-  sz.addEventListener('input', () => { flCard.size = +sz.value; flCardSave(); redraw(); });
-  wd.addEventListener('input', () => { flCard.w = +wd.value; flCard.x = Math.min(flCard.x, Math.max(0, .98 - flCard.w)); flCardSave(); redraw(); });
-  op.addEventListener('input', () => { flCard.op = +op.value; flCardSave(); redraw(); });
-  tm.addEventListener('click', () => { flCard.time = !flCard.time; flCardSave(); sync(); renderFLStaging(); });
+  sw.addEventListener('click', () => { flCard.on = !flCard.on; flCardSave(); sync(); renderFLStaging(); });
+  let tmr = null; const redraw = () => { clearTimeout(tmr); tmr = setTimeout(() => { if(flStaging.length) renderFLStaging(); }, 150); };
   ['fl_notes', 'fl_date', 'fl_time'].forEach(id => document.getElementById(id)?.addEventListener('input', redraw));
 })();
 
@@ -13903,8 +13943,7 @@ function renderFLStaging(){
     img.src = item.dataUrl;
     img.style.cssText=`height:80px;width:auto;border-radius:var(--r);cursor:zoom-in;
       border:2px solid ${item.isMulti ? 'var(--gold)' : 'var(--line)'};`;
-    img.addEventListener('click',()=>openLightbox(item.dataUrl));
-    if(flCard.on) img.style.height = '120px';
+    img.addEventListener('click',()=>flOpenEditor(item));
 
     const rmBtn = document.createElement('button');
     rmBtn.style.cssText='position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.65);border:none;color:#fff;border-radius:2px;cursor:pointer;font-size:10px;padding:1px 4px;';
@@ -13915,7 +13954,11 @@ function renderFLStaging(){
     });
     imgWrap.appendChild(img);
     imgWrap.appendChild(rmBtn);
-    if(flCard.on){ const pv = flCardPreview(); if(pv) setTimeout(() => cardAttach(img, pv, {onChange: c => { flCard.x = c.x; flCard.y = c.y; flCardSave(); renderFLStaging(); }}), 0); }
+    { const ic = document.createElement('button'); ic.type = 'button'; ic.className = 'thcard'; const act = !!flItemCard(item);
+      ic.classList.toggle('on', act); ic.textContent = act ? '🏷' : '🏷 +'; ic.title = t('cardWord');
+      ic.addEventListener('click', e => { e.stopPropagation(); if(act){ item.card = null; item.cardOff = true; } else { item.cardOff = false; item.card = flItemRef(item).make(); } renderFLStaging(); });
+      imgWrap.appendChild(ic); }
+    setTimeout(() => cardAttach(img, {get: () => flItemCard(item), onChange: c => { item.card = c; item.cardOff = false; cardLearn(c); }}), 0);
 
     // Timeframe selector — lets user correct or set auto-detection
     const tfSel = document.createElement('select');
@@ -14171,13 +14214,15 @@ wire('flSaveBtn', 'click', async ()=>{
   const category = flType==='trade' ? 'Trades'
                  : (flType==='opportunity' || flType==='tips') ? 'Opportunities' : 'Forecasts';
   const draftForNaming = {date:dateStr, time:timeStr, direction:flDirection, tags:Array.from(flSelectedTags)};
+  const flItems = flStaging.filter(item=>item.dataUrl);
   const shots = await persistAllShots(
-    flStaging.filter(item=>item.dataUrl).map(item=>({
+    flItems.map(item=>({
       id:'shot_'+uid(), timeframe:item.timeframe||'M1', ba:item.ba||'after',
       dataUrl:item.dataUrl, _changedSinceLoad:true
     })),
     draftForNaming, category
   );
+  shots.forEach((sh, i) => { const c = flItemCard(flItems[i]); if(c) sh.card = c; });
   const thumbDataUrl = flStaging[0]?.dataUrl || null;
 
   const entry = {
@@ -14191,7 +14236,6 @@ wire('flSaveBtn', 'click', async ()=>{
     shots, thumbDataUrl,
     outcome: flOutcome,
     fast: true, // ⚡ badge marker
-    card: flCardBuild(dateStr, timeStr, document.getElementById('fl_notes').value) || undefined,
     createdAt: Date.now(),
     updatedAt: Date.now()
   };
