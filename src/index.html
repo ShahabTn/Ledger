@@ -2341,6 +2341,19 @@
   .sentwin .sentfoot{display:flex; gap:6px; align-items:center; margin:10px 0 0; padding-top:8px; border-top:1px solid var(--line);}
   #modalContent .sentwin .sentfoot > .btn{flex:0 0 auto; height:26px; padding:0 10px; font-size:11px; width:auto; margin:0;}
   #modalContent .sentwin .sentfoot > .btn.danger{margin-left:auto; width:34px; padding:0;}
+  .flcardrow{margin:2px 0 6px;} .flcardtick{display:inline-flex; align-items:center; gap:8px; font-size:12px; cursor:pointer; user-select:none;}
+  .flcardtick input{accent-color:var(--gold); width:16px; height:16px; margin:0; cursor:pointer;}
+  .flcardpan{border:1px solid var(--line); border-radius:var(--r); padding:6px 8px; margin:0 0 10px; background:var(--paper-deep,transparent);}
+  .flcardln{display:flex; gap:10px; align-items:center; flex-wrap:wrap;} .flcardln + .flcardln{margin-top:6px;}
+  .flcardln input[type=text], .pcpanel input[type=text]{flex:1; min-width:120px; height:26px; font-size:12px; padding:0 8px; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:var(--r);}
+  .flcardln label{display:inline-flex; align-items:center; gap:5px; font-size:10px; color:var(--ink-soft);}
+  .flcardln input[type=range]{width:74px; accent-color:var(--gold);}
+  .flcardln .btn{height:26px; padding:0 10px; font-size:11px; width:auto; margin:0;} .flcardln .btn.sel{border-color:var(--gold); color:var(--gold);}
+  .pcl{position:absolute; container-type:inline-size; pointer-events:none; overflow:hidden; z-index:2;}
+  .pcard{position:absolute; box-sizing:border-box; border:1px solid #e8c15a; border-radius:.8em; padding:.45em .7em; color:#fff; line-height:1.45; pointer-events:auto; cursor:grab; white-space:pre-wrap; touch-action:none; max-height:96%; overflow:hidden; text-align:start;}
+  .pcard .pcs{color:#e8c15a; font-weight:700; font-size:.85em; border-bottom:1px solid #8a7640; padding-bottom:.25em; margin-bottom:.25em;}
+  .pced{position:absolute; right:4px; top:4px; pointer-events:auto; font-size:11px; line-height:1; padding:3px 7px; border-radius:5px; border:1px solid #666; background:rgba(15,16,18,.75); color:#eee; cursor:pointer;}
+  .pcpanel{border:1px solid var(--line); border-radius:var(--r); padding:6px 8px; margin:8px 0 0;}
   /* Compact detail windows (portrait): small controls, the screenshots take whatever height is left. */
   #modalContent{height:min(700px, 92vh); max-width:600px; padding-top:22px;}
   #modalContent h2{font-size:14px; margin:0 0 6px;}
@@ -2768,6 +2781,12 @@
         <div id="fastLogStaging" style="display:flex; gap:8px; flex-wrap:wrap; min-height:76px; border:1px dashed var(--line); border-radius:var(--r); padding:8px; background:var(--paper-deep); transition:border-color .15s, background .15s;">
           <span class="hint" id="fastLogStagingEmpty" data-i="fastLogStagingEmpty">Screenshots captured from TradingView appear here — or drag &amp; drop image files into this box.</span>
         </div>
+      </div>
+
+      <div class="flcardrow"><label class="flcardtick"><input type="checkbox" id="flCardOn"><span data-i="cardOnPic">Card on picture</span></label></div>
+      <div class="flcardpan" id="flCardPan" hidden>
+        <div class="flcardln"><input type="text" id="flCardText" class="mono-keep" dir="auto" data-i-ph="cardTextPh" autocomplete="off"><button class="btn secondary" id="flCardTime" type="button">🕒 NYC</button></div>
+        <div class="flcardln"><label>Text<input type="range" id="flCardSize" min="0.6" max="2" step="0.05"></label><label>Box<input type="range" id="flCardW" min="0.25" max="0.95" step="0.01"></label><label>Opacity<input type="range" id="flCardOp" min="0.3" max="1" step="0.02"></label></div>
       </div>
 
       <!-- Direction / Result / Type comes first, then Date/Time/Now/Clear/Tag
@@ -4206,6 +4225,7 @@ const I18N = {
     twActivate:"Activate", twDeactivate:"Deactivate",
     toggleFromTopBar:"toggle with ⚡ in top bar",
     fastLogType:"Type",
+    cardOnPic:"Card on picture", cardTextPh:"Card text (empty = notes)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Opacity", cardEdit:"Edit card", cardRemove:"Remove card", cardWord:"Card",
     fastLogStagingLabel:"Captured Screenshots",
     fastLogClearBtn:"Clear All",
     fastLogStagingEmpty:"Screenshots captured from TradingView appear here — or drag & drop image files into this box.",
@@ -4609,6 +4629,7 @@ const I18N = {
     twActivate:"Aktivieren", twDeactivate:"Deaktivieren",
     toggleFromTopBar:"mit ⚡ oben umschalten",
     fastLogType:"Typ",
+    cardOnPic:"Karte auf Bild", cardTextPh:"Kartentext (leer = Notiz)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Deckkraft", cardEdit:"Karte bearbeiten", cardRemove:"Karte entfernen", cardWord:"Karte",
     fastLogStagingLabel:"Erfasste Screenshots",
     fastLogClearBtn:"Alle löschen",
     fastLogStagingEmpty:"Screenshots von TradingView erscheinen hier — oder Bilddateien hierher ziehen.",
@@ -5012,6 +5033,7 @@ const I18N = {
     twActivate:"فعال‌سازی", twDeactivate:"غیرفعال‌سازی",
     toggleFromTopBar:"با کلید ⚡ در نوار بالا روشن/خاموش کن",
     fastLogType:"نوع",
+    cardOnPic:"کارت روی تصویر", cardTextPh:"متن کارت (خالی = یادداشت)", cardSizeL:"متن", cardBoxL:"کادر", cardOpL:"شفافیت", cardEdit:"ویرایش کارت", cardRemove:"حذف کارت", cardWord:"کارت",
     fastLogStagingLabel:"اسکرین‌شات‌های ثبت‌شده",
     fastLogClearBtn:"پاک‌کردن همه",
     fastLogStagingEmpty:"اسکرین‌شات‌های TradingView اینجا می‌آیند — یا فایل تصویر را اینجا بکش و رها کن.",
@@ -8542,7 +8564,7 @@ async function openQuestionModal(id){
     closeModal();
     renderQuestions();
   });
-  loadModalImages(shotList, 'qShotSlot_');
+  loadModalImages(shotList, 'qShotSlot_', q);
 }
 
 ['q_filt_search','q_filt_status'].forEach(id=>{
@@ -8961,7 +8983,7 @@ async function openOppModal(id){
     }
   });
 
-  loadModalImages(shotList, 'oppShotImgSlot_');
+  loadModalImages(shotList, 'oppShotImgSlot_', o);
 }
 
 /* ===================== FORECAST HISTORY ===================== */
@@ -9096,7 +9118,7 @@ async function openForecastModal(id){
       renderForecasts();
     }
   });
-  loadModalImages(shotList, 'fcShotSlot_');
+  loadModalImages(shotList, 'fcShotSlot_', fc);
 }
 
 /* ===================== CROSS-PAGE SEARCH =====================
@@ -10084,13 +10106,13 @@ async function openModal(id){
     }
   });
 
-  loadModalImages(shotList, 'shotImgSlot_');
+  loadModalImages(shotList, 'shotImgSlot_', tr);
   mt5RenderLinkSection(tr);
 }
 function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
 
 // Loads all shot images for a modal and wires up lightbox with full nav context
-async function loadModalImages(shotList, slotIdPrefix){
+async function loadModalImages(shotList, slotIdPrefix, entry){
   const loaded = []; // [{src, label}]
   for(let i=0;i<shotList.length;i++){
     const s = shotList[i];
@@ -10107,6 +10129,7 @@ async function loadModalImages(shotList, slotIdPrefix){
       const capturedLoaded = loaded; // reference — will grow as more load
       safeImg.addEventListener('click', ()=> openLightbox(capturedDataUrl, capturedLoaded));
       slot.replaceWith(safeImg);
+      cardAttachEntry(safeImg, entry);
     } else {
       slot.textContent = t('screenshotMissing');
       slot.style.color = 'var(--loss)';
@@ -13640,6 +13663,116 @@ wire('wipeBtn', 'click', ()=>{
   }
 });
 
+/* ===================== PICTURE CARD (overlay) ===================== */
+const FLCARD_KEY = 'ledger_xau_flcard_v1';
+const FLCARD_DEF = {on:false, x:.03, y:.04, w:.58, size:1, op:.88, time:true};
+let flCard = Object.assign({text:''}, FLCARD_DEF, (()=>{ try{ return JSON.parse(localStorage.getItem(FLCARD_KEY)||'{}'); }catch(e){ return {}; } })());
+flCard.text = '';
+function flCardSave(){ try{ const o = Object.assign({}, flCard); delete o.text; localStorage.setItem(FLCARD_KEY, JSON.stringify(o)); }catch(e){} }
+function cardStamp(date, time){
+  const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const p = String(date||'').split('-').map(Number); if(!p[0] || !p[1]) return '';
+  return `${p[0]} ${m[p[1]-1]}. ${p[2]}` + (time ? ` | ${time}` : '') + ' NYC';
+}
+function cardEl(card){
+  const d = document.createElement('div'); d.className = 'pcard';
+  d.style.cssText = `left:${card.x*100}%; bottom:${card.y*100}%; width:${card.w*100}%; background:rgba(60,62,66,${card.op}); font-size:${2.3*card.size}cqw;`;
+  if(card.stamp){ const a = document.createElement('div'); a.className = 'pcs'; a.textContent = card.stamp; d.appendChild(a); }
+  const b = document.createElement('div'); b.setAttribute('dir', 'auto'); b.textContent = card.text || ''; d.appendChild(b);
+  return d;
+}
+// Draws the card over an <img> without touching the layout: a layer is laid exactly over the picture's visible area.
+function cardAttach(img, card, opts){
+  opts = opts || {};
+  const host = img.parentElement; if(!host || !card || !(card.text || card.stamp)) return null;
+  if(getComputedStyle(host).position === 'static') host.style.position = 'relative';
+  const layer = document.createElement('div'); layer.className = 'pcl'; host.appendChild(layer);
+  const h = {layer, img};
+  const place = () => {
+    const nw = img.naturalWidth, nh = img.naturalHeight, bw = img.clientWidth, bh = img.clientHeight; if(!nw || !bw || !bh) return;
+    let rw = bw, rh = bh; const fit = getComputedStyle(img).objectFit;
+    if(fit === 'contain' || fit === 'scale-down'){ const k = Math.min(bw/nw, bh/nh); rw = nw*k; rh = nh*k; }
+    layer.style.left = (img.offsetLeft + (bw - rw)/2) + 'px'; layer.style.top = (img.offsetTop + (bh - rh)/2) + 'px';
+    layer.style.width = rw + 'px'; layer.style.height = rh + 'px';
+  };
+  h.refresh = () => {
+    layer.replaceChildren(cardEl(card));
+    if(opts.edit){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pced'; b.textContent = '✎ ' + t('cardWord'); b.title = t('cardEdit');
+      b.addEventListener('click', e => { e.stopPropagation(); opts.edit(); }); layer.appendChild(b); }
+    const c = layer.querySelector('.pcard');
+    c.addEventListener('click', e => e.stopPropagation());
+    c.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing';
+      const sx = e.clientX, sy = e.clientY, x0 = card.x, y0 = card.y, lw = layer.clientWidth || 1, lh = layer.clientHeight || 1;
+      const mv = ev => { card.x = Math.max(0, Math.min(.98 - card.w + .0, x0 + (ev.clientX - sx)/lw)); card.y = Math.max(0, Math.min(.95, y0 - (ev.clientY - sy)/lh));
+        c.style.left = card.x*100 + '%'; c.style.bottom = card.y*100 + '%'; };
+      const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.style.cursor = ''; if(opts.onChange) opts.onChange(card); };
+      c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up);
+    });
+  };
+  h.refresh();
+  if(img.complete) place(); img.addEventListener('load', place);
+  try{ new ResizeObserver(place).observe(img); }catch(e){}
+  return h;
+}
+const cardReg = new WeakMap();   // entry -> [handles], so editing refreshes every picture of that entry
+function cardPersist(entry){
+  entry.updatedAt = Date.now();
+  if(trades.includes(entry)) save(); else if(opportunities.includes(entry)) saveOpportunities();
+  else if(forecasts.includes(entry)) saveForecasts(); else if(questions.includes(entry)) saveQuestions();
+}
+function cardAttachEntry(img, entry){
+  if(!entry || !entry.card) return;
+  const hs = cardReg.get(entry) || []; cardReg.set(entry, hs);
+  const h = cardAttach(img, entry.card, {onChange: () => cardPersist(entry), edit: () => cardEditorToggle(entry)});
+  if(h) hs.push(h);
+}
+function cardRefreshAll(entry){ (cardReg.get(entry) || []).forEach(h => { if(h.layer.isConnected) h.refresh(); }); }
+function cardEditorToggle(entry){
+  const root = document.getElementById('modalContent'); if(!root) return;
+  const old = root.querySelector('.pcpanel'); if(old){ old.remove(); return; }
+  const c = entry.card, pan = document.createElement('div'); pan.className = 'pcpanel';
+  pan.innerHTML = `<div class="flcardln"><input type="text" class="mono-keep" dir="auto" id="pcT"><button class="btn secondary ${c.stamp ? 'sel' : ''}" type="button" id="pcTm">🕒 NYC</button><button class="btn secondary" type="button" id="pcX">${t('cardRemove')}</button></div>
+    <div class="flcardln"><label>${t('cardSizeL')}<input type="range" id="pcS" min="0.6" max="2" step="0.05"></label><label>${t('cardBoxL')}<input type="range" id="pcW" min="0.25" max="0.95" step="0.01"></label><label>${t('cardOpL')}<input type="range" id="pcO" min="0.3" max="1" step="0.02"></label></div>`;
+  const first = root.querySelector('.modal-shots'); (first ? first.parentNode : root).insertBefore(pan, first || null);
+  const g = id => pan.querySelector('#' + id);
+  g('pcT').value = c.text || ''; g('pcS').value = c.size; g('pcW').value = c.w; g('pcO').value = c.op;
+  const apply = () => { cardRefreshAll(entry); cardPersist(entry); };
+  g('pcT').addEventListener('input', () => { c.text = g('pcT').value; apply(); });
+  g('pcS').addEventListener('input', () => { c.size = +g('pcS').value; apply(); });
+  g('pcW').addEventListener('input', () => { c.w = +g('pcW').value; c.x = Math.min(c.x, Math.max(0, .98 - c.w)); apply(); });
+  g('pcO').addEventListener('input', () => { c.op = +g('pcO').value; apply(); });
+  g('pcTm').addEventListener('click', e => { c.stamp = c.stamp ? '' : cardStamp(entry.date, entry.time); e.currentTarget.classList.toggle('sel', !!c.stamp); apply(); });
+  g('pcX').addEventListener('click', () => { delete entry.card; cardPersist(entry); root.querySelectorAll('.pcl').forEach(l => l.remove()); pan.remove(); });
+}
+// What gets saved with a new Fast Log entry
+function flCardBuild(dateStr, timeStr, notes){
+  if(!flCard.on) return null;
+  const text = (flCard.text || '').trim() || String(notes || '').trim();
+  const stamp = flCard.time ? cardStamp(dateStr, timeStr) : '';
+  if(!text && !stamp) return null;
+  return {text, stamp, x:flCard.x, y:flCard.y, w:flCard.w, size:flCard.size, op:flCard.op};
+}
+function flCardPreview(){
+  const dt = readDateTime('fl_date', 'fl_time');
+  return flCardBuild(dt.dateStr, dt.timeStr, (document.getElementById('fl_notes') || {}).value);
+}
+(function flCardWire(){
+  const on = document.getElementById('flCardOn'); if(!on) return;
+  const pan = document.getElementById('flCardPan'), tx = document.getElementById('flCardText');
+  const sz = document.getElementById('flCardSize'), wd = document.getElementById('flCardW'), op = document.getElementById('flCardOp'), tm = document.getElementById('flCardTime');
+  let tmr = null; const redraw = () => { clearTimeout(tmr); tmr = setTimeout(() => { renderFLStaging(); }, 120); };
+  const sync = () => { on.checked = flCard.on; pan.hidden = !flCard.on; sz.value = flCard.size; wd.value = flCard.w; op.value = flCard.op; tm.classList.toggle('sel', flCard.time); };
+  sync();
+  on.addEventListener('change', () => { flCard.on = on.checked; flCardSave(); sync(); renderFLStaging(); });
+  tx.addEventListener('input', () => { flCard.text = tx.value; redraw(); });
+  sz.addEventListener('input', () => { flCard.size = +sz.value; flCardSave(); redraw(); });
+  wd.addEventListener('input', () => { flCard.w = +wd.value; flCard.x = Math.min(flCard.x, Math.max(0, .98 - flCard.w)); flCardSave(); redraw(); });
+  op.addEventListener('input', () => { flCard.op = +op.value; flCardSave(); redraw(); });
+  tm.addEventListener('click', () => { flCard.time = !flCard.time; flCardSave(); sync(); renderFLStaging(); });
+  ['fl_notes', 'fl_date', 'fl_time'].forEach(id => document.getElementById(id)?.addEventListener('input', redraw));
+})();
+
 /* ===================== FAST LOG ===================== */
 let flDirection = null;
 let flType = 'trade';
@@ -13771,6 +13904,7 @@ function renderFLStaging(){
     img.style.cssText=`height:80px;width:auto;border-radius:var(--r);cursor:zoom-in;
       border:2px solid ${item.isMulti ? 'var(--gold)' : 'var(--line)'};`;
     img.addEventListener('click',()=>openLightbox(item.dataUrl));
+    if(flCard.on) img.style.height = '120px';
 
     const rmBtn = document.createElement('button');
     rmBtn.style.cssText='position:absolute;top:2px;right:2px;background:rgba(0,0,0,0.65);border:none;color:#fff;border-radius:2px;cursor:pointer;font-size:10px;padding:1px 4px;';
@@ -13781,6 +13915,7 @@ function renderFLStaging(){
     });
     imgWrap.appendChild(img);
     imgWrap.appendChild(rmBtn);
+    if(flCard.on){ const pv = flCardPreview(); if(pv) setTimeout(() => cardAttach(img, pv, {onChange: c => { flCard.x = c.x; flCard.y = c.y; flCardSave(); renderFLStaging(); }}), 0); }
 
     // Timeframe selector — lets user correct or set auto-detection
     const tfSel = document.createElement('select');
@@ -14056,6 +14191,7 @@ wire('flSaveBtn', 'click', async ()=>{
     shots, thumbDataUrl,
     outcome: flOutcome,
     fast: true, // ⚡ badge marker
+    card: flCardBuild(dateStr, timeStr, document.getElementById('fl_notes').value) || undefined,
     createdAt: Date.now(),
     updatedAt: Date.now()
   };
