@@ -2325,6 +2325,20 @@
     margin:auto -24px -22px; padding:10px 24px; background:var(--paper); border-top:1px solid var(--line);}
   #modalContent .footbar .btn{width:auto; height:32px; padding:0 14px; margin:0; font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center;}
   #modalContent .footbar .btn.danger{margin-left:auto;}
+  /* Tutor entry window: as high as its content, one header line, pictures side by side when there are two */
+  #modalContent:has(.sentwin){height:auto; max-height:92vh; max-width:560px; overflow:auto;}
+  .sentwin .sentbar{display:flex; align-items:center; gap:8px; margin:-6px 0 8px; font-size:12px;}
+  .sentwin .sentbar b{font-size:12px; white-space:nowrap;}
+  .sentwin .sentok{font-style:normal; font-size:11px; color:#5ccf6a; border:1px solid color-mix(in srgb,#5ccf6a 45%,transparent); border-radius:9px; padding:0 7px; white-space:nowrap;}
+  .sentwin .sentmeta{flex:1; min-width:0; color:var(--ink-soft); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .sentwin .sentbar .btn{width:28px; padding:0; font-size:14px;}
+  .sentwin .sentnote{margin:0 0 8px; font-size:12px; line-height:1.45; max-height:3.2em; overflow:auto;}
+  .sentwin .sentimgs{display:grid; gap:6px; grid-template-columns:1fr;}
+  .sentwin .sentimgs.n2{grid-template-columns:1fr 1fr;}
+  .sentwin .sentimgs img{width:100%; height:auto; max-height:62vh; object-fit:contain; border:1px solid var(--line); border-radius:6px; cursor:zoom-in; background:#fff;}
+  .sentwin .sentfoot{display:flex; gap:6px; align-items:center; margin:10px 0 0; padding-top:8px; border-top:1px solid var(--line);}
+  .sentwin .sentfoot .btn{height:26px; padding:0 10px; font-size:11px; width:auto; margin:0;}
+  .sentwin .sentfoot .btn.danger{margin-left:auto; width:34px; padding:0;}
   /* Compact detail windows (portrait): small controls, the screenshots take whatever height is left. */
   #modalContent{height:min(700px, 92vh); max-width:600px; padding-top:22px;}
   #modalContent h2{font-size:14px; margin:0 0 6px;}
@@ -8249,26 +8263,24 @@ async function snapOpenModal(id){
   const q = questions.find(x => x.id === id);
   if(!q) return;
   const link = snapLinkFor(q);
-  const u = (q.shots && q.shots[0]) ? await resolveShotDataUrl(q.shots[0]) : null;
+  const urls = await Promise.all((q.shots || []).map(sh => resolveShotDataUrl(sh).catch(() => null)));
   const linked = `${snapEsc(t('sentDayWord'))} ${snapEsc(q.date)}` + (link.camp ? ` · ${snapEsc(t('sentPosWord'))} ${snapEsc(link.camp.id)}` : '');
+  const imgs = urls.filter(Boolean);
   document.getElementById('modalContent').innerHTML = `
-    <h2 class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''} · ✓ ${snapEsc(t('sentSent'))}</h2>
-    <div class="kvcols">
-      <div><div class="kv2"><b>${snapEsc(t('sentDest'))}</b><span>${snapEsc(q.destination) || '—'}</span></div>
-           <div class="kv2"><b>${snapEsc(t('sentLinked'))}</b><span>${linked}</span></div></div>
-      <div><div class="kv2"><b>${snapEsc(t('sentStatus'))}</b><span>✓ ${snapEsc(t('sentSent'))}${q.messageId ? ' · #' + snapEsc(q.messageId) : ''}</span></div>
-           <div class="kv2"><b>${snapEsc(t('sentDouble'))}</b><span>${q.layout === 'double' ? '✓' : '—'}</span></div></div>
-    </div>
-    ${q.notes ? `<div class="kvsec">${snapEsc(t('notes'))}</div><div class="sentnote" dir="auto">${snapEsc(q.notes)}</div>` : ''}
-    <div class="sentbig">${u ? `<img src="${u}" alt="">` : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
-    <div class="footrow footgrid">
-      <button class="btn secondary g1" id="sentGoDay">${snapEsc(t('sentOpenDay'))}</button>
-      <button class="btn secondary g1" id="sentGoPos" ${link.camp ? '' : 'disabled'}>${snapEsc(t('sentOpenPos'))}</button>
-      <button class="btn secondary g1" id="closeModalBtn">${snapEsc(t('modalClose'))}</button>
-      <button class="btn danger g1" id="sentDelBtn">${snapEsc(t('modalDelete'))}</button>
-    </div>`;
+    <div class="sentwin">
+    <div class="sentbar"><b class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</b>
+      <i class="sentok">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</i>
+      <span class="sentmeta">→ ${snapEsc(q.destination) || '—'} · ${linked}</span>
+      <button class="btn secondary" id="closeModalBtn" title="${snapEsc(t('modalClose'))}">✕</button></div>
+    ${q.notes ? `<div class="sentnote" dir="auto">${snapEsc(q.notes)}</div>` : ''}
+    <div class="sentimgs n${Math.min(imgs.length, 2)}">${imgs.length ? imgs.map(u => `<img src="${u}" alt="">`).join('') : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
+    <div class="footrow sentfoot">
+      <button class="btn secondary" id="sentGoDay">${snapEsc(t('sentOpenDay'))}</button>
+      <button class="btn secondary" id="sentGoPos" ${link.camp ? '' : 'disabled'}>${snapEsc(t('sentOpenPos'))}</button>
+      <button class="btn danger" id="sentDelBtn" title="${snapEsc(t('modalDelete'))}">🗑</button>
+    </div></div>`;
   document.getElementById('modalBg').classList.add('show');
-  document.querySelector('#modalContent .sentbig img')?.addEventListener('click', e => openLightbox(e.target.src));
+  document.querySelectorAll('#modalContent .sentimgs img').forEach(im => im.addEventListener('click', e => openLightbox(e.target.src)));
   wire('closeModalBtn', 'click', closeModal);
   wire('sentGoDay', 'click', () => {
     closeModal();
