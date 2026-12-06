@@ -267,7 +267,7 @@
     background:#E8B94A; box-shadow:0 0 6px 1px rgba(232,185,74,.8); font-style:normal;}
   .tabbadge[hidden]{display:none;}
   /* Same boxes as the filter bars of the other pages: 160 x 34, 14px text, thin frame */
-  .sentbar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:center;}
+  .sentbar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:flex-end; min-height:51px;}   /* same height and baseline as the Trades filter bar */
   .sentbar > *{flex:0 0 160px; width:160px; height:34px; min-width:0; box-sizing:border-box; margin:0;}
   .sentbar button, .sentbar select, .sentbar input, .sentbar .sentpath{
     font-family:var(--mono); font-size:14px; border:1px solid var(--line); border-radius:var(--r);
@@ -283,15 +283,8 @@
   .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
   .sentcountline{margin:0 0 14px; font-size:13px;}
-  .sentrows{display:flex; flex-direction:column;}
-  .sentrow{display:flex; align-items:center; gap:8px; height:30px; padding:2px 6px; border-bottom:1px solid var(--line); cursor:pointer;}
-  .sentrow:hover{background:color-mix(in srgb, var(--gold) 9%, transparent);}
-  .sentrow .srthumb{flex:0 0 42px; height:24px; border-radius:3px; border:1px solid var(--line); background:#fff center/cover no-repeat;}
-  .sentrow .srwhen{flex:0 0 auto; width:104px; font-family:var(--mono); font-size:11px; color:var(--ink-soft); white-space:nowrap;}
-  .sentrow .srnote{flex:1; min-width:0; text-align:left; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; unicode-bidi:plaintext;}
-  .sentrow .srnote i{color:var(--ink-soft);}
-  .sentrow .sentchip{flex:0 0 auto;}
-  .sentrow .sentx{opacity:.45; flex:0 0 auto;} .sentrow:hover .sentx{opacity:1;}
+  .sentt .sentnotecell{unicode-bidi:plaintext; text-align:left;}
+  .sentt .sentx{opacity:.5;} .sentt tr:hover .sentx{opacity:1;}
   .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,170px)); gap:10px;}
   .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
     display:flex; flex-direction:column; cursor:pointer;}
@@ -4263,6 +4256,7 @@ const I18N = {
     cardsSw:"Cards", cardCopyAll:"Copy to all pictures",
     cardOffTxt:"off", cardOnTxt:"on",
     sentViewGrid:"Cards", sentViewRows:"Very compact list",
+    sentColText:"Text",
     fastLogStagingLabel:"Captured Screenshots",
     fastLogClearBtn:"Clear All",
     fastLogStagingEmpty:"Screenshots captured from TradingView appear here — or drag & drop image files into this box.",
@@ -4670,6 +4664,7 @@ const I18N = {
     cardsSw:"Karten", cardCopyAll:"Auf alle Bilder kopieren",
     cardOffTxt:"aus", cardOnTxt:"an",
     sentViewGrid:"Karten", sentViewRows:"Sehr kompakte Liste",
+    sentColText:"Text",
     fastLogStagingLabel:"Erfasste Screenshots",
     fastLogClearBtn:"Alle löschen",
     fastLogStagingEmpty:"Screenshots von TradingView erscheinen hier — oder Bilddateien hierher ziehen.",
@@ -5077,6 +5072,7 @@ const I18N = {
     cardsSw:"کارت‌ها", cardCopyAll:"کپی روی همه",
     cardOffTxt:"خاموش", cardOnTxt:"روشن",
     sentViewGrid:"کارت‌ها", sentViewRows:"فهرست بسیار فشرده",
+    sentColText:"متن",
     fastLogStagingLabel:"اسکرین‌شات‌های ثبت‌شده",
     fastLogClearBtn:"پاک‌کردن همه",
     fastLogStagingEmpty:"اسکرین‌شات‌های TradingView اینجا می‌آیند — یا فایل تصویر را اینجا بکش و رها کن.",
@@ -8257,22 +8253,25 @@ async function renderSent(){
     const shown = rows.slice(0, snapShown);
     if(more) more.style.display = rows.length > shown.length ? '' : 'none';
     list.classList.toggle('sentgrid', snapView === 'grid');
-    list.classList.toggle('sentrows', snapView === 'rows');
     snapNavIds = shown.map(q => q.id);
     if(snapView === 'rows'){
-      // very compact: one line per picture
-      list.innerHTML = shown.map(q => {
-        const c = snapLinkFor(q).camp, first = String(q.notes || '').split('\n')[0].trim();
-        return `<div class="sentrow" data-id="${snapEsc(q.id)}"><span class="srthumb"></span>
-          <span class="srwhen">${snapEsc(String(q.date || '').slice(5))}${q.time ? ' · ' + snapEsc(q.time) : ''}</span>
-          <span class="sentchip ok">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</span>
-          <span class="sentchip ${c ? 'link' : ''}">${c ? snapEsc(c.id) : '—'}</span>
-          <span class="srnote" dir="auto">${first ? snapEsc(first) : '<i>' + snapEsc(t('sentNoText')) + '</i>'}</span>
-          <button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></div>`;
-      }).join('');
-      list.querySelectorAll('.sentrow').forEach(row => {
+      // very compact: the same table as the Trades tab
+      const head = `<thead><tr><th></th><th>${snapEsc(t('colDate'))}</th><th>${snapEsc(t('sentStatus'))}</th><th>${snapEsc(t('sentDest'))}</th><th>${snapEsc(t('sentPosWord'))}</th><th>${snapEsc(t('sentColText'))}</th><th></th></tr></thead>`;
+      list.innerHTML = `<table class="logtable fixedcols sentt"><colgroup><col class="c-thumb"><col class="c-date"><col style="width:96px"><col style="width:124px"><col style="width:112px"><col><col style="width:44px"></colgroup>${head}<tbody>`
+        + shown.map(q => {
+          const c = snapLinkFor(q).camp, first = String(q.notes || '').split('\n')[0].trim();
+          return `<tr data-id="${snapEsc(q.id)}"><td><img class="minithumb" alt=""></td>
+            <td class="mono-keep">${snapEsc(q.date)}${q.time ? `<span class="rowtime">${snapEsc(q.time)}</span>` : ''}</td>
+            <td><span class="outbadge target">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</span></td>
+            <td>${snapEsc(q.destination) || '—'}</td>
+            <td>${c ? snapEsc(c.id) : '—'}</td>
+            <td class="sentnotecell" dir="auto">${first ? snapEsc(first) : '—'}</td>
+            <td><button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></td></tr>`;
+        }).join('') + '</tbody></table>';
+      list.querySelectorAll('tbody tr').forEach(row => {
         const id = row.dataset.id, q = questions.find(x => x.id === id);
-        if(q && q.shots && q.shots[0]) resolveShotDataUrl(q.shots[0]).then(u => { if(u) row.querySelector('.srthumb').style.backgroundImage = `url("${u}")`; });
+        if(q && q.shots && q.shots[0]) resolveShotDataUrl(q.shots[0]).then(u => { const im = row.querySelector('.minithumb'); if(u && im) im.src = u; });
+        else row.querySelector('.minithumb')?.remove();
         row.addEventListener('click', e => { if(e.target.closest('[data-del]')) return; snapOpenModal(id); });
         row.querySelector('[data-del]').addEventListener('click', async e => { e.stopPropagation(); if(!confirm(t('confirmDelete'))) return; await snapDelete(id); });
       });
