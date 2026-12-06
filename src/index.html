@@ -283,7 +283,7 @@
   .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
   .sentcountline{margin:0 0 14px; font-size:13px;}
-  .sentt .sentnotecell{unicode-bidi:plaintext; text-align:left;}
+  .sentt .sentnotecell{unicode-bidi:plaintext; text-align:start;}
   .sentt .sentx{opacity:.5;} .sentt tr:hover .sentx{opacity:1;}
   .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,170px)); gap:10px;}
   .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
@@ -2336,11 +2336,11 @@
   #modalContent .footbar .btn.danger{margin-left:auto;}
   /* Tutor entry window: as high as its content, one header line, pictures side by side when there are two */
   #modalContent:has(.sentwin){height:auto; max-height:92vh; max-width:560px; overflow:auto;}
-  .sentwin .sentbar{display:flex; align-items:center; gap:8px; margin:-6px 0 8px; font-size:12px;}
-  #modalContent .sentwin .sentbar > *{flex:0 0 auto; width:auto; min-width:0; height:auto; margin:0;}
-  #modalContent .sentwin .sentbar > .sentmeta{flex:1 1 0;}
-  #modalContent .sentwin .sentbar > .btn{flex:0 0 28px; width:28px; height:26px; display:inline-flex; align-items:center; justify-content:center; padding:0;}
-  .sentwin .sentbar b{font-size:12px; white-space:nowrap;}
+  .sentwin .swbar{display:flex; align-items:center; gap:8px; margin:-6px 0 8px; font-size:12px;}
+  #modalContent .sentwin .swbar > *{flex:0 0 auto; width:auto; min-width:0; height:auto; margin:0;}
+  #modalContent .sentwin .swbar > .sentmeta{flex:1 1 0;}
+  #modalContent .sentwin .swbar > .btn{flex:0 0 28px; width:28px; height:26px; display:inline-flex; align-items:center; justify-content:center; padding:0;}
+  .sentwin .swbar b{font-size:12px; white-space:nowrap;}
   .sentwin .sentok{font-style:normal; font-size:11px; color:#5ccf6a; border:1px solid color-mix(in srgb,#5ccf6a 45%,transparent); border-radius:9px; padding:0 7px; white-space:nowrap;}
   .sentwin .sentmeta{flex:1; min-width:0; color:var(--ink-soft); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .sentwin .sentnote{margin:0 0 8px; font-size:12px; line-height:1.45; max-height:3.2em; overflow:auto;}
@@ -4257,6 +4257,7 @@ const I18N = {
     cardOffTxt:"off", cardOnTxt:"on",
     sentViewGrid:"Cards", sentViewRows:"Very compact list",
     sentColText:"Text",
+    bulkQuick:"Range", bulkToday:"Today", bulkWeek:"This week", bulkMonth:"This month", bulkAll:"Everything", bulkCustom:"Custom…", bulkFrom:"From", bulkTo:"To", kdListing:"Listing files…", kdDownloading:"Downloading",
     fastLogStagingLabel:"Captured Screenshots",
     fastLogClearBtn:"Clear All",
     fastLogStagingEmpty:"Screenshots captured from TradingView appear here — or drag & drop image files into this box.",
@@ -4665,6 +4666,7 @@ const I18N = {
     cardOffTxt:"aus", cardOnTxt:"an",
     sentViewGrid:"Karten", sentViewRows:"Sehr kompakte Liste",
     sentColText:"Text",
+    bulkQuick:"Zeitraum", bulkToday:"Heute", bulkWeek:"Diese Woche", bulkMonth:"Dieser Monat", bulkAll:"Alles", bulkCustom:"Eigener Zeitraum…", bulkFrom:"Von", bulkTo:"Bis", kdListing:"Dateien werden gelesen…", kdDownloading:"Lädt",
     fastLogStagingLabel:"Erfasste Screenshots",
     fastLogClearBtn:"Alle löschen",
     fastLogStagingEmpty:"Screenshots von TradingView erscheinen hier — oder Bilddateien hierher ziehen.",
@@ -5073,6 +5075,7 @@ const I18N = {
     cardOffTxt:"خاموش", cardOnTxt:"روشن",
     sentViewGrid:"کارت‌ها", sentViewRows:"فهرست بسیار فشرده",
     sentColText:"متن",
+    bulkQuick:"بازه", bulkToday:"امروز", bulkWeek:"این هفته", bulkMonth:"این ماه", bulkAll:"همه", bulkCustom:"دلخواه…", bulkFrom:"از", bulkTo:"تا", kdListing:"در حال خواندن فایل‌ها…", kdDownloading:"در حال دانلود",
     fastLogStagingLabel:"اسکرین‌شات‌های ثبت‌شده",
     fastLogClearBtn:"پاک‌کردن همه",
     fastLogStagingEmpty:"اسکرین‌شات‌های TradingView اینجا می‌آیند — یا فایل تصویر را اینجا بکش و رها کن.",
@@ -8093,7 +8096,7 @@ async function editQuestion(id){
     qShotSlots.push({
       id:'shot_'+Math.random().toString(36).slice(2,9),
       timeframe:s.timeframe, ba:s.ba, dataUrl,
-      _existingRelPath:s.relPath||null, card: s.card
+      _existingRelPath:s.relPath||null, card: s.card, _loaded: true
     });
   }
   if(qShotSlots.length === 0){ addQShotSlot('M1','before'); addQShotSlot('M1','after'); }
@@ -8227,8 +8230,9 @@ async function renderSent(){
   const sel = document.getElementById('sentDest');
   if(sel){
     const want = ['', ...dests];
-    if(sel.options.length !== want.length || want.some((v, i) => sel.options[i].value !== v)){
-      sel.innerHTML = want.map(v => `<option value="${snapEsc(v)}">${snapEsc(v || t('sentDestAll'))}</option>`).join('');
+    const allLbl = t('sentDestAll');
+    if(sel.options.length !== want.length || want.some((v, i) => sel.options[i].value !== v) || sel.options[0].textContent !== allLbl){
+      sel.innerHTML = want.map(v => `<option value="${snapEsc(v)}">${snapEsc(v || allLbl)}</option>`).join('');
     }
     if(!want.includes(snapDest)) snapDest = '';
     sel.value = snapDest;
@@ -8357,7 +8361,7 @@ async function snapOpenModal(id){
   const imgs = urls.filter(Boolean);
   document.getElementById('modalContent').innerHTML = `
     <div class="sentwin">
-    <div class="sentbar"><b class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</b>
+    <div class="swbar"><b class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</b>
       <i class="sentok">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</i>
       <span class="sentmeta">→ ${snapEsc(q.destination) || '—'} · ${linked}</span>
       <button class="btn secondary" id="modalPrevBtn" title="${snapEsc(t('modalPrev'))}">‹</button>
@@ -9527,7 +9531,7 @@ function renderHistory(){
       <td>${tr.direction==='long'?'▲ '+t('long')[0]:'▼ '+t('short')[0]}${tr.outcome?`<span class="outbadge ${tr.outcome}">${outcomeText(tr.outcome)}</span>`:''}${tr.mt5Link?`<span title="${t('mt5LinkBtn')}" style="margin-left:5px; opacity:0.65;">🔗</span>`:''}</td>
       <td>${(tr.tags||[]).slice(0,2).join(', ')||'—'}</td>
       <td class="mono-keep">${fmt(tr.entry)} → ${fmt(tr.exit)}</td>
-      <td class="mono-keep">${tr.r!==null ? (tr.r>=0?'+':'')+tr.r.toFixed(2)+'R' : '—'}</td>
+      <td class="mono-keep">${tr.r!==null && tr.r!==undefined ? (tr.r>=0?'+':'')+tr.r.toFixed(2)+'R' : '—'}</td>
       <td><span class="tag-r ${rClass} mono-keep">${tr.pnl>=0?'+':''}${fmt(tr.pnl)}</span></td>
       <td>${tr.grade}</td>
     </tr>`;
@@ -9560,10 +9564,11 @@ function buildFilename(trade, shot, ext){
   const tagStr = (trade.tags||[]).length > 0
     ? '_' + trade.tags.map(t=>t.replace(/[^a-zA-Z0-9]/g,'')).filter(Boolean).join('_')
     : '';
-  return `${trade.date}_${timeCompact}_${dir}${tagStr}_${shot.timeframe.replace(/ /g,'')}_${shot.ba}.${ext}`;
+  return `${trade.date||'nodate'}_${timeCompact}_${dir}${tagStr}_${String(shot.timeframe||'TF').replace(/ /g,'')}_${shot.ba||'after'}.${ext}`;
 }
 function buildFolderPath(trade){
-  const [y,m] = trade.date.split('-');
+  const [y,m] = String(trade.date || '').split('-');
+  if(!y || !m) return 'TRADING_JOURNAL/undated/';
   const monthNames = ['','01_January','02_February','03_March','04_April','05_May','06_June','07_July','08_August','09_September','10_October','11_November','12_December'];
   return `TRADING_JOURNAL/${y}/${monthNames[parseInt(m)]}/${trade.date}/`;
 }
@@ -9960,7 +9965,7 @@ async function downloadTradeScreenshots(trade){
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `${trade.date}_${(trade.time||'0000').replace(':','')}_${trade.direction.toUpperCase()}_screenshots.zip`;
+  a.download = `${trade.date}_${(trade.time||'0000').replace(':','')}_${String(trade.direction||'na').toUpperCase()}_screenshots.zip`;
   a.click();
   URL.revokeObjectURL(url);
   showToast(t('toastZipReady') + ' ' + buildFolderPath(trade));
@@ -10118,7 +10123,7 @@ async function openModal(id){
     </div>`).join('');
 
   document.getElementById('modalContent').innerHTML = `
-    <h2 class="mono-keep">${tr.date}${tr.time?' · '+tr.time:''} · ${tr.direction.toUpperCase()} · ${tr.session}
+    <h2 class="mono-keep">${tr.date}${tr.time?' · '+tr.time:''} · ${String(tr.direction||'—').toUpperCase()} · ${tr.session||'—'}
       <span class="resultpill ${tr.pnl>=0?'win':'loss'}">${tr.pnl>=0?'+':''}${fmt(tr.pnl)}</span></h2>
     <div class="kvcols">
       <div>
@@ -10131,7 +10136,7 @@ async function openModal(id){
       <div>
         <div class="kvsec">${t('mdSecOutcome')}</div>
         <div class="kv2"><b>${t('resultUsd')}</b><span class="mono-keep">${tr.pnl>=0?'+':''}${fmt(tr.pnl)}</span></div>
-        <div class="kv2"><b>R-multiple</b><span class="mono-keep">${tr.r!==null?tr.r.toFixed(2)+'R':'—'}</span></div>
+        <div class="kv2"><b>R-multiple</b><span class="mono-keep">${tr.r!==null && tr.r!==undefined ? tr.r.toFixed(2)+'R' : '—'}</span></div>
         <div class="kv2"><b>${t('grade')}</b><span>${tr.grade}</span></div>
         <div class="kv2"><b>${t('followedPlan')}</b><span>${tr.followed}</span></div>
         <div class="kv2"><b>${t('emotion')}</b><span>${escHtml(emotionLabel(tr.emotion))||'—'}</span></div>
@@ -10276,7 +10281,7 @@ async function editTrade(id){
       ba: s.ba,
       dataUrl,
       // Keep the original relPath so we don't re-write files that already exist
-      _existingRelPath: s.relPath || null, card: s.card,
+      _existingRelPath: s.relPath || null, card: s.card, _loaded: true,
     });
   }
   // Add any empty default slots that are missing (so user can paste afters into them)
@@ -10346,7 +10351,7 @@ async function editOpportunity(id){
     shotSlots.push({
       id: 'shot_'+Math.random().toString(36).slice(2,9),
       timeframe: s.timeframe, ba: s.ba, dataUrl,
-      _existingRelPath: s.relPath || null, card: s.card,
+      _existingRelPath: s.relPath || null, card: s.card, _loaded: true,
     });
   }
   const defaultSlots = DEFAULT_SHOT_SLOTS;
@@ -10407,7 +10412,7 @@ async function editForecast(id){
     shotSlots.push({
       id: 'shot_'+Math.random().toString(36).slice(2,9),
       timeframe: s.timeframe, ba: s.ba, dataUrl,
-      _existingRelPath: s.relPath || null, card: s.card,
+      _existingRelPath: s.relPath || null, card: s.card, _loaded: true,
     });
   }
   // Fill any missing forecast default slots
@@ -10436,6 +10441,7 @@ function openLightbox(src, images, idx){
   if(lbIndex < 0) lbIndex = 0;
   lbShowCurrent();
   document.getElementById('lightboxBg').classList.add('show');
+  lbRenderCard();   // the layer can only be measured once the viewer is on screen
 }
 
 function lbShowCurrent(){
@@ -13751,7 +13757,7 @@ function flCardSave(){ try{ localStorage.setItem(FLCARD_KEY, JSON.stringify(flCa
 function cardLearn(c){ if(!c) return; flCard.x = c.x; flCard.y = c.y; flCard.w = c.w; flCard.size = c.size; flCard.op = c.op; flCardSave(); }
 function cardStamp(date, time){
   const m = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const p = String(date||'').split('-').map(Number); if(!p[0] || !p[1]) return '';
+  const p = String(date||'').split('-').map(Number); if(!p[0] || !p[1] || !p[2]) return '';
   return `${p[0]} ${m[p[1]-1]}. ${p[2]}` + (time ? ` | ${time}` : '') + ' NYC';
 }
 function cardMake(date, time, notes){
@@ -13773,8 +13779,8 @@ function cardBindDrag(c, card, layer, onChange){
     const rect = layer.getBoundingClientRect(), lw = rect.width || 1, lh = rect.height || 1;   // on-screen size, so zoom is handled
     const mv = ev => { card.x = Math.max(0, Math.min(Math.max(0, .98 - card.w), x0 + (ev.clientX - sx)/lw)); card.y = Math.max(0, Math.min(.95, y0 - (ev.clientY - sy)/lh));
       c.style.left = card.x*100 + '%'; c.style.bottom = card.y*100 + '%'; };
-    const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.style.cursor = ''; if(onChange) onChange(card); };
-    c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up);
+    const up = () => { c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up); c.style.cursor = ''; if(onChange) onChange(card); };
+    c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
   });
 }
 // Lays a layer exactly over the visible area of an <img> inside its (positioned) parent.
@@ -13820,11 +13826,11 @@ function cardRefForShot(entry, shot, shots){
 }
 function cardAttachEntry(img, entry, shot, openFn){
   if(!entry || !shot) return;
-  const hs = cardReg.get(entry) || []; cardReg.set(entry, hs);
+  const hs = (cardReg.get(entry) || []).filter(x => x.layer.isConnected); cardReg.set(entry, hs);
   const h = cardAttach(img, {get: () => shotCardOf(entry, shot), onChange: () => cardPersist(entry), open: openFn});
   if(h) hs.push(h);
 }
-function cardRefreshAll(entry){ (cardReg.get(entry) || []).forEach(h => { if(h.layer.isConnected) h.refresh(); }); }
+function cardRefreshAll(entry){ const hs = (cardReg.get(entry) || []).filter(h => h.layer.isConnected); cardReg.set(entry, hs); hs.forEach(h => h.refresh()); }
 // ----- Fast Log staging items: item.card (own) / item.cardOff / else the global default
 function flItemCard(item){
   if(item.cardOff) return null; if(item.card) return item.card; if(!flCard.on) return null;
@@ -13862,7 +13868,11 @@ function lbRenderCard(keepInput){
     <button class="lbc" data-a="all" title="${t('cardCopyAll')}">⧉</button><button class="lbc" data-a="x" title="${t('cardRemove')}">✕</button>`;
   const tx = document.getElementById('lbcText'); tx.value = card.text || '';
   let tm = null;
-  tx.addEventListener('input', () => { card.text = tx.value; const c = layer.querySelector('.pcard'); if(c){ const n = cardEl(card); c.replaceWith(n); cardBindDrag(n, card, layer, () => ref.set(card)); } clearTimeout(tm); tm = setTimeout(() => ref.set(card), 300); });
+  tx.addEventListener('input', () => { card.text = tx.value;
+    const c = layer.querySelector('.pcard'), n = cardEl(card);
+    if(c) c.replaceWith(n); else layer.insertBefore(n, layer.firstChild);   // the card may not be drawn yet when it is still empty
+    cardBindDrag(n, card, layer, () => ref.set(card));
+    clearTimeout(tm); tm = setTimeout(() => ref.set(card), 300); });
   tx.addEventListener('keydown', e => { if(e.key !== 'Escape') e.stopPropagation(); });
   bar.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.a, ops = [.55, .72, .88, 1];
@@ -13884,7 +13894,7 @@ function cardSetOn(v){ flCard.on = !!v; flCardSave(); cardSyncUI(); renderFLStag
 // Log form slots: slot.card undefined = default (only for pictures added now), false = none, object = own card
 function slotCard(slot){
   if(slot.card === false) return null; if(slot.card) return slot.card;
-  if(!flCard.on || slot._existingRelPath || !slot.dataUrl) return null;
+  if(!flCard.on || slot._loaded || slot._existingRelPath || !slot.dataUrl) return null;
   const dt = readDateTime('f_date', 'f_time'); return cardMake(dt.dateStr, dt.timeStr, (document.getElementById('f_notes') || {}).value);
 }
 function slotRef(slot, slots){
@@ -13915,7 +13925,6 @@ function slotCardUI(slot, drop){
   cardSyncUI();
   if(sw) sw.addEventListener('click', () => cardSetOn(!flCard.on));
   if(sg) sg.addEventListener('click', () => cardSetOn(!flCard.on));
-  if(!sw) return;
   let tmr = null; const redraw = () => { clearTimeout(tmr); tmr = setTimeout(() => { if(flStaging.length) renderFLStaging(); }, 150); };
   ['fl_notes', 'fl_date', 'fl_time'].forEach(id => document.getElementById(id)?.addEventListener('input', redraw));
   { let t2 = null; ['f_notes', 'f_date', 'f_time'].forEach(id => document.getElementById(id)?.addEventListener('input', () => { clearTimeout(t2); t2 = setTimeout(() => { if(flCard.on && shotSlots.length) renderShotSlots(); }, 200); })); }
