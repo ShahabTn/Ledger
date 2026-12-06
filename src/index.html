@@ -8194,6 +8194,7 @@ async function renderSent(){
     const shown = rows.slice(0, snapShown);
     if(more) more.style.display = rows.length > shown.length ? '' : 'none';
     list.classList.toggle('sentgrid', snapView !== 'list');
+    snapNavIds = shown.map(q => q.id);
     if(snapView === 'list'){
       // the same screenshots, grouped by the position they belong to
       const groups = new Map();
@@ -8203,6 +8204,7 @@ async function renderSent(){
         groups.get(k).items.push(q);
       });
       const ordered = [...groups.values()].sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1));
+      snapNavIds = ordered.flatMap(g => g.items.map(q => q.id));
       list.innerHTML = ordered.map(g => {
         const c = g.c;
         const head = c
@@ -8261,6 +8263,7 @@ async function snapDelete(id){
   renderSent();
 }
 
+let snapNavIds = [];
 async function snapOpenModal(id){
   const q = questions.find(x => x.id === id);
   if(!q) return;
@@ -8273,6 +8276,8 @@ async function snapOpenModal(id){
     <div class="sentbar"><b class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</b>
       <i class="sentok">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</i>
       <span class="sentmeta">→ ${snapEsc(q.destination) || '—'} · ${linked}</span>
+      <button class="btn secondary" id="modalPrevBtn" title="${snapEsc(t('modalPrev'))}">‹</button>
+      <button class="btn secondary" id="modalNextBtn" title="${snapEsc(t('modalNext'))}">›</button>
       <button class="btn secondary" id="closeModalBtn" title="${snapEsc(t('modalClose'))}">✕</button></div>
     ${q.notes ? `<div class="sentnote" dir="auto">${snapEsc(q.notes)}</div>` : ''}
     <div class="sentimgs n${Math.min(imgs.length, 2)}">${imgs.length ? imgs.map(u => `<img src="${u}" alt="">`).join('') : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
@@ -8283,6 +8288,10 @@ async function snapOpenModal(id){
     </div></div>`;
   document.getElementById('modalBg').classList.add('show');
   document.querySelectorAll('#modalContent .sentimgs img').forEach(im => im.addEventListener('click', e => openLightbox(e.target.src)));
+  { const qi = snapNavIds.indexOf(id), pb = document.getElementById('modalPrevBtn'), nb = document.getElementById('modalNextBtn');
+    pb.disabled = qi <= 0; nb.disabled = qi < 0 || qi >= snapNavIds.length - 1;
+    pb.addEventListener('click', () => { if(qi > 0) snapOpenModal(snapNavIds[qi - 1]); });
+    nb.addEventListener('click', () => { if(qi >= 0 && qi < snapNavIds.length - 1) snapOpenModal(snapNavIds[qi + 1]); }); }
   wire('closeModalBtn', 'click', closeModal);
   wire('sentGoDay', 'click', () => {
     closeModal();
