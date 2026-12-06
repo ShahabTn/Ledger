@@ -428,7 +428,7 @@
      them -- no dead margin at either end. */
   /* Pill navigation: [ + Log | Fast-Log ]  [ Trades … Review ]   ···   [ MT5 | gear ] */
   .tabs{display:flex; align-items:center; gap:10px; margin:12px 0 0; padding:0; flex-wrap:nowrap;}
-  .tabspacer{flex:1 1 0; min-width:0;}
+  .tabspacer{display:none;}
   .tabgroup{display:flex; align-items:center; height:38px; box-sizing:border-box;
     border:1px solid var(--line); border-radius:19px; background:var(--paper-deep); flex:0 0 auto;}
   .tabgroup .tab{
@@ -444,7 +444,7 @@
   .tabgroup .tab.tab-log{background:var(--gold); color:var(--paper); font-weight:700; letter-spacing:.06em; margin:2px 0 2px 2px; height:calc(100% - 4px); padding:0 20px;}
   .tabgroup .tab.tab-log:hover{color:var(--paper); filter:brightness(1.08);}
   .tabgroup .tab.tab-fast{padding:0 16px 0 14px;}
-  .cardseg{display:flex; align-items:center; gap:6px; height:calc(100% - 4px); margin:2px 2px 2px 0; padding:0 13px 0 11px; border:0; border-left:1px solid var(--line); border-radius:0 17px 17px 0; background:transparent; color:var(--ink-soft); font-family:var(--mono); font-size:12px; letter-spacing:.04em; cursor:pointer; white-space:nowrap;}
+  .cardseg{box-sizing:border-box; width:80px; justify-content:center; display:flex; align-items:center; gap:6px; height:calc(100% - 4px); margin:2px 2px 2px 0; padding:0; border:0; border-left:1px solid var(--line); border-radius:0 17px 17px 0; background:transparent; color:var(--ink-soft); font-family:var(--mono); font-size:12px; letter-spacing:.04em; cursor:pointer; white-space:nowrap;}
   .cardseg b{font-weight:600;} .cardseg:hover{color:var(--gold);}
   .cardseg.on{background:var(--gold); color:var(--paper); border-left-color:var(--gold); border-radius:17px;} .cardseg.on:hover{color:var(--paper); filter:brightness(1.08);}
   .shotdrop .slcard{position:absolute; left:2px; top:2px; z-index:3; display:flex; gap:2px;}
@@ -2553,7 +2553,7 @@
     <div class="tabgroup tg-enter">
       <div class="tab tab-log active" data-tab="log" data-i="tabLog">+ Log</div>
       <div class="tab tab-fast" data-tab="fastlog"><i class="tabdot" id="tabDotFast"></i><span data-i="tabFastLog">Fast-Log</span></div>
-      <button type="button" class="cardseg" id="cardSeg" title="Cards on pictures"><span>🏷</span><b id="cardSegTxt">off</b></button>
+      <button type="button" class="cardseg" id="cardSeg" title="Cards on pictures"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg><b id="cardSegTxt">off</b></button>
     </div>
     <div class="tabgroup tg-read">
       <div class="tab" data-tab="history" data-i="tabHistory">Trades</div>
@@ -2787,7 +2787,7 @@
     <div class="card">
       <!-- Captured screenshots staging area -->
       <div style="margin-bottom:12px;">
-        <div class="stagehead"><label class="stagelbl" data-i="fastLogStagingLabel">Captured Screenshots</label><button type="button" class="cardsw" id="flCardSw" title="Card on picture"><span data-i="cardsSw">Cards</span><i></i></button></div>
+        <div class="stagehead"><label class="stagelbl" data-i="fastLogStagingLabel">Captured Screenshots</label></div>
         <div id="fastLogStaging" style="display:flex; gap:8px; flex-wrap:wrap; min-height:76px; border:1px dashed var(--line); border-radius:var(--r); padding:8px; background:var(--paper-deep); transition:border-color .15s, background .15s;">
           <span class="hint" id="fastLogStagingEmpty" data-i="fastLogStagingEmpty">Screenshots captured from TradingView appear here — or drag &amp; drop image files into this box.</span>
         </div>
@@ -7631,7 +7631,6 @@ function updatePriceToggleVisibility(){
   const hide = entryMode === 'tips';
   const sw  = document.getElementById('priceToggleSwitch');
   const lbl = document.getElementById('priceToggleLabel');
-  if(!sw) return;
   if(sw)  sw.style.visibility  = hide ? 'hidden' : '';
   if(lbl) lbl.style.visibility = hide ? 'hidden' : '';
 }
