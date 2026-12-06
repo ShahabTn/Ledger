@@ -444,6 +444,12 @@
   .tabgroup .tab.tab-log{background:var(--gold); color:var(--paper); font-weight:700; letter-spacing:.06em; margin:2px 0 2px 2px; height:calc(100% - 4px); padding:0 20px;}
   .tabgroup .tab.tab-log:hover{color:var(--paper); filter:brightness(1.08);}
   .tabgroup .tab.tab-fast{padding:0 16px 0 14px;}
+  .cardseg{display:flex; align-items:center; gap:6px; height:calc(100% - 4px); margin:2px 2px 2px 0; padding:0 13px 0 11px; border:0; border-left:1px solid var(--line); border-radius:0 17px 17px 0; background:transparent; color:var(--ink-soft); font-family:var(--mono); font-size:12px; letter-spacing:.04em; cursor:pointer; white-space:nowrap;}
+  .cardseg b{font-weight:600;} .cardseg:hover{color:var(--gold);}
+  .cardseg.on{background:var(--gold); color:var(--paper); border-left-color:var(--gold); border-radius:17px;} .cardseg.on:hover{color:var(--paper); filter:brightness(1.08);}
+  .shotdrop .slcard{position:absolute; left:2px; top:2px; z-index:3; display:flex; gap:2px;}
+  .shotdrop .slcard button{font-size:10px; line-height:1; padding:2px 5px; border-radius:4px; border:1px solid #666; background:rgba(15,16,18,.8); color:#aaa; cursor:pointer;}
+  .shotdrop .slcard button.on{color:#e8c15a; border-color:#e8c15a88;}
   .tabgroup .tab.tab-log.active{box-shadow:none;}
   .tabgroup .tab.tab-gear{padding:0 13px; color:var(--ink-soft);}
   .tabgroup.tg-sys .tab + .tab::before{content:""; position:absolute; left:0; top:11px; bottom:11px; width:1px; background:var(--line);}
@@ -2547,6 +2553,7 @@
     <div class="tabgroup tg-enter">
       <div class="tab tab-log active" data-tab="log" data-i="tabLog">+ Log</div>
       <div class="tab tab-fast" data-tab="fastlog"><i class="tabdot" id="tabDotFast"></i><span data-i="tabFastLog">Fast-Log</span></div>
+      <button type="button" class="cardseg" id="cardSeg" title="Cards on pictures"><span>🏷</span><b id="cardSegTxt">off</b></button>
     </div>
     <div class="tabgroup tg-read">
       <div class="tab" data-tab="history" data-i="tabHistory">Trades</div>
@@ -4225,6 +4232,7 @@ const I18N = {
     fastLogType:"Type",
     cardOnPic:"Card on picture", cardTextPh:"Card text (empty = notes)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Opacity", cardEdit:"Edit card", cardRemove:"Remove card", cardWord:"Card",
     cardsSw:"Cards", cardCopyAll:"Copy to all pictures",
+    cardOffTxt:"off", cardOnTxt:"on",
     fastLogStagingLabel:"Captured Screenshots",
     fastLogClearBtn:"Clear All",
     fastLogStagingEmpty:"Screenshots captured from TradingView appear here — or drag & drop image files into this box.",
@@ -4630,6 +4638,7 @@ const I18N = {
     fastLogType:"Typ",
     cardOnPic:"Karte auf Bild", cardTextPh:"Kartentext (leer = Notiz)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Deckkraft", cardEdit:"Karte bearbeiten", cardRemove:"Karte entfernen", cardWord:"Karte",
     cardsSw:"Karten", cardCopyAll:"Auf alle Bilder kopieren",
+    cardOffTxt:"aus", cardOnTxt:"an",
     fastLogStagingLabel:"Erfasste Screenshots",
     fastLogClearBtn:"Alle löschen",
     fastLogStagingEmpty:"Screenshots von TradingView erscheinen hier — oder Bilddateien hierher ziehen.",
@@ -5035,6 +5044,7 @@ const I18N = {
     fastLogType:"نوع",
     cardOnPic:"کارت روی تصویر", cardTextPh:"متن کارت (خالی = یادداشت)", cardSizeL:"متن", cardBoxL:"کادر", cardOpL:"شفافیت", cardEdit:"ویرایش کارت", cardRemove:"حذف کارت", cardWord:"کارت",
     cardsSw:"کارت‌ها", cardCopyAll:"کپی روی همه",
+    cardOffTxt:"خاموش", cardOnTxt:"روشن",
     fastLogStagingLabel:"اسکرین‌شات‌های ثبت‌شده",
     fastLogClearBtn:"پاک‌کردن همه",
     fastLogStagingEmpty:"اسکرین‌شات‌های TradingView اینجا می‌آیند — یا فایل تصویر را اینجا بکش و رها کن.",
@@ -5283,6 +5293,7 @@ const I18N = {
 let currentLang = localStorage.getItem('ledger_lang') || 'en';
 
 function applyLang(lang){
+  try{ if(typeof cardSyncUI === 'function') setTimeout(cardSyncUI, 0); }catch(e){}
   currentLang = lang;
   localStorage.setItem('ledger_lang', lang);
   const dict = I18N[lang];
@@ -7920,8 +7931,10 @@ function renderShotSlotsGeneric(slots, listElId){
     row.appendChild(drop);
     row.appendChild(rm);
     list.appendChild(row);
+    if(listElId === 'shotList') slotCardUI(slot, drop);
   });
 }
+function slots_isMain(slot){ return shotSlots.includes(slot); }
 function readImageToSlot(file, slot, dropEl){
   const reader = new FileReader();
   reader.onload = ev=>{
@@ -7929,6 +7942,7 @@ function readImageToSlot(file, slot, dropEl){
     slot._changedSinceLoad = true; // marks this slot as having new data needing a disk write
     dropEl.innerHTML = `<img src="${ev.target.result}">`;
     dropEl.classList.add('has');
+    if(slots_isMain(slot)) renderShotSlots();
   };
   reader.readAsDataURL(file);
 }
@@ -8607,7 +8621,7 @@ wire('saveTradeBtn', 'click', async ()=>{
     };
     const saveBtn = document.getElementById('saveTradeBtn');
     saveBtn.disabled = true;
-    const shots = await persistAllShots(shotSlots, draftForNaming, 'Forecasts');
+    cardResolveSlots(shotSlots); const shots = await persistAllShots(shotSlots, draftForNaming, 'Forecasts');
     saveBtn.disabled = false;
     const thumbDataUrl = shotSlots.find(s=>s.dataUrl)?.dataUrl || null;
     const fc = {
@@ -8648,7 +8662,7 @@ wire('saveTradeBtn', 'click', async ()=>{
     };
     const saveBtn = document.getElementById('saveTradeBtn');
     saveBtn.disabled = true;
-    const shots = await persistAllShots(shotSlots, draftForNaming, 'Opportunities');
+    cardResolveSlots(shotSlots); const shots = await persistAllShots(shotSlots, draftForNaming, 'Opportunities');
     saveBtn.disabled = false;
     const thumbDataUrl = shotSlots.find(s=>s.dataUrl)?.dataUrl || null;
 
@@ -8707,7 +8721,7 @@ wire('saveTradeBtn', 'click', async ()=>{
     };
     const saveBtn = document.getElementById('saveTradeBtn');
     saveBtn.disabled = true;
-    const shots = await persistAllShots(shotSlots, draftTrade, 'Trades');
+    cardResolveSlots(shotSlots); const shots = await persistAllShots(shotSlots, draftTrade, 'Trades');
     saveBtn.disabled = false;
     const thumbDataUrl = shotSlots.find(s=>s.dataUrl)?.dataUrl || null;
 
@@ -13804,13 +13818,52 @@ function lbRenderCard(keepInput){
     ref.set(card); lbRenderCard();
   }));
 }
+function cardSyncUI(){
+  const sw = document.getElementById('flCardSw'); if(sw) sw.classList.toggle('on', flCard.on);
+  const sg = document.getElementById('cardSeg'); if(sg){ sg.classList.toggle('on', flCard.on); const b = document.getElementById('cardSegTxt'); if(b) b.textContent = flCard.on ? t('cardOnTxt') : t('cardOffTxt'); }
+}
+function cardSetOn(v){ flCard.on = !!v; flCardSave(); cardSyncUI(); renderFLStaging(); renderShotSlots(); }
+// Log form slots: slot.card undefined = default (only for pictures added now), false = none, object = own card
+function slotCard(slot){
+  if(slot.card === false) return null; if(slot.card) return slot.card;
+  if(!flCard.on || slot._existingRelPath || !slot.dataUrl) return null;
+  const dt = readDateTime('f_date', 'f_time'); return cardMake(dt.dateStr, dt.timeStr, (document.getElementById('f_notes') || {}).value);
+}
+function slotRef(slot, slots){
+  return {
+    get: () => slotCard(slot),
+    set: c => { slot.card = c === null ? false : c; cardLearn(c); renderShotSlots(); },
+    make: () => { const dt = readDateTime('f_date', 'f_time'); return cardMake(dt.dateStr, dt.timeStr, (document.getElementById('f_notes') || {}).value); },
+    stamp: () => { const dt = readDateTime('f_date', 'f_time'); return cardStamp(dt.dateStr, dt.timeStr); },
+    siblings: () => slots.filter(x => x.dataUrl).map(x => slotRef(x, slots))
+  };
+}
+function slotOpenEditor(slot){
+  const list = shotSlots.filter(x => x.dataUrl);
+  openLightbox(slot.dataUrl, list.map(x => ({src: x.dataUrl, label: x.timeframe || '', cardRef: slotRef(x, shotSlots)})), list.indexOf(slot));
+}
+function cardResolveSlots(slots){ slots.forEach(sl => { if(sl.card === undefined){ const c = slotCard(sl); if(c) sl.card = c; } }); }
+function slotCardUI(slot, drop){
+  const img = drop.querySelector('img'); if(!img || !slot.dataUrl) return;
+  const ref = slotRef(slot, shotSlots), act = !!ref.get();
+  const bar = document.createElement('span'); bar.className = 'slcard';
+  const tg = document.createElement('button'); tg.type = 'button'; tg.className = act ? 'on' : ''; tg.textContent = act ? '🏷' : '🏷 +'; tg.title = t('cardWord');
+  tg.addEventListener('click', e => { e.stopPropagation(); ref.set(act ? null : ref.make()); });
+  bar.appendChild(tg);
+  if(act){ const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '✎'; ed.title = t('cardEdit'); ed.addEventListener('click', e => { e.stopPropagation(); slotOpenEditor(slot); }); bar.appendChild(ed); }
+  drop.appendChild(bar);
+  cardAttach(img, {get: () => ref.get(), onChange: c => { slot.card = c; cardLearn(c); }});
+}
 (function flCardWire(){
-  const sw = document.getElementById('flCardSw'); if(!sw) return;
-  const sync = () => sw.classList.toggle('on', flCard.on);
-  sync();
-  sw.addEventListener('click', () => { flCard.on = !flCard.on; flCardSave(); sync(); renderFLStaging(); });
+  const sw = document.getElementById('flCardSw');
+  const sg = document.getElementById('cardSeg');
+  cardSyncUI();
+  if(sw) sw.addEventListener('click', () => cardSetOn(!flCard.on));
+  if(sg) sg.addEventListener('click', () => cardSetOn(!flCard.on));
+  if(!sw) return;
   let tmr = null; const redraw = () => { clearTimeout(tmr); tmr = setTimeout(() => { if(flStaging.length) renderFLStaging(); }, 150); };
   ['fl_notes', 'fl_date', 'fl_time'].forEach(id => document.getElementById(id)?.addEventListener('input', redraw));
+  { let t2 = null; ['f_notes', 'f_date', 'f_time'].forEach(id => document.getElementById(id)?.addEventListener('input', () => { clearTimeout(t2); t2 = setTimeout(() => { if(flCard.on && shotSlots.length) renderShotSlots(); }, 200); })); }
 })();
 
 /* ===================== FAST LOG ===================== */
