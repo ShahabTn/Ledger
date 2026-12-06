@@ -427,7 +427,7 @@
      ends at the right one, and what is shared out is only the gaps between
      them -- no dead margin at either end. */
   /* Pill navigation: [ + Log | Fast-Log ]  [ Trades … Review ]   ···   [ MT5 | gear ] */
-  .tabs{display:flex; align-items:center; gap:10px; margin:12px 0 0; padding:0; flex-wrap:nowrap;}
+  .tabs{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:12px 0 0; padding:0; flex-wrap:nowrap;}
   .tabspacer{display:none;}
   .tabgroup{display:flex; align-items:center; height:38px; box-sizing:border-box;
     border:1px solid var(--line); border-radius:19px; background:var(--paper-deep); flex:0 0 auto;}
@@ -444,12 +444,12 @@
   .tabgroup .tab.tab-log{background:var(--gold); color:var(--paper); font-weight:700; letter-spacing:.06em; margin:2px 0 2px 2px; height:calc(100% - 4px); padding:0 20px;}
   .tabgroup .tab.tab-log:hover{color:var(--paper); filter:brightness(1.08);}
   .tabgroup .tab.tab-fast{padding:0 16px 0 14px;}
-  .cardseg{box-sizing:border-box; width:80px; justify-content:center; display:flex; align-items:center; gap:6px; height:calc(100% - 4px); margin:2px 2px 2px 0; padding:0; border:0; border-left:1px solid var(--line); border-radius:0 17px 17px 0; background:transparent; color:var(--ink-soft); font-family:var(--mono); font-size:12px; letter-spacing:.04em; cursor:pointer; white-space:nowrap;}
+  .cardseg{box-sizing:border-box; width:80px; justify-content:center; display:flex; align-items:center; gap:6px; height:calc(100% - 4px); margin:2px 2px 2px 0; padding:0; border:0; border-radius:0 17px 17px 0; background:transparent; color:var(--ink-soft); font-family:var(--mono); font-size:12px; letter-spacing:.04em; cursor:pointer; white-space:nowrap;}
   .cardseg b{font-weight:600;} .cardseg:hover{color:var(--gold);}
-  .cardseg.on{background:var(--gold); color:var(--paper); border-left-color:var(--gold); border-radius:17px;} .cardseg.on:hover{color:var(--paper); filter:brightness(1.08);}
+  .cardseg.on{background:var(--gold); color:var(--paper); border-radius:17px;} .cardseg.on:hover{color:var(--paper); filter:brightness(1.08);}
   .shotdrop .slcard{position:absolute; left:2px; top:2px; z-index:3; display:flex; gap:2px;}
   .shotdrop .slcard button{font-size:10px; line-height:1; padding:2px 5px; border-radius:4px; border:1px solid #666; background:rgba(15,16,18,.8); color:#aaa; cursor:pointer;}
-  .shotdrop .slcard button.on{color:#e8c15a; border-color:#e8c15a88;}
+  .shotdrop .slcard button.on{color:var(--gold); border-color:color-mix(in srgb, var(--gold) 55%, transparent);}
   .tabgroup .tab.tab-log.active{box-shadow:none;}
   .tabgroup .tab.tab-gear{padding:0 13px; color:var(--ink-soft);}
   .tabgroup.tg-sys .tab + .tab::before{content:""; position:absolute; left:0; top:11px; bottom:11px; width:1px; background:var(--line);}
@@ -2354,14 +2354,14 @@
   .cardsw i:after{content:""; position:absolute; left:2px; top:2px; width:11px; height:11px; border-radius:50%; background:var(--paper); transition:left .15s;}
   .cardsw.on{color:var(--ink);} .cardsw.on i{background:var(--gold);} .cardsw.on i:after{left:15px;}
   .thcard{position:absolute; left:4px; top:4px; z-index:3; font-size:10px; line-height:1; padding:3px 6px; border-radius:4px; border:1px solid #666; background:rgba(15,16,18,.78); color:#aaa; cursor:pointer;}
-  .thcard.on{color:#e8c15a; border-color:#e8c15a88;}
+  .thcard.on{color:var(--gold); border-color:color-mix(in srgb, var(--gold) 55%, transparent);}
   .lbcardbar{position:fixed; bottom:68px; left:50%; transform:translateX(-50%); z-index:201; display:flex; gap:8px; align-items:center; background:rgba(20,21,23,.96); border:1px solid #555; border-radius:10px; padding:9px 11px; max-width:94vw; width:820px;}
   .lbcardbar[hidden]{display:none;}
   .lbcardbar input{flex:1; min-width:120px; height:40px; font-size:16px; padding:0 12px; background:#0f1012; color:#eee; border:1px solid #444; border-radius:8px;}
-  .lbc{height:40px; min-width:44px; padding:0 12px; font-size:17px; border:1px solid #555; border-radius:6px; background:#1b1c1f; color:#eee; cursor:pointer;} .lbc.on{border-color:#e8c15a; color:#e8c15a;}
+  .lbc{height:40px; min-width:44px; padding:0 12px; font-size:17px; border:1px solid #555; border-radius:6px; background:#1b1c1f; color:#eee; cursor:pointer;} .lbc.on{border-color:var(--gold); color:var(--gold);}
   .pcl{position:absolute; container-type:inline-size; pointer-events:none; overflow:hidden; z-index:2;}
-  .pcard{position:absolute; box-sizing:border-box; border:1px solid #e8c15a; border-radius:.8em; padding:.45em .7em; color:#fff; line-height:1.45; pointer-events:auto; cursor:grab; white-space:pre-wrap; touch-action:none; max-height:96%; overflow:hidden; text-align:start;}
-  .pcard .pcs{color:#e8c15a; font-weight:700; font-size:.85em; border-bottom:1px solid #8a7640; padding-bottom:.25em; margin-bottom:.25em;}
+  .pcard{position:absolute; box-sizing:border-box; border:1px solid var(--gold); border-radius:.8em; padding:.45em .7em; color:#fff; line-height:1.45; pointer-events:auto; cursor:grab; white-space:pre-wrap; touch-action:none; max-height:96%; overflow:hidden; text-align:start;}
+  .pcard .pcs{color:var(--gold); font-weight:700; font-size:.85em; border-bottom:1px solid color-mix(in srgb, var(--gold) 55%, transparent); padding-bottom:.25em; margin-bottom:.25em;}
   .pced{position:absolute; right:4px; top:4px; pointer-events:auto; font-size:12px; line-height:1; padding:3px 7px; border-radius:5px; border:1px solid #666; background:rgba(15,16,18,.75); color:#eee; cursor:pointer;}
   /* Compact detail windows (portrait): small controls, the screenshots take whatever height is left. */
   #modalContent{height:min(700px, 92vh); max-width:600px; padding-top:22px;}
@@ -3700,8 +3700,6 @@
         </div>
         <span data-i="setRingCol" style="margin-left:14px">Ring yellow</span>
         <div class="toggle-track" id="ringColSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;" data-i-title="setRingColNote" title="Profit ring: green or the skin colour. Loss stays red."><div class="toggle-thumb"></div></div>
-        <span data-i="setLab" style="margin-left:14px">Layout lab</span>
-        <div class="toggle-track" id="labSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;" data-i-title="setLabNote" title="Switch between detail-window layouts to compare them"><div class="toggle-thumb"></div></div>
       </div>
     </div>
 
@@ -7439,12 +7437,7 @@ function updateTodayChip(){
   document.addEventListener('mousedown', e => { if(el.classList.contains('open') && !el.contains(e.target)) setOpen(false); });
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && el.classList.contains('open')) setOpen(false); });
 })();
-(function labWire(){
-  const sw = document.getElementById('labSwitch'); labApplySwitch(); if(!sw) return;
-  const tog = () => { try{ localStorage.setItem(LAB_KEY, labOn() ? '0' : '1'); }catch(e){} labApplySwitch(); };
-  sw.addEventListener('click', tog);
-  sw.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tog(); } });
-})();
+
 (function ringWire(){
   const sw = document.getElementById('ringColSwitch'); ringApply(); if(!sw) return;
   sw.addEventListener('click', ringToggle);
@@ -8363,7 +8356,7 @@ function snapFillStrips(root){
 
 /* ===== Layout lab: switch between detail-window layouts with real data (Settings -> Layout lab) ===== */
 const LAB_KEY = 'ledger_xau_lab_v1', LABVAR_KEY = 'ledger_xau_modalvar_v1';
-function labOn(){ try{ return localStorage.getItem(LAB_KEY) === '1'; }catch(e){ return false; } }
+function labOn(){ return false; }   // layout lab retired
 function labVar(){ if(!labOn()) return 'now'; try{ const v = localStorage.getItem(LABVAR_KEY); return ['now','S1','S2','S3'].includes(v) ? v : 'now'; }catch(e){ return 'now'; } }
 function labApplySwitch(){ const sw = document.getElementById('labSwitch'); if(sw) sw.classList.toggle('on', labOn()); }
 function modalLabApply(c){
@@ -13846,10 +13839,7 @@ function slotCardUI(slot, drop){
   const img = drop.querySelector('img'); if(!img || !slot.dataUrl) return;
   const ref = slotRef(slot, shotSlots), act = !!ref.get();
   const bar = document.createElement('span'); bar.className = 'slcard';
-  const tg = document.createElement('button'); tg.type = 'button'; tg.className = act ? 'on' : ''; tg.textContent = act ? '🏷' : '🏷 +'; tg.title = t('cardWord');
-  tg.addEventListener('click', e => { e.stopPropagation(); ref.set(act ? null : ref.make()); });
-  bar.appendChild(tg);
-  if(act){ const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '✎'; ed.title = t('cardEdit'); ed.addEventListener('click', e => { e.stopPropagation(); slotOpenEditor(slot); }); bar.appendChild(ed); }
+  const ed = document.createElement('button'); ed.type = 'button'; ed.textContent = '✎'; ed.title = t('cardEdit'); ed.className = act ? 'on' : ''; ed.addEventListener('click', e => { e.stopPropagation(); slotOpenEditor(slot); }); bar.appendChild(ed);
   drop.appendChild(bar);
   cardAttach(img, {get: () => ref.get(), onChange: c => { slot.card = c; cardLearn(c); }});
 }
@@ -14006,10 +13996,6 @@ function renderFLStaging(){
     });
     imgWrap.appendChild(img);
     imgWrap.appendChild(rmBtn);
-    { const ic = document.createElement('button'); ic.type = 'button'; ic.className = 'thcard'; const act = !!flItemCard(item);
-      ic.classList.toggle('on', act); ic.textContent = act ? '🏷' : '🏷 +'; ic.title = t('cardWord');
-      ic.addEventListener('click', e => { e.stopPropagation(); if(act){ item.card = null; item.cardOff = true; } else { item.cardOff = false; item.card = flItemRef(item).make(); } renderFLStaging(); });
-      imgWrap.appendChild(ic); }
     setTimeout(() => cardAttach(img, {get: () => flItemCard(item), onChange: c => { item.card = c; item.cardOff = false; cardLearn(c); }}), 0);
 
     // Timeframe selector — lets user correct or set auto-detection
