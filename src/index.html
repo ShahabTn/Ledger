@@ -1866,6 +1866,11 @@
      so its edges line up with the boxes above it. The row is centred so the
      chips in the first line keep their normal height next to the taller box. */
   .chips.hassearch{align-items:center;}
+
+  /* Tag chips: every line is stretched to the full width, so the right edge is straight. The last line keeps
+     its natural widths (class .lastrow, set in justifyChips) so a short line does not turn into huge pills. */
+  #tagChips .chip, #flTagChips .chip{flex:1 1 auto; text-align:center;}
+  #tagChips .chip.lastrow, #flTagChips .chip.lastrow{flex-grow:0;}
   .field .chips > .chipsearch{flex:0 0 auto; width:calc((100% - 70px) / 8);}
   @media(max-width:900px){ .field .chips > .chipsearch{width:calc((100% - 30px) / 4);} }
   @media(max-width:560px){ .field .chips > .chipsearch{width:calc((100% - 10px) / 2);} }
@@ -2765,7 +2770,7 @@
           <span class="timewrap"><input type="time" id="f_time" class="mono-keep">
             <span class="timesteps"><button type="button" class="timeup" data-timestep="f_time" data-dir="1" tabindex="-1">▲</button><button type="button" class="timedn" data-timestep="f_time" data-dir="-1" tabindex="-1">▼</button></span></span>
         </div>
-        <div class="field u2 sessionfield">
+        <div class="field sessionfield">
           <label data-i="sessionAuto">Session (auto)</label>
           <select id="sessionField" class="mono-keep">
             <option value="Asia">Asia</option>
@@ -2787,6 +2792,10 @@
             <option>1m</option><option>3m</option><option>5m</option><option>15m</option>
             <option>30m</option><option>1H</option><option>4H</option><option>D</option>
           </select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <input type="text" id="tagSearch" class="mono-keep tagentry chipsearch" data-i-ph="tagSearchPh" autocomplete="off" spellcheck="false">
         </div>
       </div>
 
@@ -2840,7 +2849,7 @@
 
       <div class="field" style="margin-bottom:10px;">
         <label data-i="setupTags">Setup / Confluence Tags</label>
-        <div class="chips hassearch" id="tagChips"><input type="text" id="tagSearch" class="mono-keep tagentry chipsearch" data-i-ph="tagSearchPh" autocomplete="off" spellcheck="false"></div>
+        <div class="chips" id="tagChips"></div>
       </div>
 
       <!-- Row of 8 units: tag box 1, Add Tag 1, then three 2U selects.
@@ -7678,6 +7687,7 @@ function applyTagSearch(containerId){
     const name = (label ? label.textContent : c.textContent).toLowerCase();
     c.style.display = (!q || name.includes(q)) ? '' : 'none';
   });
+  justifyChips(box);
 }
 // Enter in the search box selects the tag you were looking for. With one
 // match it takes that one; with several, an exact name wins, otherwise it
@@ -7713,6 +7723,17 @@ wire('flTagSearch', 'input', ()=> applyTagSearch('flTagChips'));
   });
 });
 
+
+/* Straight right edge for the tag chips: the chips of the last visible line must not grow. */
+function justifyChips(box){
+  if(!box || box.offsetParent === null) return;
+  const chips = [...box.querySelectorAll('.chip')].filter(c => c.style.display !== 'none' && c.offsetParent !== null);
+  chips.forEach(c => c.classList.remove('lastrow'));
+  if(!chips.length) return;
+  const lastTop = Math.max(...chips.map(c => c.offsetTop));
+  chips.forEach(c => { if(c.offsetTop >= lastTop - 2) c.classList.add('lastrow'); });
+}
+function justifyAllChips(){ ['tagChips','flTagChips'].forEach(id => justifyChips(document.getElementById(id))); }
 function rebuildTagChips(){
   const tagChipsEl = document.getElementById('tagChips');
   // Only the chips are replaced — the search box at the start of the row stays
@@ -7721,8 +7742,11 @@ function rebuildTagChips(){
     tagChipsEl.appendChild(buildTagChip(tag, selectedTags));
   });
   applyTagSearch('tagChips');
+  justifyChips(tagChipsEl);
 }
 rebuildTagChips();
+if(window.ResizeObserver){ const ro = new ResizeObserver(() => justifyAllChips()); ['tagChips','flTagChips'].forEach(id => { const e = document.getElementById(id); if(e) ro.observe(e); }); }
+window.addEventListener('resize', justifyAllChips);
 
 function addCustomTag(){
   const input = document.getElementById('newTagInput');
