@@ -281,13 +281,16 @@ To use another folder, change the one line `DEV="$HOME/Developer"`.
 
 ## M2q · Install the app in one line (quick update)
 
-Same result as M2, as a single line. It quits the running app, unzips
-`~/Downloads/Ledger-XAU.zip` into `~/Developer/LedgerApp`, builds the installer and opens the
-`dist` folder. Open the `.dmg` there and drag Ledger XAU to Applications, then eject the disk image
-(quit the app first if it is open) and start the app from Applications, not from the disk image.
+Same result as M2, as a single line, and it installs the app for you: it quits a running Ledger XAU,
+ejects a left-over installer volume, unzips `~/Downloads/Ledger-XAU.zip` into `~/Developer/LedgerApp`,
+builds the `.dmg`, mounts it hidden (`-nobrowse`, so no icon appears on the desktop), copies
+**Ledger XAU.app into /Applications**, ejects again and starts the app from /Applications.
+
+Never open the `.dmg` by hand afterwards. The installer volume can only be ejected while no app is
+running from it, which is what the "is in use" message means.
 
 ```bash
-pkill -f "Ledger XAU"; mkdir -p ~/Developer/LedgerApp && cd ~/Developer/LedgerApp && unzip -oq ~/Downloads/Ledger-XAU.zip && cd ledger-electron && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg "--config.npmRebuild=false" && open dist
+osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -f "Ledger XAU" 2>/dev/null; sleep 1; hdiutil detach "/Volumes/Ledger XAU Installer" -force 2>/dev/null; mkdir -p ~/Developer/LedgerApp && cd ~/Developer/LedgerApp && unzip -oq ~/Downloads/Ledger-XAU.zip && cd ledger-electron && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg "--config.npmRebuild=false" && DMG="dist/$(ls -t dist | grep -m1 "[.]dmg$")" && MNT="$(mktemp -d)" && hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT" && rm -rf "/Applications/Ledger XAU.app" && cp -R "$MNT/Ledger XAU.app" /Applications/ && hdiutil detach "$MNT" -force -quiet; xattr -cr "/Applications/Ledger XAU.app" && open "/Applications/Ledger XAU.app"
 ```
 
 ## M3 · Install the EA into MetaTrader
