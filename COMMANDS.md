@@ -224,51 +224,45 @@ LEDGER_SH
 
 ## M2 · Install the app properly
 
-Builds the `.dmg` in `~/Developer/LedgerApp`, installs the app into
-**`/Users/shahab/Developer`** (`Ledger XAU.app`), clears Gatekeeper's
-quarantine flag, opens Finder on the app and launches it. If an older copy
-sits in `/Applications` it is removed, so there is only one.
+The same as M2q, written out step by step so each line can be read and changed.
+It builds **both** the `.dmg` (which stays in `dist` as a file) and the ready
+`Ledger XAU.app`, and installs the app into **`/Applications`** from the build
+folder. The image is never mounted, so nothing appears on the desktop.
 
 ```bash
 bash -c "$(cat <<'LEDGER_SH'
 set -e
-DEV="$HOME/Developer"
-mkdir -p "$DEV"
-ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$HOME/Downloads"/Ledger-XAU*.zip "$DEV"/ledger-electron*.zip "$DEV"/Ledger-XAU*.zip 2>/dev/null | head -1)
-[ -n "$ZIP" ] || { echo "No ledger-electron*.zip or Ledger-XAU*.zip in ~/Downloads or ~/Developer"; exit 1; }
-echo "USING: $ZIP"
+DEV="$HOME/Developer/LedgerApp"
+ZIP="$HOME/Downloads/Ledger-XAU.zip"
+[ -f "$ZIP" ] || { echo "No Ledger-XAU.zip in ~/Downloads"; exit 1; }
 [ "$(uname -m)" = "arm64" ] || echo "WARNING: this build targets Apple Silicon (arm64); you are on $(uname -m)"
 
 osascript -e 'quit app "Ledger XAU"' 2>/dev/null || true
-pkill -f "LedgerApp/ledger-electron" 2>/dev/null || true
+pkill -9 -f "Ledger XAU.app" 2>/dev/null || true
 sleep 1
 
+mkdir -p "$DEV"
 cd "$DEV"
-rm -rf LedgerApp && mkdir LedgerApp
-unzip -q "$ZIP" -d LedgerApp
-cd LedgerApp/ledger-electron
-npm install --no-audit --no-fund
-npx electron-builder --mac dmg "--config.npmRebuild=false"
+unzip -oq "$ZIP"
+cd ledger-electron
+[ -d node_modules ] || npm install --no-audit --no-fund
+rm -rf dist
+npx electron-builder --mac dmg dir "--config.npmRebuild=false"
 
-DMG=$(ls -t dist/*.dmg 2>/dev/null | head -1)
-[ -n "$DMG" ] || { echo "Build produced no .dmg"; exit 1; }
-echo "BUILT: $DMG"
+APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)"
+[ -n "$APP" ] || { echo "Build produced no app"; exit 1; }
+rm -rf "/Applications/Ledger XAU.app"
+cp -R "$APP" /Applications/
+xattr -cr "/Applications/Ledger XAU.app"
 
-MNT=$(mktemp -d)
-hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT"
-if [ ! -d "$MNT/Ledger XAU.app" ]; then
-  echo "App not found inside the image"; hdiutil detach "$MNT" -quiet; exit 1
-fi
-rm -rf "$DEV/Ledger XAU.app"
-cp -R "$MNT/Ledger XAU.app" "$DEV/"
-hdiutil detach "$MNT" -quiet
-xattr -cr "$DEV/Ledger XAU.app"
-rm -rf "/Applications/Ledger XAU.app" 2>/dev/null || true   # older copy, if any
-echo "INSTALLED: $DEV/Ledger XAU.app"
+# If electron-builder left its image mounted, eject it by device, not by path:
+# with -nobrowse it is not under /Volumes, so only hdiutil info can find it.
+hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' \
+  | sort -ru | while read D; do hdiutil detach "$D" -force >/dev/null 2>&1 || true; done
 
-killall Dock 2>/dev/null || true
-open -R "$DEV/Ledger XAU.app"
-open "$DEV/Ledger XAU.app"
+echo "INSTALLED: /Applications/Ledger XAU.app"
+ls -1 dist | grep "[.]dmg$" | sed "s|^|DMG: $PWD/dist/|"
+open "/Applications/Ledger XAU.app"
 LEDGER_SH
 )"
 ```
@@ -277,7 +271,10 @@ The `xattr -cr` line is required, not optional. The build is unsigned, so
 without it macOS says *"Ledger XAU is damaged and can't be opened"* on first
 launch. The app is not damaged — that is Gatekeeper refusing an unsigned app.
 
-To use another folder, change the one line `DEV="$HOME/Developer"`.
+Never install by opening the `.dmg` and launching the app from inside it: the
+image then stays busy and cannot be ejected ("is in use by Ledger XAU"). Use the
+copy in `/Applications`; the `.dmg` is only there to pass the app on to someone
+else.
 
 ## M2q · Install the app in one line (quick update)
 
