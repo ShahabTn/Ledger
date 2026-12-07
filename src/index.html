@@ -16349,8 +16349,13 @@ function mtChAutoTf(c){
 function mtChColors(){
   const cs = getComputedStyle(document.documentElement);
   const g = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
+  // Candles: on the light skin they use their own pair (bull 089981, bear f23645);
+  // the muted win/loss colours stay for the dark skins and for every P&L figure.
+  const light = document.documentElement.getAttribute('data-theme') !== 'dark';
+  const win = g('--win', '#3fae6a'), loss = g('--loss', '#d9534f');
   return {
-    win: g('--win', '#3fae6a'), loss: g('--loss', '#d9534f'), gold: g('--gold', '#d4a24a'),
+    bull: light ? '#089981' : win, bear: light ? '#f23645' : loss,
+    win: win, loss: loss, gold: g('--gold', '#d4a24a'),
     paper: g('--paper', '#14161a'), ink: g('--ink', '#e8e6e1'), soft: g('--ink-soft', '#9a978f'),
     line: g('--line', '#2a2d33'), mono: g('--mono', 'monospace'), grot: g('--grot', 'sans-serif')
   };
@@ -16505,7 +16510,7 @@ function mtChSvg(c, tf, W, H, col, opts){
   const cw = Math.max(2, Math.min(18, bw * 0.72));
   for(let i = 0; i < n; i++){
     const b = bars[i];
-    const cc = b.c >= b.o ? col.win : col.loss;
+    const cc = b.c >= b.o ? (col.bull || col.win) : (col.bear || col.loss);
     const x = X0 + (i + 0.5) * bw;
     o += `<line x1="${x.toFixed(1)}" y1="${Y(b.h).toFixed(1)}" x2="${x.toFixed(1)}" y2="${Y(b.l).toFixed(1)}" stroke="${cc}" stroke-width="1"/>`
        + `<rect x="${(x - cw / 2).toFixed(1)}" y="${Math.min(Y(b.o), Y(b.c)).toFixed(1)}" width="${cw.toFixed(1)}" `

@@ -1,5 +1,9 @@
 # Ledger XAU — version marker
 
+## Chart candles on the light skin (K7)
+- Candles in the trade chart use bullish #089981 and bearish #f23645 on the light skin. The dark skins and every
+  profit/loss figure keep their colours.
+
 ## One entry layout (K6)
 - Log and Fast-Log share the same two top rows (the Fast-Log keeps its captured-screenshots box above them). Row 1: Type (half width), Date + Time, Plan + Conviction.
   Row 2: Direction, Result, Now, Clear All, Traded TF, Search.
