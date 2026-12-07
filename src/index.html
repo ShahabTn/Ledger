@@ -2945,21 +2945,6 @@
       <!-- Direction / Result / Type comes first, then Date/Time/Now/Clear/Tag
            below it — swapped from the original order at the user's request. -->
       <div class="urow">
-        <div class="field u2">
-          <label data-i="direction">Direction</label>
-          <div class="dirtoggle">
-            <button class="long" id="flBtnLong" type="button" data-i="long">LONG</button>
-            <button class="short" id="flBtnShort" type="button" data-i="short">SHORT</button>
-          </div>
-        </div>
-        <div class="field outcomefield u2">
-          <label data-i="outcomeLabel">Result</label>
-          <div class="dirtoggle outcometoggle">
-            <button class="target" id="flBtnTarget" type="button" data-i="outcomeTarget">TARGET</button>
-            <button class="free" id="flBtnFree" type="button" data-i="outcomeFree">FREE</button>
-            <button class="stop" id="flBtnStop" type="button" data-i="outcomeStop">STOP</button>
-          </div>
-        </div>
         <div class="field u4">
           <label data-i="fastLogType">Type</label>
           <div class="typetoggle">
@@ -2969,11 +2954,6 @@
             <button class="entrytype-btn" id="flTypeTips" type="button" data-i="btnTypeTips">Tips</button>
           </div>
         </div>
-      </div>
-
-      <!-- Date 2U, Time 2U, Now 1U, Clear All 1U, then the tag box and its
-           button — eight units, so nothing sits on a half-empty row. -->
-      <div class="urow">
         <div class="field u2">
           <label class="splitlbl"><span data-i="date">Date</span><span data-i="timeNY">Time (New York)</span></label>
           <div class="dtbox">
@@ -2998,6 +2978,24 @@
               <option value="3">3</option>
               <option value="2">2</option><option value="1">1</option>
             </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="urow">
+        <div class="field u2">
+          <label data-i="direction">Direction</label>
+          <div class="dirtoggle">
+            <button class="long" id="flBtnLong" type="button" data-i="long">LONG</button>
+            <button class="short" id="flBtnShort" type="button" data-i="short">SHORT</button>
+          </div>
+        </div>
+        <div class="field outcomefield u2">
+          <label data-i="outcomeLabel">Result</label>
+          <div class="dirtoggle outcometoggle">
+            <button class="target" id="flBtnTarget" type="button" data-i="outcomeTarget">TARGET</button>
+            <button class="free" id="flBtnFree" type="button" data-i="outcomeFree">FREE</button>
+            <button class="stop" id="flBtnStop" type="button" data-i="outcomeStop">STOP</button>
           </div>
         </div>
         <div class="field">

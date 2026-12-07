@@ -1,7 +1,7 @@
 # Ledger XAU — version marker
 
 ## One entry layout (K6)
-- Log and Fast-Log share the same two top rows. Row 1: Type (half width), Date + Time, Plan + Conviction.
+- Log and Fast-Log share the same two top rows (the Fast-Log keeps its captured-screenshots box above them). Row 1: Type (half width), Date + Time, Plan + Conviction.
   Row 2: Direction, Result, Now, Clear All, Traded TF, Search.
 - Log: the row with "add tag", Followed Plan, Emotion and Conviction is gone; Plan and Conviction sit in row 1, Clear All is new
   (it also drops an entry that was opened for editing, so the next Save cannot overwrite it). Session is worked out from the
