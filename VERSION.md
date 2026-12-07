@@ -3,8 +3,8 @@
 ## Chart candles on the light skin (K7)
 - Candles in the trade chart use bullish blue #4B9FE0 and bearish black #2A2620 on the light skin. The dark skins and every
   profit/loss figure keep their colours.
-- Clock bar: the times, the news line and the session pill are regular weight (not bold); on the light skin their blue is one
-  step lighter (#4B9FE0, same as the candles). The dark skins keep their colours.
+- Clock bar: only the two clock times are bold; the news line and the session pill are regular weight. Its blue is the
+  same as the active Log tab (the skin's own blue / gold).
 
 ## One entry layout (K6)
 - Log and Fast-Log share the same two top rows (the Fast-Log keeps its captured-screenshots box above them). Row 1: Type (half width), Date + Time, Plan + Conviction.

@@ -401,7 +401,7 @@
   .clockbar .tz .time{white-space:nowrap;}
 
   .clockbar .tz .label{font-size:14px; letter-spacing:0.1em; color:var(--ink-soft); text-transform:uppercase;}
-  .clockbar .tz .time{font-weight:500; font-size:15px; color:var(--clk); height:22px; line-height:22px;}
+  .clockbar .tz .time{font-weight:700; font-size:15px; color:var(--clk); height:22px; line-height:22px;}
   /* Today's gold-relevant USD news, sitting beside the clocks */
   .newsbox{
     display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -427,9 +427,8 @@
     white-space:nowrap;
   }
   .session-pill.off{background:var(--line); color:var(--ink-soft);}
-  /* The clock bar's blue is one step lighter than the app blue on the light skin; the dark skins keep their gold. */
-  :root{--clk:#4B9FE0;}
-  [data-theme="dark"]{--clk:var(--gold);}
+  /* The clock bar uses the same blue as the active Log tab (the skin's gold). */
+  :root{--clk:var(--gold);}
 
   /* ===== Tabs ===== */
   /* Equal gaps between the words themselves. With flex:1 each tab took the
