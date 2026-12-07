@@ -281,16 +281,17 @@ To use another folder, change the one line `DEV="$HOME/Developer"`.
 
 ## M2q · Install the app in one line (quick update)
 
-Same result as M2, as a single line, and it installs the app for you: it quits a running Ledger XAU,
-ejects a left-over installer volume, unzips `~/Downloads/Ledger-XAU.zip` into `~/Developer/LedgerApp`,
-builds the `.dmg`, mounts it hidden (`-nobrowse`, so no icon appears on the desktop), copies
-**Ledger XAU.app into /Applications**, ejects again and starts the app from /Applications.
+Same result as M2, as a single line, and it installs the app for you. It quits a running Ledger XAU,
+unzips `~/Downloads/Ledger-XAU.zip` into `~/Developer/LedgerApp`, builds **both** the `.dmg` (it stays in
+`dist` as a file) and the ready `Ledger XAU.app`, copies the app into **/Applications**, ejects any
+Ledger disk image that is still mounted, and starts the app. Nothing is ever mounted on the desktop,
+because the app is taken from the build folder and not from the `.dmg`.
 
-Never open the `.dmg` by hand afterwards. The installer volume can only be ejected while no app is
-running from it, which is what the "is in use" message means.
+Never open that `.dmg` by hand to install from it: an app started from a mounted image keeps the image
+busy, which is what the "is in use and cannot be ejected" message means.
 
 ```bash
-osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -f "Ledger XAU" 2>/dev/null; sleep 1; hdiutil detach "/Volumes/Ledger XAU Installer" -force 2>/dev/null; mkdir -p ~/Developer/LedgerApp && cd ~/Developer/LedgerApp && unzip -oq ~/Downloads/Ledger-XAU.zip && cd ledger-electron && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg "--config.npmRebuild=false" && DMG="dist/$(ls -t dist | grep -m1 "[.]dmg$")" && MNT="$(mktemp -d)" && hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT" && rm -rf "/Applications/Ledger XAU.app" && cp -R "$MNT/Ledger XAU.app" /Applications/ && hdiutil detach "$MNT" -force -quiet; xattr -cr "/Applications/Ledger XAU.app" && open "/Applications/Ledger XAU.app"
+osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp && cd ~/Developer/LedgerApp && unzip -oq ~/Downloads/Ledger-XAU.zip && cd ledger-electron && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app"; hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' | sort -ru | while read D; do hdiutil detach "$D" -force >/dev/null 2>&1; done; open "/Applications/Ledger XAU.app"; echo "FERTIG — App: /Applications/Ledger XAU.app"; ls -1 dist | grep "[.]dmg$" | sed "s|^|DMG: $PWD/dist/|"
 ```
 
 ## M3 · Install the EA into MetaTrader
