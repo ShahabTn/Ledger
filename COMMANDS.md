@@ -283,11 +283,11 @@ To use another folder, change the one line `DEV="$HOME/Developer"`.
 
 Same result as M2, as a single line. It quits the running app, keeps the previous
 app next to the new one as `Ledger XAU alt.app`, and at the end opens the folder
-`~/Developer/LedgerApp` in Finder (no installer .dmg is made or mounted, so nothing stays on the desktop) so you can drag `Ledger XAU.app` into Applications.
+`~/Developer/LedgerApp` in Finder so you can drag `Ledger XAU.app` into Applications.
 The zip is `~/Downloads/Ledger-XAU.zip`.
 
 ```bash
-pkill -f "Ledger XAU"; P="$HOME/Developer/LedgerApp"; DEV="$P"; [ -d "$DEV/Ledger XAU.app" ] && cp -R "$DEV/Ledger XAU.app" "$DEV/Ledger XAU alt.app"; unzip -oq "$HOME/Downloads/Ledger-XAU.zip" -d "$P" && cd "$P/ledger-electron" && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dir "--config.npmRebuild=false" && APP="$(ls -d dist/mac*/"Ledger XAU.app" | head -1)" && rm -rf "$DEV/Ledger XAU.app" && cp -R "$APP" "$DEV/" && xattr -cr "$DEV/Ledger XAU.app" && open "$DEV"
+pkill -f "Ledger XAU"; mkdir -p ~/Developer/LedgerApp && cd ~/Developer/LedgerApp && unzip -oq ~/Downloads/Ledger-XAU.zip && cd ledger-electron && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg "--config.npmRebuild=false" && open dist
 ```
 
 ## M3 · Install the EA into MetaTrader
