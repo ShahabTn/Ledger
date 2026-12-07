@@ -1,8 +1,16 @@
 # Ledger XAU — version marker
 
+## Filter dots, Traded TF list (K5)
+- The three filter dots now fill the free area right of the boxes in three equal slots (same positions on Trades, Opps,
+  Forecast and Tutor; Forecast has one dot, in the first slot). Left and right margin are equal.
+- The lamp on Trades reads "Show available Opps & Tips" (it shows what is available, it is not the Opps & Tips list).
+- Traded TF is a fixed list (1m, 3m, 5m, 15m, 30m, 1H, 4H, D) in Log and Fast-Log. The "custom" entry is removed; a value
+  saved earlier (e.g. `7m`) still shows when that trade is edited.
+- Install command (COMMANDS.md M2q / M2): builds the app and copies it to /Applications; the installer image is never mounted.
+
 ## Traded TF + final sweep (K4)
-- **Traded TF** in the Fast-Log, in place of the add-tag boxes; the tag search sits to its right. Presets 1m..D plus
-  "+ Custom", which accepts e.g. `10min` or `2H`, normalises it and remembers it for the next entries.
+- **Traded TF** in the Fast-Log, in place of the add-tag boxes; the tag search sits to its right (a custom entry existed
+  here for a short time and was removed again in K5).
 - **Chart** shows "Traded on 15m" in its header, taken from the Traded TF of the trade the campaign is linked to.
 - Checked end to end afterwards; what that found and fixed:
   - A broken or unknown language value in storage no longer blanks the interface (`t()` falls back to English).
