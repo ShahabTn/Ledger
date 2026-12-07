@@ -57,10 +57,10 @@
 //|     chart it ends up on.                                           |
 //+------------------------------------------------------------------+
 #property copyright "Shahab"
-#property version   "1.36"
+#property version   "1.38"
 // Printed on every start so the Experts tab says, with no ambiguity, which
 // build of this file MT5 actually compiled and is running.
-#define EA_VERSION "1.36"
+#define EA_VERSION "1.38"
 #property strict
 
 input string InpSymbol               = "";     // Symbol to track (blank = chart symbol)
@@ -78,6 +78,13 @@ input int    InpRebuildDays          = 0;      // One-off repair: rebuild the la
 input int    InpPathDays             = 45;     // Basket shapes: reconstruct the last N days (0 = off)
 input int    InpPathPoints           = 60;     // How many points per basket (fewer = smaller file)
 input int    InpPathPerPass          = 4;      // How many baskets to reconstruct per export (keeps the terminal responsive)
+
+// Candles for the chart view in Ledger. Read from the same one-minute history
+// as the shapes above (no extra requests), written beside "path" as a NEW
+// field "candles"; nothing already in the file changes. 0 = off.
+input int    InpCandleBars           = 400;    // Chart candles per basket, at most (0 = off; longer baskets are merged into fewer bars)
+input int    InpCandlePadMin         = 45;     // M1: minutes of context to add before the first entry and after the exit
+input int    InpCandleContext        = 40;     // M5/M15/M30/H1: bars of context before the entry and after the exit (0 = only M1)
 
 // What happened AFTER you were out. Captured wide on purpose: the app shows
 // 15 minutes by default but can show 5 or 60 without the EA being touched or
@@ -1315,6 +1322,93 @@ void TailCachePut(int id, string json)
    g_tailCacheJson[n] = json;
 }
 
+// Candles of a basket, built from the same CopyRates as its path. Kept in
+// memory beside the path cache, filled while the path is reconstructed.
+int    g_candCacheId[];
+string g_candCacheJson[];
+string g_lastCandles = "";
+
+int CandCacheFind(int id)
+{
+   for(int i = ArraySize(g_candCacheId) - 1; i >= 0; i--)
+      if(g_candCacheId[i] == id) return i;
+   return -1;
+}
+void CandCachePut(int id, string json)
+{
+   int at = CandCacheFind(id);
+   if(at >= 0){ g_candCacheJson[at] = json; return; }
+   int n = ArraySize(g_candCacheId);
+   ArrayResize(g_candCacheId, n + 1);
+   ArrayResize(g_candCacheJson, n + 1);
+   g_candCacheId[n] = id;
+   g_candCacheJson[n] = json;
+}
+
+/* {"step_sec":60,"t0":"<iso>","bars":[[dt,o,h,l,c],...]}
+   dt is seconds after t0, so weekend gaps need no special case. A basket
+   longer than InpCandleBars minutes is merged into fewer, wider bars (first
+   open, highest high, lowest low, last close) so the file stays small. */
+string BarsJson(const MqlRates &rates[], int got, int k, int baseSec)
+{
+   int digits = (int)SymbolInfoInteger(g_symbol, SYMBOL_DIGITS);
+   if(digits < 0 || digits > 8) digits = 2;
+   datetime t0 = rates[0].time;
+   string s = StringFormat("{\"step_sec\":%d,\"t0\":\"%s\",\"bars\":[", baseSec * k, TimeIso(t0));
+   bool first = true;
+   for(int i = 0; i < got; i += k)
+   {
+      int last = MathMin(got, i + k) - 1;
+      double hi = rates[i].high, lo = rates[i].low;
+      for(int j = i + 1; j <= last; j++)
+      {
+         if(rates[j].high > hi) hi = rates[j].high;
+         if(rates[j].low  < lo) lo = rates[j].low;
+      }
+      if(!first) s += ",";
+      first = false;
+      s += StringFormat("[%d,%s,%s,%s,%s]", (int)(rates[i].time - t0),
+            DoubleToString(rates[i].open, digits), DoubleToString(hi, digits),
+            DoubleToString(lo, digits), DoubleToString(rates[last].close, digits));
+   }
+   s += "]}";
+   return s;
+}
+
+string CandlesJson(const MqlRates &rates[], int got)
+{
+   if(InpCandleBars <= 0 || got < 2) return "";
+   int k = (got + InpCandleBars - 1) / InpCandleBars;
+   if(k < 1) k = 1;
+   return BarsJson(rates, got, k, 60);
+}
+
+/* The other timeframes, read from MT5 itself rather than rebuilt from the
+   minute bars, each with InpCandleContext bars of lead-in and lead-out, so
+   M5 ... H1 in Ledger look like the same chart in MT5. A timeframe whose
+   window would need more than InpCandleBars bars is left out. Written as
+   "tf":{"5":{...},"15":{...}} inside the same "candles" object. */
+string TfCandlesJson(const SCampaign &c)
+{
+   if(InpCandleBars <= 0 || InpCandleContext <= 0) return "";
+   ENUM_TIMEFRAMES tfs[4] = {PERIOD_M5, PERIOD_M15, PERIOD_M30, PERIOD_H1};
+   int mins[4] = {5, 15, 30, 60};
+   string out = "";
+   for(int q = 0; q < 4; q++)
+   {
+      int sec = mins[q] * 60;
+      datetime from = (datetime)((long)c.openTime  - (long)InpCandleContext * sec);
+      datetime to   = (datetime)((long)c.closeTime + (long)InpCandleContext * sec);
+      MqlRates r[];
+      ArraySetAsSeries(r, false);
+      int got = CopyRates(g_symbol, tfs[q], from, to, r);
+      if(got < 2 || got > InpCandleBars) continue;
+      if(out != "") out += ",";
+      out += StringFormat("\"%d\":", mins[q]) + BarsJson(r, got, 1, sec);
+   }
+   return (out == "") ? "" : ",\"tf\":{" + out + "}";
+}
+
 int PathCacheFind(int id)
 {
    for(int i = ArraySize(g_pathCacheId) - 1; i >= 0; i--)
@@ -1343,11 +1437,21 @@ int PathFor(const SCampaign &c, double &out[])
    // The first CopyRates on a period the terminal has not downloaded yet
    // returns nothing and starts fetching in the background, so one failure
    // means "not yet", not "never". The next export picks it up.
-   int got = CopyRates(g_symbol, PERIOD_M1, c.openTime - 60, c.closeTime + 60, rates);
+   // Wider than the path needs only when candles are on: PathPoints keeps
+   // just the minutes between open and close, so the path is unchanged.
+   int pad = (InpCandleBars > 0) ? MathMax(60, InpCandlePadMin * 60) : 60;
+   g_lastCandles = "";
+   int got = CopyRates(g_symbol, PERIOD_M1, c.openTime - pad, c.closeTime + pad, rates);
    if(got < 2)
    {
       g_pathPending++;
       return 0;
+   }
+   g_lastCandles = CandlesJson(rates, got);
+   if(g_lastCandles != "")
+   {
+      string tfPart = TfCandlesJson(c);
+      if(tfPart != "") g_lastCandles = StringSubstr(g_lastCandles, 0, StringLen(g_lastCandles) - 1) + tfPart + "}";
    }
    g_pathBuilt++;
    return PathPoints(c, rates, got, out);
@@ -1587,6 +1691,7 @@ string PathJson(const SCampaign &c)
 
    double pts[];
    int n = PathFor(c, pts);
+   if(g_lastCandles != "") CandCachePut(c.id, g_lastCandles);
    if(n < 2)
    {
       /* Nothing usable. Two very different reasons:
@@ -1630,6 +1735,11 @@ string CampaignToJson(const SCampaign &c, bool inProgress)
          (c.equityHigh > 0) ? StringFormat("%.2f", c.equityHigh) : "null");
    // The basket's own path, minute by minute, thinned to a handful of points.
    s += StringFormat("\"path\":%s,", inProgress ? "null" : PathJson(c));
+   // The candles around the basket, for the chart view (new in 1.37)
+   {
+      int ci = inProgress ? -1 : CandCacheFind(c.id);
+      s += StringFormat("\"candles\":%s,", ci >= 0 ? g_candCacheJson[ci] : "null");
+   }
    // ... and what the market did for an hour after you were out of it
    s += StringFormat("\"tail\":%s,", inProgress ? "null" : TailJson(c));
    s += StringFormat("\"open_time\":\"%s\",", TimeIso(c.openTime));
