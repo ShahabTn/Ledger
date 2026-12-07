@@ -1223,6 +1223,13 @@
   .mtanpoptab{font-family:var(--grot); font-size:11px; font-weight:700;
     letter-spacing:.04em; padding:6px 12px; border-radius:7px; cursor:pointer;
     border:1px solid var(--line); background:none; color:var(--ink-soft);}
+  .mtanpoptabs{align-items:center;}
+  .mtanpopchart{margin-inline-start:auto; display:inline-flex; align-items:center; gap:7px;
+    font-family:var(--grot); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:none;
+    width:auto; min-height:0; padding:6px 12px; border-radius:7px; cursor:pointer;
+    border:1px solid var(--gold); background:none; color:var(--gold);}
+  .mtanpopchart:hover:not(:disabled){background:var(--paper-deep);}
+  .mtanpopchart:disabled{border-color:var(--line); color:var(--ink-soft); opacity:.5; cursor:default;}
   .mtanpoptab:hover{color:var(--ink);}
   .mtanpoptab.on{background:var(--paper-deep); border-color:var(--gold); color:var(--gold);}
   /* The hour marks sit behind everything and must stay behind it: a grid that
@@ -15938,10 +15945,12 @@ function mtAnOpenCampaignPop(c){
     + `<div class="calpopbig mono-keep ${mtAnSignClass(c.realizedPl)}">`
     +   `${money(c.realizedPl)}</div>`
     + (chart || `<p class="hint" style="margin:10px 0 0">${mtAnEscapeHtml(t('mtAnNoShape'))}</p>`)
-    + `<div class="mtanpoptabs">${tabs}</div>`
-    + `<div class="calpopbtns" style="margin:10px 0 0"><button type="button" class="btn secondary mtchopen"`
-    +   `${c.candles ? '' : ' disabled'} title="${mtAnEscapeHtml(c.candles ? '' : t('mtChNoData'))}">`
-    +   `${mtAnEscapeHtml(c.candles ? '📈 ' + t('mtChBtn') : t('mtChNoDataShort'))}</button></div>`
+    + `<div class="mtanpoptabs">${tabs}`
+    +   `<button type="button" class="mtanpopchart"${c.candles ? '' : ' disabled'} `
+    +   `title="${mtAnEscapeHtml(c.candles ? t('mtChBtn') : t('mtChNoData'))}" aria-label="${mtAnEscapeHtml(t('mtChBtn'))}">`
+    +   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" `
+    +   `stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>`
+    +   `<span>${mtAnEscapeHtml(t('mtChBtn'))}</span></button></div>`
     + ((noTail && mtAnTailMinutes > 0)
         ? `<div class="calpopcover">${mtAnEscapeHtml(mtAnTailStatus(c))}</div>` : '')
     + `<div class="calpoprows">`
@@ -15966,7 +15975,7 @@ function mtAnOpenCampaignPop(c){
   snapFillStrips(pop);
   pop.querySelector('.calpopx').addEventListener('click', mtAnCloseCampaignPop);
   pop.addEventListener('click', e => e.stopPropagation());
-  const chBtn = pop.querySelector('.mtchopen');
+  const chBtn = pop.querySelector('.mtanpopchart');
   if(chBtn && c.candles) chBtn.addEventListener('click', () => { mtAnCloseCampaignPop(); mtChOpen(c); });
   pop.querySelectorAll('.mtanpoptab').forEach(btn =>
     btn.addEventListener('click', () => {
