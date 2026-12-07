@@ -1,6 +1,7 @@
 # Ledger XAU — version marker
 
 ## Chart candles on the light skin (K7)
+- The two ⚡ dots in the header are plain solid circles when on (the blurred glow around them is gone), in every skin.
 - Candles in the trade chart use bullish blue #4B9FE0 and bearish black #2A2620 on the light skin. The dark skins and every
   profit/loss figure keep their colours.
 - Clock bar: only the two clock times are bold; the news line and the session pill are regular weight. Its blue is the

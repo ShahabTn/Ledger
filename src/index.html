@@ -331,7 +331,7 @@
   .flashdots .toggle-track::after{content:''; position:absolute; left:50%; top:50%; width:14px; height:14px;
     margin:-7px 0 0 -7px; border-radius:50%; background:rgba(255,255,255,.16); transition:background .2s, box-shadow .2s;}
   [data-theme="light"] .flashdots .toggle-track::after{ background:rgba(0,0,0,.16); }
-  .flashdots .toggle-track.on::after{ background:color-mix(in srgb, var(--gold) 88%, white); box-shadow:0 0 10px 3px color-mix(in srgb, var(--gold) 75%, transparent); }
+  .flashdots .toggle-track.on::after{ background:var(--gold); box-shadow:none; }  /* solid dot, no glow */
   .flashdots .toggle-track.trailing::after{ background:color-mix(in srgb, var(--gold) 50%, transparent); box-shadow:none; }
   .flashicon{width:24px !important; display:inline-flex; align-items:center; justify-content:center; gap:1px;}
   .flashicon b{font-family:var(--grot); font-size:11px; font-weight:800; color:var(--gold);}
