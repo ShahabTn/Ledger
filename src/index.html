@@ -285,7 +285,8 @@
   .sentgrp{border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; margin-bottom:8px; background:var(--paper-deep);}
   .sentgrphead{display:flex; align-items:baseline; gap:12px; margin-bottom:8px; font-family:var(--mono); font-size:13px;}
   .sentgrphead b{color:var(--gold);} .sentgrphead span{color:var(--ink-soft);} .sentgrphead em{margin-left:auto; font-style:normal; color:var(--ink-soft);}
-  .sentbar button.sel{background:var(--gold); color:var(--paper); border-color:var(--gold);}
+  /* the chosen one keeps the same frame as its neighbours, so the gold fill is exactly as big as they are */
+  .sentbar button.sel{background:var(--gold); background-clip:padding-box; color:var(--paper); border-color:var(--line);}
   .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
     white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
   .sentcountline{margin:0 0 10px; font-size:12px; line-height:normal;}
@@ -14104,7 +14105,12 @@ function slotOpenEditor(slot){
   const list = shotSlots.filter(x => x.dataUrl);
   openLightbox(slot.dataUrl, list.map(x => ({src: x.dataUrl, label: x.timeframe || '', cardRef: slotRef(x, shotSlots)})), list.indexOf(slot));
 }
-function cardResolveSlots(slots){ slots.forEach(sl => { if(sl.card === undefined){ const c = slotCard(sl); if(c) sl.card = c; } }); }
+// a card with no text (neither its own nor the notes) is not saved: no empty box with only the date and time
+function cardHasText(c){ return !!(c && String(c.text || '').trim()); }
+function cardResolveSlots(slots){ slots.forEach(sl => {
+  if(sl.card === undefined){ const c = slotCard(sl); if(c) sl.card = c; }
+  if(sl.card && !cardHasText(sl.card)) sl.card = false;
+}); }
 function slotCardUI(slot, drop){
   const img = drop.querySelector('img'); if(!img || !slot.dataUrl) return;
   const ref = slotRef(slot, shotSlots), act = !!ref.get();
@@ -14599,7 +14605,7 @@ wire('flSaveBtn', 'click', async ()=>{
     })),
     draftForNaming, category
   );
-  shots.forEach((sh, i) => { const c = flItemCard(flItems[i]); if(c) sh.card = c; });
+  shots.forEach((sh, i) => { const c = flItemCard(flItems[i]); if(c) sh.card = cardHasText(c) ? c : false; });
   const thumbDataUrl = flStaging[0]?.dataUrl || null;
 
   const entry = {
