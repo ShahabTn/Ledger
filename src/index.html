@@ -2285,13 +2285,19 @@
      to the right edge with three fixed slots, so the dots are on exactly the same spots on Trades, Opps & Tips,
      Forecast and Tutor, whatever number of keys a page has. */
   .filterbar .kindtoggles, #panel-history .filterbar .kindtoggles, .sentbar .kindtoggles{
-    margin-left:auto; flex:0 0 250px; width:250px; height:34px; display:flex; align-items:center; gap:0; align-self:flex-end;}
+    margin-left:auto; flex:0 0 168px; width:168px; height:34px; display:flex; align-items:center; gap:0; align-self:flex-end;}
   .filterbar .kindtog, #panel-history .filterbar .kindtog, .sentbar .kindtog{
     position:relative; flex:0 0 auto; width:96px; height:34px; display:flex; align-items:center; justify-content:flex-start; gap:7px;
     padding:0 !important; border:0 !important; background:transparent !important; cursor:pointer;}
-  .filterbar .kindtog:nth-child(1), #panel-history .filterbar .kindtog:nth-child(1), .sentbar .kindtog:nth-child(1){width:44px;}
-  .filterbar .kindtog:nth-child(2), #panel-history .filterbar .kindtog:nth-child(2), .sentbar .kindtog:nth-child(2){width:92px;}
-  .filterbar .kindtog:nth-child(3), #panel-history .filterbar .kindtog:nth-child(3), .sentbar .kindtog:nth-child(3){width:114px;}
+  /* three equal places, dot and symbol centred in each: the gaps between the dots are always the same, and the
+     words appear as a tooltip when the mouse rests on a dot */
+  .filterbar .kindtog, #panel-history .filterbar .kindtog, .sentbar .kindtog{width:56px; justify-content:flex-start; padding:0 0 0 9px !important; box-sizing:border-box;}
+  .filterbar .kindtog .ktext > :not(.kicon):not(svg){display:none;}
+  .filterbar .kindtog .kicon, .sentbar .kindtog svg{font-size:16px; width:auto; opacity:.9;}
+  .kindtip{position:fixed; z-index:9999; pointer-events:none; background:#1c1d21; color:#e9e9ec; border:1px solid #3a3b42;
+    border-radius:8px; padding:8px 14px; font-family:var(--grot); font-size:15px; line-height:1.3; white-space:nowrap;
+    box-shadow:0 6px 18px rgba(0,0,0,.4); opacity:0; transition:opacity .12s;}
+  .kindtip.show{opacity:1;}
   .filterbar .kindtog .ktrack, .sentbar .kindtog .ktrack{
     position:static; flex:none; width:10px; height:10px; margin:0; border-radius:50%; box-sizing:border-box;
     background:transparent; border:2px solid #5a5b62;}
@@ -7570,6 +7576,31 @@ function updateTodayChip(){
   el.innerHTML = `<div class="islpill" id="islPill"${hint}><i></i><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span></div>${card}`;
   if(open && el.classList.contains('open')) { /* card re-rendered while open: keep it open without replaying the grow */ const c = el.querySelector('.islcard'); if(c){ c.style.transition = 'none'; } }
 }
+
+// words of the dot keys as a tooltip, in a size that is easy to read; the native title is taken over so it does not appear twice
+(function kindTip(){
+  let tip = null, cur = null;
+  const sel = '.filterbar .kindtog, .sentbar .kindtog';
+  const textOf = el => {
+    if(el.hasAttribute('title')){ el.dataset.tip = el.getAttribute('title'); el.removeAttribute('title'); }
+    if(el.dataset.tip) return el.dataset.tip;
+    return [...el.querySelectorAll('.ktext > :not(.kicon):not(svg)')].map(x => x.textContent).join(' ').trim();
+  };
+  const show = el => {
+    const txt = textOf(el); if(!txt) return;
+    if(!tip){ tip = document.createElement('div'); tip.className = 'kindtip'; document.body.appendChild(tip); }
+    tip.textContent = txt; cur = el;
+    const r = el.getBoundingClientRect();
+    tip.style.left = '0px'; tip.style.top = '0px'; tip.classList.add('show');
+    const w = tip.offsetWidth;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    tip.style.top = (r.bottom + 8) + 'px';
+  };
+  const hide = () => { cur = null; if(tip) tip.classList.remove('show'); };
+  document.addEventListener('mouseover', e => { const el = e.target.closest && e.target.closest(sel); if(el && el !== cur) show(el); else if(!el) hide(); });
+  document.addEventListener('mousedown', hide, true);
+  document.addEventListener('scroll', hide, true);
+})();
 (function islWire(){
   const el = document.getElementById('todayChip'); if(!el) return;
   // pill -> card -> circle -> pill; the choice (pill or circle) is remembered

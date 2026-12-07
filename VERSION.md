@@ -1,5 +1,14 @@
 # Ledger XAU — version marker
 
+## Final version (K3)
+- **One typeface** for the whole app: Poppins, bundled in `src/fonts`.
+- **Trade chart** (candles, entry, exit, planned stop, best price; M1 to H1) with EA 1.38; the EA is bundled in the app.
+- **Trades**: calendar strip of trading days, folded away behind a triangle; same table position as Opps.
+- **Filter rows**: same boxes (160 x 34) at the same place on Trades, Opps, Forecast, Tutor, Questions; the keys are dots with a tooltip, on the same spots on every tab.
+- **Lists**: one weight, Conv. centred; tab order Trades, Opps, Forecast, Tutor, Questions, Review.
+- **Windows**: the page behind a position window or the chart no longer scrolls; smaller unframed pictures.
+- **Cards**: a card without text is not saved.
+
 ## Family look + new icon (graphs-26)
 - **Dark** theme now uses the colours of the app family (SmarTag, SnapShot, Vira): charcoal, one gold accent, green profit, coral loss. Light and the blue Midnight skin are unchanged.
 - **New app icon** (axes, wave, two gold points) in the installer, Dock/taskbar and the header tile. Source image in `brand/source/`.
