@@ -1164,6 +1164,8 @@
   }
 
   /* ---- Candle chart window (K3 / C2) ---- */
+  html:has(#mtChBg){overflow:hidden;}
+  .mtchbg{overscroll-behavior:contain;}
   .mtchbg{position:fixed; inset:0; z-index:130; background:rgba(0,0,0,.55);
     display:flex; align-items:center; justify-content:center;}
   .mtchwin{width:min(1040px,95vw); height:min(720px,92vh); background:var(--paper);
@@ -16518,6 +16520,8 @@ function mtChOpen(c){
   mtChState = {c, list, idx: Math.max(0, list.findIndex(x => x.key === c.key)),
                tf: Number(localStorage.getItem('ledger_xau_chtf')) || 0, cur: 0, obs: null};
   bg.addEventListener('mousedown', e => { if(e.target === bg) mtChClose(); });
+  // the chart window has nothing to scroll: the wheel must not move the page behind it
+  bg.addEventListener('wheel', e => e.preventDefault(), {passive: false});
   const win = bg.querySelector('#mtChWin');
   win.addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b || !mtChState) return;
