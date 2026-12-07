@@ -5452,7 +5452,7 @@ const I18N = {
     tradeOf:"معامله",
   }
 };
-let currentLang = localStorage.getItem('ledger_lang') || 'en';
+let currentLang = ['en','de','fa'].includes(localStorage.getItem('ledger_lang')) ? localStorage.getItem('ledger_lang') : 'en';
 
 function applyLang(lang){
   try{ if(typeof cardSyncUI === 'function') setTimeout(cardSyncUI, 0); }catch(e){}
@@ -5497,6 +5497,11 @@ function applyLang(lang){
   updateFolderStatusUI();
   updateSyncUI();
   updateFolderPreview();
+  // Status lines that are written once by their own code — without these they
+  // keep the wording of the language that was active when they were drawn.
+  try{ if(typeof updateTWFolderStatusUI === 'function') updateTWFolderStatusUI(); }catch(e){}
+  try{ if(typeof mtAnRenderAccountsList === 'function') mtAnRenderAccountsList(); }catch(e){}
+  try{ const ab = document.getElementById('autoBundleInfo'); if(ab && ab.textContent) ab.textContent = t('autoBundleInfo'); }catch(e){}
   // Note: the native date picker stays English in every language. Its buttons
   // and month names come from Chromium, which can only be told its language at
   // launch — see the comment in main.js.
@@ -6983,7 +6988,7 @@ async function deleteShotFile(shot){
 }
 
 /* ===================== UTIL ===================== */
-function t(key){ return I18N[currentLang][key] || I18N.en[key] || key; }
+function t(key){ return (I18N[currentLang] || I18N.en)[key] || I18N.en[key] || key; }
 // Screenshots live as real files in the chosen folder. Keeping a second copy
 // as base64 inside localStorage wastes megabytes and is what fills the browser
 // quota. Everything written to localStorage is stripped of image payloads;
@@ -7644,9 +7649,10 @@ function tfNormalize(raw){
   let v = String(raw || '').trim().replace(/\s+/g, '');
   if(!v) return '';
   let m;
-  if((m = /^(\d{1,4})(m|min)?$/i.exec(v))) return m[1] + 'm';
-  if((m = /^(\d{1,3})(h|hr)$/i.exec(v))) return m[1] + 'H';
-  if((m = /^(\d{1,2})(d)$/i.exec(v))) return m[1] === '1' ? 'D' : m[1] + 'D';
+  const pos = x => { const n = parseInt(x, 10); return n > 0 ? String(n) : ''; };
+  if((m = /^(\d{1,4})(m|min)?$/i.exec(v))) return pos(m[1]) ? pos(m[1]) + 'm' : '';
+  if((m = /^(\d{1,3})(h|hr)$/i.exec(v))) return pos(m[1]) ? pos(m[1]) + 'H' : '';
+  if((m = /^(\d{1,2})(d)$/i.exec(v))) return pos(m[1]) ? (m[1] === '1' ? 'D' : pos(m[1]) + 'D') : '';
   if(/^d$/i.test(v)) return 'D';
   if(/^w$/i.test(v)) return 'W';
   return /^[A-Za-z0-9]{1,6}$/.test(v) ? v : '';
@@ -8741,7 +8747,7 @@ async function renderQuestions(){
 
   const countEl = document.getElementById('qCount');
   const openCount = questions.filter(x=>x.source!=='snap' && (x.status==='open'||!x.status)).length;
-  if(countEl) countEl.textContent = `${rows.length} shown · ${openCount} open`;
+  if(countEl) countEl.textContent = `${rows.length} ${t('oppShown')} · ${openCount} ${t('qStatusOpen').toLowerCase()}`;
 
   const list = document.getElementById('qList');
   const emptyMsg = document.getElementById('qEmptyMsg');
@@ -9303,7 +9309,7 @@ function renderForecasts(){
 
   const countEl = document.getElementById('fcCount');
   const pending = forecasts.filter(fc=>fc.result==='pending').length;
-  if(countEl) countEl.textContent = `${rows.length} ${t('tradeOf')}s · ${pending} ${t('fcResultPending').toLowerCase()}` + xsCountText(xsExtra);
+  if(countEl) countEl.textContent = `${rows.length} ${t('oppShown')} · ${pending} ${t('fcResultPending').toLowerCase()}` + xsCountText(xsExtra);
   xsSyncUi();
 
   const body = document.getElementById('fcBody');
@@ -16372,7 +16378,7 @@ function mtChSvg(c, tf, W, H, col, opts){
   const openMs  = mtAnTime(c.openTime);
   const closeMs = mtAnTime(c.closeTime);
   const legs = (c.legs || []).filter(l => isFinite(l.entryPrice));
-  const isSell = /SELL|SHORT/.test(String(c.direction || (legs[0] && legs[0].type) || ''));
+  const isSell = /SELL|SHORT/i.test(String(c.direction || (legs[0] && legs[0].type) || ''));
 
   // Zoom on the trade: a few candles before the entry and after the exit, not the whole export
   if(isFinite(openMs) && isFinite(closeMs) && closeMs > openMs){

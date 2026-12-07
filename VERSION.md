@@ -1,5 +1,17 @@
 # Ledger XAU — version marker
 
+## Traded TF + final sweep (K4)
+- **Traded TF** in the Fast-Log, in place of the add-tag boxes; the tag search sits to its right. Presets 1m..D plus
+  "+ Custom", which accepts e.g. `10min` or `2H`, normalises it and remembers it for the next entries.
+- **Chart** shows "Traded on 15m" in its header, taken from the Traded TF of the trade the campaign is linked to.
+- Checked end to end afterwards; what that found and fixed:
+  - A broken or unknown language value in storage no longer blanks the interface (`t()` falls back to English).
+  - `0m` was accepted as a custom timeframe; zero is rejected now.
+  - Forecast counted "1 trades", Questions said "shown / open" in English in every language; both read right now.
+  - Four status lines (MT5 accounts, both watcher folders, the daily .zip) kept the old wording after a language
+    switch; the language pass redraws them.
+  - The chart's long/short label now also reads a direction written in lower case.
+
 ## Final version (K3)
 - **One typeface** for the whole app: Poppins, bundled in `src/fonts`.
 - **Trade chart** (candles, entry, exit, planned stop, best price; M1 to H1) with EA 1.38; the EA is bundled in the app.
