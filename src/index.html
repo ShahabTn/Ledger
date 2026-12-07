@@ -1142,6 +1142,30 @@
     background:var(--paper); border:1px solid var(--ink-soft); border-radius:8px;
     box-shadow:0 18px 48px rgba(0,0,0,.55); padding:14px 16px 16px;
   }
+
+  /* ---- Candle chart window (K3 / C2) ---- */
+  .mtchbg{position:fixed; inset:0; z-index:130; background:rgba(0,0,0,.55);
+    display:flex; align-items:center; justify-content:center;}
+  .mtchwin{width:min(1040px,95vw); height:min(720px,92vh); background:var(--paper);
+    border:1px solid var(--ink-soft); border-radius:8px; display:flex; flex-direction:column;
+    box-shadow:0 18px 48px rgba(0,0,0,.55); overflow:hidden;}
+  .mtchhead{display:flex; align-items:center; gap:12px; padding:9px 14px; border-bottom:1px solid var(--line); flex:none;}
+  .mtchtitle{font-family:var(--grot); font-weight:800; font-size:15px; color:var(--ink); white-space:nowrap;}
+  .mtchtitle .mtchsub{font-family:var(--mono); font-weight:500; font-size:12px; color:var(--ink-soft); margin-left:8px;}
+  .mtchtfs{display:flex; gap:4px; margin-inline-start:auto;}
+  .mtchb{font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:0; text-transform:none;
+    height:28px; min-height:0; width:auto; min-width:0; padding:0 10px; border-radius:var(--r);
+    border:1px solid var(--line); background:transparent; color:var(--ink-soft); cursor:pointer; line-height:1;}
+  .mtchb:hover:not(:disabled){color:var(--ink); border-color:var(--ink-soft);}
+  .mtchb.on{background:var(--gold); border-color:var(--gold); color:var(--paper);}
+  .mtchb:disabled{opacity:.4; cursor:default;}
+  .mtchnav{display:flex; align-items:center; gap:6px; font-family:var(--mono); font-size:12px; color:var(--ink-soft);}
+  .mtchbody{flex:1; min-height:0; position:relative; padding:6px 8px 0;}
+  .mtchbody svg{display:block; width:100%; height:100%;}
+  .mtchfoot{display:flex; align-items:center; gap:8px; padding:9px 14px; border-top:1px solid var(--line); flex:none;}
+  .mtchfoot .mtchinfo{font-family:var(--mono); font-size:12px; color:var(--ink-soft); margin-inline-end:auto;}
+  .mtchempty{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:30px; text-align:center; color:var(--ink-soft); font-size:13px;}
   .calpophead{display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
     font-family:var(--grot); font-size:15.5px; font-weight:800; color:var(--ink); margin-bottom:12px;}
   .calpopx{background:none; border:none; color:var(--ink-soft); font-size:15.5px;
@@ -4336,7 +4360,7 @@ const I18N = {
     mtAnChartTitle:"Price Chart", mtAnChartCardTitle:"Price Range per Leg", mtAnChartNote:"One row per leg, centred on its own entry (dashed line). Red = worst heat in dollars, green = best profit; the dot is where it closed. Small grey numbers are real prices. Hover a row for details.",mtAnChartLegWorst:"Worst heat",mtAnChartLegBest:"Best profit",mtAnChartLegPrice:"small grey number = real price",mtAnNeverProfit:"never in profit",mtAnClosedLoss:"closed at a loss",mtAnBreakeven:"breakeven",mtAnCaptured:"captured",mtAnAxisEntry:"entry",
     mtAnAllTags:"All tags", mtAnNoCampaignsTag:"No campaign carries this tag. Tags come from linked journal entries — use “Link trades to MT5” in Review.",
     mtAnCampaignsTitle:"Campaigns", mtAnDayBtn:"Day", mtAnSumCount:"Campaigns", mtAnSumNet:"Net P/L", mtAnSumWin:"Win rate", mtAnSumAvgMae:"Avg MAE/R", mtAnSumAvgMfe:"Avg MFE/R", mtAnSumAvgLeft:"Avg left on table", mtAnSumTotalLeft:"Given back (day)", mtAnBarKept:"Kept", mtAnBarWon:"Given back, still won", mtAnBarLost:"Given back, ended red", mtAnBarBelow:"Loss below entry", mtAnSumPeak:"Peak profit", mtAnPeakHint:"Each campaign at its own best moment, added up — not one single moment in time.", mtAnDayAll:"All days", mtAnDayClearTip:"Show all days", mtAnNoCampaignsDay:"No campaigns on this day.", mtAnShowHidden:"Show hidden", mtAnSumAvgMaeShort:"MAE/R", mtAnSumAvgMfeShort:"MFE/R", mtAnSumAvgLeftShort:"Left on table", mtAnSumTotalLeftShort:"Given back",
-    mtAnColId:"ID", mtAnColDir:"Dir", mtAnColVol:"Vol", mtAnColPl:"P/L", mtAnColMaePct:"MAE %", mtAnColMaeR:"MAE/R", mtAnColMfeR:"MFE/R", mtAnColGiveback:"Left on Table", mtAnColGraph:"Graph", mtAnWorstPoint:"Worst point", mtAnBestPoint:"Best point", mtAnHeld:"Held", mtAnTailBand:"AFTER {n} MIN", mtAnTailAfter:"After {n} min", mtAnTailNone:"Off", mtAnTailAfterOff:"After the close", mtAnExitCost:"Leaving early cost", mtAnNoShape:"No shape for this basket — it closed inside a minute, or the one-minute history was gone.", mtAnNoTail:"No after-close data — update the EA to 1.36 and resync.", mtAnTailOldEa:"No after-close data — {a} is still running an EA older than 1.34. Update the EA on THAT terminal, then resync.", mtAnTailOff:"After-close capture is switched off in the EA — set InpTailMinutes to 60.", mtAnTailWaiting:"The EA has not finished capturing after-close data yet — give it a few minutes.", mtAnTailGap:"No after-close data for this basket, though the EA reports {n} others. Read from {f} — if that is not the file MT5 writes, the app is on a stale copy.", mtAnTailArchive:"From the archive, saved before after-close capture existed.", mtAnColJournal:"Journal",
+    mtChBtn:"Chart", mtChTrade:"Trade", mtChPng:"As image", mtChFloat:"Floating P/L", mtChNoData:"No candles for this basket yet — update the EA to 1.37 and let it sync, or the one-minute history was gone.", mtChNoDataShort:"No candles yet (EA 1.37)", mtChEntry:"Entry", mtChExit:"Exit", mtChClose:"Close", mtChNoTrade:"No journal trade linked to this basket.", mtAnColId:"ID", mtAnColDir:"Dir", mtAnColVol:"Vol", mtAnColPl:"P/L", mtAnColMaePct:"MAE %", mtAnColMaeR:"MAE/R", mtAnColMfeR:"MFE/R", mtAnColGiveback:"Left on Table", mtAnColGraph:"Graph", mtAnWorstPoint:"Worst point", mtAnBestPoint:"Best point", mtAnHeld:"Held", mtAnTailBand:"AFTER {n} MIN", mtAnTailAfter:"After {n} min", mtAnTailNone:"Off", mtAnTailAfterOff:"After the close", mtAnExitCost:"Leaving early cost", mtAnNoShape:"No shape for this basket — it closed inside a minute, or the one-minute history was gone.", mtAnNoTail:"No after-close data — update the EA to 1.36 and resync.", mtAnTailOldEa:"No after-close data — {a} is still running an EA older than 1.34. Update the EA on THAT terminal, then resync.", mtAnTailOff:"After-close capture is switched off in the EA — set InpTailMinutes to 60.", mtAnTailWaiting:"The EA has not finished capturing after-close data yet — give it a few minutes.", mtAnTailGap:"No after-close data for this basket, though the EA reports {n} others. Read from {f} — if that is not the file MT5 writes, the app is on a stale copy.", mtAnTailArchive:"From the archive, saved before after-close capture existed.", mtAnColJournal:"Journal",
     mtAnShapeHave:"basket shapes: {n} of {total} campaigns", mtAnShapeWindow:"last {d} days",
     mtAnShapeWaiting:"{n} waiting on MT5 to download its 1-minute history",
     mtAnShapeOldEa:"no shape data from the EA — update it to 1.36 or newer, then sync",
@@ -4745,7 +4769,7 @@ const I18N = {
     mtAnChartTitle:"Preis-Chart", mtAnChartCardTitle:"Preisspanne pro Position", mtAnChartNote:"Eine Zeile pro Position, zentriert auf den eigenen Einstieg (gestrichelte Linie). Rot = schlimmster Rückgang in Dollar, Grün = bester Gewinn; der Punkt ist der Schlusskurs. Kleine graue Zahlen sind echte Preise. Für Details über eine Zeile fahren.",mtAnChartLegWorst:"schlimmster Rückgang",mtAnChartLegBest:"bester Gewinn",mtAnChartLegPrice:"kleine graue Zahl = echter Preis",mtAnNeverProfit:"nie im Gewinn",mtAnClosedLoss:"mit Verlust geschlossen",mtAnBreakeven:"Breakeven",mtAnCaptured:"erfasst",mtAnAxisEntry:"Einstieg",
     mtAnAllTags:"Alle Tags", mtAnNoCampaignsTag:"Keine Kampagne mit diesem Tag. Tags kommen von verknüpften Einträgen — nutze „Trades mit MT5 verknüpfen“ in Review.",
     mtAnCampaignsTitle:"Kampagnen", mtAnDayBtn:"Tag", mtAnSumCount:"Kampagnen", mtAnSumNet:"Netto G/V", mtAnSumWin:"Trefferquote", mtAnSumAvgMae:"Ø MAE/R", mtAnSumAvgMfe:"Ø MFE/R", mtAnSumAvgLeft:"Ø liegen gelassen", mtAnSumTotalLeft:"Zurückgegeben (Tag)", mtAnBarKept:"Behalten", mtAnBarWon:"Zurückgegeben, trotzdem gewonnen", mtAnBarLost:"Zurückgegeben, endete rot", mtAnBarBelow:"Verlust unter Einstieg", mtAnSumPeak:"Höchstgewinn", mtAnPeakHint:"Jede Kampagne zu ihrem eigenen besten Moment, addiert — nicht ein einzelner Zeitpunkt.", mtAnDayAll:"Alle Tage", mtAnDayClearTip:"Alle Tage zeigen", mtAnNoCampaignsDay:"Keine Kampagnen an diesem Tag.", mtAnShowHidden:"Versteckte anzeigen", mtAnSumAvgMaeShort:"MAE/R", mtAnSumAvgMfeShort:"MFE/R", mtAnSumAvgLeftShort:"Liegen gelassen", mtAnSumTotalLeftShort:"Zurückgegeben",
-    mtAnColId:"ID", mtAnColDir:"Richt.", mtAnColVol:"Vol", mtAnColPl:"P/L", mtAnColMaePct:"MAE %", mtAnColMaeR:"MAE/R", mtAnColMfeR:"MFE/R", mtAnColGiveback:"Liegen gelassen", mtAnColGraph:"Verlauf", mtAnWorstPoint:"Tiefster Punkt", mtAnBestPoint:"Höchster Punkt", mtAnHeld:"Gehalten", mtAnTailBand:"DANACH {n} MIN", mtAnTailAfter:"Nach {n} Min", mtAnTailNone:"Aus", mtAnTailAfterOff:"Nach dem Schließen", mtAnExitCost:"Zu früh ausgestiegen", mtAnNoShape:"Kein Verlauf für diesen Korb — er schloss innerhalb einer Minute, oder die Minutenhistorie fehlte.", mtAnNoTail:"Keine Daten nach dem Schließen — EA auf 1.36 aktualisieren und neu synchronisieren.", mtAnTailOldEa:"Keine Daten nach dem Schließen — auf {a} läuft noch ein EA älter als 1.34. Den EA auf JENEM Terminal aktualisieren, dann neu synchronisieren.", mtAnTailOff:"Erfassung nach dem Schließen ist im EA aus — InpTailMinutes auf 60 setzen.", mtAnTailWaiting:"Der EA ist noch nicht fertig — ein paar Minuten warten.", mtAnTailGap:"Keine Daten nach dem Schließen für diesen Korb, der EA meldet aber {n} andere. Gelesen aus {f} — ist das nicht die Datei, die MT5 schreibt, liegt eine veraltete Kopie vor.", mtAnTailArchive:"Aus dem Archiv, gespeichert bevor es diese Erfassung gab.", mtAnColJournal:"Journal",
+    mtChBtn:"Chart", mtChTrade:"Trade", mtChPng:"Als Bild", mtChFloat:"Schwebender G/V", mtChNoData:"Für diesen Korb gibt es noch keine Kerzen — EA auf 1.37 aktualisieren und synchronisieren lassen, oder die Minutenhistorie fehlte.", mtChNoDataShort:"Noch keine Kerzen (EA 1.37)", mtChEntry:"Einstieg", mtChExit:"Ausstieg", mtChClose:"Schließen", mtChNoTrade:"Zu diesem Korb ist kein Journal-Trade verknüpft.", mtAnColId:"ID", mtAnColDir:"Richt.", mtAnColVol:"Vol", mtAnColPl:"P/L", mtAnColMaePct:"MAE %", mtAnColMaeR:"MAE/R", mtAnColMfeR:"MFE/R", mtAnColGiveback:"Liegen gelassen", mtAnColGraph:"Verlauf", mtAnWorstPoint:"Tiefster Punkt", mtAnBestPoint:"Höchster Punkt", mtAnHeld:"Gehalten", mtAnTailBand:"DANACH {n} MIN", mtAnTailAfter:"Nach {n} Min", mtAnTailNone:"Aus", mtAnTailAfterOff:"Nach dem Schließen", mtAnExitCost:"Zu früh ausgestiegen", mtAnNoShape:"Kein Verlauf für diesen Korb — er schloss innerhalb einer Minute, oder die Minutenhistorie fehlte.", mtAnNoTail:"Keine Daten nach dem Schließen — EA auf 1.36 aktualisieren und neu synchronisieren.", mtAnTailOldEa:"Keine Daten nach dem Schließen — auf {a} läuft noch ein EA älter als 1.34. Den EA auf JENEM Terminal aktualisieren, dann neu synchronisieren.", mtAnTailOff:"Erfassung nach dem Schließen ist im EA aus — InpTailMinutes auf 60 setzen.", mtAnTailWaiting:"Der EA ist noch nicht fertig — ein paar Minuten warten.", mtAnTailGap:"Keine Daten nach dem Schließen für diesen Korb, der EA meldet aber {n} andere. Gelesen aus {f} — ist das nicht die Datei, die MT5 schreibt, liegt eine veraltete Kopie vor.", mtAnTailArchive:"Aus dem Archiv, gespeichert bevor es diese Erfassung gab.", mtAnColJournal:"Journal",
     mtAnShapeHave:"Verläufe: {n} von {total} Kampagnen", mtAnShapeWindow:"letzte {d} Tage",
     mtAnShapeWaiting:"{n} warten auf die 1-Minuten-Historie",
     mtAnShapeOldEa:"keine Verlaufsdaten vom EA — auf 1.36 aktualisieren, dann synchronisieren",
@@ -5154,7 +5178,7 @@ const I18N = {
     mtAnChartTitle:"نمودار قیمت", mtAnChartCardTitle:"بازه قیمت هر پوزیشن", mtAnChartNote:"یک ردیف برای هر پوزیشن، با مرکز ورود خودش (خط چین). قرمز = بدترین افت به دلار، سبز = بهترین سود؛ نقطه محل بسته‌شدن است. اعداد ریز خاکستری قیمت واقعی‌اند. برای جزئیات روی ردیف نگه دار.",mtAnChartLegWorst:"بدترین افت",mtAnChartLegBest:"بهترین سود",mtAnChartLegPrice:"عدد خاکستری = قیمت واقعی",mtAnNeverProfit:"هرگز در سود نبود",mtAnClosedLoss:"با ضرر بسته شد",mtAnBreakeven:"سر به سر",mtAnCaptured:"گرفته شد",mtAnAxisEntry:"ورود",
     mtAnAllTags:"همه‌ی تگ‌ها", mtAnNoCampaignsTag:"کمپینی با این تگ نیست. تگ‌ها از تریدهای متصل می‌آیند — از «اتصال معاملات به MT5» در مرور استفاده کن.",
     mtAnCampaignsTitle:"کمپین‌ها", mtAnDayBtn:"روز", mtAnSumCount:"کمپین‌ها", mtAnSumNet:"سود/زیان خالص", mtAnSumWin:"نرخ برد", mtAnSumAvgMae:"میانگین MAE/R", mtAnSumAvgMfe:"میانگین MFE/R", mtAnSumAvgLeft:"میانگین سود از دست‌رفته", mtAnSumTotalLeft:"بازپس‌داده (روز)", mtAnBarKept:"نگه‌داشته", mtAnBarWon:"بازپس‌داده، اما برنده", mtAnBarLost:"بازپس‌داده، قرمز بسته شد", mtAnBarBelow:"زیان زیر نقطهٔ ورود", mtAnSumPeak:"بیشترین سود", mtAnPeakHint:"هر کمپین در بهترین لحظهٔ خودش، جمع شده — نه یک لحظهٔ واحد.", mtAnDayAll:"همه روزها", mtAnDayClearTip:"نمایش همه روزها", mtAnNoCampaignsDay:"در این روز کمپینی نیست.", mtAnShowHidden:"نمایش موارد پنهان", mtAnSumAvgMaeShort:"MAE/R", mtAnSumAvgMfeShort:"MFE/R", mtAnSumAvgLeftShort:"سود از دست‌رفته", mtAnSumTotalLeftShort:"بازپس‌داده",
-    mtAnColId:"شناسه", mtAnColDir:"جهت", mtAnColVol:"حجم", mtAnColPl:"سود/زیان", mtAnColMaePct:"MAE %", mtAnColMaeR:"MAE/R", mtAnColMfeR:"MFE/R", mtAnColJournal:"ژورنال", mtAnColGraph:"نمودار", mtAnWorstPoint:"پایین‌ترین نقطه", mtAnBestPoint:"بالاترین نقطه", mtAnHeld:"مدت نگهداری", mtAnTailBand:"{n} دقیقه بعد", mtAnTailAfter:"بعد از {n} دقیقه", mtAnTailNone:"خاموش", mtAnTailAfterOff:"پس از بستن", mtAnExitCost:"هزینه‌ی خروج زودهنگام", mtAnNoShape:"برای این سبد نموداری نیست — کمتر از یک دقیقه باز بود یا تاریخچه‌ی یک‌دقیقه‌ای موجود نبود.", mtAnNoTail:"داده‌ی پس از بستن وجود ندارد — EA را به ۱.۳۶ به‌روزرسانی و همگام‌سازی کنید.", mtAnTailOldEa:"داده‌ی پس از بستن نیست — روی {a} هنوز نسخه‌ای قدیمی‌تر از ۱.۳۴ اجرا می‌شود. EA را روی همان ترمینال به‌روزرسانی و دوباره همگام‌سازی کنید.", mtAnTailOff:"ثبت پس از بستن در EA خاموش است — InpTailMinutes را ۶۰ کنید.", mtAnTailWaiting:"EA هنوز ثبت را تمام نکرده — چند دقیقه صبر کنید.", mtAnTailGap:"برای این سبد داده‌ی پس از بستن نیست، ولی EA {n} مورد دیگر گزارش می‌کند. خوانده‌شده از {f} — اگر این همان فایلی نیست که MT5 می‌نویسد، نسخه‌ی قدیمی است.", mtAnTailArchive:"از آرشیو، پیش از آنکه این ثبت وجود داشته باشد.", mtAnColGiveback:"جامانده روی میز",
+    mtChBtn:"نمودار", mtChTrade:"معامله", mtChPng:"به‌صورت تصویر", mtChFloat:"سود/زیان شناور", mtChNoData:"هنوز کندلی برای این سبد نیست — EA را به ۱.۳۷ به‌روزرسانی کنید و همگام‌سازی شود، یا تاریخچه‌ی یک‌دقیقه‌ای موجود نبود.", mtChNoDataShort:"هنوز کندلی نیست (EA 1.37)", mtChEntry:"ورود", mtChExit:"خروج", mtChClose:"بستن", mtChNoTrade:"معامله‌ای در ژورنال به این سبد وصل نیست.", mtAnColId:"شناسه", mtAnColDir:"جهت", mtAnColVol:"حجم", mtAnColPl:"سود/زیان", mtAnColMaePct:"MAE %", mtAnColMaeR:"MAE/R", mtAnColMfeR:"MFE/R", mtAnColJournal:"ژورنال", mtAnColGraph:"نمودار", mtAnWorstPoint:"پایین‌ترین نقطه", mtAnBestPoint:"بالاترین نقطه", mtAnHeld:"مدت نگهداری", mtAnTailBand:"{n} دقیقه بعد", mtAnTailAfter:"بعد از {n} دقیقه", mtAnTailNone:"خاموش", mtAnTailAfterOff:"پس از بستن", mtAnExitCost:"هزینه‌ی خروج زودهنگام", mtAnNoShape:"برای این سبد نموداری نیست — کمتر از یک دقیقه باز بود یا تاریخچه‌ی یک‌دقیقه‌ای موجود نبود.", mtAnNoTail:"داده‌ی پس از بستن وجود ندارد — EA را به ۱.۳۶ به‌روزرسانی و همگام‌سازی کنید.", mtAnTailOldEa:"داده‌ی پس از بستن نیست — روی {a} هنوز نسخه‌ای قدیمی‌تر از ۱.۳۴ اجرا می‌شود. EA را روی همان ترمینال به‌روزرسانی و دوباره همگام‌سازی کنید.", mtAnTailOff:"ثبت پس از بستن در EA خاموش است — InpTailMinutes را ۶۰ کنید.", mtAnTailWaiting:"EA هنوز ثبت را تمام نکرده — چند دقیقه صبر کنید.", mtAnTailGap:"برای این سبد داده‌ی پس از بستن نیست، ولی EA {n} مورد دیگر گزارش می‌کند. خوانده‌شده از {f} — اگر این همان فایلی نیست که MT5 می‌نویسد، نسخه‌ی قدیمی است.", mtAnTailArchive:"از آرشیو، پیش از آنکه این ثبت وجود داشته باشد.", mtAnColGiveback:"جامانده روی میز",
     mtAnShapeHave:"نمودار مسیر: {n} از {total} کمپین", mtAnShapeWindow:"{d} روز اخیر",
     mtAnShapeWaiting:"{n} منتظر دانلود تاریخچه یک‌دقیقه‌ای",
     mtAnShapeOldEa:"داده مسیری از اکسپرت نیامده — به ۱.۳۶ به‌روزرسانی و همگام‌سازی کنید",
@@ -15915,6 +15939,9 @@ function mtAnOpenCampaignPop(c){
     +   `${money(c.realizedPl)}</div>`
     + (chart || `<p class="hint" style="margin:10px 0 0">${mtAnEscapeHtml(t('mtAnNoShape'))}</p>`)
     + `<div class="mtanpoptabs">${tabs}</div>`
+    + `<div class="calpopbtns" style="margin:10px 0 0"><button type="button" class="btn secondary mtchopen"`
+    +   `${c.candles ? '' : ' disabled'} title="${mtAnEscapeHtml(c.candles ? '' : t('mtChNoData'))}">`
+    +   `${mtAnEscapeHtml(c.candles ? '📈 ' + t('mtChBtn') : t('mtChNoDataShort'))}</button></div>`
     + ((noTail && mtAnTailMinutes > 0)
         ? `<div class="calpopcover">${mtAnEscapeHtml(mtAnTailStatus(c))}</div>` : '')
     + `<div class="calpoprows">`
@@ -15939,6 +15966,8 @@ function mtAnOpenCampaignPop(c){
   snapFillStrips(pop);
   pop.querySelector('.calpopx').addEventListener('click', mtAnCloseCampaignPop);
   pop.addEventListener('click', e => e.stopPropagation());
+  const chBtn = pop.querySelector('.mtchopen');
+  if(chBtn && c.candles) chBtn.addEventListener('click', () => { mtAnCloseCampaignPop(); mtChOpen(c); });
   pop.querySelectorAll('.mtanpoptab').forEach(btn =>
     btn.addEventListener('click', () => {
       // no `|| 15` here either: Off is 0, and 0 || 15 is 15
@@ -15954,6 +15983,416 @@ function mtAnOpenCampaignPop(c){
     };
     document.addEventListener('click', away);
   }, 0);
+}
+
+/* ===================== CANDLE CHART (K3 / variant C2) =====================
+   Draws the candles the EA exported next to a basket ("candles", EA 1.37+),
+   with the entries, the exit, the best and worst price reached, and the
+   floating P/L underneath. Purely a view: it reads campaigns, changes nothing,
+   and without candles the popup simply shows a disabled button. */
+
+// {step_sec, t0, bars:[[dt,o,h,l,c],...]} -> {stepSec, bars:[{t,o,h,l,c}]} or null
+function mtAnCandles(raw){
+  if(!raw || typeof raw !== 'object' || !Array.isArray(raw.bars)) return null;
+  const t0 = mtAnTime(raw.t0);
+  if(!isFinite(t0)) return null;
+  const bars = [];
+  for(const b of raw.bars){
+    if(!Array.isArray(b) || b.length < 5) continue;
+    const v = b.slice(0, 5).map(Number);
+    if(!v.every(isFinite)) continue;
+    bars.push({t: t0 + v[0] * 1000, o: v[1], h: v[2], l: v[3], c: v[4]});
+  }
+  if(bars.length < 2) return null;
+  const step = Number(raw.step_sec);
+  return {stepSec: isFinite(step) && step > 0 ? step : 60, bars};
+}
+
+// Merge the base bars into wider ones (never narrower than what was exported).
+function mtChAgg(cd, tfMin){
+  const base = cd.stepSec * 1000;
+  const ms = Math.max(tfMin * 60000, base);
+  if(ms === base) return {ms, bars: cd.bars};
+  const out = [];
+  let cur = null;
+  for(const b of cd.bars){
+    const k = Math.floor(b.t / ms);
+    if(cur && cur.k === k){
+      if(b.h > cur.h) cur.h = b.h;
+      if(b.l < cur.l) cur.l = b.l;
+      cur.c = b.c;
+    }else{
+      cur = {k, t: k * ms, o: b.o, h: b.h, l: b.l, c: b.c};
+      out.push(cur);
+    }
+  }
+  return {ms, bars: out};
+}
+
+function mtChTfs(c){
+  const stepMin = c.candles.stepSec / 60;
+  return [1, 5, 15, 30, 60].filter(m => m >= stepMin);
+}
+// the finest timeframe that still leaves a readable number of candles
+function mtChAutoTf(c){
+  const tfs = mtChTfs(c);
+  for(const m of tfs){
+    if(mtChAgg(c.candles, m).bars.length <= 150) return m;
+  }
+  return tfs[tfs.length - 1] || 1;
+}
+
+function mtChColors(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
+  return {
+    win: g('--win', '#3fae6a'), loss: g('--loss', '#d9534f'), gold: g('--gold', '#d4a24a'),
+    paper: g('--paper', '#14161a'), ink: g('--ink', '#e8e6e1'), soft: g('--ink-soft', '#9a978f'),
+    line: g('--line', '#2a2d33'), mono: g('--mono', 'monospace'), grot: g('--grot', 'sans-serif')
+  };
+}
+
+function mtChNiceStep(raw){
+  const p = Math.pow(10, Math.floor(Math.log10(raw)));
+  const f = raw / p;
+  return (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * p;
+}
+function mtChPrice(v){
+  return v.toLocaleString('en', {minimumFractionDigits: 2, maximumFractionDigits: 2}).replace(/,/g, ' ');
+}
+function mtChMoney(v){
+  return (v < 0 ? '−' : v > 0 ? '+' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en');
+}
+function mtChEsc(x){ return mtAnEscapeHtml(String(x)); }
+
+/* One self-contained SVG string, with literal colours, so the same drawing is
+   what is shown on screen and what "as image" turns into a PNG. */
+function mtChSvg(c, tf, W, H, col, opts){
+  opts = opts || {};
+  const agg = mtChAgg(c.candles, tf);
+  const bars = agg.bars;
+  const n = bars.length;
+  if(n < 1) return '';
+  const hasPath = !!(c.path && c.path.pl && c.path.pl.length > 1);
+  const TOP = opts.title ? 40 : 10, AXIS = 22, GAP = 14;
+  const L = 8, R = opts.title ? 104 : 74;
+  const stripH = hasPath ? Math.max(70, Math.round(H * 0.19)) : 0;
+  const plotB = H - AXIS - (hasPath ? stripH + GAP : 0);
+  const plotH = Math.max(40, plotB - TOP);
+  const plotW = Math.max(100, W - L - R);
+  const bw = plotW / n;
+  const FS = opts.title ? 14 : 11;     // exported images are larger, so the text grows with them
+
+  const openMs  = mtAnTime(c.openTime);
+  const closeMs = mtAnTime(c.closeTime);
+  const legs = (c.legs || []).filter(l => isFinite(l.entryPrice));
+  const isSell = /SELL|SHORT/.test(String(c.direction || (legs[0] && legs[0].type) || ''));
+
+  // price range: candles, every leg price, padded
+  let lo = Infinity, hi = -Infinity;
+  for(const b of bars){ if(b.l < lo) lo = b.l; if(b.h > hi) hi = b.h; }
+  legs.forEach(l => {
+    [l.entryPrice, l.closePrice].forEach(p => { if(isFinite(p)){ if(p < lo) lo = p; if(p > hi) hi = p; } });
+  });
+  if(!(hi > lo)){ hi = lo + 1; }
+  const pad = (hi - lo) * 0.06;
+  lo -= pad; hi += pad;
+  const Y = v => TOP + (1 - (v - lo) / (hi - lo)) * plotH;
+
+  const posOf = ms => {
+    if(!isFinite(ms)) return null;
+    if(ms <= bars[0].t) return 0;
+    let a = 0, z = n - 1;
+    while(a < z){ const m = (a + z + 1) >> 1; if(bars[m].t <= ms) a = m; else z = m - 1; }
+    return a + Math.min(1, (ms - bars[a].t) / agg.ms);
+  };
+  const X = ms => { const p = posOf(ms); return p === null ? null : L + p * bw; };
+
+  let o = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" `
+        + `font-family="${mtChEsc(col.mono)}">`;
+  o += `<rect x="0" y="0" width="${W}" height="${H}" fill="${col.paper}"/>`;
+
+  if(opts.title){
+    o += `<text x="${L + 6}" y="26" font-size="19" font-weight="800" fill="${col.ink}" `
+       + `font-family="${mtChEsc(col.grot)}">${mtChEsc(opts.title)}</text>`;
+  }
+
+  // price grid + axis
+  const step = mtChNiceStep((hi - lo) / 5);
+  for(let v = Math.ceil(lo / step) * step; v < hi; v += step){
+    const y = Y(v);
+    o += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${L + plotW}" y2="${y.toFixed(1)}" stroke="${col.line}" stroke-width="1"/>`
+       + `<text x="${L + plotW + 6}" y="${(y + 4).toFixed(1)}" font-size="${FS}" fill="${col.soft}">${mtChPrice(v)}</text>`;
+  }
+
+  // time axis
+  const ticks = Math.max(2, Math.min(8, Math.floor(plotW / ((bars[n - 1].t - bars[0].t) > 20 * 3600000 ? 170 : 110))));
+  const spanMs = bars[n - 1].t - bars[0].t;
+  const loc = ({en:'en-GB', de:'de-DE', fa:'fa-IR-u-ca-gregory-nu-latn'})[currentLang] || 'en-GB';
+  for(let k = 0; k < ticks; k++){
+    const i = Math.round(k * (n - 1) / Math.max(1, ticks - 1));
+    const d = new Date(bars[i].t);
+    let lbl = '';
+    try{
+      lbl = d.toLocaleTimeString(loc, {hour: '2-digit', minute: '2-digit'});
+      if(spanMs > 20 * 3600000) lbl = d.toLocaleDateString(loc, {day: 'numeric', month: 'short'}) + ' ' + lbl;
+    }catch(e){ lbl = ''; }
+    const x = L + (i + 0.5) * bw;
+    const anchor = k === 0 ? 'start' : k === ticks - 1 ? 'end' : 'middle';
+    o += `<text x="${x.toFixed(1)}" y="${plotB + 15}" font-size="${FS}" fill="${col.soft}" text-anchor="${anchor}">${mtChEsc(lbl)}</text>`;
+  }
+
+  // basket box (first entry -> exit), behind the candles
+  const prices = [];
+  legs.forEach(l => { prices.push(l.entryPrice); if(isFinite(l.closePrice)) prices.push(l.closePrice); });
+  const xOpen = X(openMs), xClose = X(closeMs);
+  if(prices.length && xOpen !== null && xClose !== null && xClose > xOpen){
+    const y1 = Y(Math.max(...prices)), y2 = Y(Math.min(...prices));
+    o += `<rect x="${xOpen.toFixed(1)}" y="${y1.toFixed(1)}" width="${(xClose - xOpen).toFixed(1)}" `
+       + `height="${Math.max(2, y2 - y1).toFixed(1)}" fill="${col.gold}" fill-opacity="0.07" `
+       + `stroke="${col.gold}" stroke-opacity="0.8" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+  }
+
+  // candles
+  const cw = Math.max(1, Math.min(14, bw * 0.62));
+  for(let i = 0; i < n; i++){
+    const b = bars[i];
+    const up = b.c >= b.o;
+    const cc = up ? col.win : col.loss;
+    const x = L + (i + 0.5) * bw;
+    const yo = Y(b.o), ycl = Y(b.c);
+    o += `<line x1="${x.toFixed(1)}" y1="${Y(b.h).toFixed(1)}" x2="${x.toFixed(1)}" y2="${Y(b.l).toFixed(1)}" stroke="${cc}" stroke-width="1"/>`
+       + `<rect x="${(x - cw / 2).toFixed(1)}" y="${Math.min(yo, ycl).toFixed(1)}" width="${cw.toFixed(1)}" `
+       + `height="${Math.max(1, Math.abs(ycl - yo)).toFixed(1)}" fill="${cc}"/>`;
+  }
+
+  // best / worst price reached while the basket was open
+  if(isFinite(openMs) && isFinite(closeMs) && xOpen !== null && xClose !== null){
+    let hiP = -Infinity, loP = Infinity;
+    for(const b of bars){
+      if(b.t + agg.ms < openMs || b.t > closeMs) continue;
+      if(b.h > hiP) hiP = b.h;
+      if(b.l < loP) loP = b.l;
+    }
+    if(isFinite(hiP) && isFinite(loP)){
+      const mfe = isSell ? loP : hiP, mae = isSell ? hiP : loP;
+      const x2 = L + plotW;
+      [[mfe, 'MFE', col.win], [mae, 'MAE', col.loss]].forEach(([p, nm, cc]) => {
+        const y = Y(p);
+        o += `<line x1="${xOpen.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2}" y2="${y.toFixed(1)}" `
+           + `stroke="${cc}" stroke-width="1" stroke-dasharray="2 4" opacity="0.85"/>`
+           + `<text x="${x2 - 4}" y="${(y + (nm === 'MFE' ? (isSell ? 13 : -4) : (isSell ? -4 : 13))).toFixed(1)}" `
+           + `font-size="${FS}" fill="${cc}" text-anchor="end">${nm} ${mtChPrice(p)}</text>`;
+      });
+    }
+  }
+
+  // exit line + exit marks
+  if(xClose !== null){
+    o += `<line x1="${xClose.toFixed(1)}" y1="${TOP}" x2="${xClose.toFixed(1)}" y2="${plotB}" stroke="${col.loss}" stroke-width="1.4"/>`;
+  }
+  legs.forEach(l => {
+    const xc = X(mtAnTime(l.closeTime));
+    if(xc !== null && isFinite(l.closePrice)){
+      o += `<circle cx="${xc.toFixed(1)}" cy="${Y(l.closePrice).toFixed(1)}" r="3.5" fill="${col.paper}" stroke="${col.loss}" stroke-width="1.6"/>`;
+    }
+  });
+
+  // entries: diamond + volume; labels are pushed apart so close entries stay readable
+  const placed = [];
+  legs.map(l => ({l, x: X(mtAnTime(l.openTime)), y: Y(l.entryPrice)}))
+      .filter(e => e.x !== null)
+      .sort((a, b) => a.x - b.x)
+      .forEach(e => {
+        const r = 6;
+        o += `<path d="M${e.x.toFixed(1)},${(e.y - r).toFixed(1)} L${(e.x + r).toFixed(1)},${e.y.toFixed(1)} `
+           + `L${e.x.toFixed(1)},${(e.y + r).toFixed(1)} L${(e.x - r).toFixed(1)},${e.y.toFixed(1)} Z" `
+           + `fill="${col.gold}" stroke="${col.paper}" stroke-width="1.2"/>`;
+        const txt = (Number(e.l.volume) || 0).toFixed(2);
+        const lw = txt.length * FS * 0.62 + 4;
+        let ly = e.y - 9, tries = 0;
+        const clash = yy => placed.some(q => Math.abs(q.x - e.x) < lw + 6 && Math.abs(q.y - yy) < FS + 2);
+        while(clash(ly) && tries < 8){ ly -= FS + 3; tries++; }
+        const cut = ly < TOP + FS;
+        placed.push({x: e.x, y: ly});
+        if(tries > 3 || cut) return;                       // a tall stack of labels says nothing; the diamonds still show
+        o += `<text x="${(e.x + r + 3).toFixed(1)}" y="${ly.toFixed(1)}" font-size="${FS}" font-weight="700" fill="${col.gold}">${txt}</text>`;
+      });
+
+  // floating P/L strip, on the same time axis as the candles above
+  if(hasPath && xOpen !== null && xClose !== null && xClose > xOpen){
+    const pl = c.path.pl;
+    const sT = plotB + AXIS + GAP - 6, sB = H - 6, sH = sB - sT;
+    const slo = Math.min(0, ...pl), shi = Math.max(0, ...pl);
+    const sspan = (shi - slo) || 1;
+    const SY = v => sT + 14 + (1 - (v - slo) / sspan) * (sH - 22);
+    const SX = i => xOpen + (i / (pl.length - 1)) * (xClose - xOpen);
+    const good = (Number(c.realizedPl) || 0) >= 0;
+    const lc = good ? col.win : col.loss;
+    o += `<line x1="${L}" y1="${sT - 4}" x2="${L + plotW}" y2="${sT - 4}" stroke="${col.line}" stroke-width="1"/>`
+       + `<text x="${L + 4}" y="${sT + 9}" font-size="${FS}" fill="${col.soft}">${mtChEsc(t('mtChFloat'))}</text>`
+       + `<line x1="${L}" y1="${SY(0).toFixed(1)}" x2="${L + plotW}" y2="${SY(0).toFixed(1)}" stroke="${col.soft}" stroke-width="1" stroke-dasharray="3 4" opacity="0.6"/>`
+       + `<path d="M${pl.map((v, i) => SX(i).toFixed(1) + ',' + SY(v).toFixed(1)).join(' L')}" fill="none" stroke="${lc}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    const iLo = pl.indexOf(Math.min(...pl)), iHi = pl.indexOf(Math.max(...pl));
+    const lab = (i, v, cc, below) => {
+      const x = SX(i), y = SY(v);
+      const anchor = x < L + 60 ? 'start' : x > L + plotW - 60 ? 'end' : 'middle';
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="${cc}"/>`
+           + `<text x="${x.toFixed(1)}" y="${((below && y + FS + 6 <= sB) ? y + FS + 4 : y - 7).toFixed(1)}" font-size="${FS}" font-weight="700" fill="${cc}" text-anchor="${anchor}">${mtChMoney(v)}</text>`;
+    };
+    if(pl[iLo] < -0.005) o += lab(iLo, pl[iLo], col.loss, true);
+    if(pl[iHi] > 0.005 && iHi !== iLo) o += lab(iHi, pl[iHi], col.win, false);
+  }
+
+  o += `</svg>`;
+  return o;
+}
+
+/* ---------- window ---------- */
+let mtChState = null;      // {c, list, idx, tf (0 = auto), obs}
+
+function mtChList(c){
+  let list = [];
+  try{ list = (mtAnShowHidden ? mtAnCampaignsForActiveAccount() : mtAnVisibleCampaigns()) || []; }catch(e){ list = []; }
+  list = list.filter(x => x && x.candles);
+  list.sort((a, b) => String(a.openTime || '').localeCompare(String(b.openTime || '')));
+  if(!list.some(x => x.key === c.key)) list.unshift(c);
+  return list;
+}
+
+function mtChTitle(c){
+  const money = mtChMoney(Number(c.realizedPl) || 0);
+  let when = '';
+  try{
+    const loc = ({en:'en-GB', de:'de-DE', fa:'fa-IR-u-ca-gregory-nu-latn'})[currentLang] || 'en-GB';
+    const o = mtAnDate(c.openTime), cl = mtAnDate(c.closeTime);
+    const hm = d => d.toLocaleTimeString(loc, {hour: '2-digit', minute: '2-digit'});
+    const day = d => d.toLocaleDateString(loc, {day: 'numeric', month: 'short', year: '2-digit'});
+    if(o && cl) when = day(o) + ' · ' + hm(o) + ' → ' + hm(cl);
+    else if(o) when = day(o) + ' · ' + hm(o);
+  }catch(e){ when = ''; }
+  return {main: `${c.id} · ${c.direction || ''} ${mtAnFmtVol(c.volume)} · ${money}`, when};
+}
+
+function mtChClose(){
+  const bg = document.getElementById('mtChBg');
+  if(bg) bg.remove();
+  document.removeEventListener('keydown', mtChKey, true);
+  if(mtChState && mtChState.obs){ try{ mtChState.obs.disconnect(); }catch(e){} }
+  mtChState = null;
+}
+function mtChKey(e){
+  if(!mtChState) return;
+  if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); mtChClose(); }
+  else if(e.key === 'ArrowLeft'){ e.preventDefault(); e.stopPropagation(); mtChStep(-1); }
+  else if(e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); mtChStep(1); }
+}
+function mtChStep(d){
+  const st = mtChState; if(!st) return;
+  const i = st.idx + d;
+  if(i < 0 || i >= st.list.length) return;
+  st.idx = i; st.c = st.list[i];
+  mtChRender();
+}
+
+function mtChRender(){
+  const st = mtChState; if(!st) return;
+  const c = st.c;
+  const win = document.getElementById('mtChWin'); if(!win) return;
+  const tfs = mtChTfs(c);
+  const tf = tfs.includes(st.tf) ? st.tf : mtChAutoTf(c);
+  st.cur = tf;
+  const ti = mtChTitle(c);
+  win.querySelector('.mtchtitle').innerHTML =
+    `${mtChEsc(ti.main)}<span class="mtchsub">${mtChEsc(ti.when)}</span>`;
+  win.querySelector('.mtchtfs').innerHTML = tfs.map(m =>
+    `<button type="button" class="mtchb${m === tf ? ' on' : ''}" data-tf="${m}">${m === 60 ? 'H1' : 'M' + m}</button>`).join('');
+  win.querySelector('.mtchnavpos').textContent = `${st.idx + 1} / ${st.list.length}`;
+  win.querySelector('[data-act="prev"]').disabled = st.idx <= 0;
+  win.querySelector('[data-act="next"]').disabled = st.idx >= st.list.length - 1;
+  win.querySelector('[data-act="trade"]').disabled = !mtAnTradeForCampaign(c);
+  win.querySelector('.mtchinfo').textContent =
+    `MFE/R ${mtAnFmtR(c.mfeR)} · MAE/R ${mtAnFmtR(c.maeR)} · ${(c.legs || []).length} legs`;
+  mtChDraw();
+}
+
+function mtChDraw(){
+  const st = mtChState; if(!st) return;
+  const body = document.getElementById('mtChBody'); if(!body) return;
+  const w = Math.max(320, body.clientWidth - 16), h = Math.max(220, body.clientHeight - 6);
+  body.innerHTML = mtChSvg(st.c, st.cur, w, h, mtChColors()) ||
+    `<div class="mtchempty">${mtChEsc(t('mtChNoData'))}</div>`;
+}
+
+function mtChOpen(c){
+  if(!c || !c.candles) return;
+  mtChClose();
+  const list = mtChList(c);
+  const bg = document.createElement('div');
+  bg.id = 'mtChBg'; bg.className = 'mtchbg';
+  bg.innerHTML =
+      `<div class="mtchwin" id="mtChWin">`
+    +   `<div class="mtchhead"><div class="mtchtitle"></div><div class="mtchtfs"></div>`
+    +     `<div class="mtchnav"><button type="button" class="mtchb" data-act="prev">‹</button>`
+    +     `<span class="mtchnavpos"></span><button type="button" class="mtchb" data-act="next">›</button>`
+    +     `<button type="button" class="mtchb" data-act="close" aria-label="${mtChEsc(t('mtChClose'))}">✕</button></div></div>`
+    +   `<div class="mtchbody" id="mtChBody"></div>`
+    +   `<div class="mtchfoot"><span class="mtchinfo"></span>`
+    +     `<button type="button" class="mtchb" data-act="trade">${mtChEsc(t('mtChTrade'))}</button>`
+    +     `<button type="button" class="mtchb" data-act="png">${mtChEsc(t('mtChPng'))}</button></div>`
+    + `</div>`;
+  document.body.appendChild(bg);
+  mtChState = {c, list, idx: Math.max(0, list.findIndex(x => x.key === c.key)),
+               tf: Number(localStorage.getItem('ledger_xau_chtf')) || 0, cur: 0, obs: null};
+  bg.addEventListener('mousedown', e => { if(e.target === bg) mtChClose(); });
+  const win = bg.querySelector('#mtChWin');
+  win.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b || !mtChState) return;
+    if(b.dataset.tf){
+      mtChState.tf = Number(b.dataset.tf);
+      try{ localStorage.setItem('ledger_xau_chtf', String(mtChState.tf)); }catch(err){}
+      mtChRender();
+    }else if(b.dataset.act === 'prev') mtChStep(-1);
+    else if(b.dataset.act === 'next') mtChStep(1);
+    else if(b.dataset.act === 'close') mtChClose();
+    else if(b.dataset.act === 'png') mtChPng();
+    else if(b.dataset.act === 'trade'){
+      const tr = mtAnTradeForCampaign(mtChState.c);
+      if(tr){ mtChClose(); openModal(tr.id); } else showToast(t("mtChNoTrade"));
+    }
+  });
+  document.addEventListener('keydown', mtChKey, true);
+  if(window.ResizeObserver){
+    mtChState.obs = new ResizeObserver(() => mtChDraw());
+    mtChState.obs.observe(bg.querySelector('#mtChBody'));
+  }
+  mtChRender();
+}
+
+function mtChPng(){
+  const st = mtChState; if(!st) return;
+  const c = st.c;
+  const hasPath = !!(c.path && c.path.pl && c.path.pl.length > 1);
+  const W = 1400, H = hasPath ? 900 : 720;
+  const ti = mtChTitle(c);
+  const svg = mtChSvg(c, st.cur, W, H, mtChColors(), {title: ti.main + (ti.when ? '  ·  ' + ti.when : '')});
+  if(!svg) return;
+  const img = new Image();
+  img.onload = () => {
+    const cv = document.createElement('canvas');
+    cv.width = W * 2; cv.height = H * 2;
+    const g = cv.getContext('2d');
+    g.scale(2, 2); g.drawImage(img, 0, 0, W, H);
+    cv.toBlob(b => {
+      if(!b) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = `chart_${String(c.id).replace(/[^\w-]/g, '')}_${String(c.openTime || '').slice(0, 10)}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }, 'image/png');
+  };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 
 /* Trade timestamps, parsed forgivingly.
@@ -16030,6 +16469,7 @@ function mtAnNormalizeCampaign(raw, accountStartingBalance, accountKey, accountL
     // calculation we can repeat later.
     path: mtAnPath(raw.path),
     tail: mtAnTail(raw.tail),
+    candles: mtAnCandles(raw.candles),
     maePctAccount, maeR, mfeR, giveback, givebackPct, gaveBackFlag,
     openTime: mtAnPick(raw, ['open_time','openTime']),
     closeTime: mtAnPick(raw, ['close_time','closeTime']),
