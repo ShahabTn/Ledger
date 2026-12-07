@@ -16112,8 +16112,12 @@ function mtChSvg(c, tf, W, H, col, opts){
     for(let i = bars.length - 1; i >= 0; i--){ if(bars[i].t <= closeMs){ last = i; break; } }
     if(first >= 0 && last >= first){
       const span = last - first + 1;
-      const pad = Math.max(6, Math.round(span * 0.45));
-      bars = bars.slice(Math.max(0, first - pad), Math.min(bars.length, last + 1 + pad));
+      // show about 90 candles when the export has that much around the trade,
+      // the trade in the right-hand part, as on a normal chart
+      const want = 90;
+      const room = Math.max(6, want - span);
+      const before = Math.round(room * 0.7), after = room - before;
+      bars = bars.slice(Math.max(0, first - before), Math.min(bars.length, last + 1 + after));
     }
   }
   const n = bars.length;
@@ -16218,7 +16222,7 @@ function mtChSvg(c, tf, W, H, col, opts){
   }
 
   // candles
-  const cw = Math.max(2, Math.min(16, bw * 0.62));
+  const cw = Math.max(2, Math.min(34, bw * 0.72));
   for(let i = 0; i < n; i++){
     const b = bars[i];
     const cc = b.c >= b.o ? col.win : col.loss;
