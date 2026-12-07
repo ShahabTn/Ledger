@@ -287,7 +287,7 @@ app next to the new one as `Ledger XAU alt.app`, and at the end opens the folder
 The zip is `~/Downloads/Ledger-XAU.zip`.
 
 ```bash
-pkill -f "Ledger XAU"; P="$HOME/Developer/LedgerApp"; DEV="$P"; [ -d "$DEV/Ledger XAU.app" ] && cp -R "$DEV/Ledger XAU.app" "$DEV/Ledger XAU alt.app"; unzip -oq "$HOME/Downloads/Ledger-XAU.zip" -d "$P" && cd "$P/ledger-electron" && { [ -d node_modules ] || npm install; } && npx electron-builder --mac dmg "--config.npmRebuild=false" && DMG="$(ls -t dist/*.dmg | head -1)" && MNT="$(mktemp -d)" && hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT" && rm -rf "$DEV/Ledger XAU.app" && cp -R "$MNT/Ledger XAU.app" "$DEV/" && hdiutil detach "$MNT" -quiet && xattr -cr "$DEV/Ledger XAU.app" && open "$DEV"
+pkill -f "Ledger XAU"; P="$HOME/Developer/LedgerApp"; DEV="$P"; [ -d "$DEV/Ledger XAU.app" ] && cp -R "$DEV/Ledger XAU.app" "$DEV/Ledger XAU alt.app"; unzip -oq "$HOME/Downloads/Ledger-XAU.zip" -d "$P" && cd "$P/ledger-electron" && { [ -d node_modules ] || npm install; } && npx electron-builder --mac dmg "--config.npmRebuild=false" && DMG="$(ls -t dist/*.dmg | head -1)" && MNT="$(mktemp -d)" && hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT" && rm -rf "$DEV/Ledger XAU.app" && cp -R "$MNT/Ledger XAU.app" "$DEV/" && { hdiutil detach "$MNT" -quiet -force || hdiutil detach "$MNT" -force; } ; for V in /Volumes/Ledger\ XAU*; do [ -d "$V" ] && hdiutil detach "$V" -force -quiet; done; xattr -cr "$DEV/Ledger XAU.app" && open "$DEV"
 ```
 
 ## M3 · Install the EA into MetaTrader
