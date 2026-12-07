@@ -401,14 +401,14 @@
   .clockbar .tz .time{white-space:nowrap;}
 
   .clockbar .tz .label{font-size:14px; letter-spacing:0.1em; color:var(--ink-soft); text-transform:uppercase;}
-  .clockbar .tz .time{font-weight:700; font-size:15px; color:var(--gold); height:22px; line-height:22px;}
+  .clockbar .tz .time{font-weight:500; font-size:15px; color:var(--clk); height:22px; line-height:22px;}
   /* Today's gold-relevant USD news, sitting beside the clocks */
   .newsbox{
     display:flex; flex-direction:column; align-items:center; justify-content:center;
     min-width:106px; cursor:pointer;
   }
   .newsbox .label{font-size:14px; letter-spacing:0.1em; color:var(--ink-soft); text-transform:uppercase;}
-  .newsline{display:flex; align-items:center; gap:5px; font-weight:700; font-size:15px;}
+  .newsline{display:flex; align-items:center; gap:5px; font-weight:500; font-size:15px;}
   .newsdot{width:8px; height:8px; border-radius:50%; background:var(--loss); flex-shrink:0;}
   .newsdot.soon{animation:newspulse 1.2s ease-in-out infinite;}
   @keyframes newspulse{0%,100%{opacity:1;}50%{opacity:.25;}}
@@ -416,17 +416,20 @@
      header — the label is shortened in main.js, this is the safety net. */
   .newsname{font-family:var(--grot); max-width:120px; overflow:hidden;
             text-overflow:ellipsis; white-space:nowrap;}
-  .newstime{font-family:var(--mono); color:var(--gold);}
+  .newstime{font-family:var(--mono); color:var(--clk);}
   .newsquiet{font-size:13px; color:var(--ink-soft); font-weight:400;}
   .clockbar .divider{width:1px; background:var(--line);}
   .session-pill{
     font-size:14px; letter-spacing:0.08em; text-transform:uppercase;
     padding:0 9px; border-radius:11px; margin-top:0; height:22px; line-height:22px; box-sizing:border-box;
-    background:var(--gold); color:var(--paper); font-weight:700;
+    background:var(--clk); color:var(--paper); font-weight:500;
     /* One line, always: a wrapped pill makes the whole clock bar taller. */
     white-space:nowrap;
   }
   .session-pill.off{background:var(--line); color:var(--ink-soft);}
+  /* The clock bar's blue is one step lighter than the app blue on the light skin; the dark skins keep their gold. */
+  :root{--clk:#4B9FE0;}
+  [data-theme="dark"]{--clk:var(--gold);}
 
   /* ===== Tabs ===== */
   /* Equal gaps between the words themselves. With flex:1 each tab took the
@@ -16354,7 +16357,7 @@ function mtChColors(){
   const light = document.documentElement.getAttribute('data-theme') !== 'dark';
   const win = g('--win', '#3fae6a'), loss = g('--loss', '#d9534f');
   return {
-    bull: light ? '#268BD2' : win, bear: light ? '#2A2620' : loss,
+    bull: light ? '#4B9FE0' : win, bear: light ? '#2A2620' : loss,
     win: win, loss: loss, gold: g('--gold', '#d4a24a'),
     paper: g('--paper', '#14161a'), ink: g('--ink', '#e8e6e1'), soft: g('--ink-soft', '#9a978f'),
     line: g('--line', '#2a2d33'), mono: g('--mono', 'monospace'), grot: g('--grot', 'sans-serif')
