@@ -903,6 +903,16 @@
   .histcal .hcd.loss{background:color-mix(in srgb, var(--loss) var(--hs, 40%), transparent); border-color:transparent; color:var(--ink);}
   .histcal .hcd.on{outline:2px solid var(--gold); outline-offset:1px;}
   .histcalhint{font-family:var(--grot); font-size:11px; color:var(--ink-soft); margin:0 0 8px;}
+  /* the days and their legend fold away behind a small triangle at the start of the count line; folded, the
+     table starts exactly where it does on Opps & Tips */
+  .histcountrow{display:flex; align-items:center; gap:6px; margin:0 0 10px;}
+  .histcountrow .listcount{margin:0;}
+  .histcaltog{flex:none; width:18px; height:18px; padding:0; margin:0; min-height:0; border:0; background:transparent;
+    color:var(--ink-soft); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; border-radius:4px;
+    letter-spacing:0; text-transform:none;}
+  .histcaltog:hover{color:var(--ink); background:var(--line);}
+  .histcaltog svg{transition:transform .15s ease;}
+  .histcaltog[aria-expanded="true"] svg{transform:rotate(90deg);}
   .daychip{display:flex; align-items:center; gap:8px; margin:0 0 8px;
     font-family:var(--grot); font-size:12px; color:var(--ink);
     background:color-mix(in srgb, var(--gold) 16%, transparent);
@@ -1500,6 +1510,16 @@
      form's eight units. */
   .urow.qrow{grid-template-columns:repeat(16, minmax(0,1fr));}
   .urow.qrow > .field{grid-column:span 3;}
+  /* Questions: the first row uses the same boxes as the filter rows on Trades, Opps and Forecast:
+     160 x 34, same left edge, same top edge, same gap. */
+  #panel-questions .urow.qrow{display:flex; gap:8px; align-items:flex-end; margin:-3px 0 10px; padding-top:0;}
+  #panel-questions .urow.qrow > .field{flex:0 0 160px; width:160px; min-width:0; grid-column:auto;}
+  #panel-questions .urow.qrow input, #panel-questions .urow.qrow button{text-align:left; height:34px; min-height:0; width:160px; box-sizing:border-box; padding-top:0; padding-bottom:0; font-size:14px;}
+  #panel-questions .filterbar input{width:160px; flex:0 0 160px;}
+  /* Tutor: the destination box carries the same triangle and the same left padding as the other selects */
+  .sentbar select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6457'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:left 8px center; padding-left:24px;}
   /* The switch is shorter than the boxes either side of it, so it sits on
      their centre line rather than on their bottom edge. */
   .calmt5field{display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:5px;}
@@ -3019,7 +3039,7 @@
       </div>
       <div id="histCal" class="histcal" hidden></div>
       <div id="histDayChip" class="daychip" hidden></div>
-      <div class="listcount hint" id="histCount"></div>
+      <div class="histcountrow"><button type="button" id="histCalToggle" class="histcaltog" data-i-title="histCalToggle" aria-expanded="false"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l6 4-6 4z" fill="currentColor"/></svg></button><div class="listcount hint" id="histCount"></div></div>
       <div id="histFolders" style="display:none;"></div>
       <div id="histFlatWrap" style="overflow-x:auto;">
         <table class="logtable fixedcols" id="historyTable">
@@ -3199,7 +3219,7 @@
           <option value="open" data-i="qStatusOpen">Open</option>
           <option value="resolved" data-i="qStatusResolved">Resolved</option>
         </select>
-        <input type="text" id="q_filt_search" data-i-ph="searchNotes" style="width:200px;">
+        <input type="text" id="q_filt_search" data-i-ph="searchNotes">
         <span id="qCount" class="hint" style="margin:0;"></span>
       </div>
       <div id="qList"></div>
@@ -4205,7 +4225,7 @@ const I18N = {
     calDayWin:"Win rate — campaigns / legs", calDayPf:"Profit factor", calDayExp:"Expectancy / leg",
     calDayR:"Day in R", calDayPlan:"Plan wanted", calDayAhead:"Ahead of plan",
     calDayBehind:"Behind plan", calDayShowCamps:"Show the campaigns",
-    calDayOpenHistory:"Open in history", calDayGoCamps:"Campaigns", calDayGoHist:"History", histCalHint:"Green = winning day, red = losing day, grey = no result yet. Click a day to show only that day.", histCalTrades:"{n} trades", histOnlyDay:"Only",
+    calDayOpenHistory:"Open in history", calDayGoCamps:"Campaigns", calDayGoHist:"History", histCalToggle:"Show / hide the days", histCalHint:"Green = winning day, red = losing day, grey = no result yet. Click a day to show only that day.", histCalTrades:"{n} trades", histOnlyDay:"Only",
     calDayNoAnalyser:"No analyser data for this day — the figures below come from what you typed.",
     calDayNeedsEa:"Not in the EA export yet",
     calDayScope:"Campaigns that closed on this day. The leg figures below cover every leg that closed today, even if its basket finished on another day — the same set MT5 shows for this date.",
@@ -4616,7 +4636,7 @@ const I18N = {
     calDayWin:"Trefferquote — Kampagnen / Teilorders", calDayPf:"Gewinnfaktor",
     calDayExp:"Erwartungswert / Teilorder", calDayR:"Tag in R", calDayPlan:"Plan wollte",
     calDayAhead:"Über Plan", calDayBehind:"Unter Plan", calDayShowCamps:"Kampagnen anzeigen",
-    calDayOpenHistory:"Im Verlauf öffnen", calDayGoCamps:"Kampagnen", calDayGoHist:"Verlauf", histCalHint:"Grün = Gewinntag, rot = Verlusttag, grau = noch kein Ergebnis. Klick auf einen Tag zeigt nur diesen Tag.", histCalTrades:"{n} Trades", histOnlyDay:"Nur",
+    calDayOpenHistory:"Im Verlauf öffnen", calDayGoCamps:"Kampagnen", calDayGoHist:"Verlauf", histCalToggle:"Tage ein- / ausblenden", histCalHint:"Grün = Gewinntag, rot = Verlusttag, grau = noch kein Ergebnis. Klick auf einen Tag zeigt nur diesen Tag.", histCalTrades:"{n} Trades", histOnlyDay:"Nur",
     calDayNoAnalyser:"Keine Analyser-Daten für diesen Tag — die Werte unten stammen aus deinen Eingaben.",
     calDayNeedsEa:"Noch nicht im EA-Export enthalten",
     calDayScope:"Kampagnen, die an diesem Tag geschlossen wurden. Die Teilorder-Werte darunter umfassen alle heute geschlossenen Teilorders, auch wenn ihre Kampagne an einem anderen Tag endete — derselbe Satz, den MT5 für dieses Datum zeigt.",
@@ -5025,7 +5045,7 @@ const I18N = {
     calDayWin:"درصد برد — کمپین / سفارش", calDayPf:"ضریب سود", calDayExp:"انتظار ریاضی / سفارش",
     calDayR:"روز بر حسب R", calDayPlan:"هدف برنامه", calDayAhead:"جلوتر از برنامه",
     calDayBehind:"عقب‌تر از برنامه", calDayShowCamps:"نمایش کمپین‌ها",
-    calDayOpenHistory:"باز کردن در تاریخچه", calDayGoCamps:"کمپین‌ها", calDayGoHist:"تاریخچه", histCalHint:"سبز = روز سودده، قرمز = روز زیان‌ده، خاکستری = هنوز نتیجه‌ای نیست. با کلیک روی یک روز فقط همان روز نمایش داده می‌شود.", histCalTrades:"{n} معامله", histOnlyDay:"فقط",
+    calDayOpenHistory:"باز کردن در تاریخچه", calDayGoCamps:"کمپین‌ها", calDayGoHist:"تاریخچه", histCalToggle:"نمایش / پنهان کردن روزها", histCalHint:"سبز = روز سودده، قرمز = روز زیان‌ده، خاکستری = هنوز نتیجه‌ای نیست. با کلیک روی یک روز فقط همان روز نمایش داده می‌شود.", histCalTrades:"{n} معامله", histOnlyDay:"فقط",
     calDayNoAnalyser:"داده‌ای از آنالایزر برای این روز نیست — مقادیر زیر از ورودی خودت است.",
     calDayNeedsEa:"هنوز در خروجی EA وجود ندارد",
     calDayScope:"کمپین‌هایی که در این روز بسته شده‌اند. مقادیر سفارش‌ها در پایین، همه‌ی سفارش‌های بسته‌شده در امروز را در بر می‌گیرد — همان مجموعه‌ای که MT5 برای این تاریخ نشان می‌دهد.",
@@ -9578,7 +9598,6 @@ function histRenderCal(list){
     html += `<button type="button" class="hcd ${cls}${k === histDayFilter ? ' on' : ''}" data-hcd="${k}" `
           + `style="--hs:${strength}%" title="${mtAnEscapeHtml(tip)}">${Number(k.slice(8))}</button>`;
   });
-  box.hidden = false;
   box.innerHTML = html;
   let hint = document.getElementById('histCalHint');
   if(!hint){
@@ -9587,10 +9606,24 @@ function histRenderCal(list){
     box.after(hint);
   }
   hint.textContent = t('histCalHint');
+  histCalApplyUi();
   box.querySelectorAll('[data-hcd]').forEach(b => b.addEventListener('click', () => {
     histSetDayFilter(b.dataset.hcd === histDayFilter ? '' : b.dataset.hcd);
   }));
 }
+
+function histCalOpen(){ try{ return localStorage.getItem('ledger_xau_histcal') === '1'; }catch(e){ return false; } }
+function histCalApplyUi(){
+  const open = histCalOpen();
+  const box = document.getElementById('histCal'), hint = document.getElementById('histCalHint'), btn = document.getElementById('histCalToggle');
+  if(box) box.hidden = !open || !box.innerHTML;
+  if(hint) hint.hidden = !open;
+  if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+(function histCalWire(){
+  const btn = document.getElementById('histCalToggle'); if(!btn) return;
+  btn.addEventListener('click', () => { try{ localStorage.setItem('ledger_xau_histcal', histCalOpen() ? '0' : '1'); }catch(e){} histCalApplyUi(); });
+})();
 
 function renderHistory(){
   populateFilters();
