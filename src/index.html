@@ -3842,10 +3842,12 @@
 
     <div class="card setcard">
       <h3 data-i="setTagsTitle">Tags</h3>
-      <div class="setfoot settoggle tagsrow" style="border-top:none; padding-top:0;">
-        <input type="text" id="newTagInput" data-i-ph="newTagPh" class="mono-keep tagentry" style="width:150px; height:var(--ctl-h); border:1px solid var(--ink); border-radius:var(--radius,4px);">
-        <button class="btn" id="addTagBtn" type="button" data-i="addTag" style="height:var(--ctl-h);">Add Tag</button>
-        <span style="width:14px"></span>
+      <div class="setfoot settoggle tagsrow" style="border-top:none; padding-top:0; flex-wrap:nowrap; gap:10px; white-space:nowrap;">
+        <span class="tagaddjoin" style="display:flex; flex:0 0 auto;">
+          <input type="text" id="newTagInput" data-i-ph="newTagPh" class="mono-keep tagentry" style="width:142px; height:var(--ctl-h); border:1px solid var(--ink); border-radius:6px 0 0 6px; border-right:0;">
+          <button class="btn" id="addTagBtn" type="button" data-i="addTag" style="height:var(--ctl-h); width:118px; white-space:nowrap; border-radius:0 6px 6px 0; padding:0 4px; font-size:11px;">Add Tag</button>
+        </span>
+        <span style="flex:1"></span>
         <div class="toggle-track" id="tagUnlockSwitch" style="cursor:pointer; flex-shrink:0;" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on."><div class="toggle-thumb"></div></div>
         <span data-i="setTagsUnlock">Allow deleting custom tags</span>
         <span style="flex:1"></span>
@@ -3853,7 +3855,7 @@
         <div class="theme-toggle" id="themeCtl" title="Light · Dark · Blue">
           <div class="toggle-track" id="themeToggle" role="button" tabindex="0"><span class="tridot d1"></span><span class="tridot d2"></span><span class="tridot d3"></span><div class="toggle-thumb"></div></div>
         </div>
-        <span data-i="setRingCol" style="margin-left:14px">Ring yellow</span>
+        <span data-i="setRingCol">Ring yellow</span>
         <div class="toggle-track" id="ringColSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;" data-i-title="setRingColNote" title="Profit ring: green or the skin colour. Loss stays red."><div class="toggle-thumb"></div></div>
       </div>
     </div>
