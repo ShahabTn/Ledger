@@ -3006,6 +3006,7 @@ ipcMain.handle('archive-campaigns', (_e, folder, login, campaigns) => {
         const t = (Array.isArray(c && c.legs) ? c.legs : []).map(l => String(l && l.ticket)).filter(x => x && x !== 'undefined' && x !== 'null').sort();
         return t.length ? 'T' + t.join(',') : 'id:' + String(c && c.id);
       };
+      let dirty = false;
       const merged = have.slice();
       const byId = new Map(merged.map((c, i) => [ident(c), i]));
       for(const c of list){
@@ -3026,12 +3027,12 @@ ipcMain.handle('archive-campaigns', (_e, folder, login, campaigns) => {
         // 'tail' joins the list for the same reason 'path' did: EA 1.34 is the
         // first to capture it, and campaigns archived before that would stay
         // tailless for ever otherwise.
-        for(const key of ['path', 'tail', 'equity_low_usd', 'equity_high_usd']){
+        for(const key of ['path', 'tail', 'candles', 'equity_low_usd', 'equity_high_usd']){
           if(old[key] == null && c[key] != null){ old[key] = c[key]; filled = true; }
         }
-        if(filled) added++;
+        if(filled){ added++; dirty = true; }
       }
-      if(merged.length !== have.length){
+      if(dirty || merged.length !== have.length){
         const tmp = file + '.tmp';
         fs.writeFileSync(tmp, JSON.stringify(
           { login: who, month, savedAt: new Date().toISOString(), campaigns: merged }, null, 1));
