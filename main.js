@@ -3030,6 +3030,9 @@ ipcMain.handle('archive-campaigns', (_e, folder, login, campaigns) => {
         for(const key of ['path', 'tail', 'candles', 'equity_low_usd', 'equity_high_usd']){
           if(old[key] == null && c[key] != null){ old[key] = c[key]; filled = true; }
         }
+        // EA 1.38 adds per-timeframe candles ("tf") inside "candles": upgrade an
+        // entry that only has the minute bars.
+        if(old.candles && !old.candles.tf && c.candles && c.candles.tf){ old.candles = c.candles; filled = true; }
         if(filled){ added++; dirty = true; }
       }
       if(dirty || merged.length !== have.length){

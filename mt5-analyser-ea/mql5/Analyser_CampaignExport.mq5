@@ -57,10 +57,10 @@
 //|     chart it ends up on.                                           |
 //+------------------------------------------------------------------+
 #property copyright "Shahab"
-#property version   "1.37"
+#property version   "1.38"
 // Printed on every start so the Experts tab says, with no ambiguity, which
 // build of this file MT5 actually compiled and is running.
-#define EA_VERSION "1.37"
+#define EA_VERSION "1.38"
 #property strict
 
 input string InpSymbol               = "";     // Symbol to track (blank = chart symbol)
@@ -83,7 +83,8 @@ input int    InpPathPerPass          = 4;      // How many baskets to reconstruc
 // as the shapes above (no extra requests), written beside "path" as a NEW
 // field "candles"; nothing already in the file changes. 0 = off.
 input int    InpCandleBars           = 400;    // Chart candles per basket, at most (0 = off; longer baskets are merged into fewer bars)
-input int    InpCandlePadMin         = 30;     // Minutes of context to add before the first entry and after the exit
+input int    InpCandlePadMin         = 45;     // M1: minutes of context to add before the first entry and after the exit
+input int    InpCandleContext        = 40;     // M5/M15/M30/H1: bars of context before the entry and after the exit (0 = only M1)
 
 // What happened AFTER you were out. Captured wide on purpose: the app shows
 // 15 minutes by default but can show 5 or 60 without the EA being touched or
@@ -1348,15 +1349,12 @@ void CandCachePut(int id, string json)
    dt is seconds after t0, so weekend gaps need no special case. A basket
    longer than InpCandleBars minutes is merged into fewer, wider bars (first
    open, highest high, lowest low, last close) so the file stays small. */
-string CandlesJson(const MqlRates &rates[], int got)
+string BarsJson(const MqlRates &rates[], int got, int k, int baseSec)
 {
-   if(InpCandleBars <= 0 || got < 2) return "";
-   int k = (got + InpCandleBars - 1) / InpCandleBars;
-   if(k < 1) k = 1;
    int digits = (int)SymbolInfoInteger(g_symbol, SYMBOL_DIGITS);
    if(digits < 0 || digits > 8) digits = 2;
    datetime t0 = rates[0].time;
-   string s = StringFormat("{\"step_sec\":%d,\"t0\":\"%s\",\"bars\":[", 60 * k, TimeIso(t0));
+   string s = StringFormat("{\"step_sec\":%d,\"t0\":\"%s\",\"bars\":[", baseSec * k, TimeIso(t0));
    bool first = true;
    for(int i = 0; i < got; i += k)
    {
@@ -1375,6 +1373,40 @@ string CandlesJson(const MqlRates &rates[], int got)
    }
    s += "]}";
    return s;
+}
+
+string CandlesJson(const MqlRates &rates[], int got)
+{
+   if(InpCandleBars <= 0 || got < 2) return "";
+   int k = (got + InpCandleBars - 1) / InpCandleBars;
+   if(k < 1) k = 1;
+   return BarsJson(rates, got, k, 60);
+}
+
+/* The other timeframes, read from MT5 itself rather than rebuilt from the
+   minute bars, each with InpCandleContext bars of lead-in and lead-out, so
+   M5 ... H1 in Ledger look like the same chart in MT5. A timeframe whose
+   window would need more than InpCandleBars bars is left out. Written as
+   "tf":{"5":{...},"15":{...}} inside the same "candles" object. */
+string TfCandlesJson(const SCampaign &c)
+{
+   if(InpCandleBars <= 0 || InpCandleContext <= 0) return "";
+   ENUM_TIMEFRAMES tfs[4] = {PERIOD_M5, PERIOD_M15, PERIOD_M30, PERIOD_H1};
+   int mins[4] = {5, 15, 30, 60};
+   string out = "";
+   for(int q = 0; q < 4; q++)
+   {
+      int sec = mins[q] * 60;
+      datetime from = (datetime)((long)c.openTime  - (long)InpCandleContext * sec);
+      datetime to   = (datetime)((long)c.closeTime + (long)InpCandleContext * sec);
+      MqlRates r[];
+      ArraySetAsSeries(r, false);
+      int got = CopyRates(g_symbol, tfs[q], from, to, r);
+      if(got < 2 || got > InpCandleBars) continue;
+      if(out != "") out += ",";
+      out += StringFormat("\"%d\":", mins[q]) + BarsJson(r, got, 1, sec);
+   }
+   return (out == "") ? "" : ",\"tf\":{" + out + "}";
 }
 
 int PathCacheFind(int id)
@@ -1416,6 +1448,11 @@ int PathFor(const SCampaign &c, double &out[])
       return 0;
    }
    g_lastCandles = CandlesJson(rates, got);
+   if(g_lastCandles != "")
+   {
+      string tfPart = TfCandlesJson(c);
+      if(tfPart != "") g_lastCandles = StringSubstr(g_lastCandles, 0, StringLen(g_lastCandles) - 1) + tfPart + "}";
+   }
    g_pathBuilt++;
    return PathPoints(c, rates, got, out);
 }

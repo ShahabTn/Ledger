@@ -16005,7 +16005,17 @@ function mtAnCandles(raw){
   }
   if(bars.length < 2) return null;
   const step = Number(raw.step_sec);
-  return {stepSec: isFinite(step) && step > 0 ? step : 60, bars};
+  const out = {stepSec: isFinite(step) && step > 0 ? step : 60, bars, tf: {}};
+  // native higher timeframes the EA read from MT5 itself (EA 1.38+)
+  if(raw.tf && typeof raw.tf === 'object'){
+    Object.keys(raw.tf).forEach(k => {
+      const m = Number(k);
+      if(!isFinite(m) || m < 2) return;
+      const sub = mtAnCandles(Object.assign({}, raw.tf[k], {tf: null}));
+      if(sub) out.tf[m] = sub;
+    });
+  }
+  return out;
 }
 
 // Merge the base bars into wider ones (never narrower than what was exported).
@@ -16029,15 +16039,31 @@ function mtChAgg(cd, tfMin){
   return {ms, bars: out};
 }
 
+// the timeframes that can be shown: the ones MT5 delivered natively, and M1
 function mtChTfs(c){
-  const stepMin = c.candles.stepSec / 60;
+  const cd = c.candles;
+  const native = Object.keys(cd.tf || {}).map(Number);
+  if(native.length){
+    const list = [];
+    if(cd.stepSec <= 60) list.push(1);
+    return list.concat(native).sort((a, b) => a - b);
+  }
+  // an older export: only minute bars, so wider timeframes are built from them
+  const stepMin = cd.stepSec / 60;
   return [1, 5, 15, 30, 60].filter(m => m >= stepMin);
 }
-// the finest timeframe that still leaves a readable number of candles
+function mtChSet(c, tf){
+  const cd = c.candles;
+  if(cd.tf && cd.tf[tf]) return mtChAgg(cd.tf[tf], tf);
+  return mtChAgg(cd, tf);
+}
+// the finest timeframe that shows the trade in a readable number of candles
 function mtChAutoTf(c){
   const tfs = mtChTfs(c);
+  let span = mtAnLiveMinutes(c);
+  if(!span || !isFinite(span)) span = 30;
   for(const m of tfs){
-    if(mtChAgg(c.candles, m).bars.length <= 150) return m;
+    if(span / m <= 90) return m;
   }
   return tfs[tfs.length - 1] || 1;
 }
@@ -16070,7 +16096,7 @@ function mtChEsc(x){ return mtAnEscapeHtml(String(x)); }
 function mtChSvg(c, tf, W, H, col, opts){
   opts = opts || {};
   const lay = opts.layers || {stop: true, best: true};
-  const agg = mtChAgg(c.candles, tf);
+  const agg = mtChSet(c, tf);
   let bars = agg.bars;
   if(bars.length < 1) return '';
 
@@ -16132,10 +16158,20 @@ function mtChSvg(c, tf, W, H, col, opts){
 
   let lo = Infinity, hi = -Infinity;
   for(const b of bars){ if(b.l < lo) lo = b.l; if(b.h > hi) hi = b.h; }
-  [entryP, exitP, (lay.best ? bestP : NaN), (lay.stop ? stopP : NaN)].forEach(p => {
+  [entryP, exitP, (lay.best ? bestP : NaN)].forEach(p => {
     if(isFinite(p)){ if(p < lo) lo = p; if(p > hi) hi = p; }
   });
   if(!(hi > lo)) hi = lo + 1;
+  // A planned stop far outside the candles would flatten them to a thin strip.
+  // It only stretches the chart when it is reasonably close; otherwise it sits
+  // on the edge with an arrow and its real price.
+  let stopOff = 0;
+  if(lay.stop && isFinite(stopP)){
+    const range = hi - lo;
+    if(stopP > hi + range * 0.9) stopOff = 1;
+    else if(stopP < lo - range * 0.9) stopOff = -1;
+    else { if(stopP < lo) lo = stopP; if(stopP > hi) hi = stopP; }
+  }
   const pad = (hi - lo) * 0.08;
   lo -= pad; hi += pad;
   const Y = v => TOP + (1 - (v - lo) / (hi - lo)) * plotH;
@@ -16166,10 +16202,11 @@ function mtChSvg(c, tf, W, H, col, opts){
 
   // time axis
   const spanMs = bars[n - 1].t - bars[0].t;
-  const ticks = Math.max(2, Math.min(7, Math.floor(plotW / (spanMs > 20 * 3600000 ? 170 : 110))));
+  const ticks = Math.max(1, Math.min(n, 7, Math.floor(plotW / (spanMs > 20 * 3600000 ? 170 : 110))));
   const loc = ({en:'en-GB', de:'de-DE', fa:'fa-IR-u-ca-gregory-nu-latn'})[currentLang] || 'en-GB';
   for(let k = 0; k < ticks; k++){
-    const i = Math.round(k * (n - 1) / Math.max(1, ticks - 1));
+    const i = ticks === 1 ? 0 : Math.round(k * (n - 1) / (ticks - 1));
+    if(k > 0 && i === Math.round((k - 1) * (n - 1) / Math.max(1, ticks - 1))) continue;
     const d = new Date(bars[i].t);
     let lbl = '';
     try{
@@ -16206,7 +16243,14 @@ function mtChSvg(c, tf, W, H, col, opts){
     items.push({p: bestP, x: xOpen, key: 'b', c: col.win, solid: false,
       t: t('mtChBest'), s: `${mtChPrice(bestP)}` + (isFinite(mfe) && mfe > 0 ? ` · ${mtChMoney(mfe)}` : '')});
   }
-  items.forEach(it => { it.y = Y(it.p); it.ly = it.y; });
+  items.forEach(it => {
+    it.y = Y(it.p);
+    if(it.key === 's' && stopOff){
+      it.y = stopOff > 0 ? TOP + 6 : plotB - 6;
+      it.s = (stopOff > 0 ? '▲ ' : '▼ ') + it.s;
+    }
+    it.ly = it.y;
+  });
   // labels are pushed apart so that two close prices stay readable
   const gap = FS * 2.9;
   const sorted = items.slice().sort((a, b) => a.y - b.y);
