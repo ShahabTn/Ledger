@@ -2286,7 +2286,7 @@
      to the right edge with three fixed slots, so the dots are on exactly the same spots on Trades, Opps & Tips,
      Forecast and Tutor, whatever number of keys a page has. */
   .filterbar .kindtoggles, #panel-history .filterbar .kindtoggles, .sentbar .kindtoggles{
-    margin-left:auto; flex:0 0 168px; width:168px; height:34px; display:flex; align-items:center; gap:0; align-self:flex-end;}
+    margin-left:0; flex:0 0 168px; width:168px; height:34px; display:flex; align-items:center; gap:0; align-self:flex-end;}
   .filterbar .kindtog, #panel-history .filterbar .kindtog, .sentbar .kindtog{
     position:relative; flex:0 0 auto; width:96px; height:34px; display:flex; align-items:center; justify-content:flex-start; gap:7px;
     padding:0 !important; border:0 !important; background:transparent !important; cursor:pointer;}
@@ -3058,7 +3058,7 @@
             <span class="ktrack"><span class="kthumb"></span></span>
             <span class="ktext"><span class="kicon">📁</span><span data-i="histFolders">Folders</span></span>
           </label>
-          <label class="kindtog" id="histFolderOppsLbl" title="Opps & Tips">
+          <label class="kindtog" id="histFolderOppsLbl" title="Show available Opps & Tips">
             <input type="checkbox" id="histFolderOpps">
             <span class="ktrack"><span class="kthumb"></span></span>
             <span class="ktext"><span class="kicon">💡</span><span data-i="histOppsTips">Opps &amp; Tips</span></span>
@@ -4494,7 +4494,7 @@ const I18N = {
     notes:"Notes / Mentor Feedback", notesPh:"What did you see? What did your mentor say in review?",
     saveTrade:"Save Trade", saveTradeEdit:"Update Entry ✓",
     allSessions:"All sessions", allSetups:"All setups", winLoss:"Win / Loss", winsOnly:"Wins only", lossesOnly:"Losses only",
-    searchNotes:"search notes…", xsTip:"Also search the other pages", xsPos:"Position", xsOpp:"Opp", xsTip2:"Tip", xsFc:"Forecast", xsAlso:"also", mtAnLots:"lots", histFolders:"Folders", histOppsTips:"Opps & Tips", histBack:"Back", histAllMonths:"All months", histPositions:"Positions", histNoDate:"No date", histFolderEmpty:"Nothing to show in folders.", searchTags:"tags: FVG,OB (AND)",
+    searchNotes:"search notes…", xsTip:"Also search the other pages", xsPos:"Position", xsOpp:"Opp", xsTip2:"Tip", xsFc:"Forecast", xsAlso:"also", mtAnLots:"lots", histOppsTipsTip:"Show available Opps & Tips", histFolders:"Folders", histOppsTips:"Opps & Tips", histBack:"Back", histAllMonths:"All months", histPositions:"Positions", histNoDate:"No date", histFolderEmpty:"Nothing to show in folders.", searchTags:"tags: FVG,OB (AND)",
     colDate:"Date", colSess:"Sess", colDir:"Dir", colSetup:"Setup", colPrice:"Entry→Exit", colPnl:"P&L", colGrade:"Conv.",
     emptyLog:"No trades logged yet. Head to Log Trade to add your first one.",
     tagsTitle:"Setup tags", tagCosting:"Costing money", tagMaking:"Making money",
@@ -4903,7 +4903,7 @@ const I18N = {
     notes:"Notizen / Mentor-Feedback", notesPh:"Was hast du gesehen? Was hat dein Mentor im Review gesagt?",
     saveTrade:"Trade speichern", saveTradeEdit:"Eintrag aktualisieren ✓",
     allSessions:"Alle Sitzungen", allSetups:"Alle Setups", winLoss:"Gewinn / Verlust", winsOnly:"Nur Gewinne", lossesOnly:"Nur Verluste",
-    searchNotes:"Notizen durchsuchen…", xsTip:"Auch die anderen Seiten durchsuchen", xsPos:"Position", xsOpp:"Opp", xsTip2:"Tipp", xsFc:"Prognose", xsAlso:"auch", mtAnLots:"Lot", histFolders:"Ordner", histOppsTips:"Opps & Tipps", histBack:"Zurück", histAllMonths:"Alle Monate", histPositions:"Positionen", histNoDate:"Ohne Datum", histFolderEmpty:"Nichts in Ordnern anzuzeigen.", searchTags:"Tags: FVG,OB (UND)",
+    searchNotes:"Notizen durchsuchen…", xsTip:"Auch die anderen Seiten durchsuchen", xsPos:"Position", xsOpp:"Opp", xsTip2:"Tipp", xsFc:"Prognose", xsAlso:"auch", mtAnLots:"Lot", histOppsTipsTip:"Vorhandene Opps & Tipps anzeigen", histFolders:"Ordner", histOppsTips:"Opps & Tipps", histBack:"Zurück", histAllMonths:"Alle Monate", histPositions:"Positionen", histNoDate:"Ohne Datum", histFolderEmpty:"Nichts in Ordnern anzuzeigen.", searchTags:"Tags: FVG,OB (UND)",
     colDate:"Datum", colSess:"Sitz.", colDir:"Richt.", colSetup:"Setup", colPrice:"Einstieg→Ausstieg", colPnl:"G/V", colGrade:"Überzg.",
     emptyLog:"Noch keine Trades erfasst. Gehe zu „Trade erfassen“, um deinen ersten hinzuzufügen.",
     tagsTitle:"Setup-Tags", tagCosting:"Kostet Geld", tagMaking:"Bringt Geld",
@@ -5312,7 +5312,7 @@ const I18N = {
     notes:"یادداشت / فیدبک منتور", notesPh:"چی دیدی؟ منتور در ریویو چی گفت؟",
     saveTrade:"ذخیره معامله", saveTradeEdit:"بروزرسانی ✓",
     allSessions:"همه سشن‌ها", allSetups:"همه ستاپ‌ها", winLoss:"برد / باخت", winsOnly:"فقط بردها", lossesOnly:"فقط باخت‌ها",
-    searchNotes:"جستجو در یادداشت‌ها…", xsTip:"جستجو در صفحه‌های دیگر هم", xsPos:"پوزیشن", xsOpp:"فرصت", xsTip2:"نکته", xsFc:"پیش‌بینی", xsAlso:"همچنین", mtAnLots:"لات", histFolders:"پوشه‌ها", histOppsTips:"فرصت و نکته", histBack:"بازگشت", histAllMonths:"همه ماه‌ها", histPositions:"پوزیشن‌ها", histNoDate:"بدون تاریخ", histFolderEmpty:"چیزی برای نمایش در پوشه‌ها نیست.", searchTags:"تگ‌ها: FVG,OB (AND)",
+    searchNotes:"جستجو در یادداشت‌ها…", xsTip:"جستجو در صفحه‌های دیگر هم", xsPos:"پوزیشن", xsOpp:"فرصت", xsTip2:"نکته", xsFc:"پیش‌بینی", xsAlso:"همچنین", mtAnLots:"لات", histOppsTipsTip:"نمایش فرصت‌ها و نکته‌های موجود", histFolders:"پوشه‌ها", histOppsTips:"فرصت و نکته", histBack:"بازگشت", histAllMonths:"همه ماه‌ها", histPositions:"پوزیشن‌ها", histNoDate:"بدون تاریخ", histFolderEmpty:"چیزی برای نمایش در پوشه‌ها نیست.", searchTags:"تگ‌ها: FVG,OB (AND)",
     colDate:"تاریخ", colSess:"سشن", colDir:"جهت", colSetup:"ستاپ", colPrice:"ورود→خروج", colPnl:"سود/ضرر", colGrade:"اطمینان",
     emptyLog:"هنوز معامله‌ای ثبت نشده. به بخش «ثبت معامله» برو و اولین مورد را اضافه کن.",
     tagsTitle:"تگ‌های ستاپ", tagCosting:"ضررده", tagMaking:"سودده",
@@ -9532,7 +9532,7 @@ function histSyncToggleUi(){
   if(lbl) lbl.classList.toggle('off', !histFolderOn());
   const fl = document.getElementById('histFolderMode')?.closest('label');
   if(fl) fl.title = t('histFolders');
-  if(lbl) lbl.title = t('histOppsTips');
+  if(lbl) lbl.title = t('histOppsTipsTip');
 }
 function histMonthLabel(key){
   if(key === 'nodate') return t('histNoDate');
