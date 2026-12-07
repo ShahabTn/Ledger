@@ -2281,6 +2281,26 @@
   .filterbar .kindtog .kicon{font-size:11px;}
   .filterbar .kindtog.xtog .kicon{font-size:14px;}
   .filterbar .kindtog.off{opacity:.45;}
+  /* The keys are dots now: a hollow dot is off, a gold dot is on, the word sits beside it. The group is pinned
+     to the right edge with three fixed slots, so the dots are on exactly the same spots on Trades, Opps & Tips,
+     Forecast and Tutor, whatever number of keys a page has. */
+  .filterbar .kindtoggles, #panel-history .filterbar .kindtoggles, .sentbar .kindtoggles{
+    margin-left:auto; flex:0 0 250px; width:250px; height:34px; display:flex; align-items:center; gap:0; align-self:flex-end;}
+  .filterbar .kindtog, #panel-history .filterbar .kindtog, .sentbar .kindtog{
+    position:relative; flex:0 0 auto; width:96px; height:34px; display:flex; align-items:center; justify-content:flex-start; gap:7px;
+    padding:0 !important; border:0 !important; background:transparent !important; cursor:pointer;}
+  .filterbar .kindtog:nth-child(1), #panel-history .filterbar .kindtog:nth-child(1), .sentbar .kindtog:nth-child(1){width:44px;}
+  .filterbar .kindtog:nth-child(2), #panel-history .filterbar .kindtog:nth-child(2), .sentbar .kindtog:nth-child(2){width:92px;}
+  .filterbar .kindtog:nth-child(3), #panel-history .filterbar .kindtog:nth-child(3), .sentbar .kindtog:nth-child(3){width:114px;}
+  .filterbar .kindtog .ktrack, .sentbar .kindtog .ktrack{
+    position:static; flex:none; width:10px; height:10px; margin:0; border-radius:50%; box-sizing:border-box;
+    background:transparent; border:2px solid #5a5b62;}
+  .filterbar .kindtog .kthumb, .sentbar .kindtog .kthumb{display:none;}
+  .filterbar .kindtog input:checked ~ .ktrack, .sentbar .kindtog.sel .ktrack{background:var(--gold); border-color:var(--gold);}
+  .filterbar .kindtog .ktext, .sentbar .kindtog .ktext{position:static; font-size:13px; font-weight:400; gap:5px; justify-content:flex-start; line-height:1;}
+  .sentbar .kindtog{border-radius:0; color:var(--ink-soft); font-family:var(--mono); font-size:13px; min-width:0;}
+  .sentbar .kindtog.sel{color:var(--ink);}
+  .sentbar .kindtog svg{opacity:.8;}
   @media(max-width:900px){ .filterbar .kindtoggles{margin-left:0; flex:0 0 auto; width:auto;} }
   .filterbar select{
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6457'/%3E%3C/svg%3E");
@@ -3160,7 +3180,11 @@
         <button type="button" data-range="month" data-i="sentMonth">This month</button>
         <select id="sentDest" class="mono-keep"></select>
         <input type="text" id="sentSearch" data-i-ph="sentSearchPh">
-        <button type="button" id="sentViewBtn" class="sentview" data-i-title="sentViewList" title="Positions as list"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></button>
+        <span class="kindtoggles" id="sentViewDots">
+          <button type="button" class="kindtog" data-view="grid"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></button>
+          <button type="button" class="kindtog" data-view="list"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></span></button>
+          <button type="button" class="kindtog" data-view="rows"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="3" rx=".6"/><path d="M11 5.5h10"/><rect x="3" y="10.5" width="5" height="3" rx=".6"/><path d="M11 12h10"/><rect x="3" y="17" width="5" height="3" rx=".6"/><path d="M11 18.5h10"/></svg></span></button>
+        </span>
       </div>
       <div class="hint sentcountline" id="sentCount"></div>
       <div id="sentList" class="sentgrid"></div>
@@ -8576,25 +8600,19 @@ function modalLabApply(c){
     document.querySelectorAll('#sentRange button[data-range]').forEach(x => x.classList.toggle('sel', x === btn));
     renderSent();
   }));
-  const vb = document.getElementById('sentViewBtn');
-  if(vb){
-    const ICO = {
-      grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-      list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/>',
-      rows: '<rect x="3" y="4" width="5" height="3" rx=".6"/><path d="M11 5.5h10"/><rect x="3" y="10.5" width="5" height="3" rx=".6"/><path d="M11 12h10"/><rect x="3" y="17" width="5" height="3" rx=".6"/><path d="M11 18.5h10"/>'
-    };
+  const vd = document.getElementById('sentViewDots');
+  if(vd){
     const TT = {grid: 'sentViewGrid', list: 'sentViewList', rows: 'sentViewRows'};
-    const paint = () => {
-      vb.classList.toggle('sel', snapView !== 'grid');
-      vb.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${ICO[snapView]}</svg>`;
-      vb.title = t(TT[snapView]);
-    };
+    const paint = () => vd.querySelectorAll('[data-view]').forEach(bn => {
+      bn.classList.toggle('sel', bn.dataset.view === snapView);
+      bn.title = t(TT[bn.dataset.view]);
+    });
     paint();
-    vb.addEventListener('click', () => {
-      snapView = snapView === 'grid' ? 'list' : snapView === 'list' ? 'rows' : 'grid';
+    vd.querySelectorAll('[data-view]').forEach(bn => bn.addEventListener('click', () => {
+      snapView = bn.dataset.view;
       try{ localStorage.setItem('ledger_xau_sentview_v1', snapView); }catch(e){}
       paint(); renderSent();
-    });
+    }));
   }
   document.getElementById('sentDest')?.addEventListener('change', e => { snapDest = e.target.value; snapShown = 60; renderSent(); });
   document.getElementById('sentSearch')?.addEventListener('input', e => { snapSearch = e.target.value; snapShown = 60; renderSent(); });
