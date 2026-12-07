@@ -1534,6 +1534,7 @@
     letter-spacing:.02em; text-transform:uppercase; margin:0; white-space:nowrap;}
   .urow.u5row{grid-template-columns:repeat(5, minmax(0,1fr));}
   @media(max-width:760px){ .urow.u5row{grid-template-columns:repeat(2, minmax(0,1fr));} }
+  #extrasRow:not(:has(> :not([style*="display: none"]))){display:none;}
   .urow > .u2{grid-column:span 2;}
   .urow > .u3{grid-column:span 3;}
   .urow > .u4{grid-column:span 4;}
@@ -2731,8 +2732,45 @@
   <div class="panel active" id="panel-log">
     <div class="card">
 
-      <!-- Row of 8 units: 2 for Direction, 2 for Result, 4 for Type -->
+      <!-- Same two rows as the Fast-Log.
+           Row 1: Type 4 | Date+Time 2 | Plan+Conviction 2
+           Row 2: Direction 2 | Result 2 | Now | Clear All | Traded TF | Search -->
       <div class="urow">
+        <div class="field u4">
+          <label data-i="entryTypeLabel">Type</label>
+          <div class="typetoggle">
+            <button class="entrytype-btn active" id="entryTypeTrade" type="button" data-i="btnTypeTrade">Trade</button>
+            <button class="entrytype-btn" id="entryTypeOpp" type="button" data-i="btnTypeOpp">Opportunity</button>
+            <button class="entrytype-btn" id="entryTypeForecast" type="button" data-i="btnTypeForecast">Forecast</button>
+            <button class="entrytype-btn" id="entryTypeTips" type="button" data-i="btnTypeTips">Tips</button>
+          </div>
+        </div>
+        <div class="field u2">
+          <label class="splitlbl"><span data-i="date">Date</span><span data-i="timeNY">Time (New York)</span></label>
+          <div class="dtbox">
+            <input type="date" id="f_date" class="mono-keep">
+            <span class="timewrap"><input type="time" id="f_time" class="mono-keep">
+              <span class="timesteps"><button type="button" class="timeup" data-timestep="f_time" data-dir="1" tabindex="-1">▲</button><button type="button" class="timedn" data-timestep="f_time" data-dir="-1" tabindex="-1">▼</button></span></span>
+          </div>
+        </div>
+        <div class="field u2 tradeonlycell">
+          <label class="splitlbl"><span data-i="planShort">Plan?</span><span data-i="grade">Conviction (1–5)</span></label>
+          <div class="twobox">
+            <select id="f_followed" class="mono-keep">
+              <option value="yes" data-i="yes">Yes</option>
+              <option value="partial" data-i="partial">Partial</option>
+              <option value="no" data-i="no">No</option>
+            </select>
+            <select id="f_grade" class="mono-keep">
+              <option value="5" selected>5</option><option value="4">4</option>
+              <option value="3">3</option>
+              <option value="2">2</option><option value="1">1</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="priceToggleRow" class="urow">
         <div class="field u2">
           <label data-i="direction">Direction</label>
           <div class="dirtoggle">
@@ -2748,42 +2786,13 @@
             <button class="stop" id="btnStop" type="button" data-i="outcomeStop">STOP</button>
           </div>
         </div>
-        <div class="field u4">
-          <label data-i="entryTypeLabel">Type</label>
-          <div class="typetoggle">
-            <button class="entrytype-btn active" id="entryTypeTrade" type="button" data-i="btnTypeTrade">Trade</button>
-            <button class="entrytype-btn" id="entryTypeOpp" type="button" data-i="btnTypeOpp">Opportunity</button>
-            <button class="entrytype-btn" id="entryTypeForecast" type="button" data-i="btnTypeForecast">Forecast</button>
-            <button class="entrytype-btn" id="entryTypeTips" type="button" data-i="btnTypeTips">Tips</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Row of 8 units: Date 2, Time 2, Session 2, Now 1, price toggle 1 -->
-      <div id="priceToggleRow" class="urow">
-        <div class="field u2">
-          <label data-i="date">Date</label>
-          <input type="date" id="f_date" class="mono-keep">
-        </div>
-        <div class="field u2">
-          <label data-i="timeNY">Time (New York)</label>
-          <span class="timewrap"><input type="time" id="f_time" class="mono-keep">
-            <span class="timesteps"><button type="button" class="timeup" data-timestep="f_time" data-dir="1" tabindex="-1">▲</button><button type="button" class="timedn" data-timestep="f_time" data-dir="-1" tabindex="-1">▼</button></span></span>
-        </div>
-        <div class="field sessionfield">
-          <label data-i="sessionAuto">Session (auto)</label>
-          <select id="sessionField" class="mono-keep">
-            <option value="Asia">Asia</option>
-            <option value="London">London</option>
-            <option value="NY/London Overlap">NY/London Overlap</option>
-            <option value="NY PM">NY PM</option>
-            <option value="Off-Session">Off-Session</option>
-            <option value="Weekend">Weekend</option>
-          </select>
-        </div>
-        <div class="field nowcell">
+        <div class="field">
           <label>&nbsp;</label>
           <button class="btn secondary" id="logNowBtn" type="button" data-i="dtNow">Now</button>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button class="btn secondary" id="logClearBtn" type="button" data-i="fastLogClearBtn">Clear All</button>
         </div>
         <div class="field">
           <label data-i="tradedTf">Traded TF</label>
@@ -2797,6 +2806,24 @@
           <label>&nbsp;</label>
           <input type="text" id="tagSearch" class="mono-keep tagentry chipsearch" data-i-ph="tagSearchPh" autocomplete="off" spellcheck="false">
         </div>
+      </div>
+
+      <!-- Session is worked out from the time, as in the Fast-Log. The select
+           stays (hidden) because saving and editing still read and write it;
+           Emotion likewise keeps its value but has no box any more. -->
+      <div style="display:none;">
+        <div class="field sessionfield">
+          <label data-i="sessionAuto">Session (auto)</label>
+          <select id="sessionField" class="mono-keep">
+            <option value="Asia">Asia</option>
+            <option value="London">London</option>
+            <option value="NY/London Overlap">NY/London Overlap</option>
+            <option value="NY PM">NY PM</option>
+            <option value="Off-Session">Off-Session</option>
+            <option value="Weekend">Weekend</option>
+          </select>
+        </div>
+        <select id="f_emotion"><option value="calm" selected>calm</option><option value="confident">confident</option><option value="anxious">anxious</option><option value="fomo">fomo</option><option value="revenge">revenge</option><option value="tired">tired</option></select>
       </div>
 
       <!-- All six price boxes on a single row -->
@@ -2852,38 +2879,8 @@
         <div class="chips" id="tagChips"></div>
       </div>
 
-      <!-- Row of 8 units: tag box 1, Add Tag 1, then three 2U selects.
-           The selects are trade-only, so in Opportunity mode the first two
-           units simply stay on their own line. -->
-      <div class="urow">
-        <div class="field">
-          <label>&nbsp;</label>
-          <input type="text" id="newTagInput" data-i-ph="newTagPh" class="mono-keep tagentry">
-        </div>
-        <div class="field">
-          <label>&nbsp;</label>
-          <button class="btn" id="addTagBtn" type="button" data-i="addTag">Add Tag</button>
-        </div>
-
-        <div class="field u2 tradeonlycell">
-          <label data-i="followedPlan">Followed Plan?</label>
-          <select id="f_followed">
-            <option value="yes" data-i="yes">Yes</option>
-            <option value="partial" data-i="partial">Partial</option>
-            <option value="no" data-i="no">No</option>
-          </select>
-        </div>
-        <div class="field u2 tradeonlycell">
-          <label data-i="emotion">Emotion Pre-Trade</label>
-          <select id="f_emotion">
-            <option value="calm" data-i="emCalm">Calm</option>
-            <option value="confident" data-i="emConfident">Confident</option>
-            <option value="anxious" data-i="emAnxious">Anxious</option>
-            <option value="fomo" data-i="emFomo">FOMO</option>
-            <option value="revenge" data-i="emRevenge">Revenge</option>
-            <option value="tired" data-i="emTired">Tired</option>
-          </select>
-        </div>
+      <!-- Opportunity and Forecast extras (Plan, Conviction and the tag box moved up / to Settings) -->
+      <div class="urow" id="extrasRow">
         <div class="field u6 opponlycell" style="display:none;">
           <label data-i="oppMissReason">Why Did You Miss It?</label>
           <div class="chips misschips" id="missReasonChipsInLog"></div>
@@ -2902,16 +2899,6 @@
           <input type="number" step="0.01" id="f_fc_target" placeholder="4060.00" class="mono-keep">
         </div>
 
-        <div class="field u2 tradeonlycell">
-          <label data-i="grade">Conviction (1–5)</label>
-          <select id="f_grade">
-            <option value="5" data-i="grade5">5 — full conviction</option>
-            <option value="4" data-i="grade4">4 — strong</option>
-            <option value="3" data-i="grade3">3 — moderate</option>
-            <option value="2" data-i="grade2">2 — weak</option>
-            <option value="1" data-i="grade1">1 — gut feel only</option>
-          </select>
-        </div>
       </div>
       <!-- Kept so existing show/hide logic still has its container -->
       <div id="tradeOnlyFields" style="display:none;"></div>
@@ -2937,6 +2924,7 @@
       </div>
 
       <div class="formfoot">
+        <span id="logSessionLabel" class="hint mono-keep" style="margin:0;"></span>
         <span id="rrPreview" class="mono-keep" style="font-family:var(--mono); font-size:12px; color:var(--ink-soft);"></span>
         <button class="btn" id="saveTradeBtn" data-i="saveTrade">Save Trade</button>
       </div>
@@ -3857,6 +3845,9 @@
     <div class="card setcard">
       <h3 data-i="setTagsTitle">Tags</h3>
       <div class="setfoot settoggle tagsrow" style="border-top:none; padding-top:0;">
+        <input type="text" id="newTagInput" data-i-ph="newTagPh" class="mono-keep tagentry" style="width:150px; height:var(--ctl-h); border:1px solid var(--ink); border-radius:var(--radius,4px);">
+        <button class="btn" id="addTagBtn" type="button" data-i="addTag" style="height:var(--ctl-h);">Add Tag</button>
+        <span style="width:14px"></span>
         <div class="toggle-track" id="tagUnlockSwitch" style="cursor:pointer; flex-shrink:0;" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on."><div class="toggle-thumb"></div></div>
         <span data-i="setTagsUnlock">Allow deleting custom tags</span>
         <span style="flex:1"></span>
@@ -7284,6 +7275,11 @@ function tickClock(){
   // picks one themselves — otherwise the next tick would undo their choice.
   const sf = document.getElementById('sessionField');
   if(sf && !sessionManuallyChanged) sf.value = session;
+  syncLogSessionLabel();
+}
+function syncLogSessionLabel(){
+  const sf = document.getElementById('sessionField'), el = document.getElementById('logSessionLabel');
+  if(sf && el) el.textContent = sf.value;
 }
 /* ===================== GOLD NEWS BOX ===================== */
 // Shows the next gold-relevant high-impact USD release today, e.g. "CPI 14:30".
@@ -9028,7 +9024,10 @@ wire('saveTradeBtn', 'click', async ()=>{
     showToast(t('toastSaved'));
   }
 
-  // ---- RESET FORM ----
+  resetLogForm();
+});
+
+function resetLogForm(){
   const saveBtn = document.getElementById('saveTradeBtn');
   if(entryMode==='trade') saveBtn.textContent = t('saveTrade');
   else if(entryMode==='opportunity') saveBtn.textContent = t('oppSaveBtn');
@@ -9059,6 +9058,14 @@ wire('saveTradeBtn', 'click', async ()=>{
   populateOppSessionSelectInLog();
   applyPriceToggle();
   updateRRPreview();
+  syncLogSessionLabel();
+}
+
+wire('logClearBtn', 'click', ()=>{
+  // Clearing an entry that was opened for editing must not leave the old id behind,
+  // or the next Save would overwrite that entry with an empty form.
+  editingTradeId = null; editingTradeOrigin = null;
+  resetLogForm();
 });
 
 function saveOpportunities(){

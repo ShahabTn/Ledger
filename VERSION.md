@@ -1,5 +1,14 @@
 # Ledger XAU — version marker
 
+## One entry layout (K6)
+- Log and Fast-Log share the same two top rows. Row 1: Type (half width), Date + Time, Plan + Conviction.
+  Row 2: Direction, Result, Now, Clear All, Traded TF, Search.
+- Log: the row with "add tag", Followed Plan, Emotion and Conviction is gone; Plan and Conviction sit in row 1, Clear All is new
+  (it also drops an entry that was opened for editing, so the next Save cannot overwrite it). Session is worked out from the
+  time and shown at the bottom left, as in the Fast-Log. Emotion has no box any more; old entries keep their value, new ones save "calm".
+- "Add tag" moved to Settings, in the Tags card, in one line with the switches.
+- Opportunity and Forecast extras (miss reason, forecast result and target) are unchanged.
+
 ## Filter dots, Traded TF list (K5)
 - The three filter dots now fill the free area right of the boxes in three equal slots (same positions on Trades, Opps,
   Forecast and Tutor; Forecast has one dot, in the first slot). Left and right margin are equal.
