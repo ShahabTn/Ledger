@@ -16349,12 +16349,12 @@ function mtChAutoTf(c){
 function mtChColors(){
   const cs = getComputedStyle(document.documentElement);
   const g = (n, d) => (cs.getPropertyValue(n) || '').trim() || d;
-  // Candles: on the light skin they use their own pair (bull 089981, bear f23645);
+  // Candles: on the light skin they use their own pair (bull blue 268BD2, bear black 2A2620);
   // the muted win/loss colours stay for the dark skins and for every P&L figure.
   const light = document.documentElement.getAttribute('data-theme') !== 'dark';
   const win = g('--win', '#3fae6a'), loss = g('--loss', '#d9534f');
   return {
-    bull: light ? '#089981' : win, bear: light ? '#f23645' : loss,
+    bull: light ? '#268BD2' : win, bear: light ? '#2A2620' : loss,
     win: win, loss: loss, gold: g('--gold', '#d4a24a'),
     paper: g('--paper', '#14161a'), ink: g('--ink', '#e8e6e1'), soft: g('--ink-soft', '#9a978f'),
     line: g('--line', '#2a2d33'), mono: g('--mono', 'monospace'), grot: g('--grot', 'sans-serif')

@@ -1,7 +1,7 @@
 # Ledger XAU — version marker
 
 ## Chart candles on the light skin (K7)
-- Candles in the trade chart use bullish #089981 and bearish #f23645 on the light skin. The dark skins and every
+- Candles in the trade chart use bullish blue #268BD2 (the app blue) and bearish black #2A2620 on the light skin. The dark skins and every
   profit/loss figure keep their colours.
 
 ## One entry layout (K6)
