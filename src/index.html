@@ -883,6 +883,20 @@
      display, so an element could be marked hidden and still be painted --
      which is what left an empty chip sitting under the filters. */
   [hidden]{display:none !important;}
+  /* ---- Trades: one cell per trading day ---- */
+  .histcal{display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin:0 0 6px;}
+  .histcal .hcmon{font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase;
+    color:var(--ink-soft); padding:0 4px 0 8px;}
+  .histcal .hcmon:first-child{padding-left:0;}
+  .histcal .hcd{position:relative; width:27px; height:24px; border-radius:5px; border:1px solid var(--line);
+    background:var(--paper-deep); color:var(--ink-soft); font-family:var(--mono); font-size:10px; font-weight:600;
+    display:inline-flex; align-items:center; justify-content:center; padding:0; min-height:0; letter-spacing:0;
+    text-transform:none; cursor:pointer; line-height:1;}
+  .histcal .hcd:hover{border-color:var(--ink-soft); color:var(--ink);}
+  .histcal .hcd.win{background:color-mix(in srgb, var(--win) var(--hs, 40%), transparent); border-color:transparent; color:var(--ink);}
+  .histcal .hcd.loss{background:color-mix(in srgb, var(--loss) var(--hs, 40%), transparent); border-color:transparent; color:var(--ink);}
+  .histcal .hcd.on{outline:2px solid var(--gold); outline-offset:1px;}
+  .histcalhint{font-family:var(--grot); font-size:11px; color:var(--ink-soft); margin:0 0 8px;}
   .daychip{display:flex; align-items:center; gap:8px; margin:0 0 8px;
     font-family:var(--grot); font-size:12px; color:var(--ink);
     background:color-mix(in srgb, var(--gold) 16%, transparent);
@@ -2970,6 +2984,7 @@
           </label>
         </span>
       </div>
+      <div id="histCal" class="histcal" hidden></div>
       <div id="histDayChip" class="daychip" hidden></div>
       <div class="listcount hint" id="histCount"></div>
       <div id="histFolders" style="display:none;"></div>
@@ -4157,7 +4172,7 @@ const I18N = {
     calDayWin:"Win rate — campaigns / legs", calDayPf:"Profit factor", calDayExp:"Expectancy / leg",
     calDayR:"Day in R", calDayPlan:"Plan wanted", calDayAhead:"Ahead of plan",
     calDayBehind:"Behind plan", calDayShowCamps:"Show the campaigns",
-    calDayOpenHistory:"Open in history", calDayGoCamps:"Campaigns", calDayGoHist:"History", histOnlyDay:"Only",
+    calDayOpenHistory:"Open in history", calDayGoCamps:"Campaigns", calDayGoHist:"History", histCalHint:"Green = winning day, red = losing day, grey = no result yet. Click a day to show only that day.", histCalTrades:"{n} trades", histOnlyDay:"Only",
     calDayNoAnalyser:"No analyser data for this day — the figures below come from what you typed.",
     calDayNeedsEa:"Not in the EA export yet",
     calDayScope:"Campaigns that closed on this day. The leg figures below cover every leg that closed today, even if its basket finished on another day — the same set MT5 shows for this date.",
@@ -4568,7 +4583,7 @@ const I18N = {
     calDayWin:"Trefferquote — Kampagnen / Teilorders", calDayPf:"Gewinnfaktor",
     calDayExp:"Erwartungswert / Teilorder", calDayR:"Tag in R", calDayPlan:"Plan wollte",
     calDayAhead:"Über Plan", calDayBehind:"Unter Plan", calDayShowCamps:"Kampagnen anzeigen",
-    calDayOpenHistory:"Im Verlauf öffnen", calDayGoCamps:"Kampagnen", calDayGoHist:"Verlauf", histOnlyDay:"Nur",
+    calDayOpenHistory:"Im Verlauf öffnen", calDayGoCamps:"Kampagnen", calDayGoHist:"Verlauf", histCalHint:"Grün = Gewinntag, rot = Verlusttag, grau = noch kein Ergebnis. Klick auf einen Tag zeigt nur diesen Tag.", histCalTrades:"{n} Trades", histOnlyDay:"Nur",
     calDayNoAnalyser:"Keine Analyser-Daten für diesen Tag — die Werte unten stammen aus deinen Eingaben.",
     calDayNeedsEa:"Noch nicht im EA-Export enthalten",
     calDayScope:"Kampagnen, die an diesem Tag geschlossen wurden. Die Teilorder-Werte darunter umfassen alle heute geschlossenen Teilorders, auch wenn ihre Kampagne an einem anderen Tag endete — derselbe Satz, den MT5 für dieses Datum zeigt.",
@@ -4977,7 +4992,7 @@ const I18N = {
     calDayWin:"درصد برد — کمپین / سفارش", calDayPf:"ضریب سود", calDayExp:"انتظار ریاضی / سفارش",
     calDayR:"روز بر حسب R", calDayPlan:"هدف برنامه", calDayAhead:"جلوتر از برنامه",
     calDayBehind:"عقب‌تر از برنامه", calDayShowCamps:"نمایش کمپین‌ها",
-    calDayOpenHistory:"باز کردن در تاریخچه", calDayGoCamps:"کمپین‌ها", calDayGoHist:"تاریخچه", histOnlyDay:"فقط",
+    calDayOpenHistory:"باز کردن در تاریخچه", calDayGoCamps:"کمپین‌ها", calDayGoHist:"تاریخچه", histCalHint:"سبز = روز سودده، قرمز = روز زیان‌ده، خاکستری = هنوز نتیجه‌ای نیست. با کلیک روی یک روز فقط همان روز نمایش داده می‌شود.", histCalTrades:"{n} معامله", histOnlyDay:"فقط",
     calDayNoAnalyser:"داده‌ای از آنالایزر برای این روز نیست — مقادیر زیر از ورودی خودت است.",
     calDayNeedsEa:"هنوز در خروجی EA وجود ندارد",
     calDayScope:"کمپین‌هایی که در این روز بسته شده‌اند. مقادیر سفارش‌ها در پایین، همه‌ی سفارش‌های بسته‌شده در امروز را در بر می‌گیرد — همان مجموعه‌ای که MT5 برای این تاریخ نشان می‌دهد.",
@@ -9485,6 +9500,65 @@ function histSetDayFilter(key){
   if(typeof renderHistory === 'function') renderHistory();
 }
 
+/* One cell per trading day, oldest to newest. Colour is the day's result
+   (stronger for a bigger day); a day whose trades carry no figures yet falls
+   back to their Target/Stop mark, and is grey when there is neither. A click
+   filters the table to that day -- the same filter the day panel uses. */
+function histRenderCal(list){
+  const box = document.getElementById('histCal');
+  if(!box) return;
+  const days = {};
+  (list || []).forEach(tr => {
+    const d = String(tr && tr.date || '');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
+    const o = days[d] || (days[d] = {n: 0, pnl: 0, tg: 0, st: 0});
+    o.n++;
+    const v = Number(tr.pnl);
+    if(isFinite(v)) o.pnl += v;
+    if(tr.outcome === 'target') o.tg++;
+    else if(tr.outcome === 'stop') o.st++;
+  });
+  const keys = Object.keys(days).sort();
+  if(!keys.length){ box.hidden = true; box.innerHTML = ''; const h0 = document.getElementById('histCalHint'); if(h0) h0.remove(); return; }
+  const shown = keys.slice(-84);
+  const maxAbs = Math.max(1, ...shown.map(k => Math.abs(days[k].pnl)));
+  const loc = ({en:'en-GB', de:'de-DE', fa:'fa-IR-u-ca-gregory-nu-latn'})[currentLang] || 'en-GB';
+  let html = '', month = '';
+  shown.forEach(k => {
+    const d = days[k];
+    const m = k.slice(0, 7);
+    if(m !== month){
+      month = m;
+      let name = m;
+      try{ name = new Date(k + 'T12:00:00').toLocaleDateString(loc, {month: 'short'}); }catch(e){}
+      html += `<span class="hcmon">${mtAnEscapeHtml(name)}</span>`;
+    }
+    let cls = '', strength = 40;
+    if(Math.abs(d.pnl) > 0.005){
+      cls = d.pnl > 0 ? 'win' : 'loss';
+      strength = 30 + Math.round(60 * Math.min(1, Math.abs(d.pnl) / maxAbs));
+    }else if(d.tg !== d.st){
+      cls = d.tg > d.st ? 'win' : 'loss';
+      strength = 38;
+    }
+    const tip = `${k} · ${t('histCalTrades').replace('{n}', d.n)}` + (Math.abs(d.pnl) > 0.005 ? ` · ${d.pnl >= 0 ? '+' : ''}${fmt(d.pnl)}` : '');
+    html += `<button type="button" class="hcd ${cls}${k === histDayFilter ? ' on' : ''}" data-hcd="${k}" `
+          + `style="--hs:${strength}%" title="${mtAnEscapeHtml(tip)}">${Number(k.slice(8))}</button>`;
+  });
+  box.hidden = false;
+  box.innerHTML = html;
+  let hint = document.getElementById('histCalHint');
+  if(!hint){
+    hint = document.createElement('div');
+    hint.id = 'histCalHint'; hint.className = 'histcalhint';
+    box.after(hint);
+  }
+  hint.textContent = t('histCalHint');
+  box.querySelectorAll('[data-hcd]').forEach(b => b.addEventListener('click', () => {
+    histSetDayFilter(b.dataset.hcd === histDayFilter ? '' : b.dataset.hcd);
+  }));
+}
+
 function renderHistory(){
   populateFilters();
   if(typeof updateBulkCount === 'function') updateBulkCount();
@@ -9495,8 +9569,8 @@ function renderHistory(){
   const tagsRaw = document.getElementById('filt_tags').value.trim();
   const tagsF = tagsRaw ? tagsRaw.split(',').map(t=>t.trim().toUpperCase()).filter(Boolean) : [];
 
-  let rows = trades.filter(tr=>{
-    if(histDayFilter && tr.date !== histDayFilter) return false;
+  const histKeep = (tr, useDay)=>{
+    if(useDay && histDayFilter && tr.date !== histDayFilter) return false;
     if(sessF && tr.session!==sessF) return false;
     if(tagsF.length > 0){
       const tradeTags = (tr.tags||[]).map(t=>t.toUpperCase());
@@ -9506,7 +9580,9 @@ function renderHistory(){
     if(resF==='loss' && !(tr.pnl<=0)) return false;
     if(searchF && !(tr.notes||'').toLowerCase().includes(searchF)) return false;
     return true;
-  });
+  };
+  let rows = trades.filter(tr => histKeep(tr, true));
+  histRenderCal(trades.filter(tr => histKeep(tr, false)));
 
   // Same count line the other two history views show
   const xsExtra = histFolderOn() ? [] : xsCollect('hist');
