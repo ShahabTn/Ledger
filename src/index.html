@@ -1184,6 +1184,7 @@
     box-shadow:0 18px 48px rgba(0,0,0,.55); overflow:hidden;}
   .mtchhead{display:flex; align-items:center; gap:12px; padding:9px 14px; border-bottom:1px solid var(--line); flex:none;}
   .mtchtitle{font-family:var(--grot); font-weight:800; font-size:15px; color:var(--ink); white-space:nowrap;}
+  .mtchtitle .mtchtraded{font-family:var(--mono); font-weight:600; font-size:12px; color:var(--gold,#b8893e); margin-left:12px; padding:2px 8px; border:1px solid currentColor; border-radius:999px;}
   .mtchtitle .mtchsub{font-family:var(--mono); font-weight:500; font-size:12px; color:var(--ink-soft); margin-left:8px;}
   .mtchtfs{display:flex; gap:4px; margin-inline-start:auto;}
   .mtchb{font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:0; text-transform:none;
@@ -3006,18 +3007,18 @@
           <button class="btn secondary" id="clearStagingBtn" data-i="fastLogClearBtn">Clear All</button>
         </div>
         <div class="field">
-          <label>&nbsp;</label>
-          <input type="text" id="flNewTagInput" data-i-ph="newTagPh" class="mono-keep tagentry">
+          <label data-i="tradedTf">Traded TF</label>
+          <select id="fl_tf" class="mono-keep"></select>
         </div>
         <div class="field">
           <label>&nbsp;</label>
-          <button class="btn" id="flAddTagBtn" type="button" data-i="addTag">Add Tag</button>
+          <input type="text" id="flTagSearch" class="mono-keep tagentry chipsearch" data-i-ph="tagSearchPh" autocomplete="off" spellcheck="false">
         </div>
       </div>
 
       <div class="field" style="margin-bottom:10px;">
         <label data-i="setupTags">Tags</label>
-        <div class="chips hassearch" id="flTagChips"><input type="text" id="flTagSearch" class="mono-keep tagentry chipsearch" data-i-ph="tagSearchPh" autocomplete="off" spellcheck="false"></div>
+        <div class="chips hassearch" id="flTagChips"></div>
       </div>
 
       <div class="field" style="margin-bottom:10px;">
@@ -4400,7 +4401,7 @@ const I18N = {
     flSaveBtn:"⚡ Save Fast Entry",
     btnTypeTrade:"Trade", btnTypeOpp:"Opportunity", btnTypeForecast:"Forecast", btnTypeTips:"Tips",
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Forecast", entryTypeTips:"💡 Tips", dtNow:"Now", entryTypeLabel:"Type", kindOpps:"Opps", kindTips:"Tips",
-    showPricesLabel:"Show price fields", tradedTf:"Traded TF",
+    showPricesLabel:"Show price fields", tfCustom:"+ Custom…", mtChTradedTf:"Traded on {tf}", tradedTf:"Traded TF",
     fcSaveBtn:"Save Forecast", tipsSaveBtn:"Save Tip", fcToastSaved:"Forecast saved ✓",
     sentAll:"All", sentViewList:"Positions as list", sentNoPos:"No position", sentMonth:"This month", sentDestAll:"All destinations", sentSearchPh:"Search the text…",
     sentCount:"{n} shown · {total} in total", sentChange:"Change…", sentMore:"Show more", sentDefaultBtn:"Default",
@@ -4809,7 +4810,7 @@ const I18N = {
     flSaveBtn:"⚡ Schnell speichern",
     btnTypeTrade:"Trade", btnTypeOpp:"Chance", btnTypeForecast:"Prognose", btnTypeTips:"Tipps",
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Prognose", entryTypeTips:"💡 Tipps", dtNow:"Jetzt", entryTypeLabel:"Typ", kindOpps:"Opps", kindTips:"Tipps",
-    showPricesLabel:"Preisfelder anzeigen", tradedTf:"Gehandelte TF",
+    showPricesLabel:"Preisfelder anzeigen", tfCustom:"+ Eigene…", mtChTradedTf:"Gehandelt auf {tf}", tradedTf:"Gehandelte TF",
     fcSaveBtn:"Prognose speichern", tipsSaveBtn:"Tipp speichern", fcToastSaved:"Prognose gespeichert ✓",
     sentAll:"Alle", sentViewList:"Positionen als Liste", sentNoPos:"Ohne Position", sentMonth:"Dieser Monat", sentDestAll:"Alle Ziele", sentSearchPh:"Text durchsuchen…",
     sentCount:"{n} angezeigt · {total} gesamt", sentChange:"Ändern…", sentMore:"Mehr anzeigen", sentDefaultBtn:"Standard",
@@ -5218,7 +5219,7 @@ const I18N = {
     flSaveBtn:"⚡ ذخیرهٔ سریع",
     btnTypeTrade:"معامله", btnTypeOpp:"فرصت", btnTypeForecast:"پیش‌بینی", btnTypeTips:"نکات",
     entryTypeTrade:"📈 معامله", entryTypeOpp:"🔍 فرصت", entryTypeForecast:"🔮 پیش‌بینی", entryTypeTips:"💡 نکات", dtNow:"اکنون", entryTypeLabel:"نوع", kindOpps:"فرصت", kindTips:"نکات",
-    showPricesLabel:"نمایش فیلدهای قیمت", tradedTf:"تایم‌فریم معامله",
+    showPricesLabel:"نمایش فیلدهای قیمت", tfCustom:"+ سفارشی…", mtChTradedTf:"تایم‌فریم معامله: {tf}", tradedTf:"تایم‌فریم معامله",
     fcSaveBtn:"ذخیرهٔ پیش‌بینی", tipsSaveBtn:"ذخیرهٔ نکته", fcToastSaved:"پیش‌بینی ذخیره شد ✓",
     sentAll:"همه", sentViewList:"پوزیشن‌ها به‌صورت فهرست", sentNoPos:"بدون پوزیشن", sentMonth:"این ماه", sentDestAll:"همه مقصدها", sentSearchPh:"جستجو در متن…",
     sentCount:"{n} نمایش · {total} کل", sentChange:"تغییر…", sentMore:"نمایش بیشتر", sentDefaultBtn:"پیش‌فرض",
@@ -6104,7 +6105,7 @@ function buildTagChip(tag, selectedSet, rerender){
     else {
       selectedSet.add(tag); c.classList.add('sel');
       // Picking a tag from a search result: the typed text has done its job
-      const row = c.parentElement, inp = row && row.querySelector('.chipsearch');
+      const row = c.parentElement, inp = row && tagSearchInput(row);
       if(inp && inp.value){ inp.value = ''; applyTagSearch(row.id); }
     }
   });
@@ -7635,13 +7636,74 @@ setInterval(()=>{ updateTabDots(); updateTodayChip(); }, 3000);
 setTimeout(()=>{ updateTabDots(); updateTodayChip(); }, 1500);
 
 /* ===================== FORM: tags ===================== */
+/* Traded TF: a fixed list plus the ones you add yourself ("+ Custom…"). The custom ones are remembered and offered
+   again in the Log and in the Fast-Log; a saved entry with a value that is not in the list still shows it. */
+const TRADED_TF_BASE = ['1m','3m','5m','15m','30m','1H','4H','D'];
+function tfCustomList(){ try{ const v = JSON.parse(localStorage.getItem('ledger_xau_customtf') || '[]'); return Array.isArray(v) ? v.filter(x => typeof x === 'string' && x) : []; }catch(e){ return []; } }
+function tfNormalize(raw){
+  let v = String(raw || '').trim().replace(/\s+/g, '');
+  if(!v) return '';
+  let m;
+  if((m = /^(\d{1,4})(m|min)?$/i.exec(v))) return m[1] + 'm';
+  if((m = /^(\d{1,3})(h|hr)$/i.exec(v))) return m[1] + 'H';
+  if((m = /^(\d{1,2})(d)$/i.exec(v))) return m[1] === '1' ? 'D' : m[1] + 'D';
+  if(/^d$/i.test(v)) return 'D';
+  if(/^w$/i.test(v)) return 'W';
+  return /^[A-Za-z0-9]{1,6}$/.test(v) ? v : '';
+}
+function tfBuild(sel, keep){
+  const cur = keep !== undefined ? keep : sel.value;
+  const all = [...TRADED_TF_BASE]; tfCustomList().forEach(x => { if(!all.includes(x)) all.push(x); });
+  if(cur && cur !== '__custom__' && !all.includes(cur)) all.push(cur);
+  sel.innerHTML = '<option value="">—</option>' + all.map(x => `<option>${x}</option>`).join('') + `<option value="__custom__">${t('tfCustom')}</option>`;
+  sel.value = cur && all.includes(cur) ? cur : '';
+}
+function tfSetValue(id, v){
+  const sel = document.getElementById(id); if(!sel) return;
+  tfBuild(sel, v ? String(v) : '');
+}
+function tfWire(id){
+  const sel = document.getElementById(id); if(!sel || sel.dataset.tfWired) return;
+  sel.dataset.tfWired = '1';
+  tfBuild(sel, '');
+  let box = null, last = '';
+  const close = (v) => {
+    if(box){ box.remove(); box = null; }
+    sel.style.display = '';
+    tfBuild(sel, v !== undefined ? v : last);
+    sel.dispatchEvent(new Event('change', {bubbles: true}));
+  };
+  sel.addEventListener('focus', () => { last = sel.value === '__custom__' ? last : sel.value; });
+  sel.addEventListener('change', () => {
+    if(sel.value !== '__custom__'){ last = sel.value; return; }
+    sel.style.display = 'none';
+    box = document.createElement('input'); box.type = 'text'; box.className = sel.className; box.maxLength = 8;
+    box.placeholder = '2m · 10m · 2H'; box.style.cssText = sel.style.cssText;
+    sel.after(box); box.focus();
+    let done = false;
+    const commit = ok => {
+      if(done) return; done = true;
+      const v = ok ? tfNormalize(box.value) : '';
+      if(v){ const list = tfCustomList(); if(!TRADED_TF_BASE.includes(v) && !list.includes(v)){ list.push(v); try{ localStorage.setItem('ledger_xau_customtf', JSON.stringify(list)); }catch(e){} } close(v); }
+      else close(last);
+    };
+    box.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); commit(true); } else if(e.key === 'Escape'){ e.preventDefault(); commit(false); } });
+    box.addEventListener('blur', () => commit(true));
+  });
+}
+tfWire('f_tf'); tfWire('fl_tf');
+
 /* Tag search — the box at the start of the tag rows on the Log and Fast tabs.
    It only hides chips that don't match what was typed; selections are never
    touched, so a tag stays selected even while it is filtered out of view. */
+// the search box sits at the start of the chips (Log) or in the row above them (Fast-Log)
+function tagSearchInput(box){
+  return box.querySelector('.chipsearch') || document.getElementById(box.id === 'flTagChips' ? 'flTagSearch' : box.id === 'tagChips' ? 'tagSearch' : '');
+}
 function applyTagSearch(containerId){
   const box = document.getElementById(containerId);
   if(!box) return;
-  const input = box.querySelector('.chipsearch');
+  const input = tagSearchInput(box);
   const q = (input ? input.value : '').trim().toLowerCase();
   box.querySelectorAll('.chip').forEach(c=>{
     const label = c.querySelector('span');
@@ -7655,7 +7717,7 @@ function applyTagSearch(containerId){
 function pickSearchedTag(containerId){
   const box = document.getElementById(containerId);
   if(!box) return false;
-  const input = box.querySelector('.chipsearch');
+  const input = tagSearchInput(box);
   const q = (input ? input.value : '').trim().toLowerCase();
   if(!q) return false;
   const shown = [...box.querySelectorAll('.chip')].filter(c => c.style.display !== 'none');
@@ -10497,7 +10559,7 @@ async function editTrade(id){
   // Populate price fields
   document.getElementById('f_date').value = tr.date || '';
   document.getElementById('f_time').value = tr.time || '';
-  document.getElementById('f_tf').value = tr.tf || '';
+  tfSetValue('f_tf', tr.tf);
   document.getElementById('f_entry').value = tr.entry ?? '';
   document.getElementById('f_exit').value = tr.exit ?? '';
   document.getElementById('f_sl').value = tr.sl ?? '';
@@ -10569,7 +10631,7 @@ async function editOpportunity(id){
   // Populate shared fields
   document.getElementById('f_date').value = o.date || '';
   document.getElementById('f_time').value = o.time || '';
-  document.getElementById('f_tf').value = o.tf || '';
+  tfSetValue('f_tf', o.tf);
   document.getElementById('f_entry').value = o.hypEntry ?? '';
   document.getElementById('f_notes').value = o.notes || '';
 
@@ -10636,7 +10698,7 @@ async function editForecast(id){
   // Populate fields
   document.getElementById('f_date').value = fc.date || '';
   document.getElementById('f_time').value = fc.time || '';
-  document.getElementById('f_tf').value = fc.tf || '';
+  tfSetValue('f_tf', fc.tf);
   document.getElementById('sessionField').value = fc.session || getSessionLabel();
   document.getElementById('f_notes').value = fc.notes || '';
   const fcTarget = document.getElementById('f_fc_target');
@@ -14333,28 +14395,6 @@ function rebuildFLTagChips(){
 }
 rebuildFLTagChips();
 
-function addCustomTagFL(){
-  const input = document.getElementById('flNewTagInput');
-  const val = input.value.trim();
-  if(!val) return;
-  if(getAllTags().some(t2=>t2.toLowerCase()===val.toLowerCase())){
-    showToast(t('toastTagExists'));
-    input.value='';
-    return;
-  }
-  customTags.push(val);
-  saveCustomTags();
-  flSelectedTags.add(val);
-  clearTagSearch('flTagSearch','flTagChips');
-  rebuildFLTagChips();
-  rebuildTagChips();
-  input.value='';
-}
-wire('flAddTagBtn', 'click', addCustomTagFL);
-wire('flNewTagInput', 'keydown', e=>{
-  if(e.key==='Enter'){ e.preventDefault(); addCustomTagFL(); }
-});
-
 // Staging area rendering
 function renderFLStaging(){
   const area = document.getElementById('fastLogStaging');
@@ -14667,6 +14707,7 @@ wire('flSaveBtn', 'click', async ()=>{
     notes: document.getElementById('fl_notes').value,
     shots, thumbDataUrl,
     outcome: flOutcome,
+    tf: (document.getElementById('fl_tf') || {}).value || '',
     fast: true, // ⚡ badge marker
     createdAt: Date.now(),
     updatedAt: Date.now()
@@ -14696,6 +14737,7 @@ wire('flSaveBtn', 'click', async ()=>{
   document.getElementById('flBtnLong').classList.remove('sel');
   document.getElementById('flBtnShort').classList.remove('sel');
   document.getElementById('fl_notes').value='';
+  tfSetValue('fl_tf', '');
   primeDateTime('fl_date','fl_time', true);
   setFastType('trade');
   clearTagSearch('flTagSearch','flTagChips');
@@ -16563,8 +16605,10 @@ function mtChRender(){
   const tf = tfs.includes(st.tf) ? st.tf : mtChAutoTf(c);
   st.cur = tf;
   const ti = mtChTitle(c);
+  const lt = mtAnTradeForCampaign(c);
   win.querySelector('.mtchtitle').innerHTML =
-    `${mtChEsc(ti.main)}<span class="mtchsub">${mtChEsc(ti.when)}</span>`;
+    `${mtChEsc(ti.main)}<span class="mtchsub">${mtChEsc(ti.when)}</span>`
+    + ((lt && lt.tf) ? `<span class="mtchtraded">${mtChEsc(t('mtChTradedTf').replace('{tf}', lt.tf))}</span>` : '');
   win.querySelector('.mtchtfs').innerHTML = tfs.map(m =>
     `<button type="button" class="mtchb${m === tf ? ' on' : ''}" data-tf="${m}">${m === 60 ? 'H1' : 'M' + m}</button>`).join('');
   win.querySelector('.mtchnavpos').textContent = `${st.idx + 1} / ${st.list.length}`;
