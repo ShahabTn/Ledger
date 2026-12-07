@@ -6,7 +6,7 @@
 - Log: the row with "add tag", Followed Plan, Emotion and Conviction is gone; Plan and Conviction sit in row 1, Clear All is new
   (it also drops an entry that was opened for editing, so the next Save cannot overwrite it). Session is worked out from the
   time and shown at the bottom left, as in the Fast-Log. Emotion has no box any more; old entries keep their value, new ones save "calm".
-- "Add tag" moved to Settings: the Tags card is a single compact line (joined input + button, then the three switches).
+- "Add tag" moved to Settings: the Tags card is a single compact line: joined input + button, then three equal slots with one switch each (the lock switch now reads "Allow tag deletion").
 - Opportunity and Forecast extras (miss reason, forecast result and target) are unchanged.
 
 ## Filter dots, Traded TF list (K5)

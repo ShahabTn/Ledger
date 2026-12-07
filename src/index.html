@@ -1662,6 +1662,9 @@
   .setstatus{margin:0; display:flex; align-items:center; gap:6px; font-size:12px;}
   /* Switch and its label share one baseline instead of the label riding high */
   .settoggle{align-items:center; gap:10px;}
+  .tagslots{flex:1 1 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); min-width:0;}
+  .tagcell{display:flex; align-items:center; justify-content:center; gap:8px; min-width:0;}
+  .tagcell > span{font-size:var(--ctl-fs); line-height:1; color:var(--ink-soft); white-space:nowrap;}
   .settoggle > span{font-size:var(--ctl-fs); line-height:1; color:var(--ink-soft);}
   .setdot{width:9px; height:9px; border-radius:50%; background:var(--ink-soft); display:inline-block;}
   .setmini{margin:0; font-size:11px; opacity:.7;}
@@ -3845,18 +3848,25 @@
       <div class="setfoot settoggle tagsrow" style="border-top:none; padding-top:0; flex-wrap:nowrap; gap:10px; white-space:nowrap;">
         <span class="tagaddjoin" style="display:flex; flex:0 0 auto;">
           <input type="text" id="newTagInput" data-i-ph="newTagPh" class="mono-keep tagentry" style="width:142px; height:var(--ctl-h); border:1px solid var(--ink); border-radius:6px 0 0 6px; border-right:0;">
-          <button class="btn" id="addTagBtn" type="button" data-i="addTag" style="height:var(--ctl-h); width:118px; white-space:nowrap; border-radius:0 6px 6px 0; padding:0 4px; font-size:11px;">Add Tag</button>
+          <button class="btn" id="addTagBtn" type="button" data-i="addTag" style="height:var(--ctl-h); width:112px; white-space:nowrap; border-radius:0 6px 6px 0; padding:0 4px; font-size:11px;">Add Tag</button>
         </span>
-        <span style="flex:1"></span>
+        <!-- Right of the Add Tag block: three equal slots, one switch in each, centred -->
+        <div class="tagslots">
+          <div class="tagcell">
         <div class="toggle-track" id="tagUnlockSwitch" style="cursor:pointer; flex-shrink:0;" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on."><div class="toggle-thumb"></div></div>
-        <span data-i="setTagsUnlock">Allow deleting custom tags</span>
-        <span style="flex:1"></span>
-        <span data-i="setTheme">Theme</span>
+            <span data-i="setTagsUnlock">Allow tag deletion</span>
+          </div>
+          <div class="tagcell">
+            <span data-i="setTheme">Theme</span>
         <div class="theme-toggle" id="themeCtl" title="Light · Dark · Blue">
           <div class="toggle-track" id="themeToggle" role="button" tabindex="0"><span class="tridot d1"></span><span class="tridot d2"></span><span class="tridot d3"></span><div class="toggle-thumb"></div></div>
         </div>
-        <span data-i="setRingCol">Ring yellow</span>
+          </div>
+          <div class="tagcell">
+            <span data-i="setRingCol">Ring yellow</span>
         <div class="toggle-track" id="ringColSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;" data-i-title="setRingColNote" title="Profit ring: green or the skin colour. Loss stays red."><div class="toggle-thumb"></div></div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -4353,7 +4363,7 @@ const I18N = {
     orphanTitle:"Orphaned Screenshots", orphanScan:"Scan", orphanRemove:"Remove Found",
     orphanNote:"Finds picture files that no entry uses any more — left behind by deleted entries. Removing moves them into _deleted/ so they can still be recovered.",
     orphanFound:"orphaned", orphanOf:"of", orphanNone:"No orphaned screenshots", orphanMoved:"moved to _deleted/", orphanDone:"Orphans moved aside",
-    setTagsTitle:"Tags", setTagsUnlock:"Allow deleting custom tags", undo:"Undo", tagRemoved:"Tag removed:",
+    setTagsTitle:"Tags", setTagsUnlock:"Allow tag deletion", undo:"Undo", tagRemoved:"Tag removed:",
     setTagsNote:"Your own tags can only be deleted while this is on. With it off they behave like every other tag, so a stray click cannot remove one.",
     setChoose:"Choose…", setRemove:"Remove", setTestOcr:"Test OCR", setAdvanced:"Advanced", setBackupSection:"Backup", setBackupSection:"Backup", importBackupOld:"Import .json",
     archTitle:"Monthly Archive", archMonth:"Month", archClose:"Close Month",
@@ -4764,7 +4774,7 @@ const I18N = {
     orphanTitle:"Verwaiste Screenshots", orphanScan:"Suchen", orphanRemove:"Gefundene entfernen",
     orphanNote:"Findet Bilddateien, die kein Eintrag mehr nutzt — Überbleibsel gelöschter Einträge. Beim Entfernen wandern sie nach _deleted/ und bleiben wiederherstellbar.",
     orphanFound:"verwaist", orphanOf:"von", orphanNone:"Keine verwaisten Screenshots", orphanMoved:"nach _deleted/ verschoben", orphanDone:"Verwaiste beiseitegelegt",
-    setTagsTitle:"Tags", setTagsUnlock:"Eigene Tags löschen erlauben", undo:"Rückgängig", tagRemoved:"Tag entfernt:",
+    setTagsTitle:"Tags", setTagsUnlock:"Tag-Löschen erlauben", undo:"Rückgängig", tagRemoved:"Tag entfernt:",
     setTagsNote:"Eigene Tags lassen sich nur löschen, solange das eingeschaltet ist. Ausgeschaltet verhalten sie sich wie jeder andere Tag — ein Fehlklick kann keinen entfernen.",
     setChoose:"Wählen…", setRemove:"Entfernen", setTestOcr:"OCR testen", setAdvanced:"Erweitert", setBackupSection:"Sicherung", setBackupSection:"Sicherung", importBackupOld:".json importieren",
     archTitle:"Monatsarchiv", archMonth:"Monat", archClose:"Monat abschließen",
@@ -5173,7 +5183,7 @@ const I18N = {
     orphanTitle:"تصاویر بی‌صاحب", orphanScan:"جستجو", orphanRemove:"حذف یافته‌ها",
     orphanNote:"فایل‌های تصویری که دیگر هیچ ورودی از آن‌ها استفاده نمی‌کند را پیدا می‌کند. با حذف به _deleted/ منتقل می‌شوند.",
     orphanFound:"بی‌صاحب", orphanOf:"از", orphanNone:"تصویر بی‌صاحبی نیست", orphanMoved:"به _deleted/ منتقل شد", orphanDone:"کنار گذاشته شد",
-    setTagsTitle:"تگ‌ها", setTagsUnlock:"اجازهٔ حذف تگ‌های دلخواه", undo:"بازگردانی", tagRemoved:"تگ حذف شد:",
+    setTagsTitle:"تگ‌ها", setTagsUnlock:"اجازهٔ حذف تگ", undo:"بازگردانی", tagRemoved:"تگ حذف شد:",
     setTagsNote:"تگ‌های دلخواه فقط وقتی این روشن است حذف می‌شوند. خاموش که باشد مثل بقیهٔ تگ‌ها رفتار می‌کنند.",
     setChoose:"انتخاب…", setRemove:"حذف", setTestOcr:"آزمایش OCR", setAdvanced:"پیشرفته", setBackupSection:"پشتیبان", setBackupSection:"پشتیبان", importBackupOld:"ورود json.",
     archTitle:"بایگانی ماهانه", archMonth:"ماه", archClose:"بستن ماه",
