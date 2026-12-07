@@ -12,7 +12,7 @@ version notes are in [VERSION.md](VERSION.md).
 |---|---|---|
 | **Ledger XAU** | branch `main` (this page) | Current version: Poppins everywhere, trade chart with candles (EA 1.38), dot keys, same boxes on every tab, calendar strip in Trades |
 | **Ledger XAU (old)** | branch [`ledger-old`](../../tree/ledger-old) | The version before the family look (old Dark theme, ⚡ switches) |
-| **Ledger XAU (before K3)** | tag `before-k3` | The state of `main` just before this version, kept as a safety copy |
+| **Ledger XAU (before K3)** | branch [`before-k3`](../../tree/before-k3) | The state of `main` just before this version, kept as a safety copy |
 
 ## Screenshots
 
