@@ -2477,6 +2477,25 @@
   #modalContent[data-var="S2"] .modal-shots img{height:100% !important; object-fit:cover; object-position:top;}
   #modalContent[data-var="S3"] .modal-shots{display:flex; flex-direction:column; gap:10px;}
   #modalContent[data-var="S3"] .modal-shots img{height:auto !important; object-fit:fill;}
+  /* Position windows (trade, opp, forecast): the page behind stays put, pictures are small and unframed,
+     the legs block is one step smaller. */
+  html:has(#modalBg.show){overflow:hidden;}
+  .modal-bg, .modal{overscroll-behavior:contain;}
+  #modalContent .modal-shots{display:flex; flex-wrap:wrap; gap:6px 10px; flex:0 0 auto; min-height:0; overflow:visible; align-items:flex-start; margin:10px 0 0;}
+  #modalContent .modal-shots .shotcell{flex:0 0 auto; width:auto; min-width:0; overflow:visible; display:flex; flex-direction:column; gap:3px;}
+  #modalContent .modal-shots img{flex:none; width:auto !important; height:80px !important; max-width:170px; object-fit:contain; border:none !important; background:none; border-radius:4px;}
+  #modalContent .mdlegsum{font-size:12px; margin-bottom:5px;}
+  #modalContent .mdband .end{font-size:12px; width:50px;}
+  #modalContent .mdband .track{height:12px; border-radius:6px;}
+  #modalContent .mdband .neg{border-radius:6px 0 0 6px;} #modalContent .mdband .pos{border-radius:0 6px 6px 0;}
+  #modalContent .mdband .dot, #modalContent .mdleg .dot{width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-width:2px;}
+  #modalContent .mdlegs .row{grid-template-columns:104px 52px 44px 1fr 66px 72px; gap:8px;}
+  #modalContent .mdlegs .head{font-size:10px; padding:4px 0;}
+  #modalContent .mdlegs .mdleg{height:32px; font-size:12.5px;}
+  #modalContent .mdlegs .mdleg .side{font-size:10px; padding:1px 7px;}
+  #modalContent .mdlegs .mdleg .bar{height:8px; border-radius:4px;}
+  #modalContent .mdlegs .mdleg .cap{font-size:12px;}
+  #modalContent .mdlegs .more{padding:6px 0; font-size:12.5px;}
   .toast:empty{display:none;}
   .toast{
     position:fixed; bottom:18px; left:50%; transform:translateX(-50%) translateY(20px);
@@ -10295,6 +10314,27 @@ async function openModal(id){
   mt5RenderLinkSection(tr);
 }
 function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
+/* While a position window is open the page behind must not scroll: the wheel only moves what is inside the window,
+   and only when that part can really scroll in that direction. */
+(function modalScrollLock(){
+  const bg = document.getElementById('modalBg');
+  if(!bg) return;
+  const canScroll = (el, dy) => {
+    const st = getComputedStyle(el);
+    if(!/(auto|scroll)/.test(st.overflowY)) return false;
+    if(el.scrollHeight <= el.clientHeight + 1) return false;
+    return dy < 0 ? el.scrollTop > 0 : el.scrollTop + el.clientHeight < el.scrollHeight - 1;
+  };
+  bg.addEventListener('wheel', e => {
+    let el = e.target;
+    while(el && el !== bg){
+      if(canScroll(el, e.deltaY)) return;
+      el = el.parentElement;
+    }
+    e.preventDefault();
+  }, {passive: false});
+})();
+
 
 // Loads all shot images for a modal and wires up lightbox with full nav context
 async function loadModalImages(shotList, slotIdPrefix, entry){
