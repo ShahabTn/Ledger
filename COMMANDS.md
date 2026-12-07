@@ -1,6 +1,6 @@
 # Ledger XAU — complete command reference
 
-**Current:** app `graphs-26` · EA `1.36`
+**Current:** app `Ledger XAU` (final, K3) · EA `1.38`
 
 Everything you need for Windows and Mac. Each block is **complete on its own** —
 none depends on having run another first, each picks the newest file in
@@ -17,7 +17,7 @@ Copy a whole block. Never a part of one.
 | | Windows | Mac |
 |---|---|---|
 | Run the app without installing | **W1** | **M1** |
-| Install the app properly | **W2** | **M2** |
+| Install the app properly | **W2** | **M2** · one line: **M2q** |
 | Install the EA into MetaTrader | **W3** | **M3** |
 | See what the EA actually wrote | **W4** | **M4** |
 | Start completely clean | **W5** | **M5** |
@@ -43,9 +43,9 @@ which is the step that fails there.
 ```powershell
 $ErrorActionPreference = 'Stop'
 $dl  = "$env:USERPROFILE\Downloads"
-$zip = Get-ChildItem "$dl\ledger-electron*.zip" -ErrorAction SilentlyContinue |
+$zip = Get-ChildItem "$dl\*.zip" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(ledger-electron|Ledger-XAU)' } |
        Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if (-not $zip) { throw "No ledger-electron*.zip in $dl" }
+if (-not $zip) { throw "No ledger-electron*.zip or Ledger-XAU*.zip in $dl" }
 Write-Host "USING: $($zip.Name)  $($zip.LastWriteTime)" -ForegroundColor Cyan
 
 Get-Process -ErrorAction SilentlyContinue |
@@ -83,9 +83,9 @@ Downloads, which is all that matters.
 $ErrorActionPreference = 'Stop'
 $dl    = "$env:USERPROFILE\Downloads"
 $stage = "$env:TEMP\LedgerBuild"
-$zip = Get-ChildItem "$dl\ledger-electron*.zip" -ErrorAction SilentlyContinue |
+$zip = Get-ChildItem "$dl\*.zip" -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(ledger-electron|Ledger-XAU)' } |
        Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if (-not $zip) { throw "No ledger-electron*.zip in $dl" }
+if (-not $zip) { throw "No ledger-electron*.zip or Ledger-XAU*.zip in $dl" }
 Write-Host "USING: $($zip.Name)  $($zip.LastWriteTime)" -ForegroundColor Cyan
 
 Get-Process -Name "Ledger XAU" -ErrorAction SilentlyContinue |
@@ -208,8 +208,8 @@ bash -c "$(cat <<'LEDGER_SH'
 set -e
 DEV="$HOME/Developer"
 mkdir -p "$DEV"
-ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$DEV"/ledger-electron*.zip 2>/dev/null | head -1)
-[ -n "$ZIP" ] || { echo "No ledger-electron*.zip in ~/Downloads or ~/Developer"; exit 1; }
+ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$HOME/Downloads"/Ledger-XAU*.zip "$DEV"/ledger-electron*.zip "$DEV"/Ledger-XAU*.zip 2>/dev/null | head -1)
+[ -n "$ZIP" ] || { echo "No ledger-electron*.zip or Ledger-XAU*.zip in ~/Downloads or ~/Developer"; exit 1; }
 echo "USING: $ZIP"
 pkill -f "LedgerApp/ledger-electron" 2>/dev/null || true
 cd "$DEV"
@@ -234,8 +234,8 @@ bash -c "$(cat <<'LEDGER_SH'
 set -e
 DEV="$HOME/Developer"
 mkdir -p "$DEV"
-ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$DEV"/ledger-electron*.zip 2>/dev/null | head -1)
-[ -n "$ZIP" ] || { echo "No ledger-electron*.zip in ~/Downloads or ~/Developer"; exit 1; }
+ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$HOME/Downloads"/Ledger-XAU*.zip "$DEV"/ledger-electron*.zip "$DEV"/Ledger-XAU*.zip 2>/dev/null | head -1)
+[ -n "$ZIP" ] || { echo "No ledger-electron*.zip or Ledger-XAU*.zip in ~/Downloads or ~/Developer"; exit 1; }
 echo "USING: $ZIP"
 [ "$(uname -m)" = "arm64" ] || echo "WARNING: this build targets Apple Silicon (arm64); you are on $(uname -m)"
 
@@ -278,6 +278,16 @@ without it macOS says *"Ledger XAU is damaged and can't be opened"* on first
 launch. The app is not damaged — that is Gatekeeper refusing an unsigned app.
 
 To use another folder, change the one line `DEV="$HOME/Developer"`.
+
+## M2q · Install the app in one line (quick update)
+
+Same result as M2, as a single line. It keeps the previous app next to the new one
+as `Ledger XAU alt.app`. Quit the running app first (`pkill -f "Ledger XAU"`).
+The zip is `~/Downloads/Ledger-XAU.zip`.
+
+```bash
+P="$HOME/Developer/LedgerApp"; DEV="$P"; [ -d "$DEV/Ledger XAU.app" ] && cp -R "$DEV/Ledger XAU.app" "$DEV/Ledger XAU alt.app"; unzip -oq "$HOME/Downloads/Ledger-XAU.zip" -d "$P" && cd "$P/ledger-electron" && { [ -d node_modules ] || npm install; } && npx electron-builder --mac dmg "--config.npmRebuild=false" && DMG="$(ls -t dist/*.dmg | head -1)" && MNT="$(mktemp -d)" && hdiutil attach "$DMG" -nobrowse -quiet -mountpoint "$MNT" && rm -rf "$DEV/Ledger XAU.app" && cp -R "$MNT/Ledger XAU.app" "$DEV/" && hdiutil detach "$MNT" -quiet && xattr -cr "$DEV/Ledger XAU.app" && open "$DEV/Ledger XAU.app"
+```
 
 ## M3 · Install the EA into MetaTrader
 
