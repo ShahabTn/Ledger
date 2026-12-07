@@ -1982,8 +1982,14 @@
   /* The time under the date is what drives row height — keep its line snug */
   .rowtime{display:block; font-size:11px; line-height:1.1; color:var(--ink-soft);}
   .logtable tr:hover{background:rgba(184,137,62,0.08); cursor:pointer;}
-  .tag-r{font-weight:700; padding:1px 6px; border-radius:8px; font-size:14px;}
-  .outbadge{font-family:var(--grot); font-size:10px; font-weight:800; letter-spacing:0.04em;
+  .tag-r{font-weight:500; padding:1px 6px; border-radius:8px; font-size:14px;}
+  /* One weight in the lists: text 400, the headers and the little pills 500, so nothing is suddenly bold.
+     A status without a coloured pill starts exactly under its header; Conv. is centred under its header. */
+  .logtable th{font-weight:500;}
+  .logtable td{font-weight:400;}
+  .logtable .tag-r:not(.pos):not(.neg){padding-left:0; padding-right:0;}
+  .logtable th.cv, .logtable td.cv{text-align:center;}
+  .outbadge{font-family:var(--grot); font-size:10px; font-weight:500; letter-spacing:0.04em;
             padding:1px 6px; border-radius:999px; margin-left:6px; white-space:nowrap;}
   .outbadge.target{background:var(--win-soft); color:var(--win);}
   .outbadge.stop{background:var(--loss-soft); color:var(--loss);}
@@ -3018,7 +3024,7 @@
           <colgroup><col class="c-thumb"><col class="c-date"><col class="c-sess"><col class="c-dir"><col class="c-setup"><col style="width:120px"><col style="width:44px"><col style="width:84px"><col></colgroup>
           <thead>
             <tr>
-              <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th data-i="colDir">Dir</th><th data-i="colSetup">Setup</th><th data-i="colPrice" class="mono-keep">Entry→Exit</th><th>R</th><th data-i="colPnl">P&amp;L</th><th data-i="colGrade">Conv.</th>
+              <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th data-i="colDir">Dir</th><th data-i="colSetup">Setup</th><th data-i="colPrice" class="mono-keep">Entry→Exit</th><th>R</th><th data-i="colPnl">P&amp;L</th><th class="cv" data-i="colGrade">Conv.</th>
             </tr>
           </thead>
           <tbody id="historyBody"></tbody>
@@ -9418,7 +9424,7 @@ function histTradeRowHtml(tr){
       <td class="mono-keep">${fmt(tr.entry)} → ${fmt(tr.exit)}</td>
       <td class="mono-keep">${tr.r!==null && tr.r!==undefined ? (tr.r>=0?'+':'')+tr.r.toFixed(2)+'R' : '—'}</td>
       <td><span class="tag-r ${rClass} mono-keep">${tr.pnl>=0?'+':''}${fmt(tr.pnl)}</span></td>
-      <td>${tr.grade}</td>
+      <td class="cv">${tr.grade}</td>
     </tr>`;
 }
 function histOppRowHtml(o){
@@ -9481,7 +9487,7 @@ function renderHistoryFolders(tradeRows, oppRows){
     html = `<div class="hfCrumbs">${rootCrumb}<button type="button" class="hfBack" data-hf="month">‹ ${histMonthLabel(histNav.month)}</button><b>${histDayLabel(histNav.day)}</b></div>`;
     if(trades.length){
       if(histOppsOn()) html += `<div class="hfSecTitle">${t('histPositions')} · ${trades.length}</div>`;
-      html += `<div style="overflow-x:auto;"><table class="logtable"><thead><tr><th></th><th>${t('colDate')}</th><th>${t('colSess')}</th><th>${t('colDir')}</th><th>${t('colSetup')}</th><th class="mono-keep">${t('colPrice')}</th><th>R</th><th>${t('colPnl')}</th><th>${t('colGrade')}</th></tr></thead><tbody id="hfTradeBody">${trades.map(histTradeRowHtml).join('')}</tbody></table></div>`;
+      html += `<div style="overflow-x:auto;"><table class="logtable"><thead><tr><th></th><th>${t('colDate')}</th><th>${t('colSess')}</th><th>${t('colDir')}</th><th>${t('colSetup')}</th><th class="mono-keep">${t('colPrice')}</th><th>R</th><th>${t('colPnl')}</th><th class="cv">${t('colGrade')}</th></tr></thead><tbody id="hfTradeBody">${trades.map(histTradeRowHtml).join('')}</tbody></table></div>`;
     }
     if(histOppsOn() && opps.length){
       html += `<div class="hfSecTitle">${t('histOppsTips')} · ${opps.length}</div>`;
@@ -9665,7 +9671,7 @@ function renderHistory(){
       <td class="mono-keep">${fmt(tr.entry)} → ${fmt(tr.exit)}</td>
       <td class="mono-keep">${tr.r!==null && tr.r!==undefined ? (tr.r>=0?'+':'')+tr.r.toFixed(2)+'R' : '—'}</td>
       <td><span class="tag-r ${rClass} mono-keep">${tr.pnl>=0?'+':''}${fmt(tr.pnl)}</span></td>
-      <td>${tr.grade}</td>
+      <td class="cv">${tr.grade}</td>
     </tr>`;
   }, xsExtra, true, 9);
   fillMiniThumbs(body);
