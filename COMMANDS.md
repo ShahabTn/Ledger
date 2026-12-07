@@ -281,10 +281,10 @@ To use another folder, change the one line `DEV="$HOME/Developer"`.
 
 ## M2q · Install the app in one line (quick update)
 
-Same result as M2, as a single line. It quits the running app, keeps the previous
-app next to the new one as `Ledger XAU alt.app`, and at the end opens the folder
-`~/Developer/LedgerApp` in Finder so you can drag `Ledger XAU.app` into Applications.
-The zip is `~/Downloads/Ledger-XAU.zip`.
+Same result as M2, as a single line. It quits the running app, unzips
+`~/Downloads/Ledger-XAU.zip` into `~/Developer/LedgerApp`, builds the installer and opens the
+`dist` folder. Open the `.dmg` there and drag Ledger XAU to Applications, then eject the disk image
+(quit the app first if it is open) and start the app from Applications, not from the disk image.
 
 ```bash
 pkill -f "Ledger XAU"; mkdir -p ~/Developer/LedgerApp && cd ~/Developer/LedgerApp && unzip -oq ~/Downloads/Ledger-XAU.zip && cd ledger-electron && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg "--config.npmRebuild=false" && open dist
