@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Ledger XAU — Dashboard Module (Read-Only Presentation + Pure Helpers)
-   Reads existing app state & MT5 normalized campaigns without modifying any
-   trading, PnL, calendar, or MT5 calculation logic.
+   Ledger XAU — Dashboard Module (Exact 1-to-1 Port of Approved Blueprint)
+   Strictly read-only over existing MT5 campaigns & journal arrays.
+   Zero edits to trading, PnL, calendar, or MT5 calculation formulas.
    ========================================================================== */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -19,7 +19,7 @@
     { id: 'graphite', name: 'Terminal Graphite',  base: 'dark',  skin: 'graphite', bg: '#090B0E', panel: '#101318', accent: '#22D3EE', tag: 'Modern Dark' },
     { id: 'nordic',   name: 'Nordic Slate',       base: 'light', skin: 'nordic',   bg: '#F3F5F9', panel: '#FFFFFF', accent: '#2563EB', tag: 'Modern Light' },
     { id: 'ivory',    name: 'Warm Ivory',         base: 'light', skin: 'ivory',    bg: '#F3EFE6', panel: '#FDFBF7', accent: '#B47B2B', tag: 'Modern Light' },
-    { id: 'light',    name: 'Classic Paper',      base: 'light', skin: null,       bg: '#ECE7DA', panel: '#DFD8C6', accent: '#268BD2', tag: 'Classic' },
+    { id: 'light',    name: 'Classic Paper',      base: 'light', skin: null,       bg: '#ECE7DA', panel: '#E5DEC9', accent: '#268BD2', tag: 'Classic' },
     { id: 'dark',     name: 'Classic Charcoal',   base: 'dark',  skin: null,       bg: '#131416', panel: '#1A1B1E', accent: '#E8B94A', tag: 'Classic' },
     { id: 'midnight', name: 'Classic Midnight',   base: 'dark',  skin: 'midnight', bg: '#0C101F', panel: '#121829', accent: '#4590F7', tag: 'Classic' },
   ];
@@ -50,7 +50,6 @@
     }
     const s = String(val).trim();
     if (!s) return null;
-    // Handle MT5 "YYYY.MM.DD HH:MM:SS" or ISO strings
     const norm = /^\d{4}\.\d{2}\.\d{2}/.test(s) ? s.replace(/\./g, '-').replace(' ', 'T') : s;
     const d = new Date(norm);
     return Number.isNaN(d.getTime()) ? null : d;
@@ -63,7 +62,7 @@
     if (range === 'today') {
       start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
     } else if (range === 'week') {
-      const wd = now.getDay(); // 0=Sun..6=Sat
+      const wd = now.getDay();
       const diffToMon = (wd + 6) % 7;
       start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMon, 0, 0, 0, 0);
     } else {
@@ -92,7 +91,7 @@
         hour12: false,
       }).formatToParts(d);
       const h = Number(parts.find(p => p.type === 'hour')?.value || 0);
-      if (h >= 8 && h < 12) return 'NY / London Overlap';
+      if (h >= 8 && h < 12) return 'NY/LDN Overlap';
       if (h >= 2 && h < 8) return 'London';
       if (h >= 12 && h < 17) return 'NY PM';
       return 'Asia';
@@ -101,12 +100,28 @@
     }
   }
 
+  function formatRangeTitle(range, now, tradingDaysCount) {
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const fullMonths = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    if (range === 'today') {
+      return `Today · ${days[now.getDay()]} ${String(now.getDate()).padStart(2, '0')} ${months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+    if (range === 'week') {
+      const { start } = getRangeBounds('week', now);
+      const fri = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 4);
+      return `This Week · ${String(start.getDate()).padStart(2, '0')}–${String(fri.getDate()).padStart(2, '0')} ${months[fri.getMonth()]} ${fri.getFullYear()}`;
+    }
+    return `${fullMonths[now.getMonth()]} ${now.getFullYear()} · ${tradingDaysCount} Trading Days`;
+  }
+
   function computeDashboardSummary(campaigns, tradesList, oppsList, range, nowInput) {
+    const now = nowInput instanceof Date ? nowInput : new Date();
     const scopedCamps = filterItemsByRange(
       campaigns,
       range,
       c => c.closeTime || c.openTime,
-      nowInput
+      now
     ).slice().sort((a, b) => {
       const ta = parseAnyDate(a.closeTime || a.openTime)?.getTime() || 0;
       const tb = parseAnyDate(b.closeTime || b.openTime)?.getTime() || 0;
@@ -117,18 +132,20 @@
       tradesList,
       range,
       tr => (tr.date ? `${tr.date}T${tr.time || '12:00'}` : tr.createdAt),
-      nowInput
+      now
     );
 
     const openOpps = (Array.isArray(oppsList) ? oppsList : []).filter(
-      o => (o.kind || 'opp') !== 'tip' && (!o.status || o.status === 'to_review')
+      o => (o.kind || 'opportunity') !== 'tip' && (!o.reviewStatus || o.reviewStatus === 'to_review')
     );
 
     let netPl = 0, grossWin = 0, grossLoss = 0, wins = 0, losses = 0;
     let totalLots = 0, totalGiveback = 0, givebackN = 0;
     let totalHoldMin = 0, holdN = 0;
-    let equity = 0, peak = 0, maxDd = 0;
+    let totalR = 0, rCount = 0;
+    let equity = 0, peak = 0, trough = 0, maxDd = 0;
     const eqPoints = [0];
+    const eqTimes = [];
     const sessMap = {};
     const dayMap = {};
 
@@ -138,6 +155,11 @@
       if (pl > 0) { wins++; grossWin += pl; }
       else if (pl < 0) { losses++; grossLoss += Math.abs(pl); }
       totalLots += Number(c.volume) || 0;
+
+      if (typeof c.plannedRiskR === 'number' && c.plannedRiskR > 0) {
+        totalR += pl / c.plannedRiskR;
+        rCount++;
+      }
 
       if (typeof c.giveback === 'number' && Number.isFinite(c.giveback) && c.giveback > 0) {
         totalGiveback += c.giveback;
@@ -153,13 +175,19 @@
 
       equity += pl;
       eqPoints.push(equity);
+      if (tClose || tOpen) eqTimes.push(tClose || tOpen);
       if (equity > peak) peak = equity;
+      if (equity < trough) trough = equity;
       const dd = peak - equity;
       if (dd > maxDd) maxDd = dd;
 
       const sName = classifySessionFromDate(c.openTime || c.closeTime);
-      if (!sessMap[sName]) sessMap[sName] = { name: sName, pl: 0, count: 0 };
+      if (!sessMap[sName]) sessMap[sName] = { name: sName, pl: 0, r: 0, hasR: false, count: 0 };
       sessMap[sName].pl += pl;
+      if (typeof c.plannedRiskR === 'number' && c.plannedRiskR > 0) {
+        sessMap[sName].r += pl / c.plannedRiskR;
+        sessMap[sName].hasR = true;
+      }
       sessMap[sName].count++;
 
       const dk = localDayKey(c.closeTime || c.openTime);
@@ -169,10 +197,14 @@
     const totalCamps = scopedCamps.length;
     const winRate = totalCamps > 0 ? (wins / totalCamps) * 100 : null;
     const profitFactor = grossLoss > 0 ? (grossWin / grossLoss) : (grossWin > 0 ? Infinity : null);
+    const avgWin = wins > 0 ? grossWin / wins : null;
+    const avgLoss = losses > 0 ? grossLoss / losses : null;
+    const avgRR = (avgWin != null && avgLoss != null && avgLoss > 0) ? (avgWin / avgLoss) : null;
+    const netPerLot = totalLots > 0 ? netPl / totalLots : null;
     const avgHoldMin = holdN > 0 ? totalHoldMin / holdN : null;
     const avgGiveback = givebackN > 0 ? totalGiveback / givebackN : null;
 
-    // Plan compliance from journal trades in range
+    // Plan compliance & Setup Efficiency from trades
     let planYes = 0, planTotal = 0;
     const tagStats = {};
     scopedTrades.forEach(tr => {
@@ -181,12 +213,15 @@
         if (tr.followed === 'yes') planYes++;
       }
       const tags = Array.isArray(tr.tags) ? tr.tags : (tr.setup ? [tr.setup] : []);
-      const outcomeWin = tr.outcome === 'target' || (Number(tr.pnl) > 0);
+      const snapPl = tr.mt5Snap && tr.mt5Snap.realizedPl != null ? Number(tr.mt5Snap.realizedPl) : null;
+      const trPl = snapPl != null ? snapPl : (Number.isFinite(tr.pnl) ? tr.pnl : 0);
+      const outcomeWin = snapPl != null ? snapPl > 0 : (tr.outcome === 'target' || trPl > 0);
       tags.forEach(tg => {
         if (!tg) return;
-        if (!tagStats[tg]) tagStats[tg] = { tag: tg, count: 0, wins: 0 };
+        if (!tagStats[tg]) tagStats[tg] = { tag: tg, count: 0, wins: 0, pl: 0 };
         tagStats[tg].count++;
         if (outcomeWin) tagStats[tg].wins++;
+        tagStats[tg].pl += trPl;
       });
     });
 
@@ -195,25 +230,43 @@
       .sort((a, b) => b.count - a.count)
       .slice(0, 4);
 
-    // Recent trading days streak (from all campaigns so streak stays accurate)
+    // All-time daily P&L for heatmap + current & best green-day streak
     const allDayPl = {};
     (Array.isArray(campaigns) ? campaigns : []).forEach(c => {
       const dk = localDayKey(c.closeTime || c.openTime);
       if (dk) allDayPl[dk] = (allDayPl[dk] || 0) + (Number(c.realizedPl) || 0);
     });
     const sortedDays = Object.keys(allDayPl).sort();
-    const recentDays = sortedDays.slice(-8).map(dk => ({ day: dk, pl: allDayPl[dk] }));
-    let curStreak = 0;
+    const recentDays = sortedDays.slice(-6).map(dk => ({ day: dk, pl: allDayPl[dk] }));
+    let curStreak = 0, bestStreak = 0, run = 0;
+    sortedDays.forEach(dk => {
+      if (allDayPl[dk] > 0) { run++; if (run > bestStreak) bestStreak = run; }
+      else run = 0;
+    });
     for (let i = sortedDays.length - 1; i >= 0; i--) {
       if (allDayPl[sortedDays[i]] > 0) curStreak++;
       else break;
     }
 
-    const sessions = ['NY / London Overlap', 'London', 'Asia', 'NY PM']
-      .map(name => sessMap[name] || { name, pl: 0, count: 0 });
+    const sessions = ['NY/LDN Overlap', 'London', 'Asia', 'NY PM']
+      .map(name => sessMap[name] || { name, pl: 0, r: 0, hasR: false, count: 0 });
+
+    const tradingDaysInScope = Object.keys(dayMap).length;
+    const title = formatRangeTitle(range, now, tradingDaysInScope);
+
+    // Build X-axis labels for Equity Curve
+    const curveLabels = [];
+    if (eqTimes.length >= 2) {
+      const fmtLbl = d => range === 'today'
+        ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+        : `${d.toLocaleString('en-US', { month: 'short' })} ${d.getDate()}`;
+      const idxs = [0, Math.floor(eqTimes.length / 3), Math.floor((eqTimes.length * 2) / 3), eqTimes.length - 1];
+      idxs.forEach(ix => curveLabels.push(fmtLbl(eqTimes[ix])));
+    }
 
     return {
       range,
+      title,
       scopedCamps,
       scopedTrades,
       openOpps,
@@ -221,18 +274,28 @@
       wins,
       losses,
       netPl,
+      totalR: rCount > 0 ? totalR : null,
+      netPerLot,
       totalLots,
       winRate,
       profitFactor,
+      avgWin,
+      avgLoss,
+      avgRR,
+      peak,
+      trough,
       maxDd,
       avgHoldMin,
       avgGiveback,
+      totalGiveback,
       eqPoints,
+      curveLabels,
       sessions,
       dayMap,
       allDayPl,
       recentDays,
       curStreak,
+      bestStreak,
       planPct,
       planYes,
       planTotal,
@@ -246,10 +309,11 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function fmtMoney(n) {
+  function fmtMoney(n, decimals) {
     if (n == null || !Number.isFinite(n)) return '—';
-    const sign = n > 0 ? '+' : n < 0 ? '−' : '';
-    return `${sign}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const d = decimals != null ? decimals : (Math.abs(n) >= 1000 ? 0 : 2);
+    const sign = n > 0 ? '+' : n < 0 ? '-' : '';
+    return `${sign}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })}`;
   }
 
   function fmtHold(min) {
@@ -261,48 +325,104 @@
     return `${m}m ${s}s`;
   }
 
+  function fmtShortTime(val) {
+    const d = parseAnyDate(val);
+    if (!d) return '';
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+
   function buildSparklineSvg(points) {
     const vals = points && points.length > 1 ? points : [0, 0];
-    const w = 88, h = 28;
-    const min = Math.min(0, ...vals), max = Math.max(0, ...vals);
+    const w = 54, h = 22;
+    const min = Math.min(...vals), max = Math.max(...vals);
     const span = Math.max(1, max - min);
     const pts = vals.map((v, i) => {
       const x = (i / (vals.length - 1)) * (w - 4) + 2;
       const y = h - ((v - min) / span) * (h - 6) - 3;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     }).join(' ');
+    const lastY = h - ((vals[vals.length - 1] - min) / span) * (h - 6) - 3;
     const col = vals[vals.length - 1] >= 0 ? 'var(--win)' : 'var(--loss)';
-    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+    return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex-shrink:0;" aria-hidden="true">
+      <polyline fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+      <circle cx="${w - 2}" cy="${lastY.toFixed(1)}" r="2.6" fill="var(--gold)"/>
+    </svg>`;
   }
 
-  function buildEquitySvg(points) {
+  function buildWinDonutSvg(pct) {
+    const r = 16, c = 2 * Math.PI * r;
+    const v = pct == null ? 0 : Math.max(0, Math.min(100, pct));
+    const fill = (v / 100) * c;
+    return `<svg width="42" height="42" viewBox="0 0 42 42" style="flex-shrink:0;transform:rotate(-90deg);" aria-hidden="true">
+      <circle cx="21" cy="21" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/>
+      <circle cx="21" cy="21" r="${r}" fill="none" stroke="var(--win)" stroke-width="5" stroke-dasharray="${fill.toFixed(1)} ${(c - fill).toFixed(1)}" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function buildComplianceGaugeSvg(pct) {
+    const v = pct == null ? 0 : Math.max(0, Math.min(100, pct));
+    const r = 34, c = Math.PI * r;
+    const fill = (v / 100) * c;
+    const angle = -180 + (v / 100) * 180;
+    const rad = (angle * Math.PI) / 180;
+    const nx = 44 + Math.cos(rad) * 24;
+    const ny = 46 + Math.sin(rad) * 24;
+    return `<svg width="88" height="54" viewBox="0 0 88 54" style="flex-shrink:0;" aria-hidden="true">
+      <path d="M 10 46 A 34 34 0 0 1 78 46" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M 10 46 A 34 34 0 0 1 78 46" fill="none" stroke="var(--win)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${fill.toFixed(1)} ${c.toFixed(1)}"/>
+      <line x1="44" y1="46" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="44" cy="46" r="3" fill="var(--ink)"/>
+    </svg>`;
+  }
+
+  function buildSetupDonutSvg(topTags) {
+    const cols = ['var(--lx-s1, var(--gold))', 'var(--lx-s2, var(--win))', 'var(--lx-s3, #38BDF8)', 'var(--lx-s4, #A78BFA)'];
+    const total = topTags.reduce((a, t) => a + t.count, 0) || 1;
+    const r = 34, c = 2 * Math.PI * r;
+    let offset = 0;
+    const segs = topTags.map((tg, idx) => {
+      const len = (tg.count / total) * c;
+      const el = `<circle cx="48" cy="48" r="${r}" fill="none" stroke="${cols[idx % cols.length]}" stroke-width="14" stroke-dasharray="${Math.max(1, len - 2).toFixed(1)} ${(c - len + 2).toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}"/>`;
+      offset += len;
+      return el;
+    }).join('');
+    return `<svg width="96" height="96" viewBox="0 0 96 96" style="flex-shrink:0;transform:rotate(-90deg);" aria-hidden="true">${segs}</svg>`;
+  }
+
+  function buildEquitySvg(points, labels) {
     const vals = points && points.length > 1 ? points : [0, 0];
-    const w = 520, h = 135;
+    const w = 520, h = 158, pL = 56, pR = 14, pT = 16, pB = 26;
+    const cw = w - pL - pR, ch = h - pT - pB;
     const min = Math.min(0, ...vals), max = Math.max(0, ...vals);
     const span = Math.max(1, max - min);
-    const y0 = h - ((0 - min) / span) * (h - 24) - 12;
-    const pts = vals.map((v, i) => {
-      const x = (i / (vals.length - 1)) * (w - 16) + 8;
-      const y = h - ((v - min) / span) * (h - 24) - 12;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    }).join(' ');
+    const mx = i => pL + (i / (vals.length - 1)) * cw;
+    const my = v => pT + (1 - (v - min) / span) * ch;
+    const y0 = my(0);
+    const pts = vals.map((v, i) => `${mx(i).toFixed(1)},${my(v).toFixed(1)}`).join(' ');
     const col = vals[vals.length - 1] >= 0 ? 'var(--win)' : 'var(--loss)';
-    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:142px;display:block;">
-      <line x1="8" y1="${y0.toFixed(1)}" x2="${w - 8}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4,4"/>
+    const lbls = (labels && labels.length) ? labels : [];
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+      <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4,3"/>
+      <text x="${pL - 6}" y="${(y0 + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-soft)" font-size="11">$0</text>
+      <text x="${pL - 6}" y="${(pT + 4).toFixed(1)}" text-anchor="end" fill="var(--win)" font-size="11">+$${Math.round(max)}</text>
+      <text x="${pL - 6}" y="${(pT + ch + 4).toFixed(1)}" text-anchor="end" fill="var(--loss)" font-size="11">${min < 0 ? '-$' + Math.round(Math.abs(min)) : '$0'}</text>
+      <polygon points="${pL},${y0.toFixed(1)} ${pts} ${(pL + cw).toFixed(1)},${y0.toFixed(1)}" fill="${col}" fill-opacity="0.14"/>
       <polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+      <circle cx="${mx(vals.length - 1).toFixed(1)}" cy="${my(vals[vals.length - 1]).toFixed(1)}" r="4" fill="var(--gold)"/>
+      ${lbls.map((l, i) => `<text x="${(pL + (i / Math.max(1, lbls.length - 1)) * cw).toFixed(1)}" y="${h - 6}" text-anchor="${i === 0 ? 'start' : i === lbls.length - 1 ? 'end' : 'middle'}" fill="var(--ink-soft)" font-size="11">${escHtml(l)}</text>`).join('')}
     </svg>`;
   }
 
   function buildMiniCalendarHtml(allDayPl, now) {
     const y = now.getFullYear(), m = now.getMonth();
+    const todayKey = localDayKey(now);
     const first = new Date(y, m, 1);
     const daysInMonth = new Date(y, m + 1, 0).getDate();
-    const monthLbl = first.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+    const monthLbl = first.toLocaleString('en-US', { month: 'short', year: 'numeric' });
     const cells = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(w => `<div class="dash-cal-wd">${w}</div>`);
     let greenDays = 0, redDays = 0;
 
-    // Leading weekday padding for first Mon-Fri day
-    let firstWeekday = first.getDay(); // 0 Sun..6 Sat
+    const firstWeekday = first.getDay();
     if (firstWeekday >= 1 && firstWeekday <= 5) {
       for (let p = 1; p < firstWeekday; p++) cells.push('<div class="dash-cal-cell blank"></div>');
     }
@@ -313,14 +433,15 @@
       if (wd === 0 || wd === 6) continue;
       const key = localDayKey(cur);
       const pl = allDayPl[key];
-      let cls = '';
+      let cls = key === todayKey ? 'today' : '';
       let txt = '—';
       if (typeof pl === 'number') {
-        if (pl > 0) { cls = 'win'; greenDays++; txt = `+$${Math.round(pl)}`; }
-        else if (pl < 0) { cls = 'loss'; redDays++; txt = `-$${Math.abs(Math.round(pl))}`; }
+        if (pl >= 250) { cls += ' win-hi'; greenDays++; txt = `+$${Math.round(pl)}`; }
+        else if (pl > 0) { cls += ' win'; greenDays++; txt = `+$${Math.round(pl)}`; }
+        else if (pl < 0) { cls += ' loss'; redDays++; txt = `-$${Math.abs(Math.round(pl))}`; }
         else txt = '$0';
       }
-      cells.push(`<div class="dash-cal-cell ${cls}" data-dash-nav="calendar" title="${key}: ${txt}"><span class="dnum">${d}</span><span class="dval">${txt}</span></div>`);
+      cells.push(`<div class="dash-cal-cell ${cls.trim()}" data-dash-nav="calendar" title="${key}: ${txt}"><span class="dnum">${String(d).padStart(2, '0')}</span><span class="dval">${txt}</span></div>`);
     }
 
     return {
@@ -329,16 +450,6 @@
       redDays,
       gridHtml: `<div class="dash-cal-grid">${cells.join('')}</div>`,
     };
-  }
-
-  function buildDonutSvg(pct, col) {
-    const r = 18, c = 2 * Math.PI * r;
-    const v = pct == null ? 0 : Math.max(0, Math.min(100, pct));
-    const dash = (v / 100) * c;
-    return `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
-      <circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/>
-      <circle cx="22" cy="22" r="${r}" fill="none" stroke="${col}" stroke-width="5" stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)" stroke-linecap="round"/>
-    </svg>`;
   }
 
   let currentRange = 'month';
@@ -356,196 +467,267 @@
     const now = new Date();
     const s = computeDashboardSummary(camps, tradesArr, oppsArr, currentRange, now);
 
-    // Unlogged MT5 campaigns inbox (most recent 5)
-    const unlogged = camps.slice().sort((a, b) => {
+    // Recent campaigns for Inbox (most recent 5 in all visible campaigns, unlogged badge count)
+    const recentCamps = camps.slice().sort((a, b) => {
       const ta = parseAnyDate(a.closeTime || a.openTime)?.getTime() || 0;
       const tb = parseAnyDate(b.closeTime || b.openTime)?.getTime() || 0;
       return tb - ta;
-    }).filter(c => {
-      try { return typeof mtAnTradeForCampaign === 'function' ? !mtAnTradeForCampaign(c) : true; }
-      catch (e) { return true; }
     }).slice(0, 5);
+
+    const inboxRows = recentCamps.map(c => {
+      let linkedTr = null;
+      try { if (typeof mtAnTradeForCampaign === 'function') linkedTr = mtAnTradeForCampaign(c); } catch (e) {}
+      return { camp: c, linkedTr };
+    });
+    const totalUnjournaled = camps.filter(c => {
+      try { return typeof mtAnTradeForCampaign === 'function' ? !mtAnTradeForCampaign(c) : true; } catch (e) { return true; }
+    }).length;
 
     const cal = buildMiniCalendarHtml(s.allDayPl, now);
     const maxSessAbs = Math.max(1, ...s.sessions.map(x => Math.abs(x.pl)));
-    const tagColors = ['var(--gold)', 'var(--win)', '#38BDF8', '#A78BFA'];
+    const tagColors = ['var(--lx-s1, var(--gold))', 'var(--lx-s2, var(--win))', 'var(--lx-s3, #38BDF8)', 'var(--lx-s4, #A78BFA)'];
 
     const pfText = s.profitFactor == null ? '—' : (s.profitFactor === Infinity ? '∞' : s.profitFactor.toFixed(2));
+    const rrText = s.avgRR != null ? `1:${s.avgRR.toFixed(2)}` : '';
     const wrText = s.winRate == null ? '—' : `${s.winRate.toFixed(1)}%`;
+    const ddLabel = currentRange === 'today' ? 'Worst Point Today' : 'Max Drawdown';
+    const ddVal = currentRange === 'today'
+      ? (s.trough < 0 ? fmtMoney(s.trough) : '$0.00')
+      : (s.maxDd > 0 ? `-${fmtMoney(s.maxDd).replace('+', '')}` : '$0.00');
+    const ddSub = s.peak > 0 ? `Best: ${fmtMoney(s.peak)} · peak` : 'Peak-to-trough in range';
+
+    const chainSlots = s.recentDays.length ? s.recentDays : [{ pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }];
 
     host.innerHTML = `
       <div class="dash-wrap">
-        <!-- Top Range & Quick Action Bar -->
-        <div class="dash-bar">
-          <div class="dash-range">
-            <button type="button" data-dash-range="today" class="${currentRange === 'today' ? 'active' : ''}">Today</button>
-            <button type="button" data-dash-range="week" class="${currentRange === 'week' ? 'active' : ''}">This Week</button>
-            <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
+        <!-- Toolbar -->
+        <div class="dash-toolbar">
+          <div class="dash-toolbar-left">
+            <span class="dash-period-title">${escHtml(s.title)}</span>
+            <div class="dash-range">
+              <button type="button" data-dash-range="today" class="${currentRange === 'today' ? 'active' : ''}">Today</button>
+              <button type="button" data-dash-range="week" class="${currentRange === 'week' ? 'active' : ''}">This Week</button>
+              <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
+            </div>
           </div>
           <div class="dash-actions">
-            <button type="button" class="primary" data-dash-nav="fastlog">+ Quick Log</button>
-            <button type="button" data-dash-nav="stats">MT5 Campaigns</button>
-            <button type="button" data-dash-nav="calendar">Full Review</button>
+            <button type="button" class="primary" data-dash-nav="fastlog">+ Log Trade</button>
+            <button type="button" data-dash-action="log-opp">+ Missed Opp</button>
+            <button type="button" data-dash-action="sync-mt5">↻ Sync MT5</button>
           </div>
         </div>
 
-        <!-- Row 1: 5-Card KPI Strip -->
+        <!-- ROW 1: Exact 5-Card KPI Strip -->
         <div class="dash-kpis">
-          <div class="dash-kpi">
-            <span class="dash-kpi-lbl">Net P&amp;L (MT5)</span>
-            <div class="dash-kpi-val">
-              <span class="${s.netPl >= 0 ? 'dash-win' : 'dash-loss'}">${fmtMoney(s.netPl)}</span>
+          <div class="dash-kpi hero">
+            <div class="dash-kpi-lbl">XAUUSD Net P&amp;L</div>
+            <div class="dash-kpi-mid">
+              <span class="dash-kpi-num ${s.netPl >= 0 ? 'dash-amber' : 'dash-loss'}">${fmtMoney(s.netPl)}</span>
               ${buildSparklineSvg(s.eqPoints)}
             </div>
-            <span class="dash-kpi-sub">${s.totalCamps} campaigns · ${s.totalLots.toFixed(2)} lots</span>
-          </div>
-
-          <div class="dash-kpi">
-            <span class="dash-kpi-lbl">Win Rate</span>
-            <div class="dash-kpi-val">
-              <span>${wrText}</span>
-              ${buildDonutSvg(s.winRate, 'var(--win)')}
+            <div class="dash-kpi-foot">
+              <span class="${s.netPl >= 0 ? 'dash-win' : 'dash-loss'}" style="font-weight:700;">${s.totalR != null ? `${s.totalR >= 0 ? '+' : ''}${s.totalR.toFixed(1)}R` : `${s.totalCamps} camps`}</span>
+              <span>${s.netPerLot != null ? `${fmtMoney(s.netPerLot, 0)}/lot · ` : ''}${s.totalLots.toFixed(2)}L</span>
             </div>
-            <span class="dash-kpi-sub">${s.wins} Wins · ${s.losses} Losses</span>
+          </div>
+
+          <div class="dash-kpi row-flex">
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+              <div class="dash-kpi-lbl">Win Rate</div>
+              <div class="dash-kpi-num">${wrText}</div>
+              <div class="dash-kpi-foot">${s.wins} Wins / ${s.losses} Losses</div>
+            </div>
+            ${buildWinDonutSvg(s.winRate)}
           </div>
 
           <div class="dash-kpi">
-            <span class="dash-kpi-lbl">Profit Factor</span>
-            <div class="dash-kpi-val"><span>${pfText}</span></div>
-            <span class="dash-kpi-sub">${s.scopedTrades.length} journaled trades in range</span>
+            <div class="dash-kpi-lbl">Profit Factor · R:R</div>
+            <div class="dash-kpi-inline">
+              <span class="dash-kpi-num">${pfText}</span>
+              ${rrText ? `<span class="dash-win" style="font-size:12px;font-weight:600;">${rrText}</span>` : ''}
+            </div>
+            <div class="dash-kpi-foot">Win ${s.avgWin != null ? fmtMoney(s.avgWin, 0) : '—'} / Loss ${s.avgLoss != null ? `-$${Math.round(s.avgLoss)}` : '—'}</div>
           </div>
 
           <div class="dash-kpi">
-            <span class="dash-kpi-lbl">Max Drawdown</span>
-            <div class="dash-kpi-val"><span class="${s.maxDd > 0 ? 'dash-loss' : ''}">${s.maxDd > 0 ? `−$${s.maxDd.toFixed(2)}` : '$0.00'}</span></div>
-            <span class="dash-kpi-sub">Peak-to-trough in selected range</span>
+            <div class="dash-kpi-lbl">${ddLabel}</div>
+            <div class="dash-kpi-num ${s.maxDd > 0 || s.trough < 0 ? 'dash-loss' : ''}">${ddVal}</div>
+            <div class="dash-kpi-foot">${ddSub}</div>
           </div>
 
           <div class="dash-kpi">
-            <span class="dash-kpi-lbl">Avg Hold &amp; Giveback</span>
-            <div class="dash-kpi-val"><span>${fmtHold(s.avgHoldMin)}</span></div>
-            <span class="dash-kpi-sub">Avg left on table: ${s.avgGiveback != null ? `$${s.avgGiveback.toFixed(0)}` : '—'}</span>
+            <div class="dash-kpi-lbl">Avg Hold &amp; Giveback</div>
+            <div class="dash-kpi-num">${fmtHold(s.avgHoldMin)}</div>
+            <div class="dash-kpi-foot">${s.totalCamps} campaigns · ${s.avgGiveback != null ? `$${Math.round(s.totalGiveback)} left` : '—'}</div>
           </div>
         </div>
 
-        <!-- Row 2: MT5 Positions Inbox + Missed Opportunities Queue -->
+        <!-- ROW 2: Action Workspace (MT5 Positions Inbox + Missed Opportunities) -->
         <div class="dash-row2">
           <div class="dash-card">
             <div class="dash-card-hd">
-              <h3>MT5 Positions Inbox (Unlogged)</h3>
-              <span class="dash-pill">${unlogged.length} waiting</span>
-            </div>
-            ${unlogged.length ? `<div class="dash-list">${unlogged.map(c => `
-              <div class="dash-item">
-                <div class="dash-item-main">
-                  <strong>${escHtml(c.id)}</strong>
-                  <span class="dash-pill ${c.direction === 'BUY' ? 'win' : 'loss'}">${escHtml(c.direction || '—')}</span>
-                  <span class="dash-item-txt">${escHtml(c.accountLabel || '')} · ${Number(c.volume || 0).toFixed(2)} lots</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-                  <strong class="${(Number(c.realizedPl) || 0) >= 0 ? 'dash-win' : 'dash-loss'}">${fmtMoney(Number(c.realizedPl) || 0)}</strong>
-                  <button type="button" class="dash-mini-btn" data-dash-nav="fastlog">Journal</button>
-                  <button type="button" class="dash-mini-btn" data-dash-nav="stats">Inspect</button>
-                </div>
+              <div class="dash-card-title">
+                <h3>MT5 Positions Inbox</h3>
+                <span class="dash-pill ${totalUnjournaled > 0 ? 'loss' : 'win'}">${totalUnjournaled} unjournaled</span>
               </div>
-            `).join('')}</div>` : `<div class="dash-empty">All visible MT5 campaigns are journaled — or connect your EA in the MT5 tab.</div>`}
+              <span class="dash-card-sub">1-click Journal (auto-linked) or M1–H1 Candle + Tail Chart</span>
+            </div>
+            ${inboxRows.length ? `<div class="dash-inbox-wrap">
+              <table class="dash-inbox-tbl">
+                <thead>
+                  <tr>
+                    <th>ID / NY</th>
+                    <th>Dir / Lots</th>
+                    <th>P&amp;L / Left</th>
+                    <th>MAE / MFE</th>
+                    <th>Tags / Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${inboxRows.map(({ camp: c, linkedTr }, idx) => {
+                    const pl = Number(c.realizedPl) || 0;
+                    const left = (typeof c.giveback === 'number' && c.giveback > 0) ? `(-$${Math.round(c.giveback)})` : '';
+                    const isLong = String(c.direction || '').toUpperCase().startsWith('B') || String(c.direction || '').toUpperCase() === 'LONG';
+                    const maeTxt = typeof c.maeR === 'number' ? `${c.maeR.toFixed(2)}R` : (typeof c.maeUsd === 'number' ? `-$${Math.round(Math.abs(c.maeUsd))}` : '—');
+                    const mfeTxt = typeof c.mfeR === 'number' ? `+${c.mfeR.toFixed(2)}R` : (typeof c.mfeUsd === 'number' ? `+$${Math.round(Math.abs(c.mfeUsd))}` : '—');
+                    const statusHtml = linkedTr
+                      ? ((linkedTr.tags || []).slice(0, 2).map(tg => `<span class="dash-tag-chip">${escHtml(tg)}</span>`).join('') || '<span class="dash-win" style="font-weight:600;">✓ Linked</span>')
+                      : '<span class="dash-amber" style="font-weight:600;">● Unjournaled</span>';
+                    return `<tr>
+                      <td><strong>${escHtml(c.id)}</strong> <span class="dash-muted">${escHtml(fmtShortTime(c.openTime || c.closeTime))}</span></td>
+                      <td><span class="dash-dir-tag ${isLong ? 'long' : 'short'}">${isLong ? 'LONG' : 'SHORT'}</span> <span class="dash-muted">${Number(c.volume || 0).toFixed(2)}</span></td>
+                      <td><strong class="${pl >= 0 ? 'dash-win' : 'dash-loss'}">${fmtMoney(pl)}</strong> ${left ? `<span class="dash-muted">${left}</span>` : ''}</td>
+                      <td><span class="dash-loss">${maeTxt}</span> / <span class="dash-win">${mfeTxt}</span></td>
+                      <td>${statusHtml}</td>
+                      <td>
+                        <button type="button" class="dash-act-btn" data-dash-chart="${idx}">Chart</button>
+                        ${linkedTr
+                          ? `<button type="button" class="dash-act-btn" data-dash-view-tr="${escHtml(linkedTr.id)}">View</button>`
+                          : `<button type="button" class="dash-act-btn primary" data-dash-nav="fastlog">Journal</button>`}
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>` : `<div class="dash-empty">No MT5 campaigns loaded yet — connect your EA in the MT5 tab.</div>`}
           </div>
 
           <div class="dash-card">
-            <div class="dash-card-hd">
-              <h3>Missed Opportunities Queue</h3>
-              <span class="dash-pill">${s.openOpps.length} to review</span>
-            </div>
-            ${s.openOpps.length ? `<div class="dash-list">${s.openOpps.slice(0, 5).map(o => `
-              <div class="dash-item">
-                <div class="dash-item-main">
-                  <strong>${escHtml(o.date || '—')}</strong>
-                  <span class="dash-pill">${escHtml(o.dir || 'OPP')}</span>
-                  <span class="dash-item-txt">${escHtml(o.missReason || o.notes || o.setup || 'Missed setup')}</span>
-                </div>
-                <button type="button" class="dash-mini-btn" data-dash-nav="opphistory">Review</button>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="dash-card-hd">
+                <h3>Missed Opportunities</h3>
+                <span class="dash-pill amber">Queue: ${s.openOpps.length}</span>
               </div>
-            `).join('')}</div>` : `<div class="dash-empty">No pending missed opportunities to review. Capture missed setups in Log.</div>`}
+              ${s.openOpps.length ? `<div class="dash-opp-stack">
+                ${s.openOpps.slice(0, 3).map(o => {
+                  const dirLbl = o.direction === 'long' ? 'LONG' : o.direction === 'short' ? 'SHORT' : 'OPP';
+                  const reason = (o.missReasons && o.missReasons[0])
+                    ? (typeof t === 'function' ? t(o.missReasons[0]) : o.missReasons[0])
+                    : 'To Review';
+                  const note = String(o.notes || '').split('\n')[0].trim() || 'Click to open screenshots & details';
+                  return `<div class="dash-opp-card" data-dash-opp="${escHtml(o.id)}">
+                    <div class="dash-opp-top">
+                      <span class="dash-opp-title">${escHtml((o.date || '').slice(5))} · ${dirLbl}${o.time ? ' · ' + escHtml(o.time) : ''}</span>
+                      <span class="dash-loss" style="font-size:11.5px;font-weight:600;">${escHtml(reason)}</span>
+                    </div>
+                    <div class="dash-opp-note">${escHtml(note)}</div>
+                  </div>`;
+                }).join('')}
+              </div>` : `<div class="dash-empty">No pending missed setups — queue is clean.</div>`}
+            </div>
+            <button type="button" class="dash-dashed-btn" data-dash-action="log-opp">+ Quick-Log Missed Setup (Ctrl+V)</button>
           </div>
         </div>
 
-        <!-- Row 3: Equity Curve + Mon-Fri Mini Calendar Heatmap -->
+        <!-- ROW 3: Floating Equity Curve + Mon-Fri Mini Calendar Heatmap -->
         <div class="dash-row3">
           <div class="dash-card">
             <div class="dash-card-hd">
-              <h3>Equity Curve (${currentRange === 'today' ? 'Today' : currentRange === 'week' ? 'This Week' : 'This Month'})</h3>
-              <span class="dash-pill ${s.netPl >= 0 ? 'win' : 'loss'}">${fmtMoney(s.netPl)}</span>
+              <h3>${currentRange === 'today' ? "Today's Floating Equity Curve" : 'Period Equity Curve'}</h3>
+              <span class="dash-card-sub">MT5 EA · Cumulative P&amp;L</span>
             </div>
-            ${s.eqPoints.length > 1 ? buildEquitySvg(s.eqPoints) : `<div class="dash-empty">No closed MT5 campaigns in this range yet.</div>`}
+            ${s.eqPoints.length > 1 ? buildEquitySvg(s.eqPoints, s.curveLabels) : `<div class="dash-empty">No closed MT5 campaigns in this range yet.</div>`}
           </div>
 
           <div class="dash-card">
-            <div class="dash-card-hd">
-              <h3>${escHtml(cal.monthLbl)} (Mon–Fri)</h3>
-              <span class="dash-pill">${cal.greenDays} Green · ${cal.redDays} Red</span>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="dash-card-hd">
+                <h3>Mini Calendar Heatmap (Mon–Fri)</h3>
+                <span class="dash-card-sub">‹ ${escHtml(cal.monthLbl)} ›</span>
+              </div>
+              ${cal.gridHtml}
             </div>
-            ${cal.gridHtml}
+            <div class="dash-cal-foot">
+              <span class="dash-win">${cal.greenDays} Green</span> · <span class="dash-loss">${cal.redDays} Red</span>
+            </div>
           </div>
         </div>
 
-        <!-- Row 4: Session Performance + Streak & Discipline + Setup Efficiency -->
+        <!-- ROW 4: Session Performance | Streak & Discipline | Trade Setup Efficiency -->
         <div class="dash-row4">
           <div class="dash-card">
             <div class="dash-card-hd">
               <h3>Session Performance</h3>
-              <span class="dash-pill">MT5</span>
+              <span class="dash-card-sub">R &amp; Net $</span>
             </div>
-            <div class="dash-list">
+            <div class="dash-sess-list">
               ${s.sessions.map(ss => {
                 const pct = Math.min(100, (Math.abs(ss.pl) / maxSessAbs) * 100);
-                const col = ss.pl >= 0 ? 'var(--win)' : 'var(--loss)';
+                const pos = ss.pl >= 0;
+                const rLbl = ss.hasR ? `${ss.r >= 0 ? '+' : ''}${ss.r.toFixed(1)}R ` : '';
                 return `<div class="dash-sess-row">
                   <div class="dash-sess-top">
-                    <span>${escHtml(ss.name)} <span style="color:var(--ink-soft);">(${ss.count})</span></span>
-                    <strong class="${ss.pl >= 0 ? 'dash-win' : 'dash-loss'}">${fmtMoney(ss.pl)}</strong>
+                    <span style="font-weight:500;">${escHtml(ss.name)}</span>
+                    <span>
+                      ${rLbl ? `<strong class="${pos ? 'dash-win' : 'dash-loss'}" style="margin-right:6px;">${rLbl}</strong>` : ''}
+                      <strong class="${pos ? 'dash-win' : 'dash-loss'}">${fmtMoney(ss.pl, 0)}</strong>
+                    </span>
                   </div>
-                  <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${pct.toFixed(1)}%;background:${col};"></div></div>
+                  <div class="dash-bar-track"><div class="dash-bar-fill" style="width:${pct.toFixed(1)}%;background:${pos ? 'var(--win)' : 'var(--loss)'};"></div></div>
                 </div>`;
               }).join('')}
             </div>
           </div>
 
           <div class="dash-card">
-            <div class="dash-card-hd">
+            <div style="display:flex;flex-direction:column;gap:10px;">
               <h3>Streak &amp; Discipline</h3>
-              <span class="dash-pill win">${s.curStreak} Green Days</span>
-            </div>
-            <div class="dash-dots">
-              ${s.recentDays.length ? s.recentDays.map(d => `<span class="dash-dot ${d.pl > 0 ? 'win' : d.pl < 0 ? 'loss' : 'flat'}" title="${d.day}: ${fmtMoney(d.pl)}">${d.pl > 0 ? '✓' : d.pl < 0 ? '✕' : '·'}</span>`).join('')
-                : `<span style="font-size:12px;color:var(--ink-soft);">Complete trading days will appear here.</span>`}
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;">
-              <div>
-                <div style="color:var(--ink-soft);">Plan Followed</div>
-                <strong style="font-size:15px;">${s.planPct != null ? `${s.planPct.toFixed(0)}%` : '—'}</strong>
-                <span style="color:var(--ink-soft);"> (${s.planYes}/${s.planTotal})</span>
+              <div style="font-size:12px;">Current Streak: <strong class="dash-win">${s.curStreak} Green Days</strong></div>
+              <div class="dash-chain">
+                ${chainSlots.map((d, idx) => `
+                  <span class="dash-chain-dot ${d.pl > 0 ? 'win' : d.pl < 0 ? 'loss' : 'flat'}" title="${d.day ? d.day + ': ' + fmtMoney(d.pl) : ''}">${d.pl > 0 ? '✓' : d.pl < 0 ? '✕' : '·'}</span>
+                  ${idx < chainSlots.length - 1 ? '<span class="dash-chain-line"></span>' : ''}
+                `).join('')}
               </div>
-              ${buildDonutSvg(s.planPct, 'var(--gold)')}
+            </div>
+            <div class="dash-gauge-foot">
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <div><span class="dash-muted">Best Streak:</span> <strong>${s.bestStreak} Days</strong></div>
+                <div><span class="dash-muted">Plan Followed:</span> <strong class="dash-win">${s.planPct != null ? `${s.planPct.toFixed(1)}%` : '—'}</strong></div>
+              </div>
+              ${buildComplianceGaugeSvg(s.planPct != null ? s.planPct : 0)}
             </div>
           </div>
 
           <div class="dash-card">
             <div class="dash-card-hd">
-              <h3>Top Setup Tags</h3>
-              <span class="dash-pill">${s.scopedTrades.length} logged</span>
+              <h3>Trade Setup Efficiency</h3>
+              <span class="dash-card-sub">MT5-linked tags</span>
             </div>
             ${s.topTags.length ? `<div class="dash-setup-wrap">
-              ${buildDonutSvg(s.topTags[0] ? (s.topTags[0].wins / Math.max(1, s.topTags[0].count)) * 100 : 0, 'var(--gold)')}
+              ${buildSetupDonutSvg(s.topTags)}
               <div class="dash-setup-legend">
-                ${s.topTags.map((tg, idx) => `
-                  <div class="dash-setup-row">
+                ${s.topTags.map((tg, idx) => {
+                  const wr = Math.round((tg.wins / Math.max(1, tg.count)) * 100);
+                  return `<div class="dash-setup-row">
                     <span style="display:flex;align-items:center;gap:6px;overflow:hidden;">
                       <i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${tagColors[idx % tagColors.length]};flex-shrink:0;"></i>
                       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(tg.tag)}</span>
                     </span>
-                    <strong>${tg.count}×</strong>
-                  </div>
-                `).join('')}
+                    <span style="font-weight:700;white-space:nowrap;">${wr}% <span class="dash-muted" style="font-weight:400;">${tg.pl !== 0 ? fmtMoney(tg.pl, 0) : `${tg.count}×`}</span></span>
+                  </div>`;
+                }).join('')}
               </div>
             </div>` : `<div class="dash-empty">Tag trades in Log to see setup efficiency here.</div>`}
           </div>
@@ -553,7 +735,7 @@
       </div>
     `;
 
-    // Wire interactive buttons inside Dashboard
+    // Wire all Dashboard interactions
     host.querySelectorAll('[data-dash-range]').forEach(btn => {
       btn.addEventListener('click', () => {
         currentRange = btn.getAttribute('data-dash-range') || 'month';
@@ -565,6 +747,41 @@
         const target = el.getAttribute('data-dash-nav');
         if (typeof window.activateTab === 'function') window.activateTab(target);
         else document.querySelector(`.tab[data-tab="${target}"]`)?.click();
+      });
+    });
+    host.querySelectorAll('[data-dash-action="log-opp"]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (typeof window.activateTab === 'function') window.activateTab('fastlog');
+        setTimeout(() => document.getElementById('flTypeOpp')?.click(), 30);
+      });
+    });
+    host.querySelectorAll('[data-dash-action="sync-mt5"]').forEach(el => {
+      el.addEventListener('click', () => {
+        if (typeof window.mtAnRefreshAll === 'function') window.mtAnRefreshAll();
+        else if (typeof window.activateTab === 'function') window.activateTab('stats');
+      });
+    });
+    host.querySelectorAll('[data-dash-chart]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-dash-chart'));
+        const row = inboxRows[idx];
+        if (row && row.camp && typeof window.mtAnOpenCampaignPop === 'function') {
+          window.mtAnOpenCampaignPop(row.camp);
+        } else if (typeof window.activateTab === 'function') {
+          window.activateTab('stats');
+        }
+      });
+    });
+    host.querySelectorAll('[data-dash-view-tr]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-dash-view-tr');
+        if (id && typeof window.openModal === 'function') window.openModal(id);
+      });
+    });
+    host.querySelectorAll('[data-dash-opp]').forEach(card => {
+      card.addEventListener('click', () => {
+        const id = card.getAttribute('data-dash-opp');
+        if (id && typeof window.openOppModal === 'function') window.openOppModal(id);
       });
     });
   }

@@ -7675,7 +7675,8 @@ function updateTodayChip(){
       ${tgtLine}
     </div>`;
   }
-  el.innerHTML = `<div class="islpill" id="islPill"${hint}><i></i><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span></div>${card}`;
+  const rParen = (st.dayR === null || st.dayR === undefined) ? '' : `<span class="r">(${st.dayR >= 0 ? '+' : ''}${st.dayR.toFixed(1)}R)</span>`;
+  el.innerHTML = `<div class="islpill" id="islPill"${hint}><i></i><span>${word}</span><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span>${rParen}</div>${card}`;
   if(open && el.classList.contains('open')) { /* card re-rendered while open: keep it open without replaying the grow */ const c = el.querySelector('.islcard'); if(c){ c.style.transition = 'none'; } }
 }
 

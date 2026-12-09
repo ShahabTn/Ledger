@@ -1,32 +1,42 @@
 /* ==========================================================================
-   Ledger XAU — Dashboard (Option 3 Unified Today | Week | Month)
-   Pure read-only presentation styles using active theme tokens.
+   Ledger XAU — Dashboard CSS (Exact 1-to-1 Port of Approved Blueprint)
    ========================================================================== */
 
 .dash-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
-.dash-bar {
+/* Toolbar: Title + Range Switcher on left, Quick Actions on right */
+.dash-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 14px;
-  background: var(--lx-panel);
-  border: 1px solid var(--line);
-  border-radius: var(--lx-radius);
+}
+
+.dash-toolbar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dash-period-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
 }
 
 .dash-range {
   display: inline-flex;
-  gap: 4px;
-  padding: 3px;
-  border-radius: var(--r);
-  background: var(--lx-surface);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--lx-card-bg);
   border: 1px solid var(--line);
 }
 
@@ -34,11 +44,12 @@
   border: none;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 500;
-  padding: 5px 12px;
-  border-radius: calc(var(--r) - 2px);
+  padding: 4px 11px;
+  border-radius: 5px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .dash-range button.active {
@@ -51,18 +62,23 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .dash-actions button {
   padding: 6px 12px;
-  border-radius: var(--r);
+  border-radius: 7px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   border: 1px solid var(--line);
-  background: var(--lx-surface);
+  background: var(--lx-panel);
   color: var(--ink);
+  white-space: nowrap;
+}
+
+.dash-actions button:hover {
+  border-color: var(--gold);
 }
 
 .dash-actions button.primary {
@@ -71,82 +87,118 @@
   border-color: var(--gold);
 }
 
-/* Row 1: 5-Card KPI Strip */
+/* Row 1: Exact 5-Card KPI Strip */
 .dash-kpis {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1120px) {
   .dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 720px) {
   .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .dash-kpi {
-  background: var(--lx-panel);
+  background: var(--lx-card-bg);
   border: 1px solid var(--line);
   border-radius: var(--lx-radius);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  justify-content: space-between;
+  gap: 5px;
   min-width: 0;
 }
 
-.dash-kpi-lbl {
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.dash-kpi.hero {
+  background: linear-gradient(135deg, var(--lx-panel) 0%, var(--lx-card-bg) 100%);
+  border: 1.5px solid var(--gold);
 }
 
-.dash-kpi-val {
-  font-size: 20px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  display: flex;
+.dash-kpi.row-flex {
+  flex-direction: row;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
 }
 
-.dash-kpi-sub {
+.dash-kpi-lbl {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-kpi-mid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.dash-kpi-num {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.dash-kpi-inline {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.dash-kpi-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   font-size: 11.5px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.dash-win { color: var(--win); }
-.dash-loss { color: var(--loss); }
-.dash-gold { color: var(--gold); }
+.dash-win { color: var(--win) !important; }
+.dash-loss { color: var(--loss) !important; }
+.dash-amber { color: var(--lx-amber, var(--gold)) !important; }
+.dash-muted { color: var(--ink-soft) !important; }
 
-/* Row 2: Inbox + Missed Queue */
+/* Row 2: Action Workspace (2fr MT5 Inbox + 1fr Missed Opps) */
 .dash-row2 {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 12px;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
 }
 
-/* Row 3: Equity Curve + Mini Calendar Heatmap */
+/* Row 3: 7fr Equity Curve + 5fr Mini Calendar */
 .dash-row3 {
   display: grid;
-  grid-template-columns: 1.35fr 1fr;
-  gap: 12px;
+  grid-template-columns: 7fr 5fr;
+  gap: 14px;
 }
 
-/* Row 4: Session + Streak/Discipline + Setup Efficiency */
+/* Row 4: 3-Column Analytics Trio */
 .dash-row4 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1020px) {
   .dash-row2,
   .dash-row3,
   .dash-row4 {
@@ -155,30 +207,43 @@
 }
 
 .dash-card {
-  background: var(--lx-panel);
+  background: var(--lx-card-bg);
   border: 1px solid var(--line);
   border-radius: var(--lx-radius);
-  padding: 13px 15px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 10px;
   min-width: 0;
 }
 
 .dash-card-hd {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+}
+
+.dash-card-title {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
 .dash-card-hd h3 {
   margin: 0;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink);
   text-transform: none;
   letter-spacing: 0;
+}
+
+.dash-card-sub {
+  font-size: 11.5px;
+  color: var(--ink-soft);
 }
 
 .dash-pill {
@@ -188,59 +253,156 @@
   border-radius: 999px;
   font-size: 11px;
   font-weight: 600;
-  background: var(--lx-surface);
+  background: var(--lx-panel);
   color: var(--ink-soft);
   border: 1px solid var(--line);
+  white-space: nowrap;
 }
 
 .dash-pill.win { background: var(--win-soft); color: var(--win); border-color: transparent; }
 .dash-pill.loss { background: var(--loss-soft); color: var(--loss); border-color: transparent; }
+.dash-pill.amber { background: var(--lx-panel); color: var(--lx-amber, var(--gold)); border-color: var(--line); }
 
-.dash-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+/* MT5 Positions Inbox — Exact 6-Column Blueprint Table */
+.dash-inbox-wrap {
+  overflow-x: auto;
 }
 
-.dash-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: var(--r);
-  background: var(--lx-surface);
-  border: 1px solid var(--line);
+.dash-inbox-tbl {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: collapse;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.dash-item-main {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.dash-item-txt {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.dash-inbox-tbl thead th {
+  text-align: left;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
-.dash-mini-btn {
-  padding: 4px 9px;
-  border-radius: calc(var(--r) - 1px);
+.dash-inbox-tbl thead th:first-child { padding-left: 0; }
+.dash-inbox-tbl thead th:last-child { padding-right: 0; text-align: right; }
+
+.dash-inbox-tbl tbody td {
+  padding: 9px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.dash-inbox-tbl tbody tr:last-child td { border-bottom: none; }
+.dash-inbox-tbl tbody td:first-child { padding-left: 0; }
+.dash-inbox-tbl tbody td:last-child { padding-right: 0; text-align: right; }
+
+.dash-dir-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.dash-dir-tag.long { background: var(--win-soft); color: var(--win); }
+.dash-dir-tag.short { background: var(--loss-soft); color: var(--loss); }
+
+.dash-tag-chip {
+  display: inline-block;
+  padding: 2px 6px;
+  margin-right: 4px;
+  border-radius: 5px;
+  font-size: 11px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.dash-act-btn {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
   border: 1px solid var(--line);
   background: var(--lx-panel);
   color: var(--ink);
-  font-size: 11.5px;
-  font-weight: 600;
   cursor: pointer;
-  flex-shrink: 0;
+  margin-left: 4px;
 }
 
-.dash-mini-btn:hover {
+.dash-act-btn:hover { border-color: var(--gold); }
+
+.dash-act-btn.primary {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+  border-color: var(--gold);
+}
+
+/* Missed Opportunities Cards (Blueprint 2-Line Style) */
+.dash-opp-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dash-opp-card {
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  transition: border-color 0.14s;
+}
+
+.dash-opp-card:hover {
+  border-color: var(--gold);
+}
+
+.dash-opp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+
+.dash-opp-title {
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.dash-opp-note {
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dash-dashed-btn {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 7px;
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 6px;
+}
+
+.dash-dashed-btn:hover {
   border-color: var(--gold);
   color: var(--gold);
 }
@@ -250,46 +412,67 @@
   text-align: center;
   font-size: 12px;
   color: var(--ink-soft);
-  background: var(--lx-surface);
+  background: var(--lx-panel);
   border: 1px dashed var(--line);
-  border-radius: var(--r);
+  border-radius: 8px;
 }
 
-/* Mini Calendar Heatmap (Mon-Fri) */
+/* Mini Calendar Heatmap (Mon-Fri Blueprint Style) */
 .dash-cal-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-  font-size: 11px;
+  gap: 6px;
+  font-size: 11.5px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 .dash-cal-wd {
   color: var(--ink-soft);
-  font-weight: 600;
+  font-weight: 500;
   padding-bottom: 2px;
 }
 
 .dash-cal-cell {
   padding: 6px 4px;
-  border-radius: calc(var(--r) - 1px);
-  background: var(--lx-surface);
-  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--lx-panel);
+  border: 1.5px solid transparent;
+  color: var(--ink-soft);
   cursor: pointer;
-  min-height: 40px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 44px;
 }
 
-.dash-cal-cell.win { background: var(--win-soft); color: var(--win); border-color: transparent; }
-.dash-cal-cell.loss { background: var(--loss-soft); color: var(--loss); border-color: transparent; }
-.dash-cal-cell.blank { opacity: 0.25; cursor: default; }
-.dash-cal-cell .dnum { font-size: 10px; opacity: 0.78; text-align: left; }
-.dash-cal-cell .dval { font-size: 11px; font-weight: 700; }
+.dash-cal-cell.win { background: var(--win-soft); color: var(--win); }
+.dash-cal-cell.win-hi { background: var(--lx-win-mid, var(--win-soft)); color: var(--win); }
+.dash-cal-cell.loss { background: var(--loss-soft); color: var(--loss); }
+.dash-cal-cell.today { border-color: var(--gold); }
+.dash-cal-cell.blank { opacity: 0.28; cursor: default; }
+.dash-cal-cell .dnum { font-size: 11px; font-weight: 600; opacity: 0.85; }
+.dash-cal-cell .dval { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
 
-/* Session bars */
+.dash-cal-foot {
+  padding: 6px 10px;
+  border-radius: 7px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Row 4: Session Bars, Connected Streak Chain, Setup Donut */
+.dash-sess-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .dash-sess-row {
   display: flex;
   flex-direction: column;
@@ -307,7 +490,7 @@
 .dash-bar-track {
   height: 7px;
   border-radius: 999px;
-  background: var(--lx-surface);
+  background: var(--lx-panel);
   overflow: hidden;
 }
 
@@ -316,28 +499,43 @@
   border-radius: 999px;
 }
 
-/* Streak dot chain */
-.dash-dots {
+.dash-chain {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  gap: 4px;
 }
 
-.dash-dot {
-  width: 22px;
-  height: 22px;
+.dash-chain-dot {
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
-.dash-dot.win { background: var(--win-soft); color: var(--win); }
-.dash-dot.loss { background: var(--loss-soft); color: var(--loss); }
-.dash-dot.flat { background: var(--lx-surface); color: var(--ink-soft); border: 1px solid var(--line); }
+.dash-chain-dot.win { background: var(--win-soft); color: var(--win); }
+.dash-chain-dot.loss { background: var(--loss-soft); color: var(--loss); }
+.dash-chain-dot.flat { background: var(--lx-panel); color: var(--ink-soft); border: 1px solid var(--line); }
+
+.dash-chain-line {
+  height: 2px;
+  flex: 1;
+  background: var(--line);
+}
+
+.dash-gauge-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
 
 .dash-setup-wrap {
   display: flex;
@@ -349,9 +547,10 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7px;
   font-size: 12px;
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .dash-setup-row {
