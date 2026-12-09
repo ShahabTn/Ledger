@@ -2030,8 +2030,8 @@ textarea:focus {
   flex-shrink: 0;
 }
 
-#panel-history .lx-search-pill input[type="text"],
-#panel-history .lx-search-pill input[type="text"]:focus {
+.lx-hist-bar .lx-search-pill input[type="text"],
+.lx-hist-bar .lx-search-pill input[type="text"]:focus {
   border: none !important;
   border-radius: 0 !important;
   background: transparent !important;
@@ -2043,6 +2043,19 @@ textarea:focus {
   width: 100%;
   outline: none !important;
   box-shadow: none !important;
+}
+
+.lx-dest-sel {
+  height: 32px !important;
+  min-height: 0 !important;
+  padding: 0 10px !important;
+  border-radius: 7px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--lx-panel) !important;
+  color: var(--ink) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  max-width: 170px;
 }
 
 .lx-seg {
@@ -2075,7 +2088,8 @@ textarea:focus {
   color: var(--ink) !important;
 }
 
-.lx-seg button.active {
+.lx-seg button.active,
+.lx-seg button.sel {
   background: var(--lx-card-bg) !important;
   color: var(--ink) !important;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
@@ -2148,27 +2162,27 @@ textarea:focus {
   background: var(--lx-panel);
 }
 
-/* Compact 34px Prop-Desk Tape Table */
-#historyTable.lx-tape thead th {
+/* Compact 34px Prop-Desk Tape Table (Shared across Trades, Missed, Forecast, Tutor) */
+.lx-list7.lx-tape thead th {
   height: 28px !important;
   padding: 4px 8px !important;
   font-size: 10.5px !important;
   letter-spacing: 0.05em;
 }
 
-#historyTable.lx-tape tbody tr:not(.lx-day-div) td {
+.lx-list7.lx-tape tbody tr:not(.lx-day-div) td {
   height: 34px !important;
   padding: 0 8px !important;
   font-size: 12px !important;
   line-height: 1.2;
 }
 
-#historyTable.lx-tape tbody tr:not(.lx-day-div) td:first-child {
+.lx-list7.lx-tape tbody tr:not(.lx-day-div) td:first-child {
   position: relative;
   padding-left: 14px !important;
 }
 
-#historyTable.lx-tape tbody tr:not(.lx-day-div) td:first-child::before {
+.lx-list7.lx-tape tbody tr:not(.lx-day-div) td:first-child::before {
   content: "";
   position: absolute;
   left: 0;
@@ -2179,10 +2193,69 @@ textarea:focus {
   background: transparent;
 }
 
-#historyTable.lx-tape tbody tr.lx-row-win td:first-child::before { background: var(--win); }
-#historyTable.lx-tape tbody tr.lx-row-loss td:first-child::before { background: var(--loss); }
-#historyTable.lx-tape tbody tr.lx-row-be td:first-child::before,
-#historyTable.lx-tape tbody tr.lx-row-open td:first-child::before { background: var(--line); }
+.lx-list7.lx-tape tbody tr.lx-row-win td:first-child::before { background: var(--win); }
+.lx-list7.lx-tape tbody tr.lx-row-loss td:first-child::before { background: var(--loss); }
+.lx-list7.lx-tape tbody tr.lx-row-warn td:first-child::before { background: var(--gold); }
+.lx-list7.lx-tape tbody tr.lx-row-be td:first-child::before,
+.lx-list7.lx-tape tbody tr.lx-row-open td:first-child::before { background: var(--line); }
+
+.lx-list7.lx-tape .lx-cycle-btn {
+  height: 22px !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  font-size: 10.5px !important;
+  border-radius: 5px !important;
+}
+
+.lx-list7.lx-tape .lx-match-btn {
+  height: 22px !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  font-size: 11px !important;
+  border-style: dashed !important;
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+}
+
+.lx-list7.lx-tape .lx-match-btn:hover {
+  border-color: var(--gold) !important;
+  color: var(--gold) !important;
+}
+
+/* Tutor view icon buttons inside sleek .lx-hist-bar */
+#panel-tutor .lx-hist-bar .kindtoggles {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 2px !important;
+  height: 32px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--lx-panel);
+  margin: 0 !important;
+}
+
+#panel-tutor .lx-hist-bar .kindtoggles .kindtog {
+  height: 26px !important;
+  min-height: 0 !important;
+  padding: 0 7px !important;
+  border-radius: 5px !important;
+  border: none !important;
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+  margin: 0 !important;
+}
+
+#panel-tutor .lx-hist-bar .kindtoggles .kindtog.on,
+#panel-tutor .lx-hist-bar .kindtoggles .kindtog.sel {
+  background: var(--lx-card-bg) !important;
+  color: var(--gold) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+#panel-tutor .lx-hist-bar .kindtoggles .ktrack {
+  display: none !important;
+}
 
 #historyTable.lx-tape tbody tr.lx-day-div {
   cursor: default;

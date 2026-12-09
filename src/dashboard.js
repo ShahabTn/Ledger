@@ -715,7 +715,7 @@
         ? `${key}: ${txt} · Target $${Math.round(targetVal)}${targetHit ? ' (Reached ✓)' : ''}`
         : `${key}: ${txt}`;
       const badge = targetHit ? `<span class="dash-cal-hit" aria-label="Target reached">✓</span>` : '';
-      cells.push(`<div class="dash-cal-cell ${cls.trim()}" data-dash-nav="calendar" title="${escHtml(tip)}">${badge}<span class="dnum">${String(d).padStart(2, '0')}</span><span class="dval">${txt}</span></div>`);
+      cells.push(`<div class="dash-cal-cell ${cls.trim()}" title="${escHtml(tip)}">${badge}<span class="dnum">${String(d).padStart(2, '0')}</span><span class="dval">${txt}</span></div>`);
     }
 
     return {

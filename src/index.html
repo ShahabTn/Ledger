@@ -3148,17 +3148,17 @@
     </div>
   </div>
 
-  <!-- ===================== OPP HISTORY TAB ===================== -->
+  <!-- ===================== OPP HISTORY TAB (Compact Prop-Desk Tape) ===================== -->
   <div class="panel" id="panel-opphistory">
     <div class="card">
-      <div class="filterbar">
+      <div class="lx-hist-legacy" hidden>
         <select id="opp_filt_status">
           <option value="" data-i="oppFiltAllStatus">All statuses</option>
           <option value="to_review" data-i="oppStatusToReview">To Review</option>
           <option value="valid_miss" data-i="oppStatusValidMiss">Reviewed — Valid Miss</option>
           <option value="good_skip" data-i="oppStatusGoodSkip">Reviewed — Good Skip</option>
         </select>
-        <select id="opp_filt_tag" style="display:none;" aria-hidden="true" tabindex="-1">
+        <select id="opp_filt_tag" aria-hidden="true" tabindex="-1">
           <option value="" data-i="allSetups">All setups</option>
         </select>
         <select id="opp_filt_range">
@@ -3166,29 +3166,50 @@
           <option value="week" data-i="rangeWeek">This Week</option>
           <option value="month" data-i="rangeMonth">This Month</option>
         </select>
-        <input type="text" id="opp_filt_tags" data-i-ph="searchTags" title="Comma-separated tags, e.g. FVG,OB — shows entries that have ALL listed tags">
-        <input type="text" id="opp_filt_search" data-i-ph="searchNotes">
-        <span class="kindtoggles">
-          <label class="kindtog xtog" data-xs-lbl="opps">
-            <input type="checkbox" id="xs_opps">
-            <span class="ktrack"><span class="kthumb"></span></span>
-            <span class="ktext"><span class="kicon">⇄</span></span>
-          </label>
-          <label class="kindtog">
-            <input type="checkbox" id="showOpps" checked>
-            <span class="ktrack"><span class="kthumb"></span></span>
-            <span class="ktext"><span class="kicon">🔍</span><span data-i="kindOpps">Opportunities</span></span>
-          </label>
-          <label class="kindtog">
-            <input type="checkbox" id="showTips" checked>
-            <span class="ktrack"><span class="kthumb"></span></span>
-            <span class="ktext"><span class="kicon">💡</span><span data-i="kindTips">Tips</span></span>
-          </label>
-        </span>
+        <input type="text" id="opp_filt_tags" data-i-ph="searchTags">
       </div>
-      <div class="listcount hint" id="oppQueueCount"></div>
+
+      <div class="lx-hist-bar">
+        <div class="lx-search-pill">
+          <span class="lx-search-ic" aria-hidden="true">🔍</span>
+          <input type="text" id="opp_filt_search" placeholder="Search missed notes or #FVG #OB...">
+        </div>
+        <div class="lx-seg" id="oppStatusSeg" role="group" aria-label="Status filter">
+          <button type="button" class="active" data-status="">All</button>
+          <button type="button" data-status="to_review">To Review</button>
+          <button type="button" class="l" data-status="valid_miss">Valid Miss</button>
+          <button type="button" class="w" data-status="good_skip">Good Skip</button>
+        </div>
+        <div class="lx-seg" id="oppRangeSeg" role="group" aria-label="Range filter">
+          <button type="button" class="active" data-range="all">All</button>
+          <button type="button" data-range="week">Week</button>
+          <button type="button" data-range="month">Month</button>
+        </div>
+        <div class="lx-view-wrap">
+          <button type="button" id="oppViewBtn" class="lx-tbtn" aria-expanded="false" title="Show Opportunities, Tips & Cross-search">⋯ View</button>
+          <div class="lx-view-pop" id="oppViewPop" hidden>
+            <label class="kindtog xtog" data-xs-lbl="opps">
+              <input type="checkbox" id="xs_opps">
+              <span class="ktrack"><span class="kthumb"></span></span>
+              <span class="ktext"><span class="kicon">⇄</span><span>Cross-search</span></span>
+            </label>
+            <label class="kindtog">
+              <input type="checkbox" id="showOpps" checked>
+              <span class="ktrack"><span class="kthumb"></span></span>
+              <span class="ktext"><span class="kicon">🔍</span><span data-i="kindOpps">Opportunities</span></span>
+            </label>
+            <label class="kindtog">
+              <input type="checkbox" id="showTips" checked>
+              <span class="ktrack"><span class="kthumb"></span></span>
+              <span class="ktext"><span class="kicon">💡</span><span data-i="kindTips">Tips</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="lx-hist-summary" id="oppQueueCount"></div>
+      </div>
+
       <div style="overflow-x:auto;">
-        <table class="logtable fixedcols lx-list7" id="oppTable">
+        <table class="logtable fixedcols lx-list7 lx-tape" id="oppTable">
           <colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>
           <thead>
             <tr>
@@ -3202,10 +3223,10 @@
     </div>
   </div>
 
-  <!-- ===================== FORECAST TAB ===================== -->
+  <!-- ===================== FORECAST TAB (Compact Prop-Desk Tape) ===================== -->
   <div class="panel" id="panel-forecast">
     <div class="card">
-      <div class="filterbar">
+      <div class="lx-hist-legacy" hidden>
         <select id="fc_filt_range">
           <option value="all" data-i="rangeAll">All Time</option>
           <option value="week" data-i="rangeWeek">This Week</option>
@@ -3217,19 +3238,40 @@
           <option value="wrong" data-i="fcResultWrong">Wrong</option>
           <option value="pending" data-i="fcResultPending">Pending</option>
         </select>
-        <input type="text" id="fc_filt_tags" data-i-ph="searchTags" title="Comma-separated tags, e.g. FVG,OB — shows entries that have ALL listed tags">
-        <input type="text" id="fc_filt_search" data-i-ph="searchNotes">
-        <span class="kindtoggles">
-          <label class="kindtog xtog" data-xs-lbl="fc">
-            <input type="checkbox" id="xs_fc">
-            <span class="ktrack"><span class="kthumb"></span></span>
-            <span class="ktext"><span class="kicon">⇄</span></span>
-          </label>
-        </span>
+        <input type="text" id="fc_filt_tags" data-i-ph="searchTags">
       </div>
-      <div class="listcount hint" id="fcCount"></div>
+
+      <div class="lx-hist-bar">
+        <div class="lx-search-pill">
+          <span class="lx-search-ic" aria-hidden="true">🔍</span>
+          <input type="text" id="fc_filt_search" placeholder="Search forecast notes or #FVG #OB...">
+        </div>
+        <div class="lx-seg" id="fcResSeg" role="group" aria-label="Result filter">
+          <button type="button" class="active" data-fcres="">All</button>
+          <button type="button" data-fcres="pending">Pending</button>
+          <button type="button" class="w" data-fcres="correct">Correct</button>
+          <button type="button" class="l" data-fcres="wrong">Wrong</button>
+        </div>
+        <div class="lx-seg" id="fcRangeSeg" role="group" aria-label="Range filter">
+          <button type="button" class="active" data-fcrange="all">All</button>
+          <button type="button" data-fcrange="week">Week</button>
+          <button type="button" data-fcrange="month">Month</button>
+        </div>
+        <div class="lx-view-wrap">
+          <button type="button" id="fcViewBtn" class="lx-tbtn" aria-expanded="false" title="Cross-search view options">⋯ View</button>
+          <div class="lx-view-pop" id="fcViewPop" hidden>
+            <label class="kindtog xtog" data-xs-lbl="fc">
+              <input type="checkbox" id="xs_fc">
+              <span class="ktrack"><span class="kthumb"></span></span>
+              <span class="ktext"><span class="kicon">⇄</span><span>Cross-search</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="lx-hist-summary" id="fcCount"></div>
+      </div>
+
       <div style="overflow-x:auto;">
-        <table class="logtable fixedcols lx-list7" id="fcTable">
+        <table class="logtable fixedcols lx-list7 lx-tape" id="fcTable">
           <colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>
           <thead>
             <tr>
@@ -3243,22 +3285,25 @@
     </div>
   </div>
 
-  <!-- ===================== TUTOR TAB ===================== -->
+  <!-- ===================== TUTOR TAB (Compact Prop-Desk Tape) ===================== -->
   <div class="panel" id="panel-tutor">
     <div class="card" id="sentCard">
-      <div class="sentbar" id="sentRange">
-        <div class="sent-range-wrap">
+      <div class="lx-hist-bar" id="sentRange">
+        <div class="lx-search-pill">
+          <span class="lx-search-ic" aria-hidden="true">🔍</span>
+          <input type="text" id="sentSearch" data-i-ph="sentSearchPh" placeholder="Search tutor notes or destination...">
+        </div>
+        <div class="lx-seg sent-range-wrap" role="group" aria-label="Tutor date range">
           <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
           <button type="button" data-range="month" data-i="sentMonth">This month</button>
         </div>
-        <select id="sentDest" class="mono-keep"></select>
-        <input type="text" id="sentSearch" data-i-ph="sentSearchPh">
-        <span class="hint" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="sentCount"></span>
+        <select id="sentDest" class="lx-dest-sel mono-keep"></select>
         <span class="kindtoggles" id="sentViewDots">
-          <button type="button" class="kindtog" data-view="grid"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></button>
-          <button type="button" class="kindtog" data-view="list"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></span></button>
-          <button type="button" class="kindtog" data-view="rows"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="3" rx=".6"/><path d="M11 5.5h10"/><rect x="3" y="10.5" width="5" height="3" rx=".6"/><path d="M11 12h10"/><rect x="3" y="17" width="5" height="3" rx=".6"/><path d="M11 18.5h10"/></svg></span></button>
+          <button type="button" class="kindtog" data-view="grid" title="Grid view"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></button>
+          <button type="button" class="kindtog" data-view="list" title="Grouped by position"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></span></button>
+          <button type="button" class="kindtog" data-view="rows" title="Compact list"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="3" rx=".6"/><path d="M11 5.5h10"/><rect x="3" y="10.5" width="5" height="3" rx=".6"/><path d="M11 12h10"/><rect x="3" y="17" width="5" height="3" rx=".6"/><path d="M11 18.5h10"/></svg></span></button>
         </span>
+        <div class="lx-hist-summary" id="sentCount"></div>
       </div>
       <div id="sentList" class="sentgrid"></div>
       <div class="emptylog" id="sentEmpty" style="display:none;"></div>
@@ -8587,27 +8632,39 @@ async function renderSent(){
     list.classList.toggle('sentgrid', snapView === 'grid');
     snapNavIds = shown.map(q => q.id);
     if(snapView === 'rows'){
-      // Strictly locked 7-column Style 1 Flat List matching Trades, Missed & Forecast
+      // Strictly locked 7-column single-line 34px Prop-Desk Tape matching Trades, Missed & Forecast
       const head = `<thead><tr><th>Date / Time</th><th>Layout</th><th>Destination</th><th>Shots</th><th>Sent Note</th><th>MT5 Match</th><th>Telegram</th></tr></thead>`;
-      list.innerHTML = `<div style="overflow-x:auto;"><table class="logtable fixedcols lx-list7 sentt"><colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>${head}<tbody>`
+      list.innerHTML = `<div style="overflow-x:auto;"><table class="logtable fixedcols lx-list7 lx-tape sentt" id="sentTable"><colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>${head}<tbody>`
         + shown.map(q => {
           const c = snapLinkFor(q).camp, first = String(q.notes || '').split('\n')[0].trim();
           const nShots = (q.shots || []).length;
           const layLbl = q.layout === 'double' ? 'Double' : 'Single';
-          return `<tr data-id="${snapEsc(q.id)}">
-            <td><div class="lx-date-cell"><span class="lx-date-main">${snapEsc(q.date || '—')} ${snapEsc(q.time || '')}</span><span class="lx-date-sub">SnapShot</span></div></td>
-            <td><span class="lx-dir-pill neutral">${layLbl}</span></td>
-            <td>${q.destination ? `<span class="lx-chip">${snapEsc(q.destination)}</span>` : '—'}</td>
-            <td><span class="lx-shots-pill">📷 ${nShots}</span></td>
+          const dateTxt = typeof histShortDate === 'function' ? histShortDate(q.date) : (q.date || '—');
+          const timeTxt = q.time || '';
+          const mt5Html = c
+            ? `<button type="button" class="lx-mt5-jump" data-tutor-chart="${snapEsc(q.id)}" title="Open MT5 EA Chart"><i class="lx-mt5-dot"></i>${snapEsc(c.id)} ↗</button>`
+            : '<span class="lx-date-sub">Day only</span>';
+          return `<tr class="lx-row-win" data-id="${snapEsc(q.id)}">
+            <td><span class="lx-date-mono">${snapEsc(dateTxt)}</span>${timeTxt ? `<span class="lx-time-mono">${snapEsc(timeTxt)}</span>` : ''}<span class="lx-sess-mini">SNAP</span></td>
+            <td><span class="lx-res-sc" style="margin-left:0;">${layLbl}</span></td>
+            <td>${q.destination ? `<span class="lx-tag-inline">${snapEsc(q.destination)}</span>` : '<span class="lx-date-sub">—</span>'}</td>
+            <td>${nShots > 0 ? `<span class="lx-shots-mini">📷 ${nShots}</span>` : '<span class="lx-date-sub">—</span>'}</td>
             <td class="sentnotecell" dir="auto">${first ? snapEsc(first) : '—'}</td>
-            <td>${c ? `<span class="lx-matched-pill">${snapEsc(c.id)} ✓</span>` : '<span class="lx-date-sub">Day only</span>'}</td>
-            <td><div class="lx-tutor-act"><span class="lx-out-pill target">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</span><button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></div></td>
+            <td>${mt5Html}</td>
+            <td><div class="lx-tutor-act"><span class="lx-pl-val pos">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</span><button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></div></td>
           </tr>`;
         }).join('') + '</tbody></table></div>';
       list.querySelectorAll('tbody tr').forEach(row => {
         const id = row.dataset.id;
-        row.addEventListener('click', e => { if(e.target.closest('[data-del]')) return; snapOpenModal(id); });
+        row.addEventListener('click', e => { if(e.target.closest('[data-del], [data-tutor-chart]')) return; snapOpenModal(id); });
         row.querySelector('[data-del]')?.addEventListener('click', async e => { e.stopPropagation(); if(!confirm(t('confirmDelete'))) return; await snapDelete(id); });
+        row.querySelector('[data-tutor-chart]')?.addEventListener('click', e => {
+          e.stopPropagation();
+          const q = questions.find(x => x.id === id);
+          const camp = q ? snapLinkFor(q).camp : null;
+          if(camp && typeof mtAnOpenCampaignPop === 'function') mtAnOpenCampaignPop(camp);
+          else snapOpenModal(id);
+        });
       });
       if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
       const bb2 = document.getElementById('sentBadge'); if(bb2 && snapTabOpen()) bb2.hidden = true;
@@ -9274,10 +9331,15 @@ function renderOpportunities(){
   const wantOpps = document.getElementById('showOpps')?.checked !== false;
   const wantTips = document.getElementById('showTips')?.checked !== false;
   populateOppFilters();
-  const statusF = document.getElementById('opp_filt_status').value;
-  const tagF = document.getElementById('opp_filt_tag').value;
-  const rangeF = document.getElementById('opp_filt_range').value;
-  const searchF = document.getElementById('opp_filt_search')?.value.toLowerCase().trim() || '';
+  const statusF = document.getElementById('opp_filt_status')?.value || '';
+  const tagF = document.getElementById('opp_filt_tag')?.value || '';
+  const rangeF = document.getElementById('opp_filt_range')?.value || 'all';
+  const searchRaw = document.getElementById('opp_filt_search')?.value || '';
+  const tagsRaw = document.getElementById('opp_filt_tags')?.value || '';
+  const { tags: tagsF, text: searchF } = histParseSearch(searchRaw, tagsRaw);
+
+  document.querySelectorAll('#oppStatusSeg button').forEach(b => b.classList.toggle('active', b.dataset.status === statusF));
+  document.querySelectorAll('#oppRangeSeg button').forEach(b => b.classList.toggle('active', b.dataset.range === rangeF));
 
   const today = getNYDateTimeParts().dateStr;
   let fromDate = null;
@@ -9292,21 +9354,30 @@ function renderOpportunities(){
   }
 
   let rows = opportunities.filter(o=>{
-    // the two category toggles above the table
     const k = oppKind(o);
     if(k === 'tip' && !wantTips) return false;
     if(k === 'opportunity' && !wantOpps) return false;
     if(statusF && o.reviewStatus!==statusF) return false;
     if(tagF && !(o.tags||[]).includes(tagF)) return false;
     if(fromDate && o.date < fromDate) return false;
-    if(searchF && !(o.notes||'').toLowerCase().includes(searchF)) return false;
-    if(!xsTagsOk(o, xsParseTags(document.getElementById('opp_filt_tags')?.value))) return false;
+    if(tagsF.length){
+      const upper = (o.tags || []).map(x => String(x).toUpperCase());
+      if(!tagsF.every(tf => upper.some(tt => tt === tf || tt.startsWith(tf) || tt.includes(tf)))) return false;
+    }
+    if(searchF){
+      const hay = `${o.notes || ''} ${(o.tags || []).join(' ')} ${(o.missReasons || []).join(' ')} ${o.date || ''}`.toLowerCase();
+      if(!hay.includes(searchF)) return false;
+    }
     return true;
   });
   const xsExtra = xsCollect('opps', fromDate);
 
   const toReviewCount = opportunities.filter(o=>o.reviewStatus==='to_review').length;
-  document.getElementById('oppQueueCount').textContent = `${rows.length} ${t('oppShown')} · ${toReviewCount} ${t('oppStatusToReview').toLowerCase()}` + xsCountText(xsExtra);
+  const qEl = document.getElementById('oppQueueCount');
+  if(qEl){
+    const extraTxt = xsCountText(xsExtra);
+    qEl.innerHTML = `<b>${rows.length}</b> ${escHtml(t('oppShown'))} · <span class="w">${toReviewCount}</span> ${escHtml(t('oppStatusToReview').toLowerCase())}${extraTxt ? escHtml(extraTxt) : ''}`;
+  }
   xsSyncUi();
 
   const body = document.getElementById('oppBody');
@@ -9323,17 +9394,27 @@ function renderOpportunities(){
     const isTip = oppKind(o) === 'tip';
     const missLabel = (o.missReasons||[]).map(k=>t(k)).join(', ') || String(o.notes||'').split('\n')[0].trim() || '—';
     const stCls = o.reviewStatus==='good_skip' ? 'pos' : (o.reviewStatus==='valid_miss' ? 'neg' : 'warn');
+    const rowCls = isTip ? 'lx-row-open' : (o.reviewStatus==='good_skip' ? 'lx-row-win' : (o.reviewStatus==='valid_miss' ? 'lx-row-loss' : 'lx-row-warn'));
     const dirHtml = isTip
-      ? '<span class="lx-dir-pill neutral">💡 TIP</span>'
-      : `<span class="lx-dir-pill ${o.direction==='long'?'long':'short'}">${o.direction==='long'?'▲ LONG':'▼ SHORT'}</span>`;
+      ? '<span class="lx-res-sc" style="margin-left:0;">💡 TIP</span>'
+      : `<span class="lx-dir-txt ${o.direction==='long'?'long':'short'}">${o.direction==='long'?'▲ LONG':'▼ SHORT'}</span>`;
+    const shortSt = o.reviewStatus==='valid_miss' ? 'Valid Miss' : (o.reviewStatus==='good_skip' ? 'Good Skip' : 'To Review');
     const statusHtml = isTip
-      ? '<span class="lx-out-pill free">Playbook</span>'
-      : `<button type="button" class="lx-cycle-btn ${stCls}" data-cycle-opp="${o.id}" title="Click to cycle status">${escHtml(oppStatusLabel(o.reviewStatus))}</button>`;
-    return `<tr data-id="${o.id}">
-      <td><div class="lx-date-cell"><span class="lx-date-main">${escHtml(o.date||'—')} ${escHtml(o.time||'')}</span><span class="lx-date-sub">${escHtml(o.session||'—')}</span></div></td>
+      ? '<span class="lx-date-sub">Playbook</span>'
+      : `<button type="button" class="lx-cycle-btn ${stCls}" data-cycle-opp="${o.id}" title="${escHtml(oppStatusLabel(o.reviewStatus))} — click to cycle">${escHtml(shortSt)}</button>`;
+    const tagArr = Array.isArray(o.tags) ? o.tags.filter(Boolean) : [];
+    const tagsHtml = tagArr.length
+      ? `<span class="lx-tag-inline">${tagArr.slice(0, 3).map(tg => `<span data-opp-tag="${escHtml(tg)}" title="Filter by #${escHtml(tg)}">${escHtml(tg)}</span>`).join(' · ')}${tagArr.length > 3 ? ` <em class="lx-chip-more">+${tagArr.length - 3}</em>` : ''}</span>`
+      : '<span class="lx-date-sub">—</span>';
+    const shotsN = (o.shots || []).length;
+    const shotsHtml = shotsN > 0 ? `<span class="lx-shots-mini">📷 ${shotsN}</span>` : '<span class="lx-date-sub">—</span>';
+    const dateTxt = histShortDate(o.date);
+    const timeTxt = o.time || '';
+    return `<tr class="${rowCls}" data-id="${o.id}">
+      <td><span class="lx-date-mono">${escHtml(dateTxt)}</span>${timeTxt ? `<span class="lx-time-mono">${escHtml(timeTxt)}</span>` : ''}<span class="lx-sess-mini">${escHtml(histSessShort(o.session))}</span></td>
       <td>${dirHtml}</td>
-      <td>${lxCompactTagsHtml(o.tags)}</td>
-      <td>${lxShotsHtml(o)}</td>
+      <td>${tagsHtml}</td>
+      <td>${shotsHtml}</td>
       <td>${escHtml(missLabel)}</td>
       <td><span class="lx-date-sub">${isTip ? 'Playbook' : escHtml(o.date ? 'Day ' + o.date.slice(5) : '—')}</span></td>
       <td>${statusHtml}</td>
@@ -9342,7 +9423,7 @@ function renderOpportunities(){
 
   body.querySelectorAll('tr:not([data-xs])').forEach(row=>{
     row.addEventListener('click', e=>{
-      if(e.target.closest('[data-cycle-opp]')) return;
+      if(e.target.closest('[data-cycle-opp], [data-opp-tag]')) return;
       openOppModal(row.dataset.id);
     });
   });
@@ -9357,6 +9438,19 @@ function renderOpportunities(){
       renderOpportunities();
     });
   });
+  body.querySelectorAll('[data-opp-tag]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      const inp = document.getElementById('opp_filt_search');
+      if(!inp) return;
+      const token = '#' + el.dataset.oppTag;
+      const cur = inp.value.trim();
+      inp.value = cur.toUpperCase().includes(token.toUpperCase())
+        ? cur.split(/\s+/).filter(w => w.toUpperCase() !== token.toUpperCase()).join(' ')
+        : (cur ? `${cur} ${token}` : token);
+      renderOpportunities();
+    });
+  });
   xsBind(body);
 }
 // An Opp/Tip edited or deleted in its own tab must also change the History folders.
@@ -9364,9 +9458,44 @@ function renderOpportunities(){
   const orig = renderOpportunities;
   renderOpportunities = function(){ orig.apply(this, arguments); if(histOppsOn() && typeof renderHistory === 'function') renderHistory(); };
 })();
+(function initOppControls(){
+  document.querySelectorAll('#oppStatusSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sel = document.getElementById('opp_filt_status');
+      if(!sel) return;
+      sel.value = btn.dataset.status || '';
+      renderOpportunities();
+    });
+  });
+  document.querySelectorAll('#oppRangeSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sel = document.getElementById('opp_filt_range');
+      if(!sel) return;
+      sel.value = btn.dataset.range || 'all';
+      renderOpportunities();
+    });
+  });
+  const vBtn = document.getElementById('oppViewBtn'), vPop = document.getElementById('oppViewPop');
+  if(vBtn && vPop){
+    vBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = vPop.hidden;
+      vPop.hidden = !willOpen;
+      vBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      vBtn.classList.toggle('active', willOpen);
+    });
+    document.addEventListener('click', e => {
+      if(!vPop.hidden && !e.target.closest('#panel-opphistory .lx-view-wrap')){
+        vPop.hidden = true;
+        vBtn.setAttribute('aria-expanded', 'false');
+        vBtn.classList.remove('active');
+      }
+    });
+  }
+})();
 ['opp_filt_status','opp_filt_tag','opp_filt_range','opp_filt_search','opp_filt_tags','showOpps','showTips'].forEach(id=>{
-  document.getElementById(id).addEventListener('change', renderOpportunities);
-  document.getElementById(id).addEventListener('input', renderOpportunities);
+  document.getElementById(id)?.addEventListener('change', renderOpportunities);
+  document.getElementById(id)?.addEventListener('input', renderOpportunities);
 });
 
 async function openOppModal(id){
@@ -9457,9 +9586,14 @@ async function openOppModal(id){
 
 /* ===================== FORECAST HISTORY ===================== */
 function renderForecasts(){
-  const rangeF = document.getElementById('fc_filt_range').value;
-  const resultF = document.getElementById('fc_filt_result').value;
-  const searchF = (document.getElementById('fc_filt_search')?.value || '').toLowerCase().trim();
+  const rangeF = document.getElementById('fc_filt_range')?.value || 'all';
+  const resultF = document.getElementById('fc_filt_result')?.value || '';
+  const searchRaw = document.getElementById('fc_filt_search')?.value || '';
+  const tagsRaw = document.getElementById('fc_filt_tags')?.value || '';
+  const { tags: tagsF, text: searchF } = histParseSearch(searchRaw, tagsRaw);
+
+  document.querySelectorAll('#fcResSeg button').forEach(b => b.classList.toggle('active', b.dataset.fcres === resultF));
+  document.querySelectorAll('#fcRangeSeg button').forEach(b => b.classList.toggle('active', b.dataset.fcrange === rangeF));
 
   const today = getNYDateTimeParts().dateStr;
   let fromDate = null;
@@ -9476,15 +9610,24 @@ function renderForecasts(){
   let rows = forecasts.filter(fc=>{
     if(resultF && fc.result !== resultF) return false;
     if(fromDate && fc.date < fromDate) return false;
-    if(searchF && !(fc.notes||'').toLowerCase().includes(searchF)) return false;
-    if(!xsTagsOk(fc, xsParseTags(document.getElementById('fc_filt_tags')?.value))) return false;
+    if(tagsF.length){
+      const upper = (fc.tags || []).map(x => String(x).toUpperCase());
+      if(!tagsF.every(tf => upper.some(tt => tt === tf || tt.startsWith(tf) || tt.includes(tf)))) return false;
+    }
+    if(searchF){
+      const hay = `${fc.notes || ''} ${(fc.tags || []).join(' ')} ${fc.date || ''}`.toLowerCase();
+      if(!hay.includes(searchF)) return false;
+    }
     return true;
   });
   const xsExtra = xsCollect('fc', fromDate);
 
   const countEl = document.getElementById('fcCount');
   const pending = forecasts.filter(fc=>fc.result==='pending').length;
-  if(countEl) countEl.textContent = `${rows.length} ${t('oppShown')} · ${pending} ${t('fcResultPending').toLowerCase()}` + xsCountText(xsExtra);
+  if(countEl){
+    const extraTxt = xsCountText(xsExtra);
+    countEl.innerHTML = `<b>${rows.length}</b> ${escHtml(t('oppShown'))} · <span class="w">${pending}</span> ${escHtml(t('fcResultPending').toLowerCase())}${extraTxt ? escHtml(extraTxt) : ''}`;
+  }
   xsSyncUi();
 
   const body = document.getElementById('fcBody');
@@ -9496,27 +9639,36 @@ function renderForecasts(){
 
   body.innerHTML = xsMerge(rows, fc=>{
     const resCls = fc.result==='correct' ? 'pos' : fc.result==='wrong' ? 'neg' : 'warn';
+    const rowCls = fc.result==='correct' ? 'lx-row-win' : fc.result==='wrong' ? 'lx-row-loss' : 'lx-row-warn';
     const resultLabel = t('fcResult_'+fc.result) || fc.result || 'Pending';
     const dirHtml = fc.direction==='long'
-      ? `<span class="lx-dir-pill long">▲ LONG</span>`
+      ? `<span class="lx-dir-txt long">▲ LONG</span>`
       : fc.direction==='short'
-      ? `<span class="lx-dir-pill short">▼ SHORT</span>`
-      : `<span class="lx-dir-pill neutral">BIAS</span>`;
-    const tfHtml = fc.tf ? `<span class="lx-date-sub" style="margin-left:5px;">${escHtml(fc.tf)}</span>` : '';
-    return `<tr data-fcid="${fc.id}">
-      <td><div class="lx-date-cell"><span class="lx-date-main">${escHtml(fc.date||'—')} ${escHtml(fc.time||'')}</span><span class="lx-date-sub">${escHtml(fc.session||'—')}</span></div></td>
+      ? `<span class="lx-dir-txt short">▼ SHORT</span>`
+      : `<span class="lx-res-sc" style="margin-left:0;">BIAS</span>`;
+    const tfHtml = fc.tf ? `<span class="lx-res-sc">${escHtml(fc.tf)}</span>` : '';
+    const tagArr = Array.isArray(fc.tags) ? fc.tags.filter(Boolean) : [];
+    const tagsHtml = tagArr.length
+      ? `<span class="lx-tag-inline">${tagArr.slice(0, 3).map(tg => `<span data-fc-tag="${escHtml(tg)}" title="Filter by #${escHtml(tg)}">${escHtml(tg)}</span>`).join(' · ')}${tagArr.length > 3 ? ` <em class="lx-chip-more">+${tagArr.length - 3}</em>` : ''}</span>`
+      : '<span class="lx-date-sub">—</span>';
+    const shotsN = (fc.shots || []).length;
+    const shotsHtml = shotsN > 0 ? `<span class="lx-shots-mini">📷 ${shotsN}</span>` : '<span class="lx-date-sub">—</span>';
+    const dateTxt = histShortDate(fc.date);
+    const timeTxt = fc.time || '';
+    return `<tr class="${rowCls}" data-fcid="${fc.id}">
+      <td><span class="lx-date-mono">${escHtml(dateTxt)}</span>${timeTxt ? `<span class="lx-time-mono">${escHtml(timeTxt)}</span>` : ''}<span class="lx-sess-mini">${escHtml(histSessShort(fc.session))}</span></td>
       <td>${dirHtml}${tfHtml}</td>
-      <td>${lxCompactTagsHtml(fc.tags)}</td>
-      <td>${lxShotsHtml(fc)}</td>
+      <td>${tagsHtml}</td>
+      <td>${shotsHtml}</td>
       <td>${escHtml(String(fc.notes||'').split('\n')[0].trim()) || '—'}</td>
-      <td><span class="mono-keep">${fc.target ? fmt(fc.target) : '—'}</span></td>
+      <td><span class="lx-time-mono">${fc.target ? fmt(fc.target) : '—'}</span></td>
       <td><button type="button" class="lx-cycle-btn ${resCls}" data-cycle-fc="${fc.id}" title="Click to cycle result">${escHtml(resultLabel)}</button></td>
     </tr>`;
   }, xsExtra, true, 7);
 
   body.querySelectorAll('tr:not([data-xs])').forEach(row=>{
     row.addEventListener('click', e=>{
-      if(e.target.closest('[data-cycle-fc]')) return;
+      if(e.target.closest('[data-cycle-fc], [data-fc-tag]')) return;
       openForecastModal(row.dataset.fcid);
     });
   });
@@ -9531,8 +9683,56 @@ function renderForecasts(){
       renderForecasts();
     });
   });
+  body.querySelectorAll('[data-fc-tag]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      const inp = document.getElementById('fc_filt_search');
+      if(!inp) return;
+      const token = '#' + el.dataset.fcTag;
+      const cur = inp.value.trim();
+      inp.value = cur.toUpperCase().includes(token.toUpperCase())
+        ? cur.split(/\s+/).filter(w => w.toUpperCase() !== token.toUpperCase()).join(' ')
+        : (cur ? `${cur} ${token}` : token);
+      renderForecasts();
+    });
+  });
   xsBind(body);
 }
+(function initFcControls(){
+  document.querySelectorAll('#fcResSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sel = document.getElementById('fc_filt_result');
+      if(!sel) return;
+      sel.value = btn.dataset.fcres || '';
+      renderForecasts();
+    });
+  });
+  document.querySelectorAll('#fcRangeSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sel = document.getElementById('fc_filt_range');
+      if(!sel) return;
+      sel.value = btn.dataset.fcrange || 'all';
+      renderForecasts();
+    });
+  });
+  const vBtn = document.getElementById('fcViewBtn'), vPop = document.getElementById('fcViewPop');
+  if(vBtn && vPop){
+    vBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = vPop.hidden;
+      vPop.hidden = !willOpen;
+      vBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      vBtn.classList.toggle('active', willOpen);
+    });
+    document.addEventListener('click', e => {
+      if(!vPop.hidden && !e.target.closest('#panel-forecast .lx-view-wrap')){
+        vPop.hidden = true;
+        vBtn.setAttribute('aria-expanded', 'false');
+        vBtn.classList.remove('active');
+      }
+    });
+  }
+})();
 ['fc_filt_range','fc_filt_result','fc_filt_search','fc_filt_tags'].forEach(id=>{
   document.getElementById(id)?.addEventListener('change', renderForecasts);
   document.getElementById(id)?.addEventListener('input', renderForecasts);

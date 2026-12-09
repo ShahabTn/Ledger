@@ -485,7 +485,7 @@
   background: var(--lx-panel);
   border: 1.5px solid transparent;
   color: var(--ink-soft);
-  cursor: pointer;
+  cursor: default;
   display: flex;
   flex-direction: column;
   align-items: center;
