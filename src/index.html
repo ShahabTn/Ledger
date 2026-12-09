@@ -2652,6 +2652,8 @@
   ::-webkit-scrollbar{height:8px; width:8px;}
   ::-webkit-scrollbar-thumb{background:var(--line); border-radius:4px;}
 </style>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
 <div class="app">
@@ -2710,32 +2712,46 @@
     <div class="clockbar" id="clockbar"></div>
   </div>
 
-  <!-- Two groups. Left: where things are entered (Log, Fast-Log). Then the
-       places where they are read. Right: MT5 and Settings. -->
-  <div class="tabs">
+  <div class="app-shell">
+  <!-- Unified 10-Tab Navigation (supports Top Tabs & Left Sidebar via Settings) -->
+  <div class="tabs" id="mainTabs">
     <div class="tabgroup tg-enter">
-      <div class="tab tab-log active" data-tab="log" data-i="tabLog">+ Log</div>
-      <div class="tab tab-fast" data-tab="fastlog"><i class="tabdot" id="tabDotFast"></i><span data-i="tabFastLog">Fast-Log</span></div>
+      <div class="tab active" data-tab="dashboard" title="Dashboard"><span class="tab-ic">◫</span><span class="tab-lbl" data-i="tabDashboard">Dashboard</span></div>
+      <div class="tab tab-fast" data-tab="fastlog" title="Log"><span class="tab-ic">＋</span><i class="tabdot" id="tabDotFast"></i><span class="tab-lbl" data-i="tabLog">Log</span></div>
       <button type="button" class="cardseg" id="cardSeg" title="Cards on pictures"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg><b id="cardSegTxt">off</b></button>
     </div>
     <div class="tabgroup tg-read">
-      <div class="tab" data-tab="history" data-i="tabHistory">Trades</div>
-      <div class="tab" data-tab="opphistory" data-i="tabOppHistory">Opps and Tips</div>
-      <div class="tab" data-tab="forecast" data-i="tabForecast">Forecast</div>
-      <div class="tab" data-tab="tutor"><span data-i="tabTutor">Tutor</span><i class="tabbadge" id="sentBadge" hidden></i></div>
-      <div class="tab" data-tab="questions" data-i="tabQuestions">Questions</div>
-      <div class="tab" data-tab="calendar" data-i="tabCalendar">Review</div>
+      <div class="tab" data-tab="history" title="Trades"><span class="tab-ic">≡</span><span class="tab-lbl" data-i="tabHistory">Trades</span></div>
+      <div class="tab" data-tab="opphistory" title="Missed"><span class="tab-ic">◎</span><span class="tab-lbl" data-i="tabOppHistory">Missed</span></div>
+      <div class="tab" data-tab="forecast" title="Forecast"><span class="tab-ic">◈</span><span class="tab-lbl" data-i="tabForecast">Forecast</span></div>
+      <div class="tab" data-tab="tutor" title="Tutor"><span class="tab-ic">✈</span><span class="tab-lbl" data-i="tabTutor">Tutor</span><i class="tabbadge" id="sentBadge" hidden></i></div>
+      <div class="tab" data-tab="questions" title="Q&amp;A"><span class="tab-ic">?</span><span class="tab-lbl" data-i="tabQuestions">Q&amp;A</span></div>
+      <div class="tab" data-tab="calendar" title="Review"><span class="tab-ic">▦</span><span class="tab-lbl" data-i="tabCalendar">Review</span></div>
     </div>
     <span class="tabspacer"></span>
     <div class="tabgroup tg-sys">
-      <div class="tab" data-tab="stats"><span data-i="tabStats">MT5</span><i class="tabdot" id="tabDotMt5"></i></div>
-      <div class="tab tab-gear" data-tab="data" data-i-title="tabSettings" title="Settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+      <div class="tab" data-tab="stats" title="MT5"><span class="tab-ic">⚡</span><span class="tab-lbl" data-i="tabStats">MT5</span><i class="tabdot" id="tabDotMt5"></i></div>
+      <div class="tab tab-gear" data-tab="data" data-i-title="tabSettings" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tab-lbl" data-i="tabSettings">Settings</span></div>
     </div>
+    <button type="button" class="side-collapse-btn" id="sideCollapseBtn" title="Collapse or expand sidebar"><span>⇄</span><span class="side-col-lbl">Compact</span></button>
   </div>
 
-  <!-- ===================== LOG TAB ===================== -->
-  <div class="panel active" id="panel-log">
+  <div class="app-main">
+  <!-- ===================== DASHBOARD TAB ===================== -->
+  <div class="panel active" id="panel-dashboard">
+    <div id="dashboardRoot"></div>
+  </div>
+
+  <!-- ===================== LOG TAB (Full / Edit Mode) ===================== -->
+  <div class="panel" id="panel-log">
     <div class="card">
+      <div class="log-modebar">
+        <span class="log-modebar-title">Log Entry — Full &amp; Edit Form</span>
+        <div class="log-modeseg">
+          <button type="button" data-log-mode="fast">Quick Capture (OCR)</button>
+          <button type="button" data-log-mode="full" class="active">Full / Edit Form</button>
+        </div>
+      </div>
 
       <!-- Same two rows as the Fast-Log.
            Row 1: Type 4 | Date+Time 2 | Plan+Conviction 2
@@ -2939,6 +2955,13 @@
   <!-- ===================== FAST LOG TAB ===================== -->
   <div class="panel" id="panel-fastlog">
     <div class="card">
+      <div class="log-modebar">
+        <span class="log-modebar-title">Log Entry — Quick Capture &amp; TradingView OCR</span>
+        <div class="log-modeseg">
+          <button type="button" data-log-mode="fast" class="active">Quick Capture (OCR)</button>
+          <button type="button" data-log-mode="full">Full / Edit Form</button>
+        </div>
+      </div>
       <!-- Captured screenshots staging area -->
       <div style="margin-bottom:12px;">
         <div class="stagehead"><label class="stagelbl" data-i="fastLogStagingLabel">Captured Screenshots</label></div>
@@ -3184,31 +3207,37 @@
     </div>
   </div>
 
-  <!-- ===================== QUESTIONS TAB ===================== -->
+  <!-- ===================== TUTOR TAB ===================== -->
   <div class="panel" id="panel-tutor">
     <div class="card" id="sentCard">
       <div class="sentbar" id="sentRange">
-        <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
-        <button type="button" data-range="month" data-i="sentMonth">This month</button>
+        <div class="sent-range-wrap">
+          <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
+          <button type="button" data-range="month" data-i="sentMonth">This month</button>
+        </div>
         <select id="sentDest" class="mono-keep"></select>
         <input type="text" id="sentSearch" data-i-ph="sentSearchPh">
+        <span class="hint" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="sentCount"></span>
         <span class="kindtoggles" id="sentViewDots">
           <button type="button" class="kindtog" data-view="grid"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></button>
           <button type="button" class="kindtog" data-view="list"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></span></button>
           <button type="button" class="kindtog" data-view="rows"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="3" rx=".6"/><path d="M11 5.5h10"/><rect x="3" y="10.5" width="5" height="3" rx=".6"/><path d="M11 12h10"/><rect x="3" y="17" width="5" height="3" rx=".6"/><path d="M11 18.5h10"/></svg></span></button>
         </span>
       </div>
-      <div class="hint sentcountline" id="sentCount"></div>
       <div id="sentList" class="sentgrid"></div>
       <div class="emptylog" id="sentEmpty" style="display:none;"></div>
       <div class="sentmore"><button class="btn secondary" id="sentMoreBtn" type="button" style="display:none;" data-i="sentMore">Show more</button></div>
     </div>
   </div>
 
-  <!-- ===================== QUESTIONS TAB (as it was) ===================== -->
+  <!-- ===================== Q&A TAB ===================== -->
   <div class="panel" id="panel-questions">
     <div id="qLegacy">
-    <div class="card">
+    <div class="qa-topbar">
+      <strong style="font-size:13.5px;">Q&amp;A — Questions &amp; Resolutions</strong>
+      <button type="button" class="btn" id="qComposeToggle">+ New Question</button>
+    </div>
+    <div class="card" id="qComposeCard" hidden>
       <!-- Three boxes of one and a half units, as wide as they would be in
            the Log form, rather than stretched across the whole card. -->
       <div class="urow qrow">
@@ -3265,8 +3294,19 @@
     </div>
   </div>
 
-  <!-- ===================== CALENDAR TAB ===================== -->
+  <!-- ===================== REVIEW TAB ===================== -->
   <div class="panel" id="panel-calendar">
+    <div class="rev-subbar" id="revSubBar">
+      <div class="rev-subpills">
+        <button type="button" class="rev-subbtn active" data-rev-pane="cal">1. Calendar &amp; Plan</button>
+        <button type="button" class="rev-subbtn" data-rev-pane="analytics">2. Analytics</button>
+        <button type="button" class="rev-subbtn" data-rev-pane="edge">3. Edge &amp; Discipline</button>
+        <button type="button" class="rev-subbtn" data-rev-pane="sim">4. Compound Sim</button>
+      </div>
+      <span class="hint" style="margin:0;">Existing Review calculations preserved</span>
+    </div>
+
+    <div class="rev-pane" id="revPaneCal">
     <div class="callayout">
 
       <!-- row 1, left: the calendar you type into -->
@@ -3409,7 +3449,9 @@
       </div>
 
     </div><!-- /callayout -->
+    </div><!-- /revPaneCal -->
 
+    <div class="rev-pane" id="revPaneAnalytics" hidden>
     <!-- Compound simulator. The daily-target plan above answers "did I keep
          up?"; this answers "where does this rate get me?" — the same sheet the
          plan was designed in, folded away when it is not wanted. -->
@@ -3477,7 +3519,9 @@
         <p class="hint" style="margin:12px 0 0;" id="perNote"></p>
       </div>
     </div>
+    </div><!-- /revPaneAnalytics -->
 
+    <div class="rev-pane" id="revPaneEdge" hidden>
     <!-- Your own labels against the broker's money. Tags live on journal
          entries, the result comes from the campaign each one is linked to,
          so this block is only as complete as the linking above it. -->
@@ -3511,9 +3555,11 @@
         <div id="discipline"></div>
       </div>
     </div>
+    </div><!-- /revPaneEdge -->
 
     <!-- One dot per trade: how long it was held against what it made. Shares the
          session panel's window and account filter. -->
+    <div class="rev-pane" id="revPaneScatWrap" hidden>
     <div class="setdivider">
       <span class="setfold" id="scatToggle" role="button" tabindex="0">
         <span class="foldcaret" id="scatCaret">▾</span>
@@ -3534,7 +3580,9 @@
         <p class="hint" style="margin:8px 0 0;" id="scatNote"></p>
       </div>
     </div>
+    </div><!-- /revPaneScatWrap -->
 
+    <div class="rev-pane" id="revPaneSim" hidden>
     <div class="setdivider">
       <span class="setfold" id="compToggle" role="button" tabindex="0">
         <span class="foldcaret" id="compCaret">▾</span>
@@ -3603,18 +3651,20 @@
         <p class="note" data-i="compNote">Trading days only, five to a week, so every fifth day is a Friday. Nothing here is saved to your journal — it is a what-if, not a record.</p>
       </div>
     </div>
+    </div><!-- /revPaneSim -->
   </div>
 
-  <!-- ===================== STATS TAB ===================== -->
+  <!-- ===================== MT5 TAB ===================== -->
   <div class="panel" id="panel-stats">
-    <!-- Same fold control as Advanced / Backup in Settings: the label is a
-         switch that hides or shows everything on this tab. -->
-
+    <div class="mt5-topstrip">
+      <strong style="font-size:13.5px;">MT5 Analyser — Broker Feed &amp; Campaigns</strong>
+      <button type="button" class="mt5-ea-toggle-btn" id="mt5EaDrawerBtn">⚙ EA Setup &amp; Accounts <span id="mt5EaDrawerCaret">▾</span></button>
+    </div>
 
     <!-- Second, independent fold in the same Stats tab — its own toggle,
          its own storage key, so opening/closing one never affects the
          other. Content and logic below are namespaced mtAn* throughout. -->
-    <div class="setdivider">
+    <div class="setdivider" style="display:none;">
       <span class="setfold" id="mtAnToggle" role="button" tabindex="0">
         <span class="foldcaret" id="mtAnCaret">▾</span>
         <span data-i="mtAnTitle">MT5 Analyser</span>
@@ -3626,7 +3676,7 @@
            the same subject, and splitting them left the download button alone
            in a card of its own. The five buttons share one line in equal
            fifths, dropping to three per line on a narrow window. -->
-      <div class="card setcard">
+      <div class="card setcard" id="mtAnAccCard">
         <h3><span class="setfold" id="mtAnAccToggle" role="button" tabindex="0"><span class="foldcaret" id="mtAnAccCaret">▾</span><span data-i="mtAnAccountsTitle">Your MT5 Accounts</span></span></h3>
         <div id="mtAnAccSection">
         <p class="note" data-i="mtAnHowNote">A small EA (Expert Advisor) runs on your MT5 chart, watching your trades. It never places or touches a trade itself — it only records what already happened and keeps a file updated with it. This section reads that file and turns it into the stats below.</p>
@@ -3800,8 +3850,24 @@
     </div><!-- /mtAnSection -->
   </div>
 
-  <!-- ===================== BACKUP TAB ===================== -->
+  <!-- ===================== SETTINGS TAB ===================== -->
   <div class="panel" id="panel-data">
+
+    <div class="card setcard" id="appearanceCard">
+      <h3>Appearance &amp; Navigation</h3>
+      <p class="note">Choose any modern or classic colour theme and switch live between Top Tabs and Left Sidebar. TP Manager and Trading Cockpit stay synced automatically.</p>
+      <div class="lx-swatch-grid" id="lxThemeSwatches"></div>
+      <div class="lx-nav-row">
+        <div>
+          <strong style="font-size:13px;">Navigation Bar Position</strong>
+          <div class="hint" style="margin:2px 0 0;">Switch between Top Tabs and collapsible Left Sidebar</div>
+        </div>
+        <div class="lx-nav-seg" id="lxNavSeg">
+          <button type="button" data-nav-mode="top">Top Tabs</button>
+          <button type="button" data-nav-mode="side">Left Sidebar</button>
+        </div>
+      </div>
+    </div>
 
     <!-- One shared grid of 16 columns = 8 units. Every control is a whole or
          half unit wide, so edges line up across every card on the page. -->
@@ -4134,6 +4200,8 @@
     </div><!-- /backupSection -->
 
   </div>
+  </div><!-- /.app-main -->
+  </div><!-- /.app-shell -->
 
 <!-- Guide window (click on the logo symbol) -->
 <div class="modal-bg" id="helpBg" style="z-index:70;"><div class="helpwin" id="helpWin" role="dialog" aria-modal="true"></div></div>
@@ -4240,7 +4308,7 @@ function wire(id, ev, fn, opts){
 /* ===================== I18N ===================== */
 const I18N = {
   en: {
-    todayWord:"TODAY", tabLog:"+ Log", tabFastLog:"Fast-Log", tabHistory:"Trades", tabOppHistory:"Opps and Tips", tabForecast:"Forecast", tabQuestions:"Questions", tabTutor:"Tutor", tabSettings:"Settings", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
+    todayWord:"TODAY", tabDashboard:"Dashboard", tabLog:"Log", tabFastLog:"Log", tabHistory:"Trades", tabOppHistory:"Missed", tabForecast:"Forecast", tabQuestions:"Q&A", tabTutor:"Tutor", tabSettings:"Settings", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"no red news",
     spotTitle:"Gold — spot", spotPerOz:"per ounce", spotPerGram:"Per gram",
     spotSilver:"Silver / oz", spotRatio:"Gold : silver",
@@ -4651,7 +4719,7 @@ const I18N = {
     tradeOf:"trade",
   },
   de: {
-    todayWord:"HEUTE", tabLog:"+ Log", tabFastLog:"Fast-Log", tabHistory:"Trades", tabOppHistory:"Opps und Tipps", tabForecast:"Prognose", tabQuestions:"Fragen", tabTutor:"Tutor", tabSettings:"Einstellungen", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
+    todayWord:"HEUTE", tabDashboard:"Dashboard", tabLog:"Log", tabFastLog:"Log", tabHistory:"Trades", tabOppHistory:"Missed", tabForecast:"Prognose", tabQuestions:"Q&A", tabTutor:"Tutor", tabSettings:"Einstellungen", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"keine roten News",
     spotTitle:"Gold — Spot", spotPerOz:"pro Unze", spotPerGram:"Pro Gramm",
     spotSilver:"Silber / Unze", spotRatio:"Gold : Silber",
@@ -5060,7 +5128,7 @@ const I18N = {
     tradeOf:"Trade",
   },
   fa: {
-    todayWord:"امروز", tabLog:"+ ثبت", tabFastLog:"ثبت سریع", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها و نکته‌ها", tabForecast:"پیش‌بینی", tabQuestions:"سوالات", tabTutor:"مربی", tabSettings:"تنظیمات", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
+    todayWord:"امروز", tabDashboard:"داشبورد", tabLog:"ثبت", tabFastLog:"ثبت", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها", tabForecast:"پیش‌بینی", tabQuestions:"پرسش‌ها", tabTutor:"مربی", tabSettings:"تنظیمات", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
     newsLabel:"خبر دلار", newsNone:"خبر مهمی نیست",
     spotTitle:"طلا — اسپات", spotPerOz:"هر اونس", spotPerGram:"هر گرم",
     spotSilver:"نقره / اونس", spotRatio:"طلا : نقره",
@@ -7267,9 +7335,10 @@ function tickClock(){
   const ny = getZoneTime(slotA);
   const session = getSessionLabel();
   const off = session === 'Off-Session';
-  const bTz = slotB || localTz;
+  const osTz = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || ''; }catch(e){ return ''; } })();
+  const bTz = slotB || osTz || localTz;
   const localTime = bTz ? getZoneTime(bTz) : '--:--:--';
-  const localLabel = slotB ? clockCityLabel(slotB) : (localCityLabel || '...');
+  const localLabel = slotB ? clockCityLabel(slotB) : (osTz ? clockCityLabel(osTz) : (localCityLabel || '...'));
   document.getElementById('clockbar').innerHTML = `
     <div class="newsbox" id="newsBox" title="">
       <div class="label">${t('newsLabel')}</div>
@@ -7529,22 +7598,27 @@ tickClock();
 setInterval(tickClock, 1000);
 
 /* ===================== TABS ===================== */
+window.activateTab = function(tabKey){
+  const panelKey = tabKey === 'log' ? 'log' : tabKey;
+  const navKey = tabKey === 'log' ? 'fastlog' : tabKey;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  document.querySelector(`.tab[data-tab="${navKey}"]`)?.classList.add('active');
+  document.getElementById('panel-'+panelKey)?.classList.add('active');
+  if(panelKey==='dashboard' && window.LedgerDashboard) window.LedgerDashboard.renderDashboard('dashboardRoot');
+  if(panelKey==='history') renderHistory();
+  if(panelKey==='opphistory') renderOpportunities();
+  if(panelKey==='forecast') renderForecasts();
+  if(panelKey==='questions'){ renderQuestions(); primeDateTime('q_date','q_time'); }
+  if(panelKey==='tutor') renderSent();
+  if(panelKey==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
+  if(panelKey==='calendar') renderCalendar();
+  if(panelKey==='stats') renderStats();
+  if(panelKey==='data'){ updateFolderPreview(); updateSyncUI(); if(typeof window.renderLxSettingsUI === 'function') window.renderLxSettingsUI(); }
+};
 document.querySelectorAll('.tab').forEach(tb=>{
   tb.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-    tb.classList.add('active');
-    document.getElementById('panel-'+tb.dataset.tab).classList.add('active');
-    if(tb.dataset.tab==='history') renderHistory();
-    if(tb.dataset.tab==='opphistory') renderOpportunities();
-    if(tb.dataset.tab==='forecast') renderForecasts();
-    if(tb.dataset.tab==='questions') renderQuestions();
-    if(tb.dataset.tab==='tutor') renderSent();
-    if(tb.dataset.tab==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
-    if(tb.dataset.tab==='questions') primeDateTime('q_date','q_time');
-    if(tb.dataset.tab==='calendar') renderCalendar();
-    if(tb.dataset.tab==='stats') renderStats();
-    if(tb.dataset.tab==='data'){ updateFolderPreview(); updateSyncUI(); }
+    window.activateTab(tb.dataset.tab);
   });
 });
 
@@ -10546,7 +10620,7 @@ async function editTrade(id){
   // Switch to Log Trade tab
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-  document.querySelector('[data-tab="log"]').classList.add('active');
+  document.querySelector('[data-tab="fastlog"]')?.classList.add('active');
   document.getElementById('panel-log').classList.add('active');
 
   // Mark that we're editing (Save button will update instead of create)
@@ -10622,7 +10696,7 @@ async function editOpportunity(id){
   // Switch to Log tab and set Opportunity mode
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-  document.querySelector('[data-tab="log"]').classList.add('active');
+  document.querySelector('[data-tab="fastlog"]')?.classList.add('active');
   document.getElementById('panel-log').classList.add('active');
   setEntryMode('opportunity');
 
@@ -10691,7 +10765,7 @@ async function editForecast(id){
   // Switch to Log tab in Forecast mode
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
-  document.querySelector('[data-tab="log"]').classList.add('active');
+  document.querySelector('[data-tab="fastlog"]')?.classList.add('active');
   document.getElementById('panel-log').classList.add('active');
   setEntryMode('forecast');
   editingTradeId = id;
@@ -14874,34 +14948,33 @@ function renderBuildStamp(){
     + `<span>expects EA ${mtAnEscapeHtml(BUILD_EA)} or newer</span>`;
 }
 
-/* ===================== DARK MODE TOGGLE ===================== */
+/* ===================== DARK MODE & MODERN THEMES ===================== */
 const THEME_KEY = 'ledger_theme_v1';
-// Three themes, carried on two attributes: midnight is dark mode repainted,
-// so every dark rule in the stylesheet still applies to it and only the
-// variables differ.
-const THEME_ORDER = ['light', 'dark', 'midnight'];
+const THEME_ORDER = ['obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory', 'light', 'dark', 'midnight'];
+const LIGHT_THEMES = new Set(['light', 'nordic', 'ivory']);
+const SKIN_THEMES = new Set(['midnight', 'obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory']);
 function applyTheme(theme){
-  if(THEME_ORDER.indexOf(theme) === -1) theme = 'light';
+  if(THEME_ORDER.indexOf(theme) === -1) theme = 'obsidian';
   const root = document.getElementById('htmlRoot');
-  root.setAttribute('data-theme', theme === 'light' ? 'light' : 'dark');
-  if(theme === 'midnight') root.setAttribute('data-skin', 'midnight');
+  const isLight = LIGHT_THEMES.has(theme);
+  root.setAttribute('data-theme', isLight ? 'light' : 'dark');
+  if(SKIN_THEMES.has(theme)) root.setAttribute('data-skin', theme);
   else root.removeAttribute('data-skin');
   localStorage.setItem(THEME_KEY, theme);
-  // The TP Manager and the cockpit are separate windows with their own pages:
-  // they can't see this, so they are told. They know light and dark only, so
-  // midnight goes across as dark rather than as a word they cannot use.
-  const forWindows = theme === 'light' ? 'light' : 'dark';
+  const forWindows = isLight ? 'light' : 'dark';
   try{ window.ledgerFS && window.ledgerFS.setWindowTheme && window.ledgerFS.setWindowTheme(forWindows); }catch(e){}
+  try{ if(typeof window.renderLxSettingsUI === 'function') window.renderLxSettingsUI(); }catch(e){}
 }
 function currentTheme(){
   const root = document.getElementById('htmlRoot');
-  if(root.getAttribute('data-theme') !== 'dark') return 'light';
-  return root.getAttribute('data-skin') === 'midnight' ? 'midnight' : 'dark';
+  const skin = root.getAttribute('data-skin');
+  if(skin && THEME_ORDER.indexOf(skin) !== -1) return skin;
+  return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 }
 // Carried over once per start: old trades hold the word, new ones the code.
 try{ migrateEmotions(); }catch(e){ console.error('[Ledger] emotion carry-over failed:', e); }
 
-const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+const savedTheme = localStorage.getItem(THEME_KEY) || 'obsidian';
 applyTheme(savedTheme);
 renderBuildStamp();
 // One click steps to the next stop and wraps round: light, dark, midnight.
@@ -18711,6 +18784,155 @@ if(isElectron && window.ledgerFS.onGDriveSyncProgress){
 document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   setTimeout(loadGDriveConfig, 0);
 });
+</script>
+<script src="dashboard.js"></script>
+<script>
+(function initDraft1UI(){
+  const NAV_KEY = 'ledger_xau_nav_v1';
+  const SIDE_COL_KEY = 'ledger_xau_side_col_v1';
+
+  function currentNavLayout(){
+    try{ return localStorage.getItem(NAV_KEY) === 'side' ? 'side' : 'top'; }catch(e){ return 'top'; }
+  }
+  function applyNavLayout(mode){
+    const m = mode === 'side' ? 'side' : 'top';
+    document.documentElement.setAttribute('data-nav', m);
+    try{ localStorage.setItem(NAV_KEY, m); }catch(e){}
+    renderLxSettingsUI();
+  }
+  function applySideCollapsed(col){
+    document.documentElement.setAttribute('data-side-collapsed', col ? '1' : '0');
+    try{ localStorage.setItem(SIDE_COL_KEY, col ? '1' : '0'); }catch(e){}
+  }
+
+  window.renderLxSettingsUI = function renderLxSettingsUI(){
+    const swHost = document.getElementById('lxThemeSwatches');
+    if(swHost && window.LedgerDashboard){
+      const cur = typeof currentTheme === 'function' ? currentTheme() : 'obsidian';
+      swHost.innerHTML = window.LedgerDashboard.THEME_DEFS.map(td => {
+        const isAct = cur === td.id;
+        const fg = td.base === 'light' ? '#111827' : '#F1F3F5';
+        return `<button type="button" class="lx-swatch-btn ${isAct ? 'active' : ''}" data-lx-pick-theme="${td.id}" style="background:${td.panel};color:${fg};">
+          <span class="lx-swatch-dots"><i style="background:${td.bg};"></i><i style="background:${td.accent};"></i></span>
+          <span class="lx-swatch-name">${td.name}</span>
+          <span class="lx-swatch-tag">${td.tag}</span>
+        </button>`;
+      }).join('');
+      swHost.querySelectorAll('[data-lx-pick-theme]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if(typeof applyTheme === 'function') applyTheme(btn.getAttribute('data-lx-pick-theme'));
+        });
+      });
+    }
+    const navSeg = document.getElementById('lxNavSeg');
+    if(navSeg){
+      const nav = currentNavLayout();
+      navSeg.querySelectorAll('[data-nav-mode]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav-mode') === nav);
+      });
+    }
+  };
+
+  document.getElementById('lxNavSeg')?.addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('[data-nav-mode]');
+    if(btn) applyNavLayout(btn.getAttribute('data-nav-mode'));
+  });
+  document.getElementById('sideCollapseBtn')?.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-side-collapsed') === '1';
+    applySideCollapsed(!cur);
+  });
+
+  // Unified Log Mode Switcher (Quick Capture OCR <-> Full / Edit Form)
+  document.querySelectorAll('[data-log-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-log-mode');
+      window.activateTab(mode === 'full' ? 'log' : 'fastlog');
+    });
+  });
+
+  // Review 4 Sub-Tabs (Zero Math / DOM ID Changes)
+  function showReviewPane(pane){
+    const map = {
+      cal: ['revPaneCal'],
+      analytics: ['revPaneAnalytics', 'revPaneScatWrap'],
+      edge: ['revPaneEdge'],
+      sim: ['revPaneSim'],
+    };
+    const showIds = new Set(map[pane] || ['revPaneCal']);
+    ['revPaneCal', 'revPaneAnalytics', 'revPaneScatWrap', 'revPaneEdge', 'revPaneSim'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.hidden = !showIds.has(id);
+    });
+    document.querySelectorAll('#revSubBar [data-rev-pane]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-rev-pane') === pane);
+    });
+    try{ if(typeof renderCalendar === 'function') renderCalendar(); }catch(e){}
+  }
+  document.querySelectorAll('#revSubBar [data-rev-pane]').forEach(btn => {
+    btn.addEventListener('click', () => showReviewPane(btn.getAttribute('data-rev-pane')));
+  });
+
+  // MT5 Collapsible EA Setup Drawer (auto-collapses when accounts already exist)
+  const eaBtn = document.getElementById('mt5EaDrawerBtn');
+  const eaCard = document.getElementById('mtAnAccCard');
+  const eaCaret = document.getElementById('mt5EaDrawerCaret');
+  function setEaOpen(open){
+    if(!eaCard) return;
+    eaCard.style.display = open ? '' : 'none';
+    if(eaCaret) eaCaret.textContent = open ? '▴' : '▾';
+  }
+  if(eaBtn && eaCard){
+    eaBtn.addEventListener('click', () => {
+      setEaOpen(eaCard.style.display === 'none');
+    });
+    setTimeout(() => {
+      try{
+        const hasAccounts = Array.isArray(mtAnAccounts) && mtAnAccounts.length > 0;
+        setEaOpen(!hasAccounts);
+      }catch(e){}
+    }, 1200);
+  }
+
+  // Q&A Collapsible Composer
+  const qBtn = document.getElementById('qComposeToggle');
+  const qCard = document.getElementById('qComposeCard');
+  if(qBtn && qCard){
+    qBtn.addEventListener('click', () => {
+      qCard.hidden = !qCard.hidden;
+      qBtn.textContent = qCard.hidden ? '+ New Question' : 'Hide Question Form';
+    });
+  }
+
+  // Default Tutor tab to compact flat rows view if user has no saved view preference
+  try{
+    if(!localStorage.getItem('ledger_xau_sentview_v1') && typeof snapView !== 'undefined'){
+      snapView = 'rows';
+    }
+  }catch(e){}
+
+  // Hook mtAnRenderKpis so Dashboard refreshes automatically whenever MT5 loads
+  if(typeof window.mtAnRenderKpis === 'function'){
+    const origKpis = window.mtAnRenderKpis;
+    window.mtAnRenderKpis = function(){
+      const res = origKpis.apply(this, arguments);
+      try{
+        if(document.getElementById('panel-dashboard')?.classList.contains('active') && window.LedgerDashboard){
+          window.LedgerDashboard.renderDashboard('dashboardRoot');
+        }
+      }catch(e){}
+      return res;
+    };
+  }
+
+  // Apply persisted layout & render initial Dashboard + Settings swatches
+  applyNavLayout(currentNavLayout());
+  try{ applySideCollapsed(localStorage.getItem(SIDE_COL_KEY) === '1'); }catch(e){}
+  renderLxSettingsUI();
+  if(window.LedgerDashboard) window.LedgerDashboard.renderDashboard('dashboardRoot');
+  setTimeout(() => {
+    if(window.LedgerDashboard) window.LedgerDashboard.renderDashboard('dashboardRoot');
+  }, 1500);
+})();
 </script>
 </body>
 </html>

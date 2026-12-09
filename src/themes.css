@@ -1,0 +1,775 @@
+/* ==========================================================================
+   Ledger XAU — Draft 1 Modern Themes, Navigation Shell & Unified UI Styles
+   Additive layer over src/index.html — preserves all classic skins & IDs.
+   ========================================================================== */
+
+:root {
+  --lx-panel: var(--paper);
+  --lx-surface: var(--paper-deep);
+  --lx-accent-fg: #FFFFFF;
+  --lx-badge-bg: #2A2620;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #1A6FA8;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"]:not([data-skin]) {
+  --lx-panel: #191B1F;
+  --lx-surface: #21242A;
+  --lx-accent-fg: #131416;
+  --lx-badge-bg: #2E323B;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #131416;
+  --lx-badge-act-fg: #F5CF6B;
+}
+
+[data-theme="dark"][data-skin="midnight"] {
+  --lx-panel: #121829;
+  --lx-surface: #182038;
+  --lx-accent-fg: #FFFFFF;
+  --lx-badge-bg: #233052;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #1D4ED8;
+}
+
+/* ---------- 6 Modern Appearances ---------- */
+
+[data-theme="dark"][data-skin="obsidian"] {
+  --paper: #0B0D11;
+  --paper-deep: #13161D;
+  --lx-panel: #13161D;
+  --lx-surface: #1A1E27;
+  --ink: #F1F3F5;
+  --ink-soft: #969DAA;
+  --line: #252A36;
+  --gold: #E5B84B;
+  --gold-deep: #D4A63B;
+  --lx-accent-fg: #0D0F12;
+  --win: #2FD180;
+  --win-soft: #112A20;
+  --loss: #F06464;
+  --loss-soft: #2D1618;
+  --chart-green: #2FD180;
+  --chart-red: #F06464;
+  --chart-red-soft: #F48F8F;
+  --clk: #F1F3F5;
+  --lx-badge-bg: #2B3140;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #0D0F12;
+  --lx-badge-act-fg: #F8DC8C;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="tvcarbon"] {
+  --paper: #131722;
+  --paper-deep: #1E222D;
+  --lx-panel: #1E222D;
+  --lx-surface: #252A38;
+  --ink: #D1D4DC;
+  --ink-soft: #8A8E9B;
+  --line: #2A2E39;
+  --gold: #2962FF;
+  --gold-deep: #1E53E5;
+  --lx-accent-fg: #FFFFFF;
+  --win: #089981;
+  --win-soft: #0F2A28;
+  --loss: #F23645;
+  --loss-soft: #311920;
+  --chart-green: #089981;
+  --chart-red: #F23645;
+  --chart-red-soft: #F7727D;
+  --clk: #E2E5EC;
+  --lx-badge-bg: #363C4E;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #1E40AF;
+  --r: 6px;
+  --lx-radius: 8px;
+}
+
+[data-theme="dark"][data-skin="sapphire"] {
+  --paper: #080E1C;
+  --paper-deep: #0F172A;
+  --lx-panel: #0F172A;
+  --lx-surface: #16223B;
+  --ink: #E2E8F0;
+  --ink-soft: #8CA0BE;
+  --line: #1E2E4D;
+  --gold: #38BDF8;
+  --gold-deep: #0EA5E9;
+  --lx-accent-fg: #071320;
+  --win: #34D399;
+  --win-soft: #0F2B27;
+  --loss: #FB7185;
+  --loss-soft: #2F1722;
+  --chart-green: #34D399;
+  --chart-red: #FB7185;
+  --chart-red-soft: #FDA4AF;
+  --clk: #F1F5F9;
+  --lx-badge-bg: #253657;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #071320;
+  --lx-badge-act-fg: #7DD3FC;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="graphite"] {
+  --paper: #090B0E;
+  --paper-deep: #101318;
+  --lx-panel: #101318;
+  --lx-surface: #171B22;
+  --ink: #E6EDF3;
+  --ink-soft: #8B949E;
+  --line: #262C36;
+  --gold: #22D3EE;
+  --gold-deep: #06B6D4;
+  --lx-accent-fg: #071318;
+  --win: #3FB950;
+  --win-soft: #102619;
+  --loss: #F85149;
+  --loss-soft: #2D1517;
+  --chart-green: #3FB950;
+  --chart-red: #F85149;
+  --chart-red-soft: #FF8780;
+  --clk: #F0F6FC;
+  --lx-badge-bg: #26303D;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #071318;
+  --lx-badge-act-fg: #67E8F9;
+  --r: 6px;
+  --lx-radius: 8px;
+}
+
+[data-theme="light"][data-skin="nordic"] {
+  --paper: #F3F5F9;
+  --paper-deep: #FFFFFF;
+  --lx-panel: #FFFFFF;
+  --lx-surface: #F8FAFC;
+  --ink: #111827;
+  --ink-soft: #64748B;
+  --line: #DDE3EC;
+  --gold: #2563EB;
+  --gold-deep: #1D4ED8;
+  --lx-accent-fg: #FFFFFF;
+  --win: #15803D;
+  --win-soft: #DCFCE7;
+  --loss: #DC2626;
+  --loss-soft: #FEE2E2;
+  --chart-green: #15803D;
+  --chart-red: #DC2626;
+  --chart-red-soft: #F87171;
+  --clk: #0F172A;
+  --lx-badge-bg: #1E293B;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #1D4ED8;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="light"][data-skin="ivory"] {
+  --paper: #F3EFE6;
+  --paper-deep: #FDFBF7;
+  --lx-panel: #FDFBF7;
+  --lx-surface: #F6F2E9;
+  --ink: #1F1B16;
+  --ink-soft: #6E665A;
+  --line: #DDD5C5;
+  --gold: #B47B2B;
+  --gold-deep: #94631E;
+  --lx-accent-fg: #FFFFFF;
+  --win: #2E7D52;
+  --win-soft: #DFF0E6;
+  --loss: #B84233;
+  --loss-soft: #F5DFDC;
+  --chart-green: #2E7D52;
+  --chart-red: #B84233;
+  --chart-red-soft: #D97A6E;
+  --clk: #1F1B16;
+  --lx-badge-bg: #2A241C;
+  --lx-badge-fg: #FFFBF0;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #8C5B16;
+  --r: 8px;
+  --lx-radius: 8px;
+}
+
+/* Shared surface polish for all modern skins */
+[data-skin="obsidian"] .card,
+[data-skin="tvcarbon"] .card,
+[data-skin="sapphire"] .card,
+[data-skin="graphite"] .card,
+[data-skin="nordic"] .card,
+[data-skin="ivory"] .card {
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--lx-radius);
+}
+
+[data-skin="obsidian"] .btn:not(.secondary),
+[data-skin="tvcarbon"] .btn:not(.secondary),
+[data-skin="sapphire"] .btn:not(.secondary),
+[data-skin="graphite"] .btn:not(.secondary),
+[data-skin="nordic"] .btn:not(.secondary),
+[data-skin="ivory"] .btn:not(.secondary),
+[data-skin="obsidian"] .entrytype-btn.active,
+[data-skin="tvcarbon"] .entrytype-btn.active,
+[data-skin="sapphire"] .entrytype-btn.active,
+[data-skin="graphite"] .entrytype-btn.active,
+[data-skin="nordic"] .entrytype-btn.active,
+[data-skin="ivory"] .entrytype-btn.active,
+[data-skin="obsidian"] .sesstoggle button.sel,
+[data-skin="tvcarbon"] .sesstoggle button.sel,
+[data-skin="sapphire"] .sesstoggle button.sel,
+[data-skin="graphite"] .sesstoggle button.sel,
+[data-skin="nordic"] .sesstoggle button.sel,
+[data-skin="ivory"] .sesstoggle button.sel {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+  border-color: var(--gold);
+}
+
+[data-skin="obsidian"] .btn.secondary,
+[data-skin="tvcarbon"] .btn.secondary,
+[data-skin="sapphire"] .btn.secondary,
+[data-skin="graphite"] .btn.secondary,
+[data-skin="nordic"] .btn.secondary,
+[data-skin="ivory"] .btn.secondary {
+  background: var(--lx-surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+
+[data-skin="obsidian"] input,
+[data-skin="obsidian"] select,
+[data-skin="obsidian"] textarea,
+[data-skin="tvcarbon"] input,
+[data-skin="tvcarbon"] select,
+[data-skin="tvcarbon"] textarea,
+[data-skin="sapphire"] input,
+[data-skin="sapphire"] select,
+[data-skin="sapphire"] textarea,
+[data-skin="graphite"] input,
+[data-skin="graphite"] select,
+[data-skin="graphite"] textarea,
+[data-skin="nordic"] input,
+[data-skin="nordic"] select,
+[data-skin="nordic"] textarea,
+[data-skin="ivory"] input,
+[data-skin="ivory"] select,
+[data-skin="ivory"] textarea {
+  background: var(--lx-surface);
+  color: var(--ink);
+  border-color: var(--line);
+  border-radius: var(--r);
+}
+
+/* ---------- High-Contrast Notification Badges (All Skins) ---------- */
+.tabs .tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--r);
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.tabs .tab.active {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+  border-color: var(--gold);
+}
+
+.tabs .tab .tabbadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--lx-badge-bg) !important;
+  color: var(--lx-badge-fg) !important;
+  border: 1px solid transparent;
+}
+
+.tabs .tab.active .tabbadge {
+  background: var(--lx-badge-act-bg) !important;
+  color: var(--lx-badge-act-fg) !important;
+}
+
+.tabs .tab .tabbadge[hidden] {
+  display: none !important;
+}
+
+.tab-ic {
+  display: none;
+  font-size: 14px;
+  line-height: 1;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* ---------- Navigation Shell: Top Tabs vs Left Sidebar ---------- */
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.side-collapse-btn {
+  display: none;
+}
+
+html[data-nav="side"] .app-shell {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+html[data-nav="side"] .tabs {
+  flex-direction: column;
+  align-items: stretch;
+  width: 184px;
+  flex-shrink: 0;
+  padding: 10px 8px;
+  gap: 4px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--lx-radius);
+  position: sticky;
+  top: 12px;
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-nav="side"] .tabs .tabgroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  border: none;
+  padding: 0;
+  background: transparent;
+}
+
+html[data-nav="side"] .tabs .tabspacer {
+  display: block;
+  height: 1px;
+  width: 100%;
+  margin: 6px 0;
+  background: var(--line);
+  flex: 0 0 auto;
+}
+
+html[data-nav="side"] .tabs .tab {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 8px 10px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+}
+
+html[data-nav="side"] .tabs .tab .tab-ic {
+  display: inline-block;
+}
+
+html[data-nav="side"] .tabs .tab .tabbadge {
+  margin-left: auto;
+}
+
+html[data-nav="side"] .tabs .cardseg {
+  width: 100%;
+  justify-content: center;
+  margin: 4px 0 2px;
+}
+
+html[data-nav="side"] .side-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--lx-surface);
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+html[data-nav="side"] .side-collapse-btn:hover {
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+/* Collapsed icon rail */
+html[data-nav="side"][data-side-collapsed="1"] .tabs {
+  width: 58px;
+  padding: 8px 6px;
+}
+
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab {
+  justify-content: center;
+  padding: 9px 4px;
+}
+
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab .tab-lbl,
+html[data-nav="side"][data-side-collapsed="1"] .tabs .cardseg b,
+html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn .side-col-lbl {
+  display: none;
+}
+
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab .tabbadge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 15px;
+  height: 15px;
+  font-size: 10px;
+  padding: 0 3px;
+}
+
+/* ---------- Unified Log Mode Bar ---------- */
+.log-modebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.log-modebar-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.log-modeseg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--r);
+  background: var(--lx-surface);
+  border: 1px solid var(--line);
+}
+
+.log-modeseg button {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: calc(var(--r) - 2px);
+  cursor: pointer;
+}
+
+.log-modeseg button.active {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+  font-weight: 600;
+}
+
+/* Single blank full-width OCR drop box */
+#fastLogStaging {
+  min-height: 112px !important;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed var(--line) !important;
+  border-radius: var(--lx-radius) !important;
+  background: var(--lx-surface) !important;
+  padding: 14px !important;
+}
+
+#fastLogStaging:hover {
+  border-color: var(--gold) !important;
+}
+
+/* ---------- Style 1 Zero-Jump Locked List Grid (Trades, Missed, Forecast, Tutor) ---------- */
+#panel-history .filterbar,
+#panel-opphistory .filterbar,
+#panel-forecast .filterbar,
+#panel-tutor .sentbar {
+  display: grid !important;
+  grid-template-columns: 155px 155px 175px 175px 1fr;
+  gap: 8px !important;
+  align-items: center;
+  min-height: 40px;
+  margin-bottom: 10px;
+}
+
+#panel-tutor .sentbar .sent-range-wrap {
+  display: flex;
+  gap: 4px;
+}
+
+#panel-tutor .sentbar .sent-range-wrap button {
+  flex: 1;
+}
+
+#panel-history .filterbar .kindtoggles,
+#panel-opphistory .filterbar .kindtoggles,
+#panel-forecast .filterbar .kindtoggles,
+#panel-tutor .sentbar .kindtoggles {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 960px) {
+  #panel-history .filterbar,
+  #panel-opphistory .filterbar,
+  #panel-forecast .filterbar,
+  #panel-tutor .sentbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+#panel-history .logtable.fixedcols,
+#panel-opphistory .logtable.fixedcols,
+#panel-forecast .logtable.fixedcols {
+  table-layout: fixed !important;
+  width: 100%;
+  min-width: 780px;
+}
+
+#panel-history .logtable.fixedcols col.c-thumb,
+#panel-opphistory .logtable.fixedcols col.c-thumb,
+#panel-forecast .logtable.fixedcols col.c-thumb { width: 46px !important; }
+
+#panel-history .logtable.fixedcols col.c-date,
+#panel-opphistory .logtable.fixedcols col.c-date,
+#panel-forecast .logtable.fixedcols col.c-date { width: 132px !important; }
+
+#panel-history .logtable.fixedcols col.c-sess,
+#panel-opphistory .logtable.fixedcols col.c-sess,
+#panel-forecast .logtable.fixedcols col.c-sess { width: 84px !important; }
+
+#panel-history .logtable.fixedcols col.c-dir,
+#panel-opphistory .logtable.fixedcols col.c-dir,
+#panel-forecast .logtable.fixedcols col.c-dir { width: 76px !important; }
+
+#panel-history .logtable.fixedcols col.c-setup,
+#panel-opphistory .logtable.fixedcols col.c-setup,
+#panel-forecast .logtable.fixedcols col.c-setup { width: 176px !important; }
+
+#panel-history .logtable.fixedcols td,
+#panel-opphistory .logtable.fixedcols td,
+#panel-forecast .logtable.fixedcols td {
+  height: 44px;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Review 4-Sub-Tab Bar (Zero Logic Changes) ---------- */
+.rev-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--lx-radius);
+}
+
+.rev-subpills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rev-subbtn {
+  padding: 6px 13px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--lx-surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.rev-subbtn:hover {
+  border-color: var(--gold);
+}
+
+.rev-subbtn.active {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+  border-color: var(--gold);
+  font-weight: 600;
+}
+
+.rev-pane[hidden] {
+  display: none !important;
+}
+
+/* ---------- MT5 Compact Header & Collapsible EA Setup ---------- */
+.mt5-topstrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--lx-radius);
+}
+
+.mt5-ea-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--lx-surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mt5-ea-toggle-btn:hover {
+  border-color: var(--gold);
+}
+
+/* ---------- Q&A Collapsible Composer ---------- */
+.qa-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  border-radius: var(--lx-radius);
+}
+
+#qComposeCard[hidden] {
+  display: none !important;
+}
+
+/* ---------- Settings Appearance & Nav Card ---------- */
+.lx-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.lx-swatch-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 11px;
+  border-radius: var(--r);
+  border: 1.5px solid var(--line);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+}
+
+.lx-swatch-btn:hover {
+  transform: translateY(-1px);
+}
+
+.lx-swatch-btn.active {
+  box-shadow: 0 0 0 2px var(--gold);
+  border-color: var(--gold);
+}
+
+.lx-swatch-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.lx-swatch-dots i {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+}
+
+.lx-swatch-name {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.lx-swatch-tag {
+  font-size: 10.5px;
+  opacity: 0.72;
+}
+
+.lx-nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.lx-nav-seg {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lx-nav-seg button {
+  padding: 7px 14px;
+  border-radius: var(--r);
+  border: 1px solid var(--line);
+  background: var(--lx-surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lx-nav-seg button.active {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+  border-color: var(--gold);
+  font-weight: 600;
+}
