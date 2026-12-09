@@ -44,7 +44,12 @@ COCKPIT_MAGIC = 990099
 
 RET_DONE = 10009
 RET_NO_CHANGES = 10025
-RETRYABLE = {10004, 10012, 10020, 10021, 10024, 10031}
+# Transient rejections where the server definitively did NOT execute the order.
+RETRYABLE = {10004, 10020, 10021, 10024}
+# Timeout / lost connection: execution outcome is unknown (NEVER resend DEALs).
+AMBIGUOUS = {10012, 10031}
+# Idempotent SL/TP modifications can safely retry on both sets.
+RETRYABLE_SLTP = RETRYABLE | AMBIGUOUS
 RET_TEXT = {
     10004: "Requote",
     10006: "Request rejected",
@@ -66,6 +71,7 @@ RET_TEXT = {
     10027: "Autotrading disabled in terminal (press 'Algo Trading' in MT5)",
     10028: "Request locked for processing",
     10029: "Position frozen (too close to market price)",
+    10030: "Unsupported filling mode",
     10031: "No connection to trade server",
     10036: "Position already closed",
 }
@@ -132,6 +138,10 @@ class Engine:
         self.lim_cache = {}                   # symbol -> (time, limits)
         self.apply_running = False
         self.digits_cache = {}
+        # Retry / reconciliation timing (overridable in unit tests; always slept outside self.lock)
+        self.retry_delay = 0.15
+        self.reconcile_delay = 0.3
+        self.reconcile_attempts = 3
 
     # --- helpers ---------------------------------------------------------
     def last_error(self):
@@ -374,8 +384,8 @@ class Engine:
         freeze = info.trade_freeze_level * point
         if freeze > 0:
             price = tick.bid if is_buy else tick.ask
-            for level in (p.tp, p.sl):
-                if level and abs(price - level) <= freeze:
+            for existing in (p.tp, p.sl):
+                if existing and abs(price - existing) <= freeze:
                     item["reason"] = "Position frozen (existing SL/TP too close to price)"
                     return item
 
@@ -409,8 +419,10 @@ class Engine:
                 message = f"{RET_TEXT.get(code, 'Error')} ({code})"
                 if getattr(r, "comment", ""):
                     message += f" - {r.comment}"
-            if attempt == 1 and (code is None or code in RETRYABLE):
-                time.sleep(0.5)
+            if attempt == 1 and (code is None or code in RETRYABLE_SLTP):
+                delay = (0.5 if self.retry_delay > 0 else 0.0)
+                if delay > 0:
+                    time.sleep(delay)
                 continue
             break
         return {**item, "status": "failed", "message": message, "retcode": code}
@@ -559,6 +571,147 @@ class Engine:
                 fills.append(f)
         return fills
 
+    def _is_netting_mode(self, margin_mode):
+        netting_modes = (
+            getattr(mt5, "ACCOUNT_MARGIN_MODE_RETAIL_NETTING", 0),
+            getattr(mt5, "ACCOUNT_MARGIN_MODE_EXCHANGE", 1),
+        )
+        return margin_mode is not None and margin_mode in netting_modes
+
+    def _market_open_result(self, side, symbol, filled_vol, requested_vol, price, ticket,
+                            retcode, digits, reconciled=False, fill_mode=None):
+        partial = (retcode == 10010) or (filled_vol < requested_vol - 1e-9)
+        price_str = f" at {price:.{digits}f}" if price and price > 0 else ""
+        if partial:
+            msg = f"{side.upper()} {filled_vol:g}/{requested_vol:g} {symbol} (partial){price_str}"
+            if fill_mode == getattr(mt5, "ORDER_FILLING_RETURN", 2):
+                msg += " — unfilled remainder may stay pending"
+        else:
+            msg = f"{side.upper()} {filled_vol:g} {symbol}{price_str}"
+        if reconciled:
+            msg += " (confirmed after timeout)"
+        return {
+            "side": side,
+            "symbol": symbol,
+            "volume": filled_vol,
+            "requested_volume": requested_vol,
+            "partial": partial,
+            "reconciled": reconciled,
+            "price": price,
+            "ticket": int(ticket or 0),
+            "retcode": int(retcode),
+            "message": msg,
+        }
+
+    def _reconcile_market_open(self, symbol, side, volume, digits, margin_mode,
+                               pre_positions, order_ticket, send_server_time):
+        want_pos_type = mt5.POSITION_TYPE_BUY if side == "buy" else mt5.POSITION_TYPE_SELL
+        is_netting = self._is_netting_mode(margin_mode)
+        attempts = max(1, int(self.reconcile_attempts))
+        for _ in range(attempts):
+            if self.reconcile_delay > 0:
+                time.sleep(self.reconcile_delay)
+            # 1. Direct lookup by order ticket (hedging position id == opening order ticket)
+            if order_ticket > 0:
+                with self.lock:
+                    by_ticket = mt5.positions_get(ticket=order_ticket)
+                if by_ticket:
+                    p = by_ticket[0]
+                    filled_vol = float(p.volume)
+                    if pre_positions is not None and int(p.ticket) in pre_positions:
+                        old_type, old_vol = pre_positions[int(p.ticket)]
+                        if old_type == p.type and filled_vol > old_vol + 1e-9:
+                            filled_vol = round(filled_vol - old_vol, 8)
+                    return self._market_open_result(
+                        side, symbol, filled_vol, volume, float(p.price_open),
+                        int(p.ticket), RET_DONE, digits, reconciled=True,
+                    )
+            # 2. Position snapshot diff (only when pre-send snapshot succeeded)
+            if pre_positions is not None:
+                with self.lock:
+                    cur_list = mt5.positions_get(symbol=symbol)
+                if cur_list is not None:
+                    if is_netting:
+                        cur_map = {int(x.ticket): x for x in cur_list}
+                        for t, x in cur_map.items():
+                            if t not in pre_positions and x.type == want_pos_type and 0 < float(x.volume) <= volume + 1e-9:
+                                return self._market_open_result(
+                                    side, symbol, float(x.volume), volume, float(x.price_open),
+                                    t, RET_DONE, digits, reconciled=True,
+                                )
+                        for t, x in cur_map.items():
+                            if t not in pre_positions:
+                                continue
+                            old_type, old_vol = pre_positions[t]
+                            cur_vol = float(x.volume)
+                            if old_type == want_pos_type and x.type == want_pos_type and cur_vol > old_vol + 1e-9:
+                                delta = round(cur_vol - old_vol, 8)
+                                if delta <= volume + 1e-9:
+                                    return self._market_open_result(
+                                        side, symbol, delta, volume, float(x.price_open),
+                                        t, RET_DONE, digits, reconciled=True,
+                                    )
+                            elif old_type != want_pos_type and x.type == old_type and cur_vol < old_vol - 1e-9:
+                                delta = round(old_vol - cur_vol, 8)
+                                if delta <= volume + 1e-9:
+                                    return self._market_open_result(
+                                        side, symbol, delta, volume, float(getattr(x, "price_current", 0.0) or 0.0),
+                                        t, RET_DONE, digits, reconciled=True,
+                                    )
+                        if len(pre_positions) == 1 and len(cur_map) == 0:
+                            old_t, (old_type, old_vol) = next(iter(pre_positions.items()))
+                            if old_type != want_pos_type and abs(old_vol - volume) < 1e-9:
+                                return self._market_open_result(
+                                    side, symbol, volume, volume, 0.0,
+                                    old_t, RET_DONE, digits, reconciled=True,
+                                )
+                    else:
+                        for x in cur_list:
+                            t = int(x.ticket)
+                            if t in pre_positions:
+                                continue
+                            if (x.type == want_pos_type
+                                    and int(getattr(x, "magic", 0) or 0) == COCKPIT_MAGIC
+                                    and 0 < float(x.volume) <= volume + 1e-9):
+                                return self._market_open_result(
+                                    side, symbol, float(x.volume), volume, float(x.price_open),
+                                    t, RET_DONE, digits, reconciled=True,
+                                )
+            # 3. Deal history fallback (e.g. filled and immediately stopped out)
+            deals_fn = getattr(mt5, "history_deals_get", None)
+            if callable(deals_fn):
+                deals = None
+                try:
+                    if order_ticket > 0:
+                        with self.lock:
+                            deals = deals_fn(position=order_ticket)
+                    elif send_server_time > 0:
+                        with self.lock:
+                            deals = deals_fn(send_server_time - 10, send_server_time + 120)
+                except Exception:
+                    deals = None
+                if deals:
+                    want_deal_type = mt5.ORDER_TYPE_BUY if side == "buy" else mt5.ORDER_TYPE_SELL
+                    for d in deals:
+                        if getattr(d, "symbol", None) != symbol:
+                            continue
+                        if int(getattr(d, "magic", 0) or 0) != COCKPIT_MAGIC:
+                            continue
+                        d_type = getattr(d, "type", None)
+                        if d_type is not None and int(d_type) != want_deal_type:
+                            continue
+                        if send_server_time > 0 and int(getattr(d, "time", 0) or 0) < send_server_time - 2:
+                            continue
+                        d_vol = float(getattr(d, "volume", 0) or 0)
+                        if 0 < d_vol <= volume + 1e-9:
+                            d_ticket = int(getattr(d, "position_id", 0) or getattr(d, "order", 0) or order_ticket)
+                            d_price = float(getattr(d, "price", 0) or 0)
+                            return self._market_open_result(
+                                side, symbol, d_vol, volume, d_price,
+                                d_ticket, RET_DONE, digits, reconciled=True,
+                            )
+        return None
+
     def cmd_market_order(self, p):
         self.require_connected()
         side = str(p.get("side", "")).lower()
@@ -589,13 +742,24 @@ class Engine:
         tp_pts = p.get("tp_points")
         fills = self.filling_modes(lim)
 
-        fi, tries, last = 0, 0, "Order failed"
-        while fi < len(fills) and tries < 6:
-            tries += 1
+        # Snapshot account mode and open positions BEFORE sending so timeout
+        # reconciliation can tell whether the order filled without resending.
+        with self.lock:
+            acc = mt5.account_info()
+            pre_ps = mt5.positions_get(symbol=symbol)
+        margin_mode = getattr(acc, "margin_mode", None) if acc is not None else None
+        pre_positions = (
+            {int(x.ticket): (x.type, float(x.volume)) for x in pre_ps}
+            if pre_ps is not None else None
+        )
+
+        fi, retries, max_retries, last = 0, 0, 3, "Order failed"
+        while fi < len(fills):
             with self.lock:
                 tick = mt5.symbol_info_tick(symbol)
             if tick is None:
                 raise EngineError(f"No price for {symbol} — is it in Market Watch?")
+            send_server_time = int(getattr(tick, "time", 0) or 0)
             price = tick.ask if is_buy else tick.bid
             req = {
                 "action": mt5.TRADE_ACTION_DEAL,
@@ -617,24 +781,55 @@ class Engine:
                 req["tp"] = round(price + off if is_buy else price - off, digits)
             with self.lock:
                 r = mt5.order_send(req)
-            if r is None:
-                last = f"order_send failed: {self.last_error()}"
-                fi += 1
-                continue
+            if r is None or r.retcode in AMBIGUOUS:
+                if r is None:
+                    last = f"order_send failed: {self.last_error()}"
+                    order_ticket = 0
+                else:
+                    last = f"{RET_TEXT.get(r.retcode, 'Error')} ({r.retcode})"
+                    if getattr(r, "comment", ""):
+                        last += f" - {r.comment}"
+                    order_ticket = int(getattr(r, "order", 0) or 0)
+                rec = self._reconcile_market_open(
+                    symbol, side, volume, digits, margin_mode,
+                    pre_positions, order_ticket, send_server_time,
+                )
+                if rec is not None:
+                    return rec
+                raise EngineError(
+                    f"{last} — status unknown, order was NOT resent to prevent duplicates. "
+                    "Check MT5 positions before retrying."
+                )
             if r.retcode in (RET_DONE, 10010):
                 filled = getattr(r, "price", 0) or price
-                return {"side": side, "symbol": symbol, "volume": volume,
-                        "price": filled, "ticket": int(getattr(r, "order", 0) or 0),
-                        "retcode": int(r.retcode),
-                        "message": f"{side.upper()} {volume} {symbol} at {filled:.{digits}f}"}
+                order_ticket = int(getattr(r, "order", 0) or 0)
+                if r.retcode == 10010:
+                    filled_vol = float(getattr(r, "volume", 0) or 0)
+                    if filled_vol <= 0:
+                        filled_vol = volume
+                    return self._market_open_result(
+                        side, symbol, filled_vol, volume, filled, order_ticket,
+                        10010, digits, reconciled=False, fill_mode=fills[fi],
+                    )
+                return self._market_open_result(
+                    side, symbol, volume, volume, filled, order_ticket,
+                    RET_DONE, digits, reconciled=False, fill_mode=fills[fi],
+                )
             last = f"{RET_TEXT.get(r.retcode, 'Error')} ({r.retcode})"
             if getattr(r, "comment", ""):
                 last += f" - {r.comment}"
             if r.retcode == 10030:              # filling mode not supported -> next one
                 fi += 1
+                retries = 0
                 continue
             if r.retcode in RETRYABLE:
-                continue
+                if retries < max_retries:
+                    retries += 1
+                    delay = self.retry_delay * 3 if r.retcode == 10024 else self.retry_delay
+                    if delay > 0:
+                        time.sleep(delay)
+                    continue
+                break
             break
         raise EngineError(last)
 
@@ -652,10 +847,11 @@ class Engine:
         results = []
         for pos in winners:
             lim = self.limits(pos.symbol)
-            ok, msg = self.close_market(pos, lim)
+            res = self.close_market(pos, lim)
             results.append({"ticket": int(pos.ticket), "symbol": pos.symbol,
                             "volume": pos.volume, "profit": round(pos.profit + pos.swap, 2),
-                            "ok": bool(ok), "message": msg})
+                            "ok": bool(res["ok"]), "partial": bool(res["partial"]),
+                            "closed_volume": res["closed_volume"], "message": res["message"]})
         return {"checked": len(ps), "winners": len(winners), "results": results}
 
     def cmd_close_half_wins(self, p):
@@ -697,22 +893,25 @@ class Engine:
                             "message": f"{pos.volume:g} lots cannot be halved (minimum {vmin:g})"})
                 results.append(row)
                 continue
-            ok, msg = self.close_market(pos, lim, volume=half)
-            row.update({"ok": bool(ok), "closed": half, "message": msg})
-            if ok and do_trail:
+            res = self.close_market(pos, lim, volume=half)
+            closed_vol = float(res["closed_volume"] or 0.0)
+            msg = res["message"]
+            row.update({"ok": bool(res["ok"]), "closed": closed_vol,
+                        "partial": bool(res["partial"]), "message": msg})
+            if closed_vol > 1e-9 and do_trail:
                 with self.lock:
                     left = mt5.positions_get(ticket=int(pos.ticket))
                 rest = left[0] if left else None
                 if rest is None:
                     row["message"] = msg + " - nothing left to trail"
                 else:
-                    res = self.lock_one(rest, distance, too_close, lim)
-                    row["lock"] = res["status"]
-                    if res["status"] == "locked":
-                        self.trail_add(rest, res["dist"], round(step_points * lim["point"], lim["digits"]))
+                    lock_res = self.lock_one(rest, distance, too_close, lim)
+                    row["lock"] = lock_res["status"]
+                    if lock_res["status"] == "locked":
+                        self.trail_add(rest, lock_res["dist"], round(step_points * lim["point"], lim["digits"]))
                         row["message"] = msg + f" - trailing {rest.volume:g}"
                     else:
-                        row["message"] = msg + f" - {res.get('message', res['status'])}"
+                        row["message"] = msg + f" - {lock_res.get('message', lock_res['status'])}"
             results.append(row)
         return {"checked": len(ps), "winners": len(winners),
                 "halved": sum(1 for r in results if r.get("ok")),
@@ -731,32 +930,85 @@ class Engine:
             text += f" - {r.comment}"
         return r.retcode, text
 
+    def _reconcile_close(self, ticket, pre_vol, want, is_partial_req, last, last_code):
+        attempts = max(1, int(self.reconcile_attempts))
+        last_seen_vol = None
+        for _ in range(attempts):
+            if self.reconcile_delay > 0:
+                time.sleep(self.reconcile_delay)
+            with self.lock:
+                cur = mt5.positions_get(ticket=ticket)
+            if cur is None:
+                continue
+            if len(cur) == 0:
+                return {
+                    "ok": True,
+                    "partial": False,
+                    "reconciled": True,
+                    "closed_volume": pre_vol,
+                    "remaining_volume": 0.0,
+                    "message": "Position no longer open (closed here or elsewhere after timeout)",
+                    "retcode": last_code,
+                }
+            rest_vol = float(cur[0].volume)
+            last_seen_vol = rest_vol
+            if rest_vol < pre_vol - 1e-9:
+                actually_closed = round(pre_vol - rest_vol, 8)
+                if is_partial_req:
+                    is_part = actually_closed < want - 1e-9
+                    msg = (f"Partially closed {actually_closed:g}/{want:g} (confirmed after timeout)"
+                           if is_part else f"Closed {actually_closed:g} (confirmed after timeout)")
+                    return {
+                        "ok": True,
+                        "partial": is_part,
+                        "reconciled": True,
+                        "closed_volume": actually_closed,
+                        "remaining_volume": rest_vol,
+                        "message": msg,
+                        "retcode": last_code,
+                    }
+                return {
+                    "ok": False,
+                    "partial": True,
+                    "reconciled": True,
+                    "closed_volume": actually_closed,
+                    "remaining_volume": rest_vol,
+                    "message": f"Partially closed {actually_closed:g}/{pre_vol:g} after timeout — {rest_vol:g} lots still open",
+                    "retcode": last_code,
+                }
+        return {
+            "ok": False,
+            "partial": False,
+            "reconciled": False,
+            "closed_volume": 0.0,
+            "remaining_volume": last_seen_vol,
+            "message": f"{last} — status unknown, not resent; check MT5 position",
+            "retcode": last_code,
+        }
+
     def close_market(self, pos, lim, volume=None):
         """Close a position at market, all of it or just the volume given. Tries
-        the symbol's allowed filling modes."""
+        the symbol's allowed filling modes, never resending on ambiguous timeouts."""
         is_buy = pos.type == mt5.POSITION_TYPE_BUY
-        fm = lim["filling_mode"] if lim else 0
-        fills = []
-        if fm & 1:
-            fills.append(mt5.ORDER_FILLING_FOK)
-        if fm & 2:
-            fills.append(mt5.ORDER_FILLING_IOC)
-        fills.append(mt5.ORDER_FILLING_RETURN)
-        for f in (mt5.ORDER_FILLING_FOK, mt5.ORDER_FILLING_IOC):
-            if f not in fills:
-                fills.append(f)
-        fi, tries, last = 0, 0, "Close failed"
-        while fi < len(fills) and tries < 6:
-            tries += 1
+        fills = self.filling_modes(lim)
+        pre_vol = float(pos.volume)
+        is_partial_req = volume is not None
+        want = float(volume if volume else pos.volume)
+        digits = lim["digits"] if lim else 2
+
+        fi, retries, max_retries, last, last_code = 0, 0, 3, "Close failed", None
+        while fi < len(fills):
             with self.lock:
                 tick = mt5.symbol_info_tick(pos.symbol)
             if tick is None:
-                return False, f"No price for {pos.symbol}"
+                return {"ok": False, "partial": False, "reconciled": False,
+                        "closed_volume": 0.0, "remaining_volume": pre_vol,
+                        "message": f"No price for {pos.symbol}", "retcode": None}
             req = {
                 "action": mt5.TRADE_ACTION_DEAL,
                 "position": int(pos.ticket),
                 "symbol": pos.symbol,
-                "volume": float(volume if volume else pos.volume),
+                "volume": want,
                 "type": mt5.ORDER_TYPE_SELL if is_buy else mt5.ORDER_TYPE_BUY,
                 "price": tick.bid if is_buy else tick.ask,
                 "deviation": self.deviation,
@@ -767,21 +1019,78 @@ class Engine:
             }
             with self.lock:
                 r = mt5.order_send(req)
-            if r is None:
-                last = f"order_send failed: {self.last_error()}"
-                fi += 1
-                continue
-            if r.retcode in (RET_DONE, 10010):
+            if r is None or r.retcode in AMBIGUOUS:
+                if r is None:
+                    last = f"order_send failed: {self.last_error()}"
+                    last_code = None
+                else:
+                    last_code = int(r.retcode)
+                    last = f"{RET_TEXT.get(r.retcode, 'Error')} ({r.retcode})"
+                    if getattr(r, "comment", ""):
+                        last += f" - {r.comment}"
+                return self._reconcile_close(
+                    int(pos.ticket), pre_vol, want, is_partial_req, last, last_code,
+                )
+            if r.retcode == RET_DONE:
                 price = getattr(r, "price", 0) or req["price"]
-                return True, f"Closed at {price:.{lim['digits'] if lim else 2}f}"
+                rem = round(max(0.0, pre_vol - want), 8)
+                return {"ok": True, "partial": False, "reconciled": False,
+                        "closed_volume": want, "remaining_volume": rem,
+                        "message": f"Closed at {price:.{digits}f}", "retcode": RET_DONE}
+            if r.retcode == 10010:
+                price = getattr(r, "price", 0) or req["price"]
+                r_vol = float(getattr(r, "volume", 0) or 0)
+                with self.lock:
+                    cur = mt5.positions_get(ticket=int(pos.ticket))
+                if cur is not None:
+                    if len(cur) == 0:
+                        rem = 0.0
+                        closed_vol = r_vol if r_vol > 0 else pre_vol
+                    else:
+                        rem = float(cur[0].volume)
+                        delta = round(max(0.0, pre_vol - rem), 8)
+                        closed_vol = r_vol if r_vol > 0 else delta
+                else:
+                    closed_vol = r_vol if r_vol > 0 else 0.0
+                    rem = round(max(0.0, pre_vol - closed_vol), 8) if closed_vol > 0 else None
+                note = " (remainder may stay pending)" if fills[fi] == getattr(mt5, "ORDER_FILLING_RETURN", 2) else ""
+                if is_partial_req:
+                    ok = closed_vol > 1e-9
+                    is_part = closed_vol < want - 1e-9
+                    msg = (f"Partially closed {closed_vol:g}/{want:g} at {price:.{digits}f}{note}"
+                           if is_part else f"Closed {closed_vol:g} at {price:.{digits}f}")
+                    return {"ok": ok, "partial": is_part, "reconciled": False,
+                            "closed_volume": closed_vol, "remaining_volume": rem,
+                            "message": msg, "retcode": 10010}
+                if rem is not None and rem <= 1e-9:
+                    return {"ok": True, "partial": False, "reconciled": False,
+                            "closed_volume": closed_vol, "remaining_volume": 0.0,
+                            "message": f"Closed at {price:.{digits}f}", "retcode": 10010}
+                rem_txt = f"{rem:g}" if rem is not None else "unknown"
+                return {"ok": False, "partial": True, "reconciled": False,
+                        "closed_volume": closed_vol, "remaining_volume": rem,
+                        "message": f"Partially closed {closed_vol:g}/{pre_vol:g} at {price:.{digits}f} — {rem_txt} lots still open{note}",
+                        "retcode": 10010}
+            last_code = int(r.retcode)
             last = f"{RET_TEXT.get(r.retcode, 'Error')} ({r.retcode})"
+            if getattr(r, "comment", ""):
+                last += f" - {r.comment}"
             if r.retcode == 10030:              # filling mode not supported -> next one
                 fi += 1
+                retries = 0
                 continue
             if r.retcode in RETRYABLE:
-                continue
+                if retries < max_retries:
+                    retries += 1
+                    delay = self.retry_delay * 3 if r.retcode == 10024 else self.retry_delay
+                    if delay > 0:
+                        time.sleep(delay)
+                    continue
+                break
             break
-        return False, last
+        return {"ok": False, "partial": False, "reconciled": False,
+                "closed_volume": 0.0, "remaining_volume": pre_vol,
+                "message": last, "retcode": last_code}
 
     def lock_one(self, pos, distance_points, too_close, lim):
         is_buy = pos.type == mt5.POSITION_TYPE_BUY
@@ -793,8 +1102,8 @@ class Engine:
         dist = round(distance_points * point, digits)
         if lim["min_dist"] > dist + point / 2:
             if too_close == "close":
-                ok, msg = self.close_market(pos, lim)
-                return {**base, "status": "closed" if ok else "failed", "message": msg}
+                res = self.close_market(pos, lim)
+                return {**base, "status": "closed" if res["ok"] else "failed", "message": res["message"]}
             dist = lim["min_dist"]
 
         for attempt in (1, 2):
@@ -808,10 +1117,14 @@ class Engine:
                 return {**base, "status": "locked", "message": f"SL {sl:.{digits}f}", "sl": sl, "dist": dist}
             if code in (10016, 10029):
                 # price already moved past the SL level (or too close to it): close now
-                ok, msg = self.close_market(pos, lim)
+                res = self.close_market(pos, lim)
+                ok = res["ok"]
                 return {**base, "status": "closed" if ok else "failed",
-                        "message": ("Price passed SL. " if ok else f"{text}. Close: ") + msg}
-            if attempt == 1 and (code is None or code in RETRYABLE):
+                        "message": ("Price passed SL. " if ok else f"{text}. Close: ") + res["message"]}
+            if attempt == 1 and (code is None or code in RETRYABLE_SLTP):
+                delay = self.retry_delay * 3 if code == 10024 else self.retry_delay
+                if delay > 0:
+                    time.sleep(delay)
                 continue
             return {**base, "status": "failed", "message": text}
         return {**base, "status": "failed", "message": "Could not set SL"}
