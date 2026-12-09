@@ -3098,11 +3098,11 @@
       <div class="histcountrow"><button type="button" id="histCalToggle" class="histcaltog" data-i-title="histCalToggle" aria-expanded="false"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l6 4-6 4z" fill="currentColor"/></svg></button><div class="listcount hint" id="histCount"></div></div>
       <div id="histFolders" style="display:none;"></div>
       <div id="histFlatWrap" style="overflow-x:auto;">
-        <table class="logtable fixedcols" id="historyTable">
-          <colgroup><col class="c-thumb"><col class="c-date"><col class="c-sess"><col class="c-dir"><col class="c-setup"><col style="width:120px"><col style="width:44px"><col style="width:84px"><col></colgroup>
+        <table class="logtable fixedcols lx-list7" id="historyTable">
+          <colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>
           <thead>
             <tr>
-              <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th data-i="colDir">Dir</th><th data-i="colSetup">Setup</th><th data-i="colPrice" class="mono-keep">Entry→Exit</th><th>R</th><th data-i="colPnl">P&amp;L</th><th class="cv" data-i="colGrade">Conv.</th>
+              <th>Date / Sess</th><th>Dir / Result</th><th>Setup Tags</th><th>Shots</th><th>EA Path · MT5 P&amp;L</th><th>MT5 Match</th><th>Plan · Conv</th>
             </tr>
           </thead>
           <tbody id="historyBody"></tbody>
@@ -3152,11 +3152,11 @@
       </div>
       <div class="listcount hint" id="oppQueueCount"></div>
       <div style="overflow-x:auto;">
-        <table class="logtable fixedcols" id="oppTable">
-          <colgroup><col class="c-thumb"><col class="c-date"><col class="c-sess"><col class="c-dir"><col class="c-setup"><col><col style="width:170px"></colgroup>
+        <table class="logtable fixedcols lx-list7" id="oppTable">
+          <colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>
           <thead>
             <tr>
-              <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th data-i="colDir">Dir</th><th data-i="colSetup">Setup</th><th data-i="oppColMissReason">Missed Because</th><th data-i="oppColStatus">Status</th>
+              <th>Date / Sess</th><th>Type / Dir</th><th>Setup Tags</th><th>Shots</th><th>Missed Because / Tip</th><th>Linked</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="oppBody"></tbody>
@@ -3193,11 +3193,11 @@
       </div>
       <div class="listcount hint" id="fcCount"></div>
       <div style="overflow-x:auto;">
-        <table class="logtable fixedcols" id="fcTable">
-          <colgroup><col class="c-thumb"><col class="c-date"><col class="c-sess"><col class="c-dir"><col class="c-setup"><col><col style="width:130px"></colgroup>
+        <table class="logtable fixedcols lx-list7" id="fcTable">
+          <colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>
           <thead>
             <tr>
-              <th></th><th data-i="colDate">Date</th><th data-i="colSess">Sess</th><th></th><th data-i="colSetup">Tags</th><th data-i="fcColNotes">What I Saw</th><th data-i="fcColResult">Result</th>
+              <th>Date / Sess</th><th>Bias / TF</th><th>Setup Tags</th><th>Shots</th><th>What I Saw</th><th>Target</th><th>Result</th>
             </tr>
           </thead>
           <tbody id="fcBody"></tbody>
@@ -8550,25 +8550,27 @@ async function renderSent(){
     list.classList.toggle('sentgrid', snapView === 'grid');
     snapNavIds = shown.map(q => q.id);
     if(snapView === 'rows'){
-      // very compact: the same table as the Trades tab
-      const head = `<thead><tr><th></th><th>${snapEsc(t('colDate'))}</th><th>${snapEsc(t('sentStatus'))}</th><th>${snapEsc(t('sentDest'))}</th><th>${snapEsc(t('sentPosWord'))}</th><th>${snapEsc(t('sentColText'))}</th><th></th></tr></thead>`;
-      list.innerHTML = `<table class="logtable fixedcols sentt"><colgroup><col class="c-thumb"><col class="c-date"><col style="width:96px"><col style="width:124px"><col style="width:112px"><col><col style="width:44px"></colgroup>${head}<tbody>`
+      // Strictly locked 7-column Style 1 Flat List matching Trades, Missed & Forecast
+      const head = `<thead><tr><th>Date / Time</th><th>Layout</th><th>Destination</th><th>Shots</th><th>Sent Note</th><th>MT5 Match</th><th>Telegram</th></tr></thead>`;
+      list.innerHTML = `<div style="overflow-x:auto;"><table class="logtable fixedcols lx-list7 sentt"><colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>${head}<tbody>`
         + shown.map(q => {
           const c = snapLinkFor(q).camp, first = String(q.notes || '').split('\n')[0].trim();
-          return `<tr data-id="${snapEsc(q.id)}"><td><img class="minithumb" alt=""></td>
-            <td class="mono-keep">${snapEsc(q.date)}${q.time ? `<span class="rowtime">${snapEsc(q.time)}</span>` : ''}</td>
-            <td><span class="outbadge target">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</span></td>
-            <td>${snapEsc(q.destination) || '—'}</td>
-            <td>${c ? snapEsc(c.id) : '—'}</td>
+          const nShots = (q.shots || []).length;
+          const layLbl = q.layout === 'double' ? 'Double' : 'Single';
+          return `<tr data-id="${snapEsc(q.id)}">
+            <td><div class="lx-date-cell"><span class="lx-date-main">${snapEsc(q.date || '—')} ${snapEsc(q.time || '')}</span><span class="lx-date-sub">SnapShot</span></div></td>
+            <td><span class="lx-dir-pill neutral">${layLbl}</span></td>
+            <td>${q.destination ? `<span class="lx-chip">${snapEsc(q.destination)}</span>` : '—'}</td>
+            <td><span class="lx-shots-pill">📷 ${nShots}</span></td>
             <td class="sentnotecell" dir="auto">${first ? snapEsc(first) : '—'}</td>
-            <td><button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></td></tr>`;
-        }).join('') + '</tbody></table>';
+            <td>${c ? `<span class="lx-matched-pill">${snapEsc(c.id)} ✓</span>` : '<span class="lx-date-sub">Day only</span>'}</td>
+            <td><div class="lx-tutor-act"><span class="lx-out-pill target">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</span><button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></div></td>
+          </tr>`;
+        }).join('') + '</tbody></table></div>';
       list.querySelectorAll('tbody tr').forEach(row => {
-        const id = row.dataset.id, q = questions.find(x => x.id === id);
-        if(q && q.shots && q.shots[0]) resolveShotDataUrl(q.shots[0]).then(u => { const im = row.querySelector('.minithumb'); if(u && im) im.src = u; });
-        else row.querySelector('.minithumb')?.remove();
+        const id = row.dataset.id;
         row.addEventListener('click', e => { if(e.target.closest('[data-del]')) return; snapOpenModal(id); });
-        row.querySelector('[data-del]').addEventListener('click', async e => { e.stopPropagation(); if(!confirm(t('confirmDelete'))) return; await snapDelete(id); });
+        row.querySelector('[data-del]')?.addEventListener('click', async e => { e.stopPropagation(); if(!confirm(t('confirmDelete'))) return; await snapDelete(id); });
       });
       if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
       const bb2 = document.getElementById('sentBadge'); if(bb2 && snapTabOpen()) bb2.hidden = true;
@@ -9193,6 +9195,44 @@ function oppStatusLabel(status){
 // Records with no kind are pre-existing opportunities.
 function oppKind(o){ return (o && o.kind === 'tip') ? 'tip' : 'opportunity'; }
 
+function lxCompactTagsHtml(tags){
+  const arr = Array.isArray(tags) ? tags.filter(Boolean) : [];
+  if(!arr.length) return '<span class="lx-date-sub">—</span>';
+  const shown = arr.slice(0, 2);
+  const extra = arr.length - shown.length;
+  return shown.map(tg => `<span class="lx-chip">${escHtml(tg)}</span>`).join('')
+    + (extra > 0 ? `<span class="lx-chip-more">+${extra}</span>` : '');
+}
+function lxShotsHtml(item){
+  const n = (item && Array.isArray(item.shots)) ? item.shots.length : 0;
+  return n > 0 ? `<span class="lx-shots-pill">📷 ${n}</span>` : '<span class="lx-date-sub">—</span>';
+}
+function lxLinkedMt5(tr){
+  try{
+    if(typeof mt5ResolveLink === 'function'){
+      const live = mt5ResolveLink(tr);
+      if(live) return live;
+    }
+  }catch(e){}
+  return (tr && tr.mt5Snap) || null;
+}
+function lxFmtMt5Pl(v){
+  const n = Number(v);
+  if(!Number.isFinite(n)) return '—';
+  const sign = n > 0 ? '+' : n < 0 ? '−' : '';
+  return `${sign}$${Math.abs(n).toFixed(2)}`;
+}
+function lxMiniSparkHtml(camp){
+  const pl = camp && camp.path && Array.isArray(camp.path.pl) ? camp.path.pl : null;
+  if(!pl || pl.length < 2) return '';
+  const w = 48, h = 18;
+  const min = Math.min(0, ...pl), max = Math.max(0, ...pl), sp = Math.max(1, max - min);
+  const y0 = h - ((0 - min) / sp) * (h - 4) - 2;
+  const pts = pl.map((v, i) => `${((i/(pl.length-1))*(w-2)+1).toFixed(1)},${(h-((v-min)/sp)*(h-4)-2).toFixed(1)}`).join(' ');
+  const col = pl[pl.length - 1] >= 0 ? 'var(--win)' : 'var(--loss)';
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex-shrink:0;" aria-hidden="true"><line x1="0" y1="${y0.toFixed(1)}" x2="${w}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="2,2"/><polyline fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`;
+}
+
 function renderOpportunities(){
   const wantOpps = document.getElementById('showOpps')?.checked !== false;
   const wantTips = document.getElementById('showTips')?.checked !== false;
@@ -9243,23 +9283,42 @@ function renderOpportunities(){
   currentOppIds = rows.map(o=>o.id);
 
   body.innerHTML = xsMerge(rows, o=>{
-    const thumb = miniThumbHtml(o);
-    const missLabel = (o.missReasons||[]).map(k=>t(k)).join(', ') || '—';
-    const statusClass = o.reviewStatus==='to_review' ? '' : (o.reviewStatus==='good_skip' ? 'pos' : 'neg');
+    const isTip = oppKind(o) === 'tip';
+    const missLabel = (o.missReasons||[]).map(k=>t(k)).join(', ') || String(o.notes||'').split('\n')[0].trim() || '—';
+    const stCls = o.reviewStatus==='good_skip' ? 'pos' : (o.reviewStatus==='valid_miss' ? 'neg' : 'warn');
+    const dirHtml = isTip
+      ? '<span class="lx-dir-pill neutral">💡 TIP</span>'
+      : `<span class="lx-dir-pill ${o.direction==='long'?'long':'short'}">${o.direction==='long'?'▲ LONG':'▼ SHORT'}</span>`;
+    const statusHtml = isTip
+      ? '<span class="lx-out-pill free">Playbook</span>'
+      : `<button type="button" class="lx-cycle-btn ${stCls}" data-cycle-opp="${o.id}" title="Click to cycle status">${escHtml(oppStatusLabel(o.reviewStatus))}</button>`;
     return `<tr data-id="${o.id}">
-      <td>${thumb}</td>
-      <td class="mono-keep">${o.date}${o.time?`<span class="rowtime">${o.time}</span>`:''}</td>
-      <td>${(o.session||'').slice(0,10)}</td>
-      <td>${o.direction==='long'?'▲ '+t('long')[0]:'▼ '+t('short')[0]}</td>
-      <td>${(o.tags||[]).slice(0,2).join(', ')||'—'}</td>
-      <td style="max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${missLabel}</td>
-      <td>${oppKind(o)==='tip' ? '<span style="color:var(--ink-soft);">—</span>' : `<span class="tag-r ${statusClass}">${oppStatusLabel(o.reviewStatus)}</span>`}</td>
+      <td><div class="lx-date-cell"><span class="lx-date-main">${escHtml(o.date||'—')} ${escHtml(o.time||'')}</span><span class="lx-date-sub">${escHtml(o.session||'—')}</span></div></td>
+      <td>${dirHtml}</td>
+      <td>${lxCompactTagsHtml(o.tags)}</td>
+      <td>${lxShotsHtml(o)}</td>
+      <td>${escHtml(missLabel)}</td>
+      <td><span class="lx-date-sub">${isTip ? 'Playbook' : escHtml(o.date ? 'Day ' + o.date.slice(5) : '—')}</span></td>
+      <td>${statusHtml}</td>
     </tr>`;
   }, xsExtra, true, 7);
-  fillMiniThumbs(body);
 
   body.querySelectorAll('tr:not([data-xs])').forEach(row=>{
-    row.addEventListener('click', ()=> openOppModal(row.dataset.id));
+    row.addEventListener('click', e=>{
+      if(e.target.closest('[data-cycle-opp]')) return;
+      openOppModal(row.dataset.id);
+    });
+  });
+  body.querySelectorAll('[data-cycle-opp]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const o = opportunities.find(x=>x.id===btn.dataset.cycleOpp);
+      if(!o) return;
+      const ord = ['to_review', 'valid_miss', 'good_skip'];
+      o.reviewStatus = ord[(ord.indexOf(o.reviewStatus) + 1) % ord.length];
+      saveOpportunities();
+      renderOpportunities();
+    });
   });
   xsBind(body);
 }
@@ -9399,23 +9458,41 @@ function renderForecasts(){
   currentFcIds = rows.map(fc=>fc.id);
 
   body.innerHTML = xsMerge(rows, fc=>{
-    const thumb = miniThumbHtml(fc);
-    const resultClass = fc.result==='correct' ? 'pos' : fc.result==='wrong' ? 'neg' : '';
-    const resultLabel = t('fcResult_'+fc.result) || fc.result;
+    const resCls = fc.result==='correct' ? 'pos' : fc.result==='wrong' ? 'neg' : 'warn';
+    const resultLabel = t('fcResult_'+fc.result) || fc.result || 'Pending';
+    const dirHtml = fc.direction==='long'
+      ? `<span class="lx-dir-pill long">▲ LONG</span>`
+      : fc.direction==='short'
+      ? `<span class="lx-dir-pill short">▼ SHORT</span>`
+      : `<span class="lx-dir-pill neutral">BIAS</span>`;
+    const tfHtml = fc.tf ? `<span class="lx-date-sub" style="margin-left:5px;">${escHtml(fc.tf)}</span>` : '';
     return `<tr data-fcid="${fc.id}">
-      <td>${thumb}</td>
-      <td class="mono-keep">${fc.date}${fc.time?`<span class="rowtime">${fc.time}</span>`:''}</td>
-      <td>${fc.session||'—'}</td>
-      <td></td>
-      <td>${(fc.tags||[]).slice(0,3).join(', ')||'—'}</td>
-      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(fc.notes)||'—'}</td>
-      <td><span class="tag-r ${resultClass}">${resultLabel}</span></td>
+      <td><div class="lx-date-cell"><span class="lx-date-main">${escHtml(fc.date||'—')} ${escHtml(fc.time||'')}</span><span class="lx-date-sub">${escHtml(fc.session||'—')}</span></div></td>
+      <td>${dirHtml}${tfHtml}</td>
+      <td>${lxCompactTagsHtml(fc.tags)}</td>
+      <td>${lxShotsHtml(fc)}</td>
+      <td>${escHtml(String(fc.notes||'').split('\n')[0].trim()) || '—'}</td>
+      <td><span class="mono-keep">${fc.target ? fmt(fc.target) : '—'}</span></td>
+      <td><button type="button" class="lx-cycle-btn ${resCls}" data-cycle-fc="${fc.id}" title="Click to cycle result">${escHtml(resultLabel)}</button></td>
     </tr>`;
   }, xsExtra, true, 7);
-  fillMiniThumbs(body);
 
   body.querySelectorAll('tr:not([data-xs])').forEach(row=>{
-    row.addEventListener('click', ()=> openForecastModal(row.dataset.fcid));
+    row.addEventListener('click', e=>{
+      if(e.target.closest('[data-cycle-fc]')) return;
+      openForecastModal(row.dataset.fcid);
+    });
+  });
+  body.querySelectorAll('[data-cycle-fc]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const fc = forecasts.find(x=>x.id===btn.dataset.cycleFc);
+      if(!fc) return;
+      const ord = ['pending', 'correct', 'wrong'];
+      fc.result = ord[(ord.indexOf(fc.result) + 1) % ord.length];
+      saveForecasts();
+      renderForecasts();
+    });
   });
   xsBind(body);
 }
@@ -9542,20 +9619,29 @@ function xsCountText(extras){
 }
 function xsRow(x, hasDir, cols){
   const it = x.item, k = x.kind;
-  const dirTd = hasDir ? `<td>${it.direction==='long' ? '▲ '+t('long')[0] : it.direction==='short' ? '▼ '+t('short')[0] : '—'}</td>` : '';
+  const dirHtml = it.direction==='long'
+    ? '<span class="lx-dir-pill long">▲ LONG</span>'
+    : it.direction==='short'
+    ? '<span class="lx-dir-pill short">▼ SHORT</span>'
+    : '<span class="lx-dir-pill neutral">—</span>';
   const note = escHtml(String(it.notes||'').slice(0,90));
-  let sum;
-  if(k === 'trade')      sum = `<span class="mono-keep">${it.r!==null && it.r!==undefined ? (it.r>=0?'+':'')+it.r.toFixed(2)+'R' : '—'}</span> · <span class="tag-r ${it.pnl>0?'pos':'neg'} mono-keep">${it.pnl>=0?'+':''}${fmt(it.pnl)}</span>`;
-  else if(k === 'opp')   sum = `${(it.missReasons||[]).map(m=>t(m)).join(', ') || '—'} · <span class="tag-r ${it.reviewStatus==='to_review'?'':(it.reviewStatus==='good_skip'?'pos':'neg')}">${oppStatusLabel(it.reviewStatus)}</span>`;
-  else if(k === 'fc')    sum = `<span class="tag-r ${it.result==='correct'?'pos':it.result==='wrong'?'neg':''}">${t('fcResult_'+it.result) || it.result || ''}</span> ${note}`;
-  else                   sum = note || '—';
-  const span = cols - (hasDir ? 5 : 4);
+  let sum = note || '—';
+  let stHtml = `<span class="xbadge">${xsBadge(k)}</span>`;
+  if(k === 'trade'){
+    const mt5c = lxLinkedMt5(it);
+    const plVal = mt5c && mt5c.realizedPl != null ? mt5c.realizedPl : (Number.isFinite(it.pnl) && it.pnl !== 0 ? it.pnl : null);
+    sum = plVal != null ? `<span class="lx-pl-val ${plVal>=0?'pos':'neg'}">${lxFmtMt5Pl(plVal)}</span>` : (note || '—');
+  } else if(k === 'opp'){
+    sum = (it.missReasons||[]).map(m=>t(m)).join(', ') || note || '—';
+  }
   return `<tr class="xsrow" data-xs="${k}" data-xsid="${it.id}">
-      <td>${miniThumbHtml(it)}</td>
-      <td class="mono-keep">${it.date||'—'}${it.time?`<span class="rowtime">${it.time}</span>`:''}<span class="xbadge">${xsBadge(k)}</span></td>
-      <td>${(it.session||'').slice(0,10)}</td>${dirTd}
-      <td>${(it.tags||[]).slice(0,3).join(', ') || '—'}</td>
-      <td colspan="${span}" style="max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${sum}</td>
+      <td><div class="lx-date-cell"><span class="lx-date-main">${escHtml(it.date||'—')} ${escHtml(it.time||'')}</span><span class="lx-date-sub">${escHtml(it.session||'—')}</span></div></td>
+      <td>${dirHtml}</td>
+      <td>${lxCompactTagsHtml(it.tags)}</td>
+      <td>${lxShotsHtml(it)}</td>
+      <td>${sum}</td>
+      <td><span class="xbadge">${xsBadge(k)}</span></td>
+      <td>${stHtml}</td>
     </tr>`;
 }
 // Own rows keep their order; every hit from another page is slotted in before
@@ -9851,8 +9937,14 @@ function renderHistory(){
   const xsExtra = histFolderOn() ? [] : xsCollect('hist');
   const countEl = document.getElementById('histCount');
   if(countEl){
-    const wins = rows.filter(tr=>tr.pnl>0).length;
-    countEl.textContent = `${rows.length} ${t('oppShown')} · ${wins} ${t('histWins')}` + xsCountText(xsExtra);
+    const wins = rows.filter(tr=>{
+      const c = lxLinkedMt5(tr);
+      if(c && c.realizedPl != null) return Number(c.realizedPl) > 0;
+      if(Number.isFinite(tr.pnl) && tr.pnl !== 0) return tr.pnl > 0;
+      return tr.outcome === 'target';
+    }).length;
+    const linkedN = rows.filter(tr=> !!lxLinkedMt5(tr)).length;
+    countEl.textContent = `${rows.length} ${t('oppShown')} · ${wins} ${t('histWins')} · ${linkedN}/${rows.length} MT5` + xsCountText(xsExtra);
   }
   xsSyncUi();
 
@@ -9892,24 +9984,50 @@ function renderHistory(){
   currentFilteredIds = rows.map(tr=>tr.id);
 
   body.innerHTML = xsMerge(rows, tr=>{
-    const thumb = miniThumbHtml(tr);
-    const rClass = (tr.pnl>0) ? 'pos' : 'neg';
+    const mt5c = lxLinkedMt5(tr);
+    const hasMt5Pl = mt5c && mt5c.realizedPl != null && Number.isFinite(Number(mt5c.realizedPl));
+    const hasManualPl = Number.isFinite(tr.pnl) && tr.pnl !== 0;
+    let eaPlHtml = '';
+    if(hasMt5Pl){
+      const v = Number(mt5c.realizedPl);
+      eaPlHtml = `<span class="lx-spark-wrap">${lxMiniSparkHtml(mt5c)}<span class="lx-pl-val ${v>=0?'pos':'neg'}">${lxFmtMt5Pl(v)}</span></span>`;
+    } else if(hasManualPl){
+      eaPlHtml = `<span class="lx-pl-val ${tr.pnl>0?'pos':'neg'}">${lxFmtMt5Pl(tr.pnl)}</span>`;
+    } else {
+      const note = String(tr.notes || '').split('\n')[0].trim();
+      eaPlHtml = note ? `<span class="lx-date-sub">${escHtml(note)}</span>` : '<span class="lx-date-sub">—</span>';
+    }
+    const matchHtml = mt5c
+      ? `<span class="lx-matched-pill">${escHtml(mt5c.id || 'MT5')} ✓</span>`
+      : `<button type="button" class="lx-match-btn" data-match-mt5="${tr.id}">Match MT5</button>`;
+    const planHtml = tr.followed==='yes'
+      ? '<span class="lx-pl-val pos">Plan ✓</span>'
+      : tr.followed==='no'
+      ? '<span class="lx-pl-val neg">Plan ✕</span>'
+      : '<span class="lx-date-sub">Partial</span>';
+    const dirHtml = `<span class="lx-dir-pill ${tr.direction==='long'?'long':'short'}">${tr.direction==='long'?'▲ LONG':'▼ SHORT'}</span>${tr.outcome?`<span class="lx-out-pill ${tr.outcome}">${escHtml(outcomeText(tr.outcome))}</span>`:''}`;
     return `<tr data-id="${tr.id}">
-      <td>${thumb}</td>
-      <td class="mono-keep">${tr.date}${tr.time?`<span class="rowtime">${tr.time}</span>`:''}</td>
-      <td>${(tr.session||'').slice(0,10)}</td>
-      <td>${tr.direction==='long'?'▲ '+t('long')[0]:'▼ '+t('short')[0]}${tr.outcome?`<span class="outbadge ${tr.outcome}">${outcomeText(tr.outcome)}</span>`:''}${tr.mt5Link?`<span title="${t('mt5LinkBtn')}" style="margin-left:5px; opacity:0.65;">🔗</span>`:''}</td>
-      <td>${(tr.tags||[]).slice(0,2).join(', ')||'—'}</td>
-      <td class="mono-keep">${fmt(tr.entry)} → ${fmt(tr.exit)}</td>
-      <td class="mono-keep">${tr.r!==null && tr.r!==undefined ? (tr.r>=0?'+':'')+tr.r.toFixed(2)+'R' : '—'}</td>
-      <td><span class="tag-r ${rClass} mono-keep">${tr.pnl>=0?'+':''}${fmt(tr.pnl)}</span></td>
-      <td class="cv">${tr.grade}</td>
+      <td><div class="lx-date-cell"><span class="lx-date-main">${escHtml(tr.date||'—')} ${escHtml(tr.time||'')}</span><span class="lx-date-sub">${escHtml(tr.session||'—')}</span></div></td>
+      <td>${dirHtml}</td>
+      <td>${lxCompactTagsHtml(tr.tags)}</td>
+      <td>${lxShotsHtml(tr)}</td>
+      <td>${eaPlHtml}</td>
+      <td>${matchHtml}</td>
+      <td>${planHtml} <span class="lx-date-sub">· ${tr.grade || '—'}/5</span></td>
     </tr>`;
-  }, xsExtra, true, 9);
-  fillMiniThumbs(body);
+  }, xsExtra, true, 7);
 
   body.querySelectorAll('tr:not([data-xs])').forEach(row=>{
-    row.addEventListener('click', ()=> openModal(row.dataset.id));
+    row.addEventListener('click', e=>{
+      if(e.target.closest('[data-match-mt5]')) return;
+      openModal(row.dataset.id);
+    });
+  });
+  body.querySelectorAll('[data-match-mt5]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      if(typeof mt5OpenLinkPicker === 'function') mt5OpenLinkPicker(btn.dataset.matchMt5);
+    });
   });
   xsBind(body);
 }

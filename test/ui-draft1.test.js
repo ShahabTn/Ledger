@@ -117,6 +117,20 @@ test('src/index.html links new assets and preserves all 10 tabs, OCR hooks, Revi
   });
 });
 
+test('Trades, Missed, Forecast, and Tutor all use identical locked 7-column Style 1 flat list', () => {
+  const lockedColgroup = '<colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>';
+  const matches = indexHtml.split(lockedColgroup).length - 1;
+  assert.strictEqual(matches, 4, `Expected 4 identical locked 7-col colgroups (Trades/Missed/Forecast/Tutor), got ${matches}`);
+  assert(indexHtml.includes('id="historyTable"'));
+  assert(indexHtml.includes('data-match-mt5='));
+  assert(indexHtml.includes('data-cycle-opp='));
+  assert(indexHtml.includes('data-cycle-fc='));
+  assert(indexHtml.includes('lxMiniSparkHtml('));
+  const themesCss = fs.readFileSync(path.join(rootDir, 'src', 'themes.css'), 'utf8');
+  assert(themesCss.includes('.lx-list7 col.lx-c1'));
+  assert(themesCss.includes('#panel-history .filterbar > select'));
+});
+
 test('Every inline <script> block in src/index.html parses with zero JS syntax errors', () => {
   const re = /<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi;
   let m, count = 0;
