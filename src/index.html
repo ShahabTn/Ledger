@@ -3138,7 +3138,7 @@
           <colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>
           <thead>
             <tr>
-              <th>Time / Sess</th><th>Dir / Result</th><th>Setup Tags</th><th>Shots</th><th>EA Path · MT5 P&amp;L</th><th>MT5 Match</th><th>Plan · Conv</th>
+              <th>Date / Sess</th><th>Dir / Result</th><th>Setup Tags</th><th>Shots</th><th>EA Path · MT5 P&amp;L</th><th>MT5 Match</th><th>Plan · Conv</th>
             </tr>
           </thead>
           <tbody id="historyBody"></tbody>
@@ -9901,14 +9901,13 @@ function histParseSearch(rawSearch, rawTags){
   const tags = [...new Set([...legacyTags, ...hashTags])];
   return { tags, text: plainParts.join(' ') };
 }
-function histFormatDayLabel(isoDate){
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ''))) return String(isoDate || 'Undated');
+function histShortDate(isoDate){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ''))) return String(isoDate || '—');
   try{
     const dt = new Date(isoDate + 'T12:00:00');
-    const wk = dt.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-    const mo = dt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
     const dd = String(dt.getDate()).padStart(2, '0');
-    return `${wk} ${dd} ${mo}`;
+    const mo = dt.toLocaleDateString('en-US', { month: 'short' });
+    return `${dd} ${mo}`;
   }catch(e){ return isoDate; }
 }
 function histConvBarsHtml(grade){
@@ -10100,16 +10099,6 @@ function renderHistory(){
   emptyMsg.style.display='none';
   currentFilteredIds = rows.map(tr=>tr.id);
 
-  // Pre-compute daily aggregates for compact sticky day dividers
-  const dayAgg = {};
-  rows.forEach(tr => {
-    const d = tr.date || '';
-    if(!dayAgg[d]) dayAgg[d] = { count: 0, net: 0, hasPl: false };
-    dayAgg[d].count++;
-    const pl = histTradePl(tr);
-    if(pl !== null){ dayAgg[d].net += pl; dayAgg[d].hasPl = true; }
-  });
-
   body.innerHTML = xsMerge(rows, tr=>{
     const mt5c = lxLinkedMt5(tr);
     const pl = histTradePl(tr);
@@ -10138,9 +10127,10 @@ function renderHistory(){
       : '<span class="lx-date-sub">—</span>';
     const shotsN = (tr.shots || []).length;
     const shotsHtml = shotsN > 0 ? `<span class="lx-shots-mini">📷 ${shotsN}</span>` : '<span class="lx-date-sub">—</span>';
-    const timeTxt = tr.time || (tr.date ? tr.date.slice(5) : '—');
+    const dateTxt = histShortDate(tr.date);
+    const timeTxt = tr.time || '';
     return `<tr class="lx-row-${out}" data-id="${tr.id}" data-date="${escHtml(tr.date || '')}">
-      <td><span class="lx-time-mono">${escHtml(timeTxt)}</span><span class="lx-sess-mini">${escHtml(histSessShort(tr.session))}</span></td>
+      <td><span class="lx-date-mono">${escHtml(dateTxt)}</span>${timeTxt ? `<span class="lx-time-mono">${escHtml(timeTxt)}</span>` : ''}<span class="lx-sess-mini">${escHtml(histSessShort(tr.session))}</span></td>
       <td>${dirHtml}</td>
       <td>${tagsHtml}</td>
       <td>${shotsHtml}</td>
@@ -10149,23 +10139,6 @@ function renderHistory(){
       <td><span class="lx-plan-conv">${planHtml}${histConvBarsHtml(tr.grade)}</span></td>
     </tr>`;
   }, xsExtra, true, 7);
-
-  // Insert compact 26px Day Dividers cleanly between consecutive trade dates (skipping xs rows)
-  let prevDay = null;
-  [...body.querySelectorAll('tr[data-date]:not([data-xs])')].forEach(trEl => {
-    const d = trEl.dataset.date || '';
-    if(d && d !== prevDay){
-      prevDay = d;
-      const agg = dayAgg[d] || { count: 1, net: 0, hasPl: false };
-      const divTr = document.createElement('tr');
-      divTr.className = 'lx-day-div';
-      const plHtml = agg.hasPl
-        ? `<span class="lx-day-pl ${agg.net >= 0 ? 'pos' : 'neg'}">${lxFmtMt5Pl(agg.net)}</span>`
-        : '';
-      divTr.innerHTML = `<td colspan="7"><div class="lx-day-div-in"><span><b>${escHtml(histFormatDayLabel(d))}</b> · ${agg.count} ${agg.count === 1 ? 'trade' : 'trades'}</span>${plHtml}</div></td>`;
-      trEl.before(divTr);
-    }
-  });
 
   body.querySelectorAll('tr[data-id]:not([data-xs])').forEach(row=>{
     row.addEventListener('click', e=>{

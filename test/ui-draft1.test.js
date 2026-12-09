@@ -197,7 +197,8 @@ test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely 
   assert(indexHtml.includes('id="histSessSeg"') && indexHtml.includes('id="histResSeg"') && indexHtml.includes('id="histViewBtn"'));
   assert(indexHtml.includes('lx-list7 lx-tape'));
   assert(indexHtml.includes('data-open-chart=') && indexHtml.includes('data-filter-tag='));
-  assert(indexHtml.includes('lx-conv-bars') && indexHtml.includes('lx-day-div'));
+  assert(indexHtml.includes('lx-conv-bars') && indexHtml.includes('histShortDate'));
+  assert(!indexHtml.includes("divTr.className = 'lx-day-div'"));
   assert(themesCss.includes('#historyTable.lx-tape tbody tr:not(.lx-day-div) td'));
 });
 

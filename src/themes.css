@@ -1629,7 +1629,7 @@ textarea:focus {
   border-collapse: collapse;
 }
 
-.lx-list7 col.lx-c1 { width: 158px !important; }
+.lx-list7 col.lx-c1 { width: 184px !important; }
 .lx-list7 col.lx-c2 { width: 132px !important; }
 .lx-list7 col.lx-c3 { width: 186px !important; }
 .lx-list7 col.lx-c4 { width: 64px !important; }
@@ -2223,6 +2223,14 @@ textarea:focus {
 
 .lx-day-pl.pos { color: var(--win); }
 .lx-day-pl.neg { color: var(--loss); }
+
+.lx-date-mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-right: 6px;
+}
 
 .lx-time-mono {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
