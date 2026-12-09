@@ -268,11 +268,11 @@
    6-col MT5 Inbox, 7-col lists, and 1-row masthead breathe naturally.
    ========================================================================== */
 .app {
-  max-width: 1280px !important;
+  max-width: 1600px !important;
   width: 100% !important;
   box-sizing: border-box !important;
   margin: 0 auto !important;
-  padding: 0 20px 60px !important;
+  padding: 0 22px 60px !important;
 }
 
 /* ==========================================================================

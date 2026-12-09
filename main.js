@@ -153,8 +153,8 @@ function createWindow() {
     // Windows and Linux take the window icon from here, so an unpackaged run
     // looks like the app instead of like Electron.
     icon: path.join(__dirname, 'build', 'icon.png'),
-    width: 1280,
-    height: 860,
+    width: 1440,
+    height: 900,
     minWidth: 760,
     minHeight: 560,
     title: 'Ledger XAU',
