@@ -263,6 +263,19 @@
 }
 
 /* ==========================================================================
+   APP CONTAINER WIDTH — Match Approved Blueprint (1280px / max-w-7xl)
+   Overrides legacy max-width: 1000px in src/index.html so all 5 KPI cards,
+   6-col MT5 Inbox, 7-col lists, and 1-row masthead breathe naturally.
+   ========================================================================== */
+.app {
+  max-width: 1280px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 auto !important;
+  padding: 0 20px 60px !important;
+}
+
+/* ==========================================================================
    SLEEK 1-ROW MASTHEAD (Matches Approved Blueprint)
    Keeps every existing DOM ID & click handler intact while replacing legacy bulk
    ========================================================================== */
