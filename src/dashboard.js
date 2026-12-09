@@ -350,12 +350,12 @@
   }
 
   function buildWinDonutSvg(pct) {
-    const r = 16, c = 2 * Math.PI * r;
+    const r = 13, c = 2 * Math.PI * r;
     const v = pct == null ? 0 : Math.max(0, Math.min(100, pct));
     const fill = (v / 100) * c;
-    return `<svg width="42" height="42" viewBox="0 0 42 42" style="flex-shrink:0;transform:rotate(-90deg);" aria-hidden="true">
-      <circle cx="21" cy="21" r="${r}" fill="none" stroke="var(--line)" stroke-width="5"/>
-      <circle cx="21" cy="21" r="${r}" fill="none" stroke="var(--win)" stroke-width="5" stroke-dasharray="${fill.toFixed(1)} ${(c - fill).toFixed(1)}" stroke-linecap="round"/>
+    return `<svg width="34" height="34" viewBox="0 0 34 34" style="flex-shrink:0;transform:rotate(-90deg);" aria-hidden="true">
+      <circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--line)" stroke-width="4.2"/>
+      <circle cx="17" cy="17" r="${r}" fill="none" stroke="var(--win)" stroke-width="4.2" stroke-dasharray="${fill.toFixed(1)} ${(c - fill).toFixed(1)}" stroke-linecap="round"/>
     </svg>`;
   }
 

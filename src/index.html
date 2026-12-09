@@ -7345,9 +7345,9 @@ function tickClock(){
       <div id="newsBody"><span class="newsquiet">…</span></div>
     </div>
     <div class="divider"></div>
-    <div class="tz nyslot" id="nySlot" role="button" tabindex="0" title="${mtAnEscapeHtml(t('clockWorld'))}"><div class="label">${mtAnEscapeHtml(clockCityLabel('America/New_York'))}</div><div class="time mono-keep">${ny}</div></div>
+    <div class="tz nyslot" id="nySlot" role="button" tabindex="0" title="${mtAnEscapeHtml(t('clockWorld'))}"><div class="label">NY</div><div class="time mono-keep">${String(ny||'').slice(0,5)}</div></div>
     <div class="divider"></div>
-    <div class="tz cityslot" data-slot="b" role="button" tabindex="0" title="${mtAnEscapeHtml(t('clockPick'))}"><div class="label">${mtAnEscapeHtml(localLabel)}</div><div class="time mono-keep">${localTime}</div></div>
+    <div class="tz cityslot" data-slot="b" role="button" tabindex="0" title="${mtAnEscapeHtml(t('clockPick'))}"><div class="label">${mtAnEscapeHtml(localLabel)}</div><div class="time mono-keep">${String(localTime||'').slice(0,5)}</div></div>
     <div class="divider"></div>
     <div class="tz"><div class="label">${t('sessionAuto')}</div><div class="session-pill ${off?'off':''}" role="button" tabindex="0" title="${mtAnEscapeHtml(session)}">${mtAnEscapeHtml(sessionPillText(session))}</div></div>
   `;

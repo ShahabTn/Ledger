@@ -106,7 +106,7 @@
   background: var(--lx-card-bg);
   border: 1px solid var(--line);
   border-radius: var(--lx-radius);
-  padding: 12px 14px;
+  padding: 11px 12px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -123,11 +123,11 @@
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .dash-kpi-lbl {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-soft);
   font-weight: 500;
   white-space: nowrap;
@@ -144,7 +144,7 @@
 }
 
 .dash-kpi-num {
-  font-size: 20px;
+  font-size: 19px;
   font-weight: 700;
   line-height: 1.15;
   white-space: nowrap;
@@ -155,7 +155,7 @@
 .dash-kpi-inline {
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 6px;
   white-space: nowrap;
 }
 
@@ -164,7 +164,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -177,10 +177,10 @@
 .dash-amber { color: var(--lx-amber, var(--gold)) !important; }
 .dash-muted { color: var(--ink-soft) !important; }
 
-/* Row 2: Action Workspace (2fr MT5 Inbox + 1fr Missed Opps) */
+/* Row 2: Action Workspace (2.25fr MT5 Inbox + 1fr Missed Opps — zero horizontal clipping) */
 .dash-row2 {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2.25fr 1fr;
   gap: 14px;
 }
 
@@ -263,23 +263,23 @@
 .dash-pill.loss { background: var(--loss-soft); color: var(--loss); border-color: transparent; }
 .dash-pill.amber { background: var(--lx-panel); color: var(--lx-amber, var(--gold)); border-color: var(--line); }
 
-/* MT5 Positions Inbox — Exact 6-Column Blueprint Table */
+/* MT5 Positions Inbox — Exact 6-Column Blueprint Table (Zero Right Clipping) */
 .dash-inbox-wrap {
   overflow-x: auto;
 }
 
 .dash-inbox-tbl {
   width: 100%;
-  min-width: 560px;
+  min-width: 0;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .dash-inbox-tbl thead th {
   text-align: left;
-  padding: 6px 8px;
-  font-size: 11.5px;
+  padding: 6px 4px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--ink-soft);
   border-bottom: 1px solid var(--line);
@@ -290,7 +290,7 @@
 .dash-inbox-tbl thead th:last-child { padding-right: 0; text-align: right; }
 
 .dash-inbox-tbl tbody td {
-  padding: 9px 8px;
+  padding: 8px 4px;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
   white-space: nowrap;
@@ -302,9 +302,9 @@
 
 .dash-dir-tag {
   display: inline-block;
-  padding: 2px 6px;
-  border-radius: 5px;
-  font-size: 11px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font-size: 10.5px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -314,10 +314,10 @@
 
 .dash-tag-chip {
   display: inline-block;
-  padding: 2px 6px;
-  margin-right: 4px;
-  border-radius: 5px;
-  font-size: 11px;
+  padding: 2px 5px;
+  margin-right: 3px;
+  border-radius: 4px;
+  font-size: 10.5px;
   background: var(--lx-panel);
   border: 1px solid var(--line);
   color: var(--ink);
@@ -325,15 +325,15 @@
 
 .dash-act-btn {
   display: inline-block;
-  padding: 4px 10px;
-  border-radius: 6px;
-  font-size: 11.5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 11px;
   font-weight: 600;
   border: 1px solid var(--line);
   background: var(--lx-panel);
   color: var(--ink);
   cursor: pointer;
-  margin-left: 4px;
+  margin-left: 3px;
 }
 
 .dash-act-btn:hover { border-color: var(--gold); }
