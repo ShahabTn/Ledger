@@ -549,12 +549,24 @@
   max-width: none !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 5px !important;
+  gap: 6px !important;
   border: none !important;
   background: transparent !important;
   padding: 0 !important;
   font-size: 11.5px !important;
   flex-shrink: 0 !important;
+}
+
+.clockbar > * {
+  flex-shrink: 0 !important;
+}
+
+/* Override legacy negative margin (.cityslot, .nyslot { margin: -2px -5px }) in index.html L940 */
+.clockbar .nyslot,
+.clockbar .cityslot,
+.clockbar .newsbox,
+.clockbar .tz {
+  margin: 0 !important;
 }
 
 .clockbar .divider {

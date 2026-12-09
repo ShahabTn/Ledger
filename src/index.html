@@ -2742,15 +2742,12 @@
     <div id="dashboardRoot"></div>
   </div>
 
-  <!-- ===================== LOG TAB (Full / Edit Mode) ===================== -->
+  <!-- ===================== LOG TAB (Hidden Edit Sheet — opens automatically on Edit) ===================== -->
   <div class="panel" id="panel-log">
     <div class="card">
       <div class="log-modebar">
-        <span class="log-modebar-title">Log Entry — Full &amp; Edit Form</span>
-        <div class="log-modeseg">
-          <button type="button" data-log-mode="fast">Quick Capture (OCR)</button>
-          <button type="button" data-log-mode="full" class="active">Full / Edit Form</button>
-        </div>
+        <span class="log-modebar-title">Edit Entry</span>
+        <button type="button" class="btn secondary" data-log-mode="fast" style="height:30px;padding:0 12px;font-size:12px;">← Back to Log</button>
       </div>
 
       <!-- Same two rows as the Fast-Log.
@@ -2959,10 +2956,6 @@
         <div class="log-studio-title">
           <h2>Unified Log</h2>
           <span class="log-ocr-pill">OCR Pipeline Active</span>
-        </div>
-        <div class="log-modeseg">
-          <button type="button" data-log-mode="fast" class="active">Quick Capture (OCR)</button>
-          <button type="button" data-log-mode="full">Full / Edit Form</button>
         </div>
       </div>
 

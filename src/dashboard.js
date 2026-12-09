@@ -389,28 +389,278 @@
     return `<svg width="96" height="96" viewBox="0 0 96 96" style="flex-shrink:0;transform:rotate(-90deg);" aria-hidden="true">${segs}</svg>`;
   }
 
-  function buildEquitySvg(points, labels) {
-    const vals = points && points.length > 1 ? points : [0, 0];
-    const w = 520, h = 158, pL = 56, pR = 14, pT = 16, pB = 26;
+  const EQ_STYLE_KEY = 'ledger_xau_eq_style_v1';
+  const EQ_GB_KEY = 'ledger_xau_eq_gb_v1';
+  const EQ_STYLES = [
+    { id: 'ribbon',   label: 'Floating Ribbon' },
+    { id: 'hwm',      label: 'HWM + Underwater' },
+    { id: 'sessions', label: 'Sessions + Dots' },
+    { id: 'pulse',    label: 'Gold Pulse' },
+  ];
+
+  function getEqStyle() {
+    try {
+      const s = localStorage.getItem(EQ_STYLE_KEY);
+      if (EQ_STYLES.some(x => x.id === s)) return s;
+    } catch (e) {}
+    return 'ribbon';
+  }
+  function setEqStyle(s) {
+    try { localStorage.setItem(EQ_STYLE_KEY, s); } catch (e) {}
+  }
+  function getEqGivebackOn() {
+    try {
+      const v = localStorage.getItem(EQ_GB_KEY);
+      return v === null ? true : v === '1';
+    } catch (e) { return true; }
+  }
+  function setEqGivebackOn(on) {
+    try { localStorage.setItem(EQ_GB_KEY, on ? '1' : '0'); } catch (e) {}
+  }
+
+  function buildEquitySeries(scopedCamps, range) {
+    const camps = Array.isArray(scopedCamps) ? scopedCamps : [];
+    const out = [{
+      id: 'Start', t: '', sess: 'Start', lots: 0,
+      real: 0, hi: 0, lo: 0, delta: 0, peakGain: 0, left: 0, camp: null,
+    }];
+    let running = 0;
+    camps.forEach(c => {
+      const prev = running;
+      const delta = Number(c.realizedPl) || 0;
+      running = prev + delta;
+      const pathPl = c.path && Array.isArray(c.path.pl) && c.path.pl.length ? c.path.pl : null;
+      const peakGain = pathPl
+        ? Math.max(0, ...pathPl)
+        : (typeof c.mfeUsd === 'number' && Number.isFinite(c.mfeUsd) ? Math.max(0, c.mfeUsd) : Math.max(0, delta));
+      const worstDrop = pathPl
+        ? Math.min(0, ...pathPl)
+        : (typeof c.maeUsd === 'number' && Number.isFinite(c.maeUsd) ? Math.min(0, c.maeUsd) : Math.min(0, delta));
+      const hi = prev + Math.max(delta, peakGain);
+      const lo = prev + Math.min(delta, worstDrop);
+      const left = typeof c.giveback === 'number' && c.giveback > 0
+        ? c.giveback
+        : Math.max(0, peakGain - Math.max(0, delta));
+      const dt = parseAnyDate(c.closeTime || c.openTime);
+      const tLbl = dt
+        ? (range === 'today'
+          ? `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`
+          : `${dt.toLocaleString('en-US', { month: 'short' })} ${dt.getDate()}`)
+        : '';
+      out.push({
+        id: c.id || '—',
+        t: tLbl,
+        sess: classifySessionFromDate(c.openTime || c.closeTime),
+        lots: Number(c.volume) || 0,
+        real: running,
+        hi,
+        lo,
+        delta,
+        peakGain,
+        left,
+        camp: c,
+      });
+    });
+    return out;
+  }
+
+  function buildXAxisSvg(series, mx, h) {
+    if (series.length < 2) return '';
+    const picks = [1, Math.floor(series.length / 2), series.length - 1]
+      .filter((v, idx, a) => v >= 0 && v < series.length && a.indexOf(v) === idx);
+    return picks.map((ix, i) => {
+      const anchor = i === 0 ? 'start' : (i === picks.length - 1 ? 'end' : 'middle');
+      return `<text x="${mx(ix).toFixed(1)}" y="${h - 5}" text-anchor="${anchor}" fill="var(--ink-soft)" font-size="10.5">${escHtml(series[ix].t || '')}</text>`;
+    }).join('');
+  }
+
+  function buildYLabelsSvg(pL, pT, ch, y0, min, max, showMin) {
+    let out = '';
+    const yTop = pT + 6;
+    const yBot = pT + ch;
+    const yZero = y0 + 4;
+    if (max > 0) {
+      out += `<text x="${pL - 6}" y="${yTop.toFixed(1)}" text-anchor="end" fill="var(--win)" font-size="10.5">+$${Math.round(max)}</text>`;
+    }
+    if (showMin && min < 0) {
+      out += `<text x="${pL - 6}" y="${yBot.toFixed(1)}" text-anchor="end" fill="var(--loss)" font-size="10.5">-$${Math.round(Math.abs(min))}</text>`;
+    }
+    const clearTop = !(max > 0) || Math.abs(yZero - yTop) >= 13;
+    const clearBot = !(showMin && min < 0) || Math.abs(yZero - yBot) >= 13;
+    if (clearTop && clearBot) {
+      out += `<text x="${pL - 6}" y="${yZero.toFixed(1)}" text-anchor="end" fill="var(--ink-soft)" font-size="10.5">$0</text>`;
+    }
+    return out;
+  }
+
+  function buildEquitySvg(series, styleId, dailyTarget) {
+    if (!series || series.length < 2) return '';
+    const w = 520, h = 166;
+    const n = series.length;
+
+    if (styleId === 'hwm') {
+      const pL = 52, pR = 14, pT = 14, topH = 88, gap = 10, botTop = pT + topH + gap, botH = 34;
+      const cw = w - pL - pR;
+      const mx = i => pL + (i / (n - 1)) * cw;
+      const vals = series.map(d => d.real);
+      const min = Math.min(0, ...vals), max = Math.max(0, ...vals), span = Math.max(1, max - min);
+      const myTop = v => pT + (1 - (v - min) / span) * topH;
+      let rp = 0;
+      const hwm = series.map(d => { rp = Math.max(rp, d.real); return rp; });
+      const dd = series.map((d, i) => d.real - hwm[i]);
+      const minDd = Math.min(-1, ...dd);
+      const myBot = v => botTop + (Math.abs(v) / Math.abs(minDd)) * botH;
+
+      const eqPts = series.map((d, i) => `${mx(i).toFixed(1)},${myTop(d.real).toFixed(1)}`).join(' ');
+      const hwmPts = hwm.map((v, i) => `${mx(i).toFixed(1)},${myTop(v).toFixed(1)}`).join(' ');
+      const ddPts = dd.map((v, i) => `${mx(i).toFixed(1)},${myBot(v).toFixed(1)}`).join(' ');
+      const col = vals[vals.length - 1] >= 0 ? 'var(--win)' : 'var(--loss)';
+      const y0Top = myTop(0);
+      const showZeroTop = !(max > 0) || Math.abs((y0Top + 4) - (pT + 6)) >= 13;
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        <line x1="${pL}" y1="${y0Top.toFixed(1)}" x2="${w - pR}" y2="${y0Top.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>
+        ${max > 0 ? `<text x="${pL - 6}" y="${(pT + 6).toFixed(1)}" text-anchor="end" fill="var(--lx-amber, var(--gold))" font-size="10.5">+$${Math.round(max)}</text>` : ''}
+        ${showZeroTop ? `<text x="${pL - 6}" y="${(y0Top + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-soft)" font-size="10.5">$0</text>` : ''}
+        <polyline fill="none" stroke="var(--lx-amber, var(--gold))" stroke-width="1.5" stroke-dasharray="5,3" points="${hwmPts}"/>
+        <polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" points="${eqPts}"/>
+        <line x1="${pL}" y1="${botTop}" x2="${w - pR}" y2="${botTop}" stroke="var(--line)"/>
+        <text x="${pL - 6}" y="${botTop + 9}" text-anchor="end" fill="var(--ink-soft)" font-size="9.5">DD</text>
+        <text x="${pL - 6}" y="${botTop + botH}" text-anchor="end" fill="var(--loss)" font-size="9.5">-$${Math.round(Math.abs(minDd))}</text>
+        <polygon points="${pL},${botTop} ${ddPts} ${(pL + cw).toFixed(1)},${botTop}" fill="var(--loss)" fill-opacity="0.26"/>
+        <polyline fill="none" stroke="var(--loss)" stroke-width="1.6" points="${ddPts}"/>
+        ${buildXAxisSvg(series, mx, h)}
+      </svg>`;
+    }
+
+    if (styleId === 'sessions') {
+      const pL = 52, pR = 14, pT = 16, pB = 24;
+      const cw = w - pL - pR, ch = h - pT - pB;
+      const mx = i => pL + (i / (n - 1)) * cw;
+      const vals = series.map(d => d.real);
+      const tgt = (dailyTarget && dailyTarget > 0) ? dailyTarget : 0;
+      const min = Math.min(0, ...vals), max = Math.max(0, tgt, ...vals), span = Math.max(1, max - min);
+      const my = v => pT + (1 - (v - min) / span) * ch;
+      const y0 = my(0);
+      const pts = series.map((d, i) => `${mx(i).toFixed(1)},${my(d.real).toFixed(1)}`).join(' ');
+      const sessOp = { 'Asia': 0.04, 'London': 0.08, 'NY/LDN Overlap': 0.13, 'NY PM': 0.05 };
+      let bandsHtml = '';
+      for (let i = 1; i < n; i++) {
+        const x1 = mx(i - 0.5), x2 = mx(Math.min(n - 1, i + 0.5));
+        const op = sessOp[series[i].sess] || 0.04;
+        bandsHtml += `<rect x="${Math.max(pL, x1).toFixed(1)}" y="${pT}" width="${Math.max(1, x2 - Math.max(pL, x1)).toFixed(1)}" height="${ch}" fill="var(--gold)" fill-opacity="${op}"/>`;
+      }
+      const dotsHtml = series.slice(1).map((d, j) => {
+        const i = j + 1;
+        const won = d.delta >= 0;
+        const rad = Math.min(7.5, Math.max(3.6, 3.2 + d.lots * 7));
+        return `<circle cx="${mx(i).toFixed(1)}" cy="${my(d.real).toFixed(1)}" r="${rad.toFixed(1)}" fill="${won ? 'var(--win)' : 'var(--loss)'}" stroke="var(--lx-card-bg)" stroke-width="1.4" data-dash-eq-idx="${j}" style="cursor:pointer"><title>${escHtml(d.id)} (${escHtml(d.sess)}): ${fmtMoney(d.delta)} · ${d.lots.toFixed(2)}L</title></circle>`;
+      }).join('');
+      const tgtY = tgt > 0 ? my(tgt) : -999;
+      const tgtLblOk = tgt > 0 && Math.abs((tgtY + 4) - (pT + 6)) >= 13;
+      const tgtLine = tgt > 0
+        ? `<line x1="${pL}" y1="${tgtY.toFixed(1)}" x2="${w - pR}" y2="${tgtY.toFixed(1)}" stroke="var(--lx-amber, var(--gold))" stroke-dasharray="5,4" stroke-width="1.3"/>
+           ${tgtLblOk ? `<text x="${pL - 6}" y="${(tgtY + 4).toFixed(1)}" text-anchor="end" fill="var(--lx-amber, var(--gold))" font-size="10">+$${Math.round(tgt)}</text>` : ''}`
+        : '';
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        ${bandsHtml}
+        ${tgtLine}
+        <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>
+        ${buildYLabelsSvg(pL, pT, ch, y0, min, max, true)}
+        <polyline fill="none" stroke="var(--ink)" stroke-opacity="0.52" stroke-width="2" points="${pts}"/>
+        ${dotsHtml}
+        ${buildXAxisSvg(series, mx, h)}
+      </svg>`;
+    }
+
+    if (styleId === 'pulse') {
+      const pL = 52, pR = 56, pT = 16, pB = 24;
+      const cw = w - pL - pR, ch = h - pT - pB;
+      const mx = i => pL + (i / (n - 1)) * cw;
+      const vals = series.map(d => d.real);
+      const min = Math.min(0, ...vals), max = Math.max(0, ...vals), span = Math.max(1, max - min);
+      const my = v => pT + (1 - (v - min) / span) * ch;
+      const y0 = my(0);
+      const zeroPct = Math.max(0, Math.min(100, ((y0 - pT) / ch) * 100)).toFixed(1);
+      const pts = series.map((d, i) => `${mx(i).toFixed(1)},${my(d.real).toFixed(1)}`).join(' ');
+      const last = series[n - 1];
+      const pos = last.real >= 0;
+      const col = pos ? 'var(--win)' : 'var(--loss)';
+      const tagTxt = `${pos ? '+' : '-'}$${Math.round(Math.abs(last.real))}`;
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        <defs>
+          <linearGradient id="dashSplitGrad" x1="0" y1="${pT}" x2="0" y2="${pT + ch}" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="var(--win)" stop-opacity="0.32"/>
+            <stop offset="${zeroPct}%" stop-color="var(--win)" stop-opacity="0.04"/>
+            <stop offset="${zeroPct}%" stop-color="var(--loss)" stop-opacity="0.06"/>
+            <stop offset="100%" stop-color="var(--loss)" stop-opacity="0.30"/>
+          </linearGradient>
+        </defs>
+        <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4,3"/>
+        ${buildYLabelsSvg(pL, pT, ch, y0, min, max, true)}
+        <polygon points="${pL},${y0.toFixed(1)} ${pts} ${(pL + cw).toFixed(1)},${y0.toFixed(1)}" fill="url(#dashSplitGrad)"/>
+        <polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+        <circle class="dash-pulse-ring" cx="${mx(n - 1).toFixed(1)}" cy="${my(last.real).toFixed(1)}" r="5" fill="var(--gold)"/>
+        <circle cx="${mx(n - 1).toFixed(1)}" cy="${my(last.real).toFixed(1)}" r="3.6" fill="var(--gold)"/>
+        <rect x="${(w - pR + 5).toFixed(1)}" y="${(my(last.real) - 10).toFixed(1)}" width="48" height="20" rx="5" fill="${col}"/>
+        <text x="${(w - pR + 29).toFixed(1)}" y="${(my(last.real) + 3.5).toFixed(1)}" text-anchor="middle" fill="var(--lx-cta-ink, #0B0D11)" font-size="10" font-weight="700">${tagTxt}</text>
+        ${buildXAxisSvg(series, mx, h)}
+      </svg>`;
+    }
+
+    // Default: Option A — Realized + Floating Ribbon
+    const pL = 52, pR = 14, pT = 16, pB = 24;
     const cw = w - pL - pR, ch = h - pT - pB;
-    const min = Math.min(0, ...vals), max = Math.max(0, ...vals);
-    const span = Math.max(1, max - min);
-    const mx = i => pL + (i / (vals.length - 1)) * cw;
+    const mx = i => pL + (i / (n - 1)) * cw;
+    const allV = series.flatMap(d => [d.real, d.hi, d.lo]);
+    const min = Math.min(0, ...allV), max = Math.max(0, ...allV), span = Math.max(1, max - min);
     const my = v => pT + (1 - (v - min) / span) * ch;
     const y0 = my(0);
-    const pts = vals.map((v, i) => `${mx(i).toFixed(1)},${my(v).toFixed(1)}`).join(' ');
-    const col = vals[vals.length - 1] >= 0 ? 'var(--win)' : 'var(--loss)';
-    const lbls = (labels && labels.length) ? labels : [];
+    const hiPts = series.map((d, i) => `${mx(i).toFixed(1)},${my(d.hi).toFixed(1)}`).join(' ');
+    const loPts = series.slice().reverse().map((d, i) => `${mx(n - 1 - i).toFixed(1)},${my(d.lo).toFixed(1)}`).join(' ');
+    let stepD = `M ${mx(0).toFixed(1)} ${my(series[0].real).toFixed(1)}`;
+    for (let i = 1; i < n; i++) stepD += ` H ${mx(i).toFixed(1)} V ${my(series[i].real).toFixed(1)}`;
+    const col = series[n - 1].real >= 0 ? 'var(--win)' : 'var(--loss)';
+    const dotsHtml = series.slice(1).map((d, j) => {
+      const i = j + 1;
+      return `<circle cx="${mx(i).toFixed(1)}" cy="${my(d.real).toFixed(1)}" r="3.4" fill="${d.delta >= 0 ? 'var(--win)' : 'var(--loss)'}" stroke="var(--lx-card-bg)" stroke-width="1.3" data-dash-eq-idx="${j}" style="cursor:pointer"><title>${escHtml(d.id)}: Realized ${fmtMoney(d.real)} · Swing ${fmtMoney(d.lo, 0)} → ${fmtMoney(d.hi, 0)}</title></circle>`;
+    }).join('');
     return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
       <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4,3"/>
-      <text x="${pL - 6}" y="${(y0 + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-soft)" font-size="11">$0</text>
-      <text x="${pL - 6}" y="${(pT + 4).toFixed(1)}" text-anchor="end" fill="var(--win)" font-size="11">+$${Math.round(max)}</text>
-      <text x="${pL - 6}" y="${(pT + ch + 4).toFixed(1)}" text-anchor="end" fill="var(--loss)" font-size="11">${min < 0 ? '-$' + Math.round(Math.abs(min)) : '$0'}</text>
-      <polygon points="${pL},${y0.toFixed(1)} ${pts} ${(pL + cw).toFixed(1)},${y0.toFixed(1)}" fill="${col}" fill-opacity="0.14"/>
-      <polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
-      <circle cx="${mx(vals.length - 1).toFixed(1)}" cy="${my(vals[vals.length - 1]).toFixed(1)}" r="4" fill="var(--gold)"/>
-      ${lbls.map((l, i) => `<text x="${(pL + (i / Math.max(1, lbls.length - 1)) * cw).toFixed(1)}" y="${h - 6}" text-anchor="${i === 0 ? 'start' : i === lbls.length - 1 ? 'end' : 'middle'}" fill="var(--ink-soft)" font-size="11">${escHtml(l)}</text>`).join('')}
+      ${buildYLabelsSvg(pL, pT, ch, y0, min, max, true)}
+      <polygon points="${hiPts} ${loPts}" fill="var(--gold)" fill-opacity="0.16" stroke="var(--gold)" stroke-opacity="0.35" stroke-width="1"/>
+      <path d="${stepD}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>
+      ${dotsHtml}
+      ${buildXAxisSvg(series, mx, h)}
     </svg>`;
+  }
+
+  function buildGivebackStripHtml(series) {
+    const camps = (series || []).slice(1).slice(-10);
+    if (!camps.length) return '';
+    const maxPeak = Math.max(1, ...camps.map(c => Math.max(c.peakGain, Math.abs(c.delta))));
+    const totalLeft = camps.reduce((a, c) => a + (c.left || 0), 0);
+    return `
+      <div class="dash-gb-wrap">
+        <div class="dash-gb-head">
+          <span>Peak Float vs Banked (last ${camps.length})</span>
+          <strong class="dash-amber">Left on table: $${Math.round(totalLeft)}</strong>
+        </div>
+        <div class="dash-gb-bars" style="grid-template-columns:repeat(${camps.length}, minmax(0, 1fr));">
+          ${camps.map(c => {
+            const pH = Math.max(4, Math.round((Math.max(c.peakGain, Math.abs(c.delta)) / maxPeak) * 28));
+            const bH = Math.max(3, Math.round((Math.abs(c.delta) / maxPeak) * 28));
+            const col = c.delta >= 0 ? 'var(--win)' : 'var(--loss)';
+            const shortId = String(c.id || '').replace(/^C-/, '');
+            return `<div class="dash-gb-col" title="${escHtml(c.id)}: Banked ${fmtMoney(c.delta)} · Peak +$${Math.round(c.peakGain)} · Left $${Math.round(c.left)}">
+              <div class="dash-gb-bar-bg" style="height:${pH}px;">
+                <div class="dash-gb-bar-fill" style="height:${bH}px;background:${col};"></div>
+              </div>
+              <span class="dash-gb-id">${escHtml(shortId)}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
   }
 
   function buildMiniCalendarHtml(allDayPl, now) {
@@ -497,10 +747,20 @@
     const ddSub = s.peak > 0 ? `Best: ${fmtMoney(s.peak)} · peak` : 'Peak-to-trough in range';
 
     const chainSlots = s.recentDays.length ? s.recentDays : [{ pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }];
+    const eqStyle = getEqStyle();
+    const eqGbOn = getEqGivebackOn();
+    const eqSeries = buildEquitySeries(s.scopedCamps, currentRange);
+    let dailyTargetVal = 0;
+    try {
+      if (currentRange === 'today' && typeof computeChain === 'function') {
+        const ch = computeChain()[localDayKey(now)];
+        if (ch && ch.targetVal > 0) dailyTargetVal = ch.targetVal;
+      }
+    } catch (e) {}
 
     host.innerHTML = `
       <div class="dash-wrap">
-        <!-- Toolbar -->
+        <!-- Toolbar (Clean: Title + Range Switcher only) -->
         <div class="dash-toolbar">
           <div class="dash-toolbar-left">
             <span class="dash-period-title">${escHtml(s.title)}</span>
@@ -509,11 +769,6 @@
               <button type="button" data-dash-range="week" class="${currentRange === 'week' ? 'active' : ''}">This Week</button>
               <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
             </div>
-          </div>
-          <div class="dash-actions">
-            <button type="button" class="primary" data-dash-nav="fastlog">+ Log Trade</button>
-            <button type="button" data-dash-action="log-opp">+ Missed Opp</button>
-            <button type="button" data-dash-action="sync-mt5">↻ Sync MT5</button>
           </div>
         </div>
 
@@ -640,14 +895,24 @@
           </div>
         </div>
 
-        <!-- ROW 3: Floating Equity Curve + Mon-Fri Mini Calendar Heatmap -->
+        <!-- ROW 3: Floating Equity Curve (4 Selectable Styles + Giveback Strip) + Mon-Fri Mini Calendar Heatmap -->
         <div class="dash-row3">
           <div class="dash-card">
-            <div class="dash-card-hd">
-              <h3>${currentRange === 'today' ? "Today's Floating Equity Curve" : 'Period Equity Curve'}</h3>
-              <span class="dash-card-sub">MT5 EA · Cumulative P&amp;L</span>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div class="dash-card-hd">
+                <h3>${currentRange === 'today' ? "Today's Floating Equity Curve" : 'Period Equity Curve'}</h3>
+                <div class="dash-eq-controls">
+                  <select class="dash-eq-select" id="dashEqStyleSel" title="Choose Equity Curve appearance">
+                    ${EQ_STYLES.map(st => `<option value="${st.id}" ${eqStyle === st.id ? 'selected' : ''}>${st.label}</option>`).join('')}
+                  </select>
+                  <button type="button" class="dash-eq-gb-btn ${eqGbOn ? 'active' : ''}" id="dashEqGbBtn" title="Toggle Peak Float vs Banked giveback strip">Giveback</button>
+                </div>
+              </div>
+              ${eqSeries.length > 1
+                ? buildEquitySvg(eqSeries, eqStyle, dailyTargetVal)
+                : `<div class="dash-empty">No closed MT5 campaigns in this range yet.</div>`}
             </div>
-            ${s.eqPoints.length > 1 ? buildEquitySvg(s.eqPoints, s.curveLabels) : `<div class="dash-empty">No closed MT5 campaigns in this range yet.</div>`}
+            ${eqSeries.length > 1 && eqGbOn ? buildGivebackStripHtml(eqSeries) : ''}
           </div>
 
           <div class="dash-card">
@@ -784,11 +1049,27 @@
         if (id && typeof window.openOppModal === 'function') window.openOppModal(id);
       });
     });
+    host.querySelector('#dashEqStyleSel')?.addEventListener('change', e => {
+      setEqStyle(e.target.value);
+      renderDashboard(containerId);
+    });
+    host.querySelector('#dashEqGbBtn')?.addEventListener('click', () => {
+      setEqGivebackOn(!getEqGivebackOn());
+      renderDashboard(containerId);
+    });
+    host.querySelectorAll('[data-dash-eq-idx]').forEach(dot => {
+      dot.addEventListener('click', () => {
+        const idx = Number(dot.getAttribute('data-dash-eq-idx'));
+        const c = s.scopedCamps[idx];
+        if (c && typeof window.mtAnOpenCampaignPop === 'function') window.mtAnOpenCampaignPop(c);
+      });
+    });
   }
 
   return {
     THEME_DEFS,
     THEME_ORDER,
+    EQ_STYLES,
     resolveThemeMeta,
     localDayKey,
     parseAnyDate,
@@ -796,6 +1077,8 @@
     filterItemsByRange,
     classifySessionFromDate,
     computeDashboardSummary,
+    buildEquitySeries,
+    buildEquitySvg,
     renderDashboard,
   };
 }));

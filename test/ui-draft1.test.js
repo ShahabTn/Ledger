@@ -131,6 +131,51 @@ test('Trades, Missed, Forecast, and Tutor all use identical locked 7-column Styl
   assert(themesCss.includes('#panel-history .filterbar > select'));
 });
 
+test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely and legacy clutter is removed', () => {
+  assert.strictEqual(dash.EQ_STYLES.length, 4);
+  const styleIds = dash.EQ_STYLES.map(s => s.id);
+  assert.deepStrictEqual(styleIds, ['ribbon', 'hwm', 'sessions', 'pulse']);
+
+  // Empty campaigns safety
+  const emptySeries = dash.buildEquitySeries([], 'month');
+  assert.strictEqual(emptySeries.length, 1);
+  styleIds.forEach(st => {
+    assert.strictEqual(dash.buildEquitySvg(emptySeries, st, 0), '');
+  });
+
+  // Populated campaigns across all 4 styles (including intraday path + negative campaign + daily target)
+  const sampleCamps = [
+    { id: 'C-1', realizedPl: -74, volume: 0.3, giveback: 12, openTime: '2026.12.09 04:10:00', closeTime: '2026.12.09 04:20:00', path: { pl: [0, 12, -85, -74] } },
+    { id: 'C-2', realizedPl: 196.4, volume: 0.4, giveback: 39, openTime: '2026.12.09 09:18:00', closeTime: '2026.12.09 09:24:00', path: { pl: [0, -18, 235, 196.4] } },
+    { id: 'C-3', realizedPl: 148, volume: 0.3, giveback: 44, openTime: '2026.12.09 13:15:00', closeTime: '2026.12.09 13:25:00', path: { pl: [0, -15, 192, 148] } },
+  ];
+  const series = dash.buildEquitySeries(sampleCamps, 'today');
+  assert.strictEqual(series.length, 4);
+  styleIds.forEach(st => {
+    const svg = dash.buildEquitySvg(series, st, 300);
+    assert(svg.startsWith('<svg') && svg.includes('</svg>'), `Style ${st} did not return valid SVG`);
+    assert(!svg.includes('NaN'), `Style ${st} produced NaN coordinates`);
+  });
+
+  // Verify dashboard.js selector/giveback controls exist & 3 redundant toolbar buttons were removed
+  const dashSrc = fs.readFileSync(path.join(rootDir, 'src', 'dashboard.js'), 'utf8');
+  assert(dashSrc.includes('id="dashEqStyleSel"'));
+  assert(dashSrc.includes('id="dashEqGbBtn"'));
+  assert(!dashSrc.includes('class="dash-actions"'));
+  assert(!dashSrc.includes('>+ Log Trade<'));
+  assert(!dashSrc.includes('>+ Missed Opp<'));
+  assert(!dashSrc.includes('>↻ Sync MT5<'));
+
+  // Verify masthead overlap fix in themes.css
+  const themesCss = fs.readFileSync(path.join(rootDir, 'src', 'themes.css'), 'utf8');
+  assert(themesCss.includes('.clockbar .nyslot') && themesCss.includes('margin: 0 !important;'));
+
+  // Verify Full / Edit Form toggle removed from Unified Log while Back to Log edit sheet remains
+  assert(!indexHtml.includes('class="log-modeseg"'));
+  assert(!indexHtml.includes('>Full / Edit Form<'));
+  assert(indexHtml.includes('← Back to Log'));
+});
+
 test('Every inline <script> block in src/index.html parses with zero JS syntax errors', () => {
   const re = /<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi;
   let m, count = 0;
