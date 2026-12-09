@@ -174,6 +174,24 @@ test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely 
   assert(!indexHtml.includes('class="log-modeseg"'));
   assert(!indexHtml.includes('>Full / Edit Form<'));
   assert(indexHtml.includes('← Back to Log'));
+
+  // Verify Unified Log header banner removed while OCR staging remains intact
+  assert(!indexHtml.includes('class="log-studio-head"'));
+  assert(!indexHtml.includes('OCR Pipeline Active'));
+
+  // Verify Mini Calendar Heatmap month navigation + simulator target-reached sign
+  assert(dashSrc.includes('id="dashCalPrev"') && dashSrc.includes('id="dashCalNext"'));
+  const fakeChain = {
+    '2026-11-12': { targetVal: 100, actual: 145 }, // reached
+    '2026-11-13': { targetVal: 103, actual: 60 },  // green but below target
+    '2026-11-16': { targetVal: 106, actual: -40 }, // loss
+  };
+  const novCal = dash.buildMiniCalendarHtml({}, new Date(2026, 10, 1), new Date(2026, 11, 9), fakeChain, null);
+  assert.strictEqual(novCal.monthLbl, 'Nov 2026');
+  assert.strictEqual(novCal.greenDays, 2);
+  assert.strictEqual(novCal.redDays, 1);
+  assert.strictEqual(novCal.targetHits, 1);
+  assert(novCal.gridHtml.includes('class="dash-cal-hit"'));
 });
 
 test('Every inline <script> block in src/index.html parses with zero JS syntax errors', () => {

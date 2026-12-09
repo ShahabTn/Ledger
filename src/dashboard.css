@@ -418,6 +418,51 @@
 }
 
 /* Mini Calendar Heatmap (Mon-Fri Blueprint Style) */
+.dash-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.dash-cal-tri {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--lx-panel);
+  color: var(--ink-soft);
+  font-size: 9px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.14s, color 0.14s, background 0.14s;
+}
+
+.dash-cal-tri:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.dash-cal-mo {
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+  min-width: 68px;
+  text-align: center;
+}
+
+.dash-cal-mo:hover {
+  color: var(--gold);
+}
+
 .dash-cal-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -434,6 +479,7 @@
 }
 
 .dash-cal-cell {
+  position: relative;
   padding: 6px 4px;
   border-radius: 6px;
   background: var(--lx-panel);
@@ -455,6 +501,23 @@
 .dash-cal-cell.blank { opacity: 0.28; cursor: default; }
 .dash-cal-cell .dnum { font-size: 11px; font-weight: 600; opacity: 0.85; }
 .dash-cal-cell .dval { font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+
+.dash-cal-hit {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--lx-cta-ink, #0B0D11);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+}
 
 .dash-cal-foot {
   padding: 6px 10px;

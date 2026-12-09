@@ -663,26 +663,45 @@
     `;
   }
 
-  function buildMiniCalendarHtml(allDayPl, now) {
-    const y = now.getFullYear(), m = now.getMonth();
-    const todayKey = localDayKey(now);
+  function buildMiniCalendarHtml(allDayPl, viewDate, now, chain, resolveDayFn) {
+    const refNow = now || viewDate || new Date();
+    const vd = viewDate || refNow;
+    const y = vd.getFullYear(), m = vd.getMonth();
+    const todayKey = localDayKey(refNow);
     const first = new Date(y, m, 1);
     const daysInMonth = new Date(y, m + 1, 0).getDate();
     const monthLbl = first.toLocaleString('en-US', { month: 'short', year: 'numeric' });
     const cells = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(w => `<div class="dash-cal-wd">${w}</div>`);
-    let greenDays = 0, redDays = 0;
+    let greenDays = 0, redDays = 0, targetHits = 0;
 
     const firstWeekday = first.getDay();
     if (firstWeekday >= 1 && firstWeekday <= 5) {
       for (let p = 1; p < firstWeekday; p++) cells.push('<div class="dash-cal-cell blank"></div>');
     }
 
+    const chMap = chain && typeof chain === 'object' ? chain : {};
+
     for (let d = 1; d <= daysInMonth; d++) {
       const cur = new Date(y, m, d);
       const wd = cur.getDay();
       if (wd === 0 || wd === 6) continue;
       const key = localDayKey(cur);
-      const pl = allDayPl[key];
+      const ch = chMap[key] || null;
+      let pl = null;
+      if (typeof resolveDayFn === 'function') {
+        const rd = resolveDayFn(key);
+        if (rd && typeof rd.pnl === 'number' && Number.isFinite(rd.pnl)) pl = rd.pnl;
+      }
+      if (pl === null && ch && typeof ch.actual === 'number' && Number.isFinite(ch.actual)) {
+        pl = ch.actual;
+      }
+      if (pl === null && allDayPl && typeof allDayPl[key] === 'number' && Number.isFinite(allDayPl[key])) {
+        pl = allDayPl[key];
+      }
+      const targetVal = (ch && typeof ch.targetVal === 'number' && ch.targetVal > 0) ? ch.targetVal : null;
+      const targetHit = targetVal !== null && pl !== null && pl >= targetVal;
+      if (targetHit) targetHits++;
+
       let cls = key === todayKey ? 'today' : '';
       let txt = '—';
       if (typeof pl === 'number') {
@@ -691,18 +710,26 @@
         else if (pl < 0) { cls += ' loss'; redDays++; txt = `-$${Math.abs(Math.round(pl))}`; }
         else txt = '$0';
       }
-      cells.push(`<div class="dash-cal-cell ${cls.trim()}" data-dash-nav="calendar" title="${key}: ${txt}"><span class="dnum">${String(d).padStart(2, '0')}</span><span class="dval">${txt}</span></div>`);
+      if (targetHit) cls += ' target-hit';
+      const tip = targetVal !== null
+        ? `${key}: ${txt} · Target $${Math.round(targetVal)}${targetHit ? ' (Reached ✓)' : ''}`
+        : `${key}: ${txt}`;
+      const badge = targetHit ? `<span class="dash-cal-hit" aria-label="Target reached">✓</span>` : '';
+      cells.push(`<div class="dash-cal-cell ${cls.trim()}" data-dash-nav="calendar" title="${escHtml(tip)}">${badge}<span class="dnum">${String(d).padStart(2, '0')}</span><span class="dval">${txt}</span></div>`);
     }
 
     return {
       monthLbl,
       greenDays,
       redDays,
+      targetHits,
       gridHtml: `<div class="dash-cal-grid">${cells.join('')}</div>`,
     };
   }
 
   let currentRange = 'month';
+  let calViewYear = null;
+  let calViewMonth = null;
 
   function renderDashboard(containerId) {
     if (typeof document === 'undefined') return;
@@ -715,6 +742,11 @@
     try { if (typeof opportunities !== 'undefined' && Array.isArray(opportunities)) oppsArr = opportunities; } catch (e) {}
 
     const now = new Date();
+    if (calViewYear === null || calViewMonth === null) {
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+    }
+    const calViewDate = new Date(calViewYear, calViewMonth, 1);
     const s = computeDashboardSummary(camps, tradesArr, oppsArr, currentRange, now);
 
     // Recent campaigns for Inbox (most recent 5 in all visible campaigns, unlogged badge count)
@@ -733,7 +765,20 @@
       try { return typeof mtAnTradeForCampaign === 'function' ? !mtAnTradeForCampaign(c) : true; } catch (e) { return true; }
     }).length;
 
-    const cal = buildMiniCalendarHtml(s.allDayPl, now);
+    let calChain = {};
+    let calMt5Map = null;
+    try { if (typeof computeChain === 'function') calChain = computeChain() || {}; } catch (e) {}
+    try { if (typeof calMt5Days === 'function') calMt5Map = calMt5Days(); } catch (e) {}
+    const resolveDay = (typeof calResolveDay === 'function')
+      ? (key => {
+        try {
+          if (typeof calIsSkipped === 'function' && calIsSkipped(key)) return { pnl: null };
+          return calResolveDay(key, calMt5Map);
+        } catch (e) { return null; }
+      })
+      : null;
+
+    const cal = buildMiniCalendarHtml(s.allDayPl, calViewDate, now, calChain, resolveDay);
     const maxSessAbs = Math.max(1, ...s.sessions.map(x => Math.abs(x.pl)));
     const tagColors = ['var(--lx-s1, var(--gold))', 'var(--lx-s2, var(--win))', 'var(--lx-s3, #38BDF8)', 'var(--lx-s4, #A78BFA)'];
 
@@ -752,8 +797,8 @@
     const eqSeries = buildEquitySeries(s.scopedCamps, currentRange);
     let dailyTargetVal = 0;
     try {
-      if (currentRange === 'today' && typeof computeChain === 'function') {
-        const ch = computeChain()[localDayKey(now)];
+      if (currentRange === 'today') {
+        const ch = calChain[localDayKey(now)];
         if (ch && ch.targetVal > 0) dailyTargetVal = ch.targetVal;
       }
     } catch (e) {}
@@ -919,12 +964,16 @@
             <div style="display:flex;flex-direction:column;gap:8px;">
               <div class="dash-card-hd">
                 <h3>Mini Calendar Heatmap (Mon–Fri)</h3>
-                <span class="dash-card-sub">‹ ${escHtml(cal.monthLbl)} ›</span>
+                <div class="dash-cal-nav">
+                  <button type="button" class="dash-cal-tri" id="dashCalPrev" title="Previous month" aria-label="Previous month">◀</button>
+                  <button type="button" class="dash-cal-mo" id="dashCalNow" title="Jump to current month">${escHtml(cal.monthLbl)}</button>
+                  <button type="button" class="dash-cal-tri" id="dashCalNext" title="Next month" aria-label="Next month">▶</button>
+                </div>
               </div>
               ${cal.gridHtml}
             </div>
             <div class="dash-cal-foot">
-              <span class="dash-win">${cal.greenDays} Green</span> · <span class="dash-loss">${cal.redDays} Red</span>
+              <span class="dash-win">${cal.greenDays} Green</span> · <span class="dash-loss">${cal.redDays} Red</span>${cal.targetHits > 0 ? ` · <span class="dash-amber">✓ ${cal.targetHits} Target</span>` : ''}
             </div>
           </div>
         </div>
@@ -1057,6 +1106,22 @@
       setEqGivebackOn(!getEqGivebackOn());
       renderDashboard(containerId);
     });
+    host.querySelector('#dashCalPrev')?.addEventListener('click', () => {
+      calViewMonth -= 1;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear -= 1; }
+      renderDashboard(containerId);
+    });
+    host.querySelector('#dashCalNext')?.addEventListener('click', () => {
+      calViewMonth += 1;
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear += 1; }
+      renderDashboard(containerId);
+    });
+    host.querySelector('#dashCalNow')?.addEventListener('click', () => {
+      const t = new Date();
+      calViewYear = t.getFullYear();
+      calViewMonth = t.getMonth();
+      renderDashboard(containerId);
+    });
     host.querySelectorAll('[data-dash-eq-idx]').forEach(dot => {
       dot.addEventListener('click', () => {
         const idx = Number(dot.getAttribute('data-dash-eq-idx'));
@@ -1079,6 +1144,7 @@
     computeDashboardSummary,
     buildEquitySeries,
     buildEquitySvg,
+    buildMiniCalendarHtml,
     renderDashboard,
   };
 }));
