@@ -2981,86 +2981,84 @@
         </div>
       </div>
 
-      <!-- Card 2: Single Unified Entry Form (12-col Blueprint Grid) -->
+      <!-- Card 2: Option C Split Command Panel (Uniform Key Heights + Dimmed Placeholders) -->
       <div class="card log-form-card">
-        <!-- Row 1: Type (4) | NY Date & Time + Now (4) | Plan? & Conviction (4) -->
-        <div class="log-grid-r1">
-          <div class="log-col-4">
-            <label class="log-lbl" data-i="fastLogType">Type</label>
-            <div class="typetoggle log-seg4">
+        <div class="log-split-cmd" id="flCmdPanel">
+          <!-- Left 7 cols: 3 strictly equal-height (38px) tactile rows -->
+          <div class="log-split-left">
+            <div class="typetoggle log-seg4 log-eq-row">
               <button class="entrytype-btn active" id="flTypeTrade" type="button" data-i="btnTypeTrade">Trade</button>
-              <button class="entrytype-btn" id="flTypeOpp" type="button" data-i="btnTypeOpp">Opp</button>
+              <button class="entrytype-btn" id="flTypeOpp" type="button" data-i="btnTypeOpp">Missed</button>
               <button class="entrytype-btn" id="flTypeForecast" type="button" data-i="btnTypeForecast">Forecast</button>
               <button class="entrytype-btn" id="flTypeTips" type="button" data-i="btnTypeTips">Tips</button>
             </div>
-          </div>
 
-          <div class="log-col-4">
-            <label class="log-lbl"><span data-i="date">NY Date &amp; Time</span></label>
-            <div class="log-dt-row">
-              <input type="date" id="fl_date" class="mono-keep log-inp">
-              <span class="timewrap log-time-wrap"><input type="time" id="fl_time" class="mono-keep log-inp">
-                <span class="timesteps"><button type="button" class="timeup" data-timestep="fl_time" data-dir="1" tabindex="-1">▲</button><button type="button" class="timedn" data-timestep="fl_time" data-dir="-1" tabindex="-1">▼</button></span></span>
-              <button class="btn secondary log-now-btn" id="flNowBtn" type="button" data-i="dtNow">Now</button>
-            </div>
-          </div>
-
-          <div class="log-col-4 fltradeonly">
-            <label class="log-lbl">Plan? &amp; Conviction</label>
-            <div class="log-plan-row">
-              <div class="log-pill-group" id="flPlanPills">
-                <button type="button" class="log-pill active" data-plan-val="yes" data-i="yes">Yes</button>
-                <button type="button" class="log-pill" data-plan-val="partial" data-i="partial">Partial</button>
-                <button type="button" class="log-pill" data-plan-val="no" data-i="no">No</button>
-              </div>
-              <button type="button" class="log-conv-btn" id="flConvCycleBtn" title="Click to change conviction (1–5)">Conv: <strong id="flConvVal">5</strong>/5</button>
-              <select id="fl_followed" class="mono-keep" hidden aria-hidden="true" tabindex="-1">
-                <option value="yes" data-i="yes">Yes</option>
-                <option value="partial" data-i="partial">Partial</option>
-                <option value="no" data-i="no">No</option>
-              </select>
-              <select id="fl_grade" class="mono-keep" hidden aria-hidden="true" tabindex="-1">
-                <option value="5" selected>5</option><option value="4">4</option>
-                <option value="3">3</option><option value="2">2</option><option value="1">1</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Row 2: Direction (3) | Result (4) | Traded TF (3) | Clear All (2) -->
-        <div class="log-grid-r2">
-          <div class="log-col-3">
-            <label class="log-lbl" data-i="direction">Direction</label>
-            <div class="dirtoggle log-dir-pair">
+            <div class="dirtoggle log-dir-pair log-eq-row" id="flDirRow">
               <button class="long" id="flBtnLong" type="button">▲ <span data-i="long">LONG</span></button>
               <button class="short" id="flBtnShort" type="button">▼ <span data-i="short">SHORT</span></button>
             </div>
-          </div>
 
-          <div class="log-col-4 outcomefield">
-            <label class="log-lbl" data-i="outcomeLabel">Result</label>
-            <div class="dirtoggle outcometoggle log-res-trio">
+            <div class="dirtoggle outcometoggle log-res-trio log-eq-row" id="flOutcomeRow">
               <button class="target" id="flBtnTarget" type="button" data-i="outcomeTarget">TARGET</button>
               <button class="free" id="flBtnFree" type="button" data-i="outcomeFree">FREE</button>
               <button class="stop" id="flBtnStop" type="button" data-i="outcomeStop">STOP</button>
             </div>
           </div>
 
-          <div class="log-col-3">
-            <label class="log-lbl" data-i="tradedTf">Traded TF</label>
-            <div class="log-tf-pills" id="flTfPills">
-              <button type="button" class="log-tf-btn" data-tf-val="1m">1m</button>
-              <button type="button" class="log-tf-btn" data-tf-val="3m">3m</button>
-              <button type="button" class="log-tf-btn" data-tf-val="5m">5m</button>
-              <button type="button" class="log-tf-btn" data-tf-val="15m">15m</button>
-              <button type="button" class="log-tf-btn" data-tf-val="1H">1H</button>
-              <button type="button" class="log-tf-btn" data-tf-val="4H">4H</button>
+          <!-- Right 5 cols: 4 cleanly aligned compact rows (NY Time, TF, Plan?, Conv. 1-5) -->
+          <div class="log-split-right">
+            <div class="log-meta-row">
+              <span class="log-meta-lbl">NY Time</span>
+              <div class="log-dt-row" style="flex:1;min-width:0;">
+                <input type="date" id="fl_date" class="mono-keep log-inp">
+                <span class="timewrap log-time-wrap"><input type="time" id="fl_time" class="mono-keep log-inp">
+                  <span class="timesteps"><button type="button" class="timeup" data-timestep="fl_time" data-dir="1" tabindex="-1">▲</button><button type="button" class="timedn" data-timestep="fl_time" data-dir="-1" tabindex="-1">▼</button></span></span>
+                <button class="btn secondary log-now-btn" id="flNowBtn" type="button" data-i="dtNow">Now</button>
+              </div>
             </div>
-            <select id="fl_tf" class="mono-keep" hidden aria-hidden="true" tabindex="-1"></select>
-          </div>
 
-          <div class="log-col-2 log-clear-col">
-            <button class="btn secondary log-clear-btn" id="clearStagingBtn" type="button" data-i="fastLogClearBtn">Clear All</button>
+            <div class="log-meta-row" id="flTfRow">
+              <span class="log-meta-lbl" data-i="tradedTf">TF</span>
+              <div class="log-tf-pills" id="flTfPills" style="flex:1;">
+                <button type="button" class="log-tf-btn" data-tf-val="1m">1m</button>
+                <button type="button" class="log-tf-btn" data-tf-val="3m">3m</button>
+                <button type="button" class="log-tf-btn" data-tf-val="5m">5m</button>
+                <button type="button" class="log-tf-btn" data-tf-val="15m">15m</button>
+                <button type="button" class="log-tf-btn" data-tf-val="1H">1H</button>
+                <button type="button" class="log-tf-btn" data-tf-val="4H">4H</button>
+              </div>
+              <select id="fl_tf" class="mono-keep" hidden aria-hidden="true" tabindex="-1"></select>
+            </div>
+
+            <div class="log-meta-row fltradeonly" id="flPlanRow">
+              <span class="log-meta-lbl" data-i="planShort">Plan?</span>
+              <div class="log-plan-grid" id="flPlanPills">
+                <button type="button" class="log-pill p-yes active" data-plan-val="yes">✓ <span data-i="yes">Yes</span></button>
+                <button type="button" class="log-pill p-partial" data-plan-val="partial">~ <span data-i="partial">Partial</span></button>
+                <button type="button" class="log-pill p-no" data-plan-val="no">✕ <span data-i="no">No</span></button>
+              </div>
+              <select id="fl_followed" class="mono-keep" hidden aria-hidden="true" tabindex="-1">
+                <option value="yes" data-i="yes">Yes</option>
+                <option value="partial" data-i="partial">Partial</option>
+                <option value="no" data-i="no">No</option>
+              </select>
+            </div>
+
+            <div class="log-meta-row" id="flConvRow">
+              <span class="log-meta-lbl fltradeonly">Conv.</span>
+              <div class="log-conv-pills fltradeonly" id="flConvPills">
+                <button type="button" class="log-conv-num" data-conv-val="1">1</button>
+                <button type="button" class="log-conv-num" data-conv-val="2">2</button>
+                <button type="button" class="log-conv-num" data-conv-val="3">3</button>
+                <button type="button" class="log-conv-num" data-conv-val="4">4</button>
+                <button type="button" class="log-conv-num active" data-conv-val="5">5</button>
+              </div>
+              <select id="fl_grade" class="mono-keep" hidden aria-hidden="true" tabindex="-1">
+                <option value="5" selected>5</option><option value="4">4</option>
+                <option value="3">3</option><option value="2">2</option><option value="1">1</option>
+              </select>
+              <button class="btn secondary log-clear-btn" id="clearStagingBtn" type="button" data-i="fastLogClearBtn">Clear</button>
+            </div>
           </div>
         </div>
 
@@ -14597,13 +14595,9 @@ function setFastType(mode){
     if(el) el.classList.toggle('active', m===mode);
   });
   syncFlOutcomeFree(mode === 'trade');
-  // Emotion and conviction describe taking a position, so they step aside for
-  // opportunities, forecasts and tips -- the rule the Log tab already follows.
-  // visibility rather than display: the slot keeps its width, so the row
-  // never reflows when the type changes.
-  document.querySelectorAll('.fltradeonly').forEach(el => {
-    el.style.visibility = (mode === 'trade') ? '' : 'hidden';
-  });
+  // Keep Option C geometry 100% locked: dim inactive controls as placeholders
+  // instead of hiding them (zero empty holes, zero jumping).
+  if(typeof window.syncFlTypePlaceholders === 'function') window.syncFlTypePlaceholders(mode);
 }
 wire('flTypeForecast', 'click', ()=> setFastType('forecast'));
 wire('flTypeTips', 'click', ()=> setFastType('tips'));
@@ -18994,7 +18988,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     });
   });
 
-  // 2-way sync for Log Studio pills (Plan?, Conviction, Traded TF) <-> existing hidden <select>s
+  // 2-way sync for Option C Split Command pills (Plan?, 1-5 Conviction, Traded TF) + Dimmed Placeholders
   function syncFlPillsFromSelects(){
     const fSel = document.getElementById('fl_followed');
     if(fSel){
@@ -19003,8 +18997,11 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       });
     }
     const gSel = document.getElementById('fl_grade');
-    const gVal = document.getElementById('flConvVal');
-    if(gSel && gVal) gVal.textContent = gSel.value || '5';
+    if(gSel){
+      document.querySelectorAll('#flConvPills [data-conv-val]').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-conv-val') === String(gSel.value || '5'));
+      });
+    }
     const tfSel = document.getElementById('fl_tf');
     if(tfSel){
       document.querySelectorAll('#flTfPills [data-tf-val]').forEach(b => {
@@ -19012,6 +19009,29 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       });
     }
   }
+  window.syncFlTypePlaceholders = function syncFlTypePlaceholders(mode){
+    const m = mode || (typeof flType !== 'undefined' ? flType : 'trade');
+    const isTrade = m === 'trade';
+    const isOpp = m === 'opportunity';
+    const isTips = m === 'tips';
+    const dirOn = !isTips;
+    const tsOn = isTrade || isOpp;
+    const freeOn = isTrade;
+    const tfOn = !isTips;
+    const planOn = isTrade;
+
+    // Keep #flBtnFree visible in the 3-col grid so Option C never collapses
+    const freeBtn = document.getElementById('flBtnFree');
+    if(freeBtn){ freeBtn.hidden = false; freeBtn.style.display = ''; }
+
+    document.querySelectorAll('#flDirRow button').forEach(b => b.classList.toggle('is-placeholder', !dirOn));
+    document.getElementById('flBtnTarget')?.classList.toggle('is-placeholder', !tsOn);
+    document.getElementById('flBtnStop')?.classList.toggle('is-placeholder', !tsOn);
+    document.getElementById('flBtnFree')?.classList.toggle('is-placeholder', !freeOn);
+    document.getElementById('flTfRow')?.classList.toggle('is-placeholder-row', !tfOn);
+    document.getElementById('flPlanRow')?.classList.toggle('is-placeholder-row', !planOn);
+    document.querySelectorAll('#flConvRow .fltradeonly').forEach(el => el.classList.toggle('is-placeholder-row', !planOn));
+  };
   document.querySelectorAll('#flPlanPills [data-plan-val]').forEach(btn => {
     btn.addEventListener('click', () => {
       const fSel = document.getElementById('fl_followed');
@@ -19019,14 +19039,12 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       syncFlPillsFromSelects();
     });
   });
-  document.getElementById('flConvCycleBtn')?.addEventListener('click', () => {
-    const gSel = document.getElementById('fl_grade');
-    if(!gSel) return;
-    const ord = ['5','4','3','2','1'];
-    const cur = ord.indexOf(String(gSel.value));
-    gSel.value = ord[(cur + 1) % ord.length];
-    gSel.dispatchEvent(new Event('change'));
-    syncFlPillsFromSelects();
+  document.querySelectorAll('#flConvPills [data-conv-val]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const gSel = document.getElementById('fl_grade');
+      if(gSel){ gSel.value = btn.getAttribute('data-conv-val'); gSel.dispatchEvent(new Event('change')); }
+      syncFlPillsFromSelects();
+    });
   });
   document.querySelectorAll('#flTfPills [data-tf-val]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -19041,9 +19059,10 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   ['fl_followed','fl_grade','fl_tf'].forEach(id => {
     document.getElementById(id)?.addEventListener('change', syncFlPillsFromSelects);
   });
-  document.getElementById('clearStagingBtn')?.addEventListener('click', () => setTimeout(syncFlPillsFromSelects, 20));
-  document.getElementById('flSaveBtn')?.addEventListener('click', () => setTimeout(syncFlPillsFromSelects, 50));
+  document.getElementById('clearStagingBtn')?.addEventListener('click', () => setTimeout(() => { syncFlPillsFromSelects(); window.syncFlTypePlaceholders(); }, 20));
+  document.getElementById('flSaveBtn')?.addEventListener('click', () => setTimeout(() => { syncFlPillsFromSelects(); window.syncFlTypePlaceholders(); }, 50));
   syncFlPillsFromSelects();
+  window.syncFlTypePlaceholders();
 
   // Review 4 Sub-Tabs (Zero Math / DOM ID Changes)
   function showReviewPane(pane){

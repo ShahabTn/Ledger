@@ -1115,20 +1115,35 @@ textarea:focus {
   margin-bottom: 6px !important;
 }
 
-.log-grid-r1,
-.log-grid-r2 {
+/* Option C: Split Command Panel — Symmetrical Heights + Dimmed Placeholders */
+.log-split-cmd {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
-  align-items: end;
+  grid-template-columns: 7fr 5fr;
+  gap: 18px;
+  align-items: stretch;
 }
 
-.log-col-4 { grid-column: span 4; min-width: 0; }
-.log-col-3 { grid-column: span 3; min-width: 0; }
-.log-col-2 { grid-column: span 2; min-width: 0; }
+@media (max-width: 980px) {
+  .log-split-cmd { grid-template-columns: 1fr; }
+}
+
+.log-split-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding-right: 18px;
+  border-right: 1px solid var(--line);
+}
 
 @media (max-width: 980px) {
-  .log-col-4, .log-col-3, .log-col-2 { grid-column: span 12; }
+  .log-split-left { padding-right: 0; border-right: none; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+}
+
+/* STRICT SYMMETRY: All 3 left rows (Type, Direction, Result) are EXACTLY 40px tall */
+.log-eq-row {
+  height: 40px !important;
+  box-sizing: border-box !important;
 }
 
 .log-seg4 {
@@ -1136,122 +1151,44 @@ textarea:focus {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   gap: 4px !important;
   padding: 3px !important;
-  height: 36px !important;
+  height: 40px !important;
   border: 1px solid var(--line) !important;
   border-radius: 8px !important;
   background: var(--lx-surface) !important;
-  box-sizing: border-box;
+  box-sizing: border-box !important;
 }
 
-.log-dt-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.log-dt-row .log-inp {
-  height: 36px !important;
-  padding: 0 9px !important;
+.log-seg4 .entrytype-btn {
+  height: 100% !important;
   font-size: 12.5px !important;
-  box-sizing: border-box;
+  font-weight: 600 !important;
+  border-radius: 6px !important;
 }
-
-.log-dt-row input[type="date"] {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.log-time-wrap {
-  width: 102px;
-  flex: 0 0 102px;
-  display: inline-flex;
-  align-items: center;
-  position: relative;
-}
-
-.log-time-wrap input[type="time"] {
-  width: 100%;
-  min-width: 0;
-}
-
-.log-now-btn {
-  height: 36px !important;
-  padding: 0 12px !important;
-  flex: 0 0 auto !important;
-  font-size: 12px !important;
-}
-
-.log-plan-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.log-pill-group {
-  display: inline-flex;
-  gap: 5px;
-}
-
-.log-pill {
-  height: 36px;
-  padding: 0 11px;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: var(--lx-panel);
-  color: var(--ink-soft);
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.log-pill:hover { border-color: var(--gold); color: var(--ink); }
-
-.log-pill.active {
-  background: var(--gold);
-  color: var(--lx-accent-fg);
-  border-color: var(--gold);
-  font-weight: 600;
-}
-
-.log-conv-btn {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: var(--lx-surface);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.log-conv-btn:hover { border-color: var(--gold); }
 
 .log-dir-pair {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
-  gap: 6px !important;
+  gap: 8px !important;
   border: none !important;
   background: transparent !important;
-  height: 36px !important;
+  height: 40px !important;
   overflow: visible !important;
 }
 
 .log-dir-pair button {
-  height: 36px !important;
-  border-radius: 7px !important;
+  height: 40px !important;
+  border-radius: 8px !important;
   border: 1px solid var(--line) !important;
   background: var(--lx-panel) !important;
   color: var(--ink-soft) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
   cursor: pointer;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 5px !important;
+  gap: 6px !important;
+  box-sizing: border-box !important;
 }
 
 .log-dir-pair button.long.sel {
@@ -1269,28 +1206,30 @@ textarea:focus {
 .log-res-trio {
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
-  gap: 6px !important;
+  gap: 8px !important;
   border: none !important;
   background: transparent !important;
-  height: 36px !important;
+  height: 40px !important;
   overflow: visible !important;
 }
 
 .log-res-trio button {
-  height: 36px !important;
-  border-radius: 7px !important;
+  height: 40px !important;
+  border-radius: 8px !important;
   border: 1px solid var(--line) !important;
   background: var(--lx-panel) !important;
   color: var(--ink-soft) !important;
-  font-size: 12px !important;
-  font-weight: 600 !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
   cursor: pointer;
+  box-sizing: border-box !important;
 }
 
+/* Semantic Outcome colors: TARGET green · FREE neutral · STOP red */
 .log-res-trio button.target.sel {
-  background: var(--gold) !important;
-  color: var(--lx-accent-fg) !important;
-  border-color: var(--gold) !important;
+  background: var(--win-soft) !important;
+  color: var(--win) !important;
+  border-color: var(--win) !important;
 }
 
 .log-res-trio button.free.sel {
@@ -1305,17 +1244,78 @@ textarea:focus {
   border-color: var(--loss) !important;
 }
 
-.log-tf-pills {
+/* Right 5 cols: 4 evenly spaced 32px rows matching 140px total left height */
+.log-split-right {
   display: flex;
-  flex-wrap: nowrap;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.log-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+}
+
+.log-meta-lbl {
+  width: 56px;
+  flex: 0 0 56px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.log-dt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.log-dt-row .log-inp {
+  height: 32px !important;
+  padding: 0 8px !important;
+  font-size: 12px !important;
+  box-sizing: border-box;
+}
+
+.log-dt-row input[type="date"] {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.log-time-wrap {
+  width: 96px;
+  flex: 0 0 96px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+
+.log-time-wrap input[type="time"] {
+  width: 100%;
+  min-width: 0;
+}
+
+.log-now-btn {
+  height: 32px !important;
+  padding: 0 11px !important;
+  flex: 0 0 auto !important;
+  font-size: 11.5px !important;
+}
+
+.log-tf-pills {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 4px;
 }
 
 .log-tf-btn {
-  flex: 1 1 0;
-  height: 36px;
+  height: 32px;
   padding: 0 4px;
-  border-radius: 7px;
+  border-radius: 6px;
   border: 1px solid var(--line);
   background: var(--lx-panel);
   color: var(--ink-soft);
@@ -1333,16 +1333,91 @@ textarea:focus {
   border-color: var(--gold);
 }
 
-.log-clear-col {
-  display: flex;
-  justify-content: flex-end;
+.log-plan-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.log-pill {
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--lx-panel);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.log-pill:hover { border-color: var(--gold); color: var(--ink); }
+.log-pill.p-yes.active { background: var(--win-soft); color: var(--win); border-color: var(--win); }
+.log-pill.p-partial.active { background: rgba(229, 184, 75, 0.18); color: var(--lx-amber, var(--gold)); border-color: var(--lx-amber, var(--gold)); }
+.log-pill.p-no.active { background: var(--loss-soft); color: var(--loss); border-color: var(--loss); }
+
+.log-conv-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.log-conv-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--lx-panel);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.log-conv-num:hover { border-color: var(--gold); color: var(--ink); }
+
+.log-conv-num.active {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+  border-color: var(--gold);
 }
 
 .log-clear-btn {
-  height: 36px !important;
-  padding: 0 14px !important;
-  font-size: 12px !important;
+  margin-left: auto !important;
+  height: 32px !important;
+  padding: 0 12px !important;
+  font-size: 11.5px !important;
   white-space: nowrap;
+}
+
+/* Keep #flBtnFree always rendered in the 3-col grid even when .hasfree is toggled off */
+#flOutcomeRow button.free {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Dimmed non-clickable placeholders (higher specificity than .sel so green/red never bleeds) */
+.log-split-cmd button.is-placeholder,
+.log-split-cmd .is-placeholder-row button,
+.is-placeholder,
+.is-placeholder-row button {
+  opacity: 0.28 !important;
+  pointer-events: none !important;
+  border-style: dashed !important;
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+  border-color: var(--line) !important;
+}
+
+.is-placeholder-row .log-meta-lbl,
+.log-meta-lbl.is-placeholder-row {
+  opacity: 0.35 !important;
 }
 
 .log-tags-block {
