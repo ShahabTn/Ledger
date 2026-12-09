@@ -198,9 +198,11 @@ test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely 
   assert(indexHtml.includes('id="oppStatusSeg"') && indexHtml.includes('id="fcResSeg"'));
   assert.strictEqual(indexHtml.split('lx-list7 lx-tape').length - 1, 4, 'Expected all 4 journal tabs to use lx-list7 lx-tape');
   assert(indexHtml.includes('data-open-chart=') && indexHtml.includes('data-filter-tag='));
-  assert(indexHtml.includes('lx-conv-bars') && indexHtml.includes('histShortDate'));
+  assert(indexHtml.includes('lx-conv-stars') && indexHtml.includes('histShortDate'));
+  assert(indexHtml.includes('class="lx-studio"') && indexHtml.includes('mountStudioShotStage') && indexHtml.includes('renderStudioMt5Panel'));
   assert(!indexHtml.includes("divTr.className = 'lx-day-div'"));
   assert(themesCss.includes('.lx-list7.lx-tape tbody tr:not(.lx-day-div) td'));
+  assert(themesCss.includes('#modalContent:has(.lx-studio)') && themesCss.includes('.calpop.mtanpop'));
   assert(!novCal.gridHtml.includes('data-dash-nav="calendar"'), 'Dashboard Mini Calendar cells must not navigate away to Calendar tab');
 });
 
