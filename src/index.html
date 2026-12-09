@@ -3070,10 +3070,11 @@
     </div>
   </div>
 
-  <!-- ===================== HISTORY TAB ===================== -->
+  <!-- ===================== HISTORY TAB (Compact Prop-Desk Tape) ===================== -->
   <div class="panel" id="panel-history">
     <div class="card">
-      <div class="filterbar">
+      <!-- Hidden legacy filter controls preserved for cross-module compatibility -->
+      <div class="lx-hist-legacy" hidden>
         <select id="filt_session">
           <option value="" data-i="allSessions">All sessions</option>
         </select>
@@ -3081,37 +3082,63 @@
           <option value="" data-i="winLoss">Win / Loss</option>
           <option value="win" data-i="winsOnly">Wins only</option>
           <option value="loss" data-i="lossesOnly">Losses only</option>
+          <option value="be">BE</option>
         </select>
-        <input type="text" id="filt_tags" data-i-ph="searchTags" title="Comma-separated tags, e.g. FVG,OB — shows trades that have ALL listed tags">
-        <input type="text" id="filt_search" data-i-ph="searchNotes">
-        <span class="kindtoggles">
-          <label class="kindtog xtog" data-xs-lbl="hist">
-            <input type="checkbox" id="xs_hist">
-            <span class="ktrack"><span class="kthumb"></span></span>
-            <span class="ktext"><span class="kicon">⇄</span></span>
-          </label>
-          <label class="kindtog" title="Folders">
-            <input type="checkbox" id="histFolderMode">
-            <span class="ktrack"><span class="kthumb"></span></span>
-            <span class="ktext"><span class="kicon">📁</span><span data-i="histFolders">Folders</span></span>
-          </label>
-          <label class="kindtog" id="histFolderOppsLbl" title="Show available Opps & Tips">
-            <input type="checkbox" id="histFolderOpps">
-            <span class="ktrack"><span class="kthumb"></span></span>
-            <span class="ktext"><span class="kicon">💡</span><span data-i="histOppsTips">Opps &amp; Tips</span></span>
-          </label>
-        </span>
+        <input type="text" id="filt_tags" data-i-ph="searchTags">
       </div>
-      <div id="histCal" class="histcal" hidden></div>
+
+      <!-- Sleek single-row 34px toolbar -->
+      <div class="lx-hist-bar">
+        <div class="lx-search-pill">
+          <span class="lx-search-ic" aria-hidden="true">🔍</span>
+          <input type="text" id="filt_search" placeholder="Search notes or #FVG #OB...">
+        </div>
+        <div class="lx-seg" id="histSessSeg" role="group" aria-label="Session filter">
+          <button type="button" class="active" data-sess="">All</button>
+          <button type="button" data-sess="@asia">Asia</button>
+          <button type="button" data-sess="@ldn">LDN</button>
+          <button type="button" data-sess="@ovl">Overlap</button>
+          <button type="button" data-sess="@ny">NY</button>
+        </div>
+        <div class="lx-seg" id="histResSeg" role="group" aria-label="Result filter">
+          <button type="button" class="active" data-res="">All</button>
+          <button type="button" class="w" data-res="win">W</button>
+          <button type="button" class="l" data-res="loss">L</button>
+          <button type="button" data-res="be">BE</button>
+        </div>
+        <button type="button" id="histCalToggle" class="lx-tbtn" data-i-title="histCalToggle" aria-expanded="false">▦ Days</button>
+        <div class="lx-view-wrap">
+          <button type="button" id="histViewBtn" class="lx-tbtn" aria-expanded="false" title="View options (Folders, Opps & Tips, Cross-search)">⋯ View</button>
+          <div class="lx-view-pop" id="histViewPop" hidden>
+            <label class="kindtog xtog" data-xs-lbl="hist">
+              <input type="checkbox" id="xs_hist">
+              <span class="ktrack"><span class="kthumb"></span></span>
+              <span class="ktext"><span class="kicon">⇄</span><span>Cross-search</span></span>
+            </label>
+            <label class="kindtog" title="Folders">
+              <input type="checkbox" id="histFolderMode">
+              <span class="ktrack"><span class="kthumb"></span></span>
+              <span class="ktext"><span class="kicon">📁</span><span data-i="histFolders">Folders</span></span>
+            </label>
+            <label class="kindtog" id="histFolderOppsLbl" title="Show available Opps & Tips">
+              <input type="checkbox" id="histFolderOpps">
+              <span class="ktrack"><span class="kthumb"></span></span>
+              <span class="ktext"><span class="kicon">💡</span><span data-i="histOppsTips">Opps &amp; Tips</span></span>
+            </label>
+          </div>
+        </div>
+        <div class="lx-hist-summary" id="histCount"></div>
+      </div>
+
+      <div id="histCal" class="histcal lx-histcal" hidden></div>
       <div id="histDayChip" class="daychip" hidden></div>
-      <div class="histcountrow"><button type="button" id="histCalToggle" class="histcaltog" data-i-title="histCalToggle" aria-expanded="false"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1l6 4-6 4z" fill="currentColor"/></svg></button><div class="listcount hint" id="histCount"></div></div>
       <div id="histFolders" style="display:none;"></div>
       <div id="histFlatWrap" style="overflow-x:auto;">
-        <table class="logtable fixedcols lx-list7" id="historyTable">
+        <table class="logtable fixedcols lx-list7 lx-tape" id="historyTable">
           <colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>
           <thead>
             <tr>
-              <th>Date / Sess</th><th>Dir / Result</th><th>Setup Tags</th><th>Shots</th><th>EA Path · MT5 P&amp;L</th><th>MT5 Match</th><th>Plan · Conv</th>
+              <th>Time / Sess</th><th>Dir / Result</th><th>Setup Tags</th><th>Shots</th><th>EA Path · MT5 P&amp;L</th><th>MT5 Match</th><th>Plan · Conv</th>
             </tr>
           </thead>
           <tbody id="historyBody"></tbody>
@@ -9823,10 +9850,86 @@ function renderHistoryFolders(tradeRows, oppRows){
 }
 
 /* ===================== HISTORY ===================== */
+function histSessionBucket(sess){
+  const s = String(sess || '').toLowerCase();
+  if(!s) return '';
+  if(s.includes('overlap')) return '@ovl';
+  if(s.includes('london') || s === 'ldn') return '@ldn';
+  if(s.includes('asia')) return '@asia';
+  if(s.includes('ny') || s.includes('new york')) return '@ny';
+  return s;
+}
+function histSessShort(sess){
+  const b = histSessionBucket(sess);
+  if(b === '@ovl') return 'OVL';
+  if(b === '@ldn') return 'LDN';
+  if(b === '@asia') return 'ASIA';
+  if(b === '@ny') return 'NY';
+  return String(sess || '—').slice(0, 4).toUpperCase();
+}
+function histTradePl(tr){
+  const c = lxLinkedMt5(tr);
+  if(c && c.realizedPl != null && Number.isFinite(Number(c.realizedPl))) return Number(c.realizedPl);
+  if(Number.isFinite(tr.pnl) && tr.pnl !== 0) return Number(tr.pnl);
+  return null;
+}
+function histTradeOutcome(tr){
+  const pl = histTradePl(tr);
+  if(pl !== null){
+    if(pl > 0.005) return 'win';
+    if(pl < -0.005) return 'loss';
+    return 'be';
+  }
+  if(tr.outcome === 'target') return 'win';
+  if(tr.outcome === 'stop') return 'loss';
+  if(tr.outcome === 'free') return 'be';
+  return 'open';
+}
+function histParseSearch(rawSearch, rawTags){
+  const hashTags = [];
+  const plainParts = [];
+  String(rawSearch || '').trim().split(/\s+/).filter(Boolean).forEach(tok => {
+    if(tok.startsWith('#') && tok.length > 1){
+      hashTags.push(tok.slice(1).toUpperCase());
+    } else {
+      plainParts.push(tok.toLowerCase());
+    }
+  });
+  const legacyTags = String(rawTags || '').trim()
+    ? String(rawTags).split(',').map(x => x.trim().toUpperCase()).filter(Boolean)
+    : [];
+  const tags = [...new Set([...legacyTags, ...hashTags])];
+  return { tags, text: plainParts.join(' ') };
+}
+function histFormatDayLabel(isoDate){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(isoDate || ''))) return String(isoDate || 'Undated');
+  try{
+    const dt = new Date(isoDate + 'T12:00:00');
+    const wk = dt.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+    const mo = dt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${wk} ${dd} ${mo}`;
+  }catch(e){ return isoDate; }
+}
+function histConvBarsHtml(grade){
+  const n = Math.max(0, Math.min(5, parseInt(grade, 10) || 0));
+  return `<span class="lx-conv-bars" title="Conviction ${n || '—'}/5">${[1,2,3,4,5].map(i => `<i class="${i <= n ? 'on' : ''}" style="height:${3 + i * 2}px"></i>`).join('')}</span>`;
+}
 function populateFilters(){
-  const sessions = [...new Set(trades.map(t=>t.session))];
   const sSel = document.getElementById('filt_session');
-  sSel.innerHTML = `<option value="">${t('allSessions')}</option>` + sessions.map(s=>`<option value="${s}">${s}</option>`).join('');
+  if(!sSel) return;
+  const prev = sSel.value;
+  const sessions = [...new Set(trades.map(tr => tr.session).filter(Boolean))];
+  const presets = [
+    ['', t('allSessions')],
+    ['@asia', 'Asia'],
+    ['@ldn', 'LDN'],
+    ['@ovl', 'Overlap'],
+    ['@ny', 'NY']
+  ];
+  sSel.innerHTML = presets.map(([v, lbl]) => `<option value="${escHtml(v)}">${escHtml(lbl)}</option>`).join('')
+    + sessions.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join('');
+  if(prev && [...sSel.options].some(o => o.value === prev)) sSel.value = prev;
 }
 // Set when you arrive from a day panel. It is a real filter, not a search:
 // the search box only looks at notes, so typing a date there finds nothing.
@@ -9846,26 +9949,25 @@ function histSetDayFilter(key){
   if(typeof renderHistory === 'function') renderHistory();
 }
 
-/* One cell per trading day, oldest to newest. Colour is the day's result
-   (stronger for a bigger day); a day whose trades carry no figures yet falls
-   back to their Target/Stop mark, and is grey when there is neither. A click
-   filters the table to that day -- the same filter the day panel uses. */
+/* One cell per trading day, oldest to newest. Hover tooltip carries date, trade count & P&L. */
 function histRenderCal(list){
   const box = document.getElementById('histCal');
   if(!box) return;
+  const oldHint = document.getElementById('histCalHint');
+  if(oldHint) oldHint.remove();
   const days = {};
   (list || []).forEach(tr => {
     const d = String(tr && tr.date || '');
     if(!/^\d{4}-\d{2}-\d{2}$/.test(d)) return;
-    const o = days[d] || (days[d] = {n: 0, pnl: 0, tg: 0, st: 0});
+    const o = days[d] || (days[d] = {n: 0, pnl: 0, hasPl: false, tg: 0, st: 0});
     o.n++;
-    const v = Number(tr.pnl);
-    if(isFinite(v)) o.pnl += v;
+    const pl = histTradePl(tr);
+    if(pl !== null){ o.pnl += pl; o.hasPl = true; }
     if(tr.outcome === 'target') o.tg++;
     else if(tr.outcome === 'stop') o.st++;
   });
   const keys = Object.keys(days).sort();
-  if(!keys.length){ box.hidden = true; box.innerHTML = ''; const h0 = document.getElementById('histCalHint'); if(h0) h0.remove(); return; }
+  if(!keys.length){ box.hidden = true; box.innerHTML = ''; return; }
   const shown = keys.slice(-84);
   const maxAbs = Math.max(1, ...shown.map(k => Math.abs(days[k].pnl)));
   const loc = ({en:'en-GB', de:'de-DE', fa:'fa-IR-u-ca-gregory-nu-latn'})[currentLang] || 'en-GB';
@@ -9880,25 +9982,18 @@ function histRenderCal(list){
       html += `<span class="hcmon">${mtAnEscapeHtml(name)}</span>`;
     }
     let cls = '', strength = 40;
-    if(Math.abs(d.pnl) > 0.005){
+    if(d.hasPl && Math.abs(d.pnl) > 0.005){
       cls = d.pnl > 0 ? 'win' : 'loss';
       strength = 30 + Math.round(60 * Math.min(1, Math.abs(d.pnl) / maxAbs));
     }else if(d.tg !== d.st){
       cls = d.tg > d.st ? 'win' : 'loss';
       strength = 38;
     }
-    const tip = `${k} · ${t('histCalTrades').replace('{n}', d.n)}` + (Math.abs(d.pnl) > 0.005 ? ` · ${d.pnl >= 0 ? '+' : ''}${fmt(d.pnl)}` : '');
+    const tip = `${k} · ${t('histCalTrades').replace('{n}', d.n)}` + (d.hasPl ? ` · ${lxFmtMt5Pl(d.pnl)}` : '') + ' · Click to filter';
     html += `<button type="button" class="hcd ${cls}${k === histDayFilter ? ' on' : ''}" data-hcd="${k}" `
           + `style="--hs:${strength}%" title="${mtAnEscapeHtml(tip)}">${Number(k.slice(8))}</button>`;
   });
   box.innerHTML = html;
-  let hint = document.getElementById('histCalHint');
-  if(!hint){
-    hint = document.createElement('div');
-    hint.id = 'histCalHint'; hint.className = 'histcalhint';
-    box.after(hint);
-  }
-  hint.textContent = t('histCalHint');
   histCalApplyUi();
   box.querySelectorAll('[data-hcd]').forEach(b => b.addEventListener('click', () => {
     histSetDayFilter(b.dataset.hcd === histDayFilter ? '' : b.dataset.hcd);
@@ -9908,10 +10003,12 @@ function histRenderCal(list){
 function histCalOpen(){ try{ return localStorage.getItem('ledger_xau_histcal') === '1'; }catch(e){ return false; } }
 function histCalApplyUi(){
   const open = histCalOpen();
-  const box = document.getElementById('histCal'), hint = document.getElementById('histCalHint'), btn = document.getElementById('histCalToggle');
+  const box = document.getElementById('histCal'), btn = document.getElementById('histCalToggle');
   if(box) box.hidden = !open || !box.innerHTML;
-  if(hint) hint.hidden = !open;
-  if(btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if(btn){
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.classList.toggle('active', open);
+  }
 }
 (function histCalWire(){
   const btn = document.getElementById('histCalToggle'); if(!btn) return;
@@ -9921,40 +10018,53 @@ function histCalApplyUi(){
 function renderHistory(){
   populateFilters();
   if(typeof updateBulkCount === 'function') updateBulkCount();
-  const sessF = document.getElementById('filt_session').value;
-  const resF = document.getElementById('filt_result').value;
-  const searchF = document.getElementById('filt_search').value.toLowerCase().trim();
-  // Tag filter: comma-separated, AND logic — all listed tags must be present
-  const tagsRaw = document.getElementById('filt_tags').value.trim();
-  const tagsF = tagsRaw ? tagsRaw.split(',').map(t=>t.trim().toUpperCase()).filter(Boolean) : [];
+  const sessF = document.getElementById('filt_session')?.value || '';
+  const resF = document.getElementById('filt_result')?.value || '';
+  const searchRaw = document.getElementById('filt_search')?.value || '';
+  const tagsRaw = document.getElementById('filt_tags')?.value || '';
+  const { tags: tagsF, text: searchF } = histParseSearch(searchRaw, tagsRaw);
+
+  // Keep segmented pill active states synced
+  document.querySelectorAll('#histSessSeg button').forEach(b => b.classList.toggle('active', b.dataset.sess === sessF));
+  document.querySelectorAll('#histResSeg button').forEach(b => b.classList.toggle('active', b.dataset.res === resF));
+
+  const sessMatches = (sess) => {
+    if(!sessF) return true;
+    if(sessF.startsWith('@')) return histSessionBucket(sess) === sessF;
+    return sess === sessF;
+  };
+  const tagsMatch = (tagList) => {
+    if(!tagsF.length) return true;
+    const upper = (tagList || []).map(x => String(x).toUpperCase());
+    return tagsF.every(tf => upper.some(tt => tt === tf || tt.startsWith(tf) || tt.includes(tf)));
+  };
 
   const histKeep = (tr, useDay)=>{
     if(useDay && histDayFilter && tr.date !== histDayFilter) return false;
-    if(sessF && tr.session!==sessF) return false;
-    if(tagsF.length > 0){
-      const tradeTags = (tr.tags||[]).map(t=>t.toUpperCase());
-      if(!tagsF.every(tf=> tradeTags.some(tt=> tt.includes(tf)))) return false;
+    if(!sessMatches(tr.session)) return false;
+    if(!tagsMatch(tr.tags)) return false;
+    if(resF){
+      const out = histTradeOutcome(tr);
+      if(resF === 'win' && out !== 'win') return false;
+      if(resF === 'loss' && out !== 'loss') return false;
+      if(resF === 'be' && out !== 'be') return false;
     }
-    if(resF==='win' && !(tr.pnl>0)) return false;
-    if(resF==='loss' && !(tr.pnl<=0)) return false;
-    if(searchF && !(tr.notes||'').toLowerCase().includes(searchF)) return false;
+    if(searchF){
+      const hay = `${tr.notes || ''} ${(tr.tags || []).join(' ')} ${tr.date || ''}`.toLowerCase();
+      if(!hay.includes(searchF)) return false;
+    }
     return true;
   };
   let rows = trades.filter(tr => histKeep(tr, true));
   histRenderCal(trades.filter(tr => histKeep(tr, false)));
 
-  // Same count line the other two history views show
   const xsExtra = histFolderOn() ? [] : xsCollect('hist');
   const countEl = document.getElementById('histCount');
   if(countEl){
-    const wins = rows.filter(tr=>{
-      const c = lxLinkedMt5(tr);
-      if(c && c.realizedPl != null) return Number(c.realizedPl) > 0;
-      if(Number.isFinite(tr.pnl) && tr.pnl !== 0) return tr.pnl > 0;
-      return tr.outcome === 'target';
-    }).length;
-    const linkedN = rows.filter(tr=> !!lxLinkedMt5(tr)).length;
-    countEl.textContent = `${rows.length} ${t('oppShown')} · ${wins} ${t('histWins')} · ${linkedN}/${rows.length} MT5` + xsCountText(xsExtra);
+    const wins = rows.filter(tr => histTradeOutcome(tr) === 'win').length;
+    const linkedN = rows.filter(tr => !!lxLinkedMt5(tr)).length;
+    const extraTxt = xsCountText(xsExtra);
+    countEl.innerHTML = `<b>${rows.length}</b> ${escHtml(t('oppShown'))} · <span class="w">${wins}W</span> · ${linkedN}/${rows.length} MT5${extraTxt ? escHtml(extraTxt) : ''}`;
   }
   xsSyncUi();
 
@@ -9965,11 +10075,8 @@ function renderHistory(){
     let oppRows = [];
     if(histOppsOn()){
       oppRows = (opportunities||[]).filter(o=>{
-        if(sessF && o.session!==sessF) return false;
-        if(tagsF.length > 0){
-          const ot = (o.tags||[]).map(x=>String(x).toUpperCase());
-          if(!tagsF.every(tf=> ot.some(tt=> tt.includes(tf)))) return false;
-        }
+        if(!sessMatches(o.session)) return false;
+        if(!tagsMatch(o.tags)) return false;
         if(searchF && !(o.notes||'').toLowerCase().includes(searchF)) return false;
         return true;
       });
@@ -9993,43 +10100,76 @@ function renderHistory(){
   emptyMsg.style.display='none';
   currentFilteredIds = rows.map(tr=>tr.id);
 
+  // Pre-compute daily aggregates for compact sticky day dividers
+  const dayAgg = {};
+  rows.forEach(tr => {
+    const d = tr.date || '';
+    if(!dayAgg[d]) dayAgg[d] = { count: 0, net: 0, hasPl: false };
+    dayAgg[d].count++;
+    const pl = histTradePl(tr);
+    if(pl !== null){ dayAgg[d].net += pl; dayAgg[d].hasPl = true; }
+  });
+
   body.innerHTML = xsMerge(rows, tr=>{
     const mt5c = lxLinkedMt5(tr);
-    const hasMt5Pl = mt5c && mt5c.realizedPl != null && Number.isFinite(Number(mt5c.realizedPl));
-    const hasManualPl = Number.isFinite(tr.pnl) && tr.pnl !== 0;
+    const pl = histTradePl(tr);
+    const out = histTradeOutcome(tr);
     let eaPlHtml = '';
-    if(hasMt5Pl){
-      const v = Number(mt5c.realizedPl);
-      eaPlHtml = `<span class="lx-spark-wrap">${lxMiniSparkHtml(mt5c)}<span class="lx-pl-val ${v>=0?'pos':'neg'}">${lxFmtMt5Pl(v)}</span></span>`;
-    } else if(hasManualPl){
-      eaPlHtml = `<span class="lx-pl-val ${tr.pnl>0?'pos':'neg'}">${lxFmtMt5Pl(tr.pnl)}</span>`;
+    if(pl !== null){
+      const spark = mt5c ? lxMiniSparkHtml(mt5c) : '';
+      eaPlHtml = `<span class="lx-spark-wrap">${spark}<span class="lx-pl-val ${pl >= 0 ? 'pos' : 'neg'}">${lxFmtMt5Pl(pl)}</span></span>`;
     } else {
       const note = String(tr.notes || '').split('\n')[0].trim();
       eaPlHtml = note ? `<span class="lx-date-sub">${escHtml(note)}</span>` : '<span class="lx-date-sub">—</span>';
     }
     const matchHtml = mt5c
-      ? `<span class="lx-matched-pill">${escHtml(mt5c.id || 'MT5')} ✓</span>`
-      : `<button type="button" class="lx-match-btn" data-match-mt5="${tr.id}">Match MT5</button>`;
-    const planHtml = tr.followed==='yes'
-      ? '<span class="lx-pl-val pos">Plan ✓</span>'
-      : tr.followed==='no'
-      ? '<span class="lx-pl-val neg">Plan ✕</span>'
-      : '<span class="lx-date-sub">Partial</span>';
-    const dirHtml = `<span class="lx-dir-pill ${tr.direction==='long'?'long':'short'}">${tr.direction==='long'?'▲ LONG':'▼ SHORT'}</span>${tr.outcome?`<span class="lx-out-pill ${tr.outcome}">${escHtml(outcomeText(tr.outcome))}</span>`:''}`;
-    return `<tr data-id="${tr.id}">
-      <td><div class="lx-date-cell"><span class="lx-date-main">${escHtml(tr.date||'—')} ${escHtml(tr.time||'')}</span><span class="lx-date-sub">${escHtml(tr.session||'—')}</span></div></td>
+      ? `<button type="button" class="lx-mt5-jump" data-open-chart="${tr.id}" title="Open MT5 EA Chart"><i class="lx-mt5-dot"></i>${escHtml(mt5c.id || 'MT5')} ↗</button>`
+      : `<button type="button" class="lx-match-btn" data-match-mt5="${tr.id}">+ Match</button>`;
+    const planHtml = tr.followed === 'yes'
+      ? '<span class="lx-pl-val pos" title="Followed plan">✓</span>'
+      : tr.followed === 'no'
+      ? '<span class="lx-pl-val neg" title="Broke plan">✕</span>'
+      : '<span class="lx-date-sub" title="Partial plan">~</span>';
+    const dirHtml = `<span class="lx-dir-txt ${tr.direction === 'long' ? 'long' : 'short'}">${tr.direction === 'long' ? '▲ LONG' : '▼ SHORT'}</span>`
+      + (tr.outcome ? `<span class="lx-res-sc ${tr.outcome}">${escHtml(outcomeText(tr.outcome))}</span>` : '');
+    const tagArr = Array.isArray(tr.tags) ? tr.tags.filter(Boolean) : [];
+    const tagsHtml = tagArr.length
+      ? `<span class="lx-tag-inline">${tagArr.slice(0, 3).map(tg => `<span data-filter-tag="${escHtml(tg)}" title="Filter by #${escHtml(tg)}">${escHtml(tg)}</span>`).join(' · ')}${tagArr.length > 3 ? ` <em class="lx-chip-more">+${tagArr.length - 3}</em>` : ''}</span>`
+      : '<span class="lx-date-sub">—</span>';
+    const shotsN = (tr.shots || []).length;
+    const shotsHtml = shotsN > 0 ? `<span class="lx-shots-mini">📷 ${shotsN}</span>` : '<span class="lx-date-sub">—</span>';
+    const timeTxt = tr.time || (tr.date ? tr.date.slice(5) : '—');
+    return `<tr class="lx-row-${out}" data-id="${tr.id}" data-date="${escHtml(tr.date || '')}">
+      <td><span class="lx-time-mono">${escHtml(timeTxt)}</span><span class="lx-sess-mini">${escHtml(histSessShort(tr.session))}</span></td>
       <td>${dirHtml}</td>
-      <td>${lxCompactTagsHtml(tr.tags)}</td>
-      <td>${lxShotsHtml(tr)}</td>
+      <td>${tagsHtml}</td>
+      <td>${shotsHtml}</td>
       <td>${eaPlHtml}</td>
       <td>${matchHtml}</td>
-      <td>${planHtml} <span class="lx-date-sub">· ${tr.grade || '—'}/5</span></td>
+      <td><span class="lx-plan-conv">${planHtml}${histConvBarsHtml(tr.grade)}</span></td>
     </tr>`;
   }, xsExtra, true, 7);
 
-  body.querySelectorAll('tr:not([data-xs])').forEach(row=>{
+  // Insert compact 26px Day Dividers cleanly between consecutive trade dates (skipping xs rows)
+  let prevDay = null;
+  [...body.querySelectorAll('tr[data-date]:not([data-xs])')].forEach(trEl => {
+    const d = trEl.dataset.date || '';
+    if(d && d !== prevDay){
+      prevDay = d;
+      const agg = dayAgg[d] || { count: 1, net: 0, hasPl: false };
+      const divTr = document.createElement('tr');
+      divTr.className = 'lx-day-div';
+      const plHtml = agg.hasPl
+        ? `<span class="lx-day-pl ${agg.net >= 0 ? 'pos' : 'neg'}">${lxFmtMt5Pl(agg.net)}</span>`
+        : '';
+      divTr.innerHTML = `<td colspan="7"><div class="lx-day-div-in"><span><b>${escHtml(histFormatDayLabel(d))}</b> · ${agg.count} ${agg.count === 1 ? 'trade' : 'trades'}</span>${plHtml}</div></td>`;
+      trEl.before(divTr);
+    }
+  });
+
+  body.querySelectorAll('tr[data-id]:not([data-xs])').forEach(row=>{
     row.addEventListener('click', e=>{
-      if(e.target.closest('[data-match-mt5]')) return;
+      if(e.target.closest('[data-match-mt5], [data-open-chart], [data-filter-tag]')) return;
       openModal(row.dataset.id);
     });
   });
@@ -10039,15 +10179,78 @@ function renderHistory(){
       if(typeof mt5OpenLinkPicker === 'function') mt5OpenLinkPicker(btn.dataset.matchMt5);
     });
   });
+  body.querySelectorAll('[data-open-chart]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const tr = trades.find(x => x.id === btn.dataset.openChart);
+      if(!tr) return;
+      const liveCamp = (typeof mt5ResolveLink === 'function') ? mt5ResolveLink(tr) : null;
+      if(liveCamp && typeof mtAnOpenCampaignPop === 'function'){
+        mtAnOpenCampaignPop(liveCamp);
+      } else {
+        openModal(tr.id);
+      }
+    });
+  });
+  body.querySelectorAll('[data-filter-tag]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      const inp = document.getElementById('filt_search');
+      if(!inp) return;
+      const token = '#' + el.dataset.filterTag;
+      const cur = inp.value.trim();
+      if(cur.toUpperCase().includes(token.toUpperCase())){
+        inp.value = cur.split(/\s+/).filter(w => w.toUpperCase() !== token.toUpperCase()).join(' ');
+      } else {
+        inp.value = cur ? `${cur} ${token}` : token;
+      }
+      renderHistory();
+    });
+  });
   xsBind(body);
 }
-(function initHistFolderToggles(){
+(function initHistControls(){
   const fm = document.getElementById('histFolderMode'), fo = document.getElementById('histFolderOpps');
-  if(!fm || !fo) return;
-  fm.checked = histLsGet('ledgerHistFolders'); fo.checked = histLsGet('ledgerHistFolderOpps');
-  fm.addEventListener('change', ()=>{ histLsSet('ledgerHistFolders', fm.checked); histNav = {month:null, day:null}; renderHistory(); });
-  fo.addEventListener('change', ()=>{ histLsSet('ledgerHistFolderOpps', fo.checked); renderHistory(); });
-  histSyncToggleUi();
+  if(fm && fo){
+    fm.checked = histLsGet('ledgerHistFolders'); fo.checked = histLsGet('ledgerHistFolderOpps');
+    fm.addEventListener('change', ()=>{ histLsSet('ledgerHistFolders', fm.checked); histNav = {month:null, day:null}; renderHistory(); });
+    fo.addEventListener('change', ()=>{ histLsSet('ledgerHistFolderOpps', fo.checked); renderHistory(); });
+    histSyncToggleUi();
+  }
+  document.querySelectorAll('#histSessSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sel = document.getElementById('filt_session');
+      if(!sel) return;
+      populateFilters();
+      sel.value = btn.dataset.sess || '';
+      renderHistory();
+    });
+  });
+  document.querySelectorAll('#histResSeg button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const sel = document.getElementById('filt_result');
+      if(!sel) return;
+      sel.value = btn.dataset.res || '';
+      renderHistory();
+    });
+  });
+  const vBtn = document.getElementById('histViewBtn'), vPop = document.getElementById('histViewPop');
+  if(vBtn && vPop){
+    vBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const willOpen = vPop.hidden;
+      vPop.hidden = !willOpen;
+      vBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      vBtn.classList.toggle('active', willOpen);
+    });
+    document.addEventListener('click', e => {
+      if(!vPop.hidden && !e.target.closest('.lx-view-wrap')){
+        vPop.hidden = true;
+        vBtn.setAttribute('aria-expanded', 'false');
+        vBtn.classList.remove('active');
+      }
+    });
+  }
 })();
 ['filt_session','filt_result','filt_search','filt_tags'].forEach(id=>{
   document.getElementById(id)?.addEventListener('input', renderHistory);

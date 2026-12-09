@@ -192,6 +192,13 @@ test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely 
   assert.strictEqual(novCal.redDays, 1);
   assert.strictEqual(novCal.targetHits, 1);
   assert(novCal.gridHtml.includes('class="dash-cal-hit"'));
+
+  // Verify Compact Option A Trades tab toolbar, 34px Prop-Desk Tape rows, and clickable MT5/Tag hooks
+  assert(indexHtml.includes('id="histSessSeg"') && indexHtml.includes('id="histResSeg"') && indexHtml.includes('id="histViewBtn"'));
+  assert(indexHtml.includes('lx-list7 lx-tape'));
+  assert(indexHtml.includes('data-open-chart=') && indexHtml.includes('data-filter-tag='));
+  assert(indexHtml.includes('lx-conv-bars') && indexHtml.includes('lx-day-div'));
+  assert(themesCss.includes('#historyTable.lx-tape tbody tr:not(.lx-day-div) td'));
 });
 
 test('Every inline <script> block in src/index.html parses with zero JS syntax errors', () => {
