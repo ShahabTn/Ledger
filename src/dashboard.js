@@ -521,13 +521,13 @@
         <line x1="${pL}" y1="${y0Top.toFixed(1)}" x2="${w - pR}" y2="${y0Top.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>
         ${max > 0 ? `<text x="${pL - 6}" y="${(pT + 6).toFixed(1)}" text-anchor="end" fill="var(--lx-amber, var(--gold))" font-size="10.5">+$${Math.round(max)}</text>` : ''}
         ${showZeroTop ? `<text x="${pL - 6}" y="${(y0Top + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-soft)" font-size="10.5">$0</text>` : ''}
-        <polyline fill="none" stroke="var(--lx-amber, var(--gold))" stroke-width="1.5" stroke-dasharray="5,3" points="${hwmPts}"/>
-        <polyline fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" points="${eqPts}"/>
+        <polyline fill="none" stroke="var(--lx-amber, var(--gold))" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-dasharray="5,3" points="${hwmPts}"/>
+        <polyline fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${eqPts}"/>
         <line x1="${pL}" y1="${botTop}" x2="${w - pR}" y2="${botTop}" stroke="var(--line)"/>
         <text x="${pL - 6}" y="${botTop + 9}" text-anchor="end" fill="var(--ink-soft)" font-size="9.5">DD</text>
         <text x="${pL - 6}" y="${botTop + botH}" text-anchor="end" fill="var(--loss)" font-size="9.5">-$${Math.round(Math.abs(minDd))}</text>
         <polygon points="${pL},${botTop} ${ddPts} ${(pL + cw).toFixed(1)},${botTop}" fill="var(--loss)" fill-opacity="0.26"/>
-        <polyline fill="none" stroke="var(--loss)" stroke-width="1.6" points="${ddPts}"/>
+        <polyline fill="none" stroke="var(--loss)" stroke-width="1.2" vector-effect="non-scaling-stroke" points="${ddPts}"/>
         ${buildXAxisSvg(series, mx, h)}
       </svg>`;
     }
@@ -598,7 +598,7 @@
         <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4,3"/>
         ${buildYLabelsSvg(pL, pT, ch, y0, min, max, true)}
         <polygon points="${pL},${y0.toFixed(1)} ${pts} ${(pL + cw).toFixed(1)},${y0.toFixed(1)}" fill="url(#dashSplitGrad)"/>
-        <polyline fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+        <polyline fill="none" stroke="${col}" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
         <circle class="dash-pulse-ring" cx="${mx(n - 1).toFixed(1)}" cy="${my(last.real).toFixed(1)}" r="5" fill="var(--gold)"/>
         <circle cx="${mx(n - 1).toFixed(1)}" cy="${my(last.real).toFixed(1)}" r="3.6" fill="var(--gold)"/>
         <rect x="${(w - pR + 5).toFixed(1)}" y="${(my(last.real) - 10).toFixed(1)}" width="48" height="20" rx="5" fill="${col}"/>
@@ -1076,7 +1076,8 @@
       });
     });
     host.querySelectorAll('[data-dash-chart]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
         const idx = Number(btn.getAttribute('data-dash-chart'));
         const row = inboxRows[idx];
         if (row && row.camp && typeof window.mtAnOpenCampaignPop === 'function') {
@@ -1123,7 +1124,8 @@
       renderDashboard(containerId);
     });
     host.querySelectorAll('[data-dash-eq-idx]').forEach(dot => {
-      dot.addEventListener('click', () => {
+      dot.addEventListener('click', e => {
+        e.stopPropagation();
         const idx = Number(dot.getAttribute('data-dash-eq-idx'));
         const c = s.scopedCamps[idx];
         if (c && typeof window.mtAnOpenCampaignPop === 'function') window.mtAnOpenCampaignPop(c);

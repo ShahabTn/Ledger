@@ -17106,10 +17106,12 @@ function mtAnTailStatus(c){
   return t('mtAnTailWaiting');                                          // still sweeping
 }
 
+let mtAnPopAway = null;
 function mtAnCloseCampaignPop(){
   const old = document.getElementById('mtAnChartPop');
   if(old) old.remove();
   document.removeEventListener('keydown', mtAnCampaignPopKey);
+  if(mtAnPopAway){ document.removeEventListener('click', mtAnPopAway); mtAnPopAway = null; }
 }
 function mtAnCampaignPopKey(e){ if(e.key === 'Escape') mtAnCloseCampaignPop(); }
 
@@ -17209,10 +17211,11 @@ function mtAnOpenCampaignPop(c){
     }));
   document.addEventListener('keydown', mtAnCampaignPopKey);
   setTimeout(() => {
-    const away = ev => {
-      if(!pop.contains(ev.target)){ mtAnCloseCampaignPop(); document.removeEventListener('click', away); }
+    if(!document.getElementById('mtAnChartPop')) return;
+    mtAnPopAway = ev => {
+      if(!pop.contains(ev.target)){ mtAnCloseCampaignPop(); }
     };
-    document.addEventListener('click', away);
+    document.addEventListener('click', mtAnPopAway);
   }, 0);
 }
 
@@ -19868,13 +19871,24 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     }
   }catch(e){}
 
-  // Hook mtAnRenderKpis so Dashboard refreshes automatically whenever MT5 loads
+  // Hook mtAnRenderKpis so Dashboard refreshes only when MT5 data actually changes
+  // (avoids destroying #dashEqStyleSel or detaching Chart buttons on the 2s EA poll)
   if(typeof window.mtAnRenderKpis === 'function'){
     const origKpis = window.mtAnRenderKpis;
+    let lastDashSig = null;
     window.mtAnRenderKpis = function(){
       const res = origKpis.apply(this, arguments);
       try{
-        if(document.getElementById('panel-dashboard')?.classList.contains('active') && window.LedgerDashboard){
+        const active = document.getElementById('panel-dashboard')?.classList.contains('active');
+        if(!active || !window.LedgerDashboard) return res;
+        if(document.activeElement?.id === 'dashEqStyleSel' || document.getElementById('mtAnChartPop')) return res;
+        const camps = (typeof window.mtAnVisibleCampaigns === 'function') ? window.mtAnVisibleCampaigns() : [];
+        const filterKey = (typeof mtAnActiveFilter !== 'undefined') ? String(mtAnActiveFilter) : '';
+        const sig = filterKey + '|' + camps.length + '|' + camps.map(c =>
+          (c.key || c.id || '') + ':' + (c.realizedPl ?? '') + ':' + (c.closeTime ?? '') + ':' + (c.volume ?? '')
+        ).join(',');
+        if(sig !== lastDashSig){
+          lastDashSig = sig;
           window.LedgerDashboard.renderDashboard('dashboardRoot');
         }
       }catch(e){}
