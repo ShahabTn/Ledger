@@ -2218,6 +2218,30 @@ textarea:focus {
   font-weight: 700;
   margin-top: 3px;
 }
+.lx-per-tile .v.pos,
+.lx-sc-hd .pos {
+  color: var(--win) !important;
+}
+.lx-per-tile .v.neg,
+.lx-sc-hd .neg {
+  color: var(--loss) !important;
+}
+.lx-sess-card.best .lx-sc-hd b {
+  color: var(--gold);
+}
+#sessSection .sessctl,
+#perSection .sessctl {
+  gap: 8px;
+}
+#sessSection .sessrange,
+#sessSection .sesstoggle button,
+#perSection .pernavbtn,
+#perSection .sesstoggle button,
+#perStyleHdr button {
+  height: 26px !important;
+  min-height: 26px !important;
+  font-size: 11px !important;
+}
 .lx-per-tile .s {
   font-size: 10.5px;
   color: var(--ink-soft);

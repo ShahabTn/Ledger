@@ -3577,6 +3577,10 @@
         <div class="sesshead">
           <div class="sessbest" id="perHead">—</div>
           <div class="sessctl">
+            <div class="lx-per-style-seg" id="perStyleHdr" role="group" aria-label="Period diagram style">
+              <button type="button" data-perstyle="bars">Slim Bars</button>
+              <button type="button" data-perstyle="curve">Smooth Area</button>
+            </div>
             <div class="pernav">
               <button type="button" class="btn secondary calnavbtn pernavbtn" id="perPrevBtn"
                       data-i-title="perPrev">‹</button>
@@ -3590,17 +3594,18 @@
             </div>
           </div>
         </div>
-        <div id="perStrip"></div>
         <div class="lx-per-split">
           <div class="lx-per-left">
             <div id="perCurve"></div>
-            <div id="perRatio"></div>
           </div>
           <div id="perStats" class="perstatswrap lx-per-right"></div>
         </div>
+        <details class="lx-sess-det"><summary>Monthly / Weekly Period Boxes</summary>
+          <div id="perStrip"></div>
+          <div id="perRatio"></div>
+        </details>
         <!-- The picture of the numbers above it, on the same window. -->
-        
-        <p class="hint" style="margin:10px 0 0;" id="perNote"></p>
+        <p class="hint" style="margin:8px 0 0;font-size:11px;" id="perNote"></p>
       </div>
     </div>
 
@@ -12535,11 +12540,11 @@ function renderSessions(){
   }
 
   const best = traded.reduce((a,b) => b.net > a.net ? b : a, traded[0]);
-  bestEl.innerHTML = `${mtAnEscapeHtml(t('sessBest'))} <b>${mtAnEscapeHtml(label(best.name))}</b>`
-                   + ` · <span class="${best.net>=0?'pos':'neg'} mono-keep">${fmtMoney(best.net)}</span>`;
+  bestEl.innerHTML = `Session Performance — Best: <b>${mtAnEscapeHtml(label(best.name))}</b>`
+                   + ` (<span class="${best.net>=0?'pos':'neg'} mono-keep">${fmtMoney(best.net)}</span>)`;
 
-  // Option A: 4-card Session Grid (best session highlighted in gold; hide empty Off-session)
-  const visibleRows = rows.filter(r => !/off/i.test(String(r.name || '')) || r.camps > 0);
+  // Option A: Strictly 4 core session cards on 1 row, clean names (no flags); Off-session/Weekend stay in Detailed Table
+  const visibleRows = rows.filter(r => !/off|weekend/i.test(String(r.name || '')));
   const span = Math.max(1, ...visibleRows.map(r => Math.abs(r.net)));
   barsEl.innerHTML = `<div class="lx-sess-cards">` + visibleRows.map(r => {
     const pct = r.camps ? Math.max(8, Math.round(Math.abs(r.net) / span * 100)) : 0;
@@ -12549,7 +12554,7 @@ function renderSessions(){
     const expTxt = (r.expectancy === null || !isFinite(r.expectancy)) ? '' : ` · ${fmtMoney(r.expectancy)}/leg`;
     const barCls = isBest ? 'gold' : (pos ? 'win' : 'loss');
     return `<div class="lx-sess-card${isBest ? ' best' : ''}">`
-         + `<div class="lx-sc-hd"><span>${sessFlags(r.name)} <b>${mtAnEscapeHtml(label(r.name))}</b></span>`
+         + `<div class="lx-sc-hd"><b>${mtAnEscapeHtml(label(r.name))}</b>`
          + `<span class="mono-keep ${r.camps ? (pos ? 'pos' : 'neg') : 'dim'}">${r.camps ? fmtMoney(r.net) : '—'}</span></div>`
          + `<div class="lx-sc-sub mono-keep">${r.camps ? `${r.camps} camps · ${wrTxt}${expTxt}` : 'No trades in window'}</div>`
          + `<div class="lx-sc-track"><i class="${barCls}" style="width:${pct}%"></i></div>`
@@ -12948,10 +12953,12 @@ try{
 function renderPerCurve(view){
   const box = document.getElementById('perCurve');
   if(!box) return;
+  const hdrSeg = document.getElementById('perStyleHdr');
+  if(hdrSeg){
+    hdrSeg.querySelectorAll('[data-perstyle]').forEach(b =>
+      b.classList.toggle('on', b.getAttribute('data-perstyle') === perChartStyle));
+  }
   const camps = perCampaignsIn(view.from, view.to);
-  // whichever week or month the strip is focused on, or the whole span
-  const w = (typeof perWindow === 'function') ? perWindow() : null;
-  const winLabel = (w && w.label) ? w.label : '';
   let daysArr = Array.isArray(view.win) ? view.win.filter(d => d && isFinite(Number(d.pnl))) : [];
   if(!daysArr.length && Array.isArray(camps) && camps.length){
     const byDay = new Map();
@@ -12961,30 +12968,10 @@ function renderPerCurve(view){
       const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
       byDay.set(key, (byDay.get(key) || 0) + (Number(c.realizedPl) || 0));
     });
-    daysArr = Array.from(byDay.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([key, pnl]) => ({ key, pnl }));
+    daysArr = Array.from(byDay.entries()).map(([key, pnl]) => ({ key, pnl }));
   }
+  daysArr.sort((a, b) => String(a.key || '').localeCompare(String(b.key || '')));
   const live = calDayEquityPath(camps, 150);
-
-  const headHtml =
-      `<div class="persec percurvesec">`
-    +   `<span class="percurve-head-l">${mtAnEscapeHtml(t('perCurveTitle'))}`
-    +     `<span class="percurvewin">${mtAnEscapeHtml(winLabel)}</span></span>`
-    +   `<span class="lx-per-style-seg" role="group" aria-label="Period diagram style">`
-    +     `<button type="button" data-perstyle="bars" class="${perChartStyle==='bars'?'on':''}">Slim Bars</button>`
-    +     `<button type="button" data-perstyle="curve" class="${perChartStyle==='curve'?'on':''}">Smooth Area</button>`
-    +   `</span>`
-    + `</div>`;
-
-  const bindStyleToggle = () => {
-    box.querySelectorAll('[data-perstyle]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const pick = btn.getAttribute('data-perstyle');
-        perChartStyle = (pick === 'curve') ? 'curve' : 'bars';
-        try{ localStorage.setItem('ledger_xau_perchart_v1', perChartStyle); }catch(e){}
-        renderPerCurve(view);
-      });
-    });
-  };
 
   if(perChartStyle === 'bars' && daysArr.length){
     const W = 1000, H = 220, PADL = 66, PADR = 22, PADT = 22, PADB = 28;
@@ -13020,8 +13007,7 @@ function renderPerCurve(view){
     const showLoLbl = lo < 0 && Math.abs((H - PADB) - (zero + 3)) >= 15;
     const showZeroLbl = Math.abs((zero + 3) - (PADT + 6)) >= 15;
     box.innerHTML =
-        headHtml
-      + `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+        `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
       + `<line x1="${PADL}" y1="${zero.toFixed(1)}" x2="${W - PADR}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
       + (showZeroLbl ? `<text x="${PADL - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" class="calpophour">$0</text>` : '')
       + `<text x="${PADL - 6}" y="${(PADT + 6).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(hi)}</text>`
@@ -13030,7 +13016,57 @@ function renderPerCurve(view){
       + `<polyline fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5,3" stroke-opacity="0.85" vector-effect="non-scaling-stroke" points="${cumPts}"/>`
       + `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.6" fill="var(--gold)"/>`
       + `</svg>`;
-    bindStyleToggle();
+    return;
+  }
+
+  if(perChartStyle === 'curve' && daysArr.length){
+    const W = 1000, H = 220, PADL = 66, PADR = 26, PADT = 26, PADB = 28;
+    const cw = W - PADL - PADR, ch = H - PADT - PADB;
+    const pnls = daysArr.map(d => Number(d.pnl) || 0);
+    let run = 0;
+    const cum = pnls.map(v => { run += v; return run; });
+    const lo = Math.min(0, ...cum), hi = Math.max(0, ...cum);
+    const span = (hi - lo) || 1;
+    const Y = v => PADT + (1 - (v - lo) / span) * ch;
+    const zero = Y(0);
+    const n = daysArr.length;
+    const xs = daysArr.map((_, i) => PADL + (n === 1 ? cw / 2 : (i / (n - 1)) * cw));
+    const eqPts = cum.map((v, i) => `${xs[i].toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    const lineCol = cum[n - 1] >= 0 ? 'var(--win)' : 'var(--loss)';
+    const fmt = v => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
+    const lblEvery = Math.max(1, Math.ceil(n / 7));
+    const dotsSvg = daysArr.map((d, i) => {
+      const x = xs[i], y = Y(cum[i]);
+      const v = pnls[i];
+      const col = v >= 0 ? 'var(--win)' : 'var(--loss)';
+      const showLbl = (i === 0) || (i === n - 1 && (n - 1) % lblEvery >= Math.floor(lblEvery / 2)) || (i % lblEvery === 0 && (n - 1 - i) >= Math.ceil(lblEvery / 2));
+      const xLbl = showLbl
+        ? `<text x="${x.toFixed(1)}" y="${(H - 9).toFixed(1)}" text-anchor="middle" class="calpophour">${mtAnEscapeHtml(String(d.key||'').slice(5))}</text>`
+        : '';
+      if(n <= 15){
+        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="${col}" stroke="var(--card)" stroke-width="1.3"><title>${mtAnEscapeHtml(d.key)}: ${fmt(v)}</title></circle>`
+             + `<text x="${x.toFixed(1)}" y="${Math.max(PADT - 8, y - 10).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="11" font-weight="700">${fmt(v)}</text>`
+             + xLbl;
+      }
+      return xLbl;
+    }).join('');
+    const showZeroLbl = Math.abs((zero + 3) - (PADT + 6)) >= 15;
+    const showLoLbl = lo < 0 && Math.abs((H - PADB) - (zero + 3)) >= 15;
+    box.innerHTML =
+        `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+      + `<defs><linearGradient id="perSmoothGrad" x1="0" y1="${PADT}" x2="0" y2="${H - PADB}" gradientUnits="userSpaceOnUse">`
+      +   `<stop offset="0%" stop-color="${lineCol}" stop-opacity="0.30"/>`
+      +   `<stop offset="100%" stop-color="${lineCol}" stop-opacity="0.02"/>`
+      + `</linearGradient></defs>`
+      + `<line x1="${PADL}" y1="${zero.toFixed(1)}" x2="${W - PADR}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
+      + (showZeroLbl ? `<text x="${PADL - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" class="calpophour">$0</text>` : '')
+      + `<text x="${PADL - 6}" y="${(PADT + 6).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(hi)}</text>`
+      + (showLoLbl ? `<text x="${PADL - 6}" y="${(H - PADB).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(lo)}</text>` : '')
+      + `<polygon points="${xs[0].toFixed(1)},${zero.toFixed(1)} ${eqPts} ${xs[n-1].toFixed(1)},${zero.toFixed(1)}" fill="url(#perSmoothGrad)"/>`
+      + `<polyline fill="none" stroke="${lineCol}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${eqPts}"/>`
+      + dotsSvg
+      + (n > 15 ? `<circle cx="${xs[n-1].toFixed(1)}" cy="${Y(cum[n-1]).toFixed(1)}" r="4" fill="${lineCol}"/>` : '')
+      + `</svg>`;
     return;
   }
 
@@ -13126,8 +13162,7 @@ function renderPerCurve(view){
     : '';
 
   box.innerHTML =
-      headHtml
-    + `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+      `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
     + grad
     + `<path d="${area}" fill="url(#perCurveGrad)"/>`
     + `<line x1="0" y1="${zero.toFixed(1)}" x2="${W}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
@@ -13135,7 +13170,6 @@ function renderPerCurve(view){
     + `<path d="${d}" fill="none" vector-effect="non-scaling-stroke" class="${live.net >= 0 ? 'calpopup' : 'calpopdn'}"/>`
     + marks
     + `</svg>` + gap;
-  bindStyleToggle();
 }
 
 // The average green day against the average red day, drawn out from the middle
@@ -13446,6 +13480,19 @@ function initPeriod(){
   const nx = document.getElementById('perNextBtn');
   if(pv) pv.addEventListener('click', () => perStep(-1));
   if(nx) nx.addEventListener('click', () => perStep(1));
+  const styleHdr = document.getElementById('perStyleHdr');
+  if(styleHdr){
+    styleHdr.querySelectorAll('[data-perstyle]').forEach(btn => {
+      btn.classList.toggle('on', btn.getAttribute('data-perstyle') === perChartStyle);
+      btn.addEventListener('click', () => {
+        perChartStyle = btn.getAttribute('data-perstyle') === 'curve' ? 'curve' : 'bars';
+        try{ localStorage.setItem('ledger_xau_perchart_v1', perChartStyle); }catch(e){}
+        styleHdr.querySelectorAll('[data-perstyle]').forEach(x =>
+          x.classList.toggle('on', x.getAttribute('data-perstyle') === perChartStyle));
+        renderPeriod();
+      });
+    });
+  }
   initSectionFold('perToggle', 'perSection', 'perCaret', 'ledger_xau_perfold_v2');
   renderPeriod();
 }
