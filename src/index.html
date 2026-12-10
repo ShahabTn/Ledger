@@ -14349,9 +14349,11 @@ function renderCalendar(){
   const grid2 = document.getElementById('calGrid2');
   if(!grid) return;
 
-  // Monday–Friday only; weekends are not trading days.
-  const wdKeys = ['calMon','calTue','calWed','calThu','calFri'];
-  const wdHtml = wdKeys.map(k=>`<div>${t(k)}</div>`).join('');
+  // Monday–Friday only; 3-letter uppercase headers matching Option A simulation
+  const wdLabels = currentLang === 'de' ? ['MO','DI','MI','DO','FR']
+                 : currentLang === 'fa' ? ['دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه']
+                 : ['MON','TUE','WED','THU','FRI'];
+  const wdHtml = wdLabels.map(lbl=>`<div>${lbl}</div>`).join('');
   document.getElementById('calWeekdays').innerHTML = wdHtml;
   if(document.getElementById('calWeekdays2')) document.getElementById('calWeekdays2').innerHTML = wdHtml;
 
@@ -14392,8 +14394,9 @@ function renderCalendar(){
   let monthPnl = 0, monthTrades = 0, tradedDays = 0, winDays = 0, monthTarget = 0;
 
   for(const c of cells){
+    const dPad = String(c.d).padStart(2, '0');
     if(c.out){
-      const blank = `<span class="caldate">${c.d}</span>`;
+      const blank = `<div class="lx-cd-top"><span class="caldate">${dPad}</span></div>`;
       html  += `<div class="calcell out">${blank}</div>`;
       html2 += `<div class="calcell calc out">${blank}</div>`;
       continue;
@@ -14401,69 +14404,74 @@ function renderCalendar(){
     const key = c.key;
     const ch  = chain[key];
 
-    // ---- left: what you typed, or what MT5 recorded ----
+    // ---- left: what you typed, or what MT5 recorded (Option A left-aligned rounded tile) ----
     const skipped = calIsSkipped(key);
     const day = skipped ? null : calResolveDay(key, mt5);
-    let cls = 'calcell', body = '';
-    if(skipped) cls += ' calxday';
-    if(day){
+    let cls = 'calcell', mid = '', sub = '';
+    if(skipped){
+      cls += ' calxday';
+      mid = `<div class="calpnl dim mono-keep">×</div>`;
+      sub = `<div class="caltrades">Crossed out</div>`;
+    } else if(day){
       const n = day.trades;
-      monthTrades += n;   // a crossed day never reaches here -- see the guard above
+      monthTrades += n;
       if(day.pnl !== null){
         monthPnl += day.pnl; tradedDays++; if(day.pnl > 0) winDays++;
         cls += day.pnl >= 0 ? ' win' : ' loss';
-        body += `<div class="calpnl ${day.pnl>=0?'pos':'neg'}${day.fromMt5?' calfrommt5':''}"`
-             +  (day.fromMt5 ? ` title="${mtAnEscapeHtml(t('calFromMt5'))}"` : '')
-             +  `>${fmtMoney(day.pnl)}</div>`
-             +  `<div class="caltrades">${n} ${n===1?t('calTrade'):t('calTrades')}</div>`;
+        const srcTag = day.fromMt5 ? 'MT5' : 'Manual';
+        mid = `<div class="calpnl mono-keep ${day.pnl>=0?'pos':'neg'}${day.fromMt5?' calfrommt5':''}"`
+            + (day.fromMt5 ? ` title="${mtAnEscapeHtml(t('calFromMt5'))}"` : '')
+            + `>${fmtMoney(day.pnl)}</div>`;
+        sub = `<div class="caltrades mono-keep">${n}T · ${srcTag}</div>`;
+      } else if(ch){
+        mid = `<div class="calpnl dim mono-keep">—</div>`;
+        sub = `<div class="caltgt mono-keep">${t('calTgtShort')} ${ch.targetPct.toFixed(1)}%</div>`;
       }
-      // Every planned day shows what it is meant to make, entry or not.
-      if(ch) body += `<div class="caltgt">${t('calTgtShort')} ${ch.targetPct.toFixed(2)}%</div>`;
     }
     if(key === todayKey)    cls += ' today';
     if(key === calSelected) cls += ' sel';
     const mark = `<span class="calxmark" data-calx="${key}" role="button" tabindex="0"`
-               + ` title="${mtAnEscapeHtml(t(skipped ? 'calUncrossHint' : 'calCrossHint'))}">`
-               + `✕</span>`;
-    html += `<div class="${cls}" data-calday="${key}"><span class="caldate">${c.d}</span>${body}${mark}</div>`;
+               + ` title="${mtAnEscapeHtml(t(skipped ? 'calUncrossHint' : 'calCrossHint'))}">×</span>`;
+    html += `<div class="${cls}" data-calday="${key}">`
+          +   `<div class="lx-cd-top"><span class="caldate mono-keep">${dPad}</span>${mark}</div>`
+          +   `${mid}${sub}`
+          + `</div>`;
 
-    // ---- right: calculated, values stacked ----
-    let cls2 = 'calcell calc', body2 = '';
-    if(skipped) cls2 += ' calxday';
-    if(ch && !skipped){
+    // ---- right: calculated plan (Option A left-aligned rounded tile with ✓ target-hit badge) ----
+    let cls2 = 'calcell calc', topRt2 = '', mid2 = '', sub2 = '';
+    if(skipped){
+      cls2 += ' calxday';
+      mid2 = `<div class="calpnl dim mono-keep">—</div>`;
+      sub2 = `<div class="caltrades">Skipped</div>`;
+    } else if(ch){
       monthTarget += ch.targetVal;
-      const aCls = ch.actual === null ? '' : (ch.actual >= 0 ? 'calpos' : 'calneg');
-      if(ch.actual !== null) cls2 += ch.actual >= 0 ? ' win' : ' loss';
-      body2 = (ch.step ? `<span class="caldaypill">D${ch.step}</span>` : '')
-            + `<div class="calstack">`
-            +   `<span class="a ${aCls}">${ch.actual===null ? '—' : fmtMoney(ch.actual)}</span>`
-            +   `<span class="ap ${aCls}">${ch.actualPct===null ? '—' : fmtPct(ch.actualPct)}</span>`
-            +   `<div class="sep"></div>`
-            +   `<span class="t">${fmtMoney(ch.targetVal).replace('+','')}</span>`
-            +   `<span class="t">${ch.targetPct.toFixed(2)}%</span>`
-            + `</div>`;
-    } else if(day && day.pnl !== null && !skipped){
-      // A day outside the plan's window still has a result. The chain holds no
-      // entry for it, so there is no target and no base to take a percentage
-      // of -- but the figure belongs on this side too, or an empty cell reads
-      // as "nothing happened" when it means "no target was set for this day".
+      const targetHit = ch.actual !== null && ch.actual >= ch.targetVal;
+      if(ch.actual !== null){
+        cls2 += ch.actual >= 0 ? ' win' : ' loss';
+        topRt2 = targetHit
+          ? `<span class="lx-cd-chk" title="Target hit">✓</span>`
+          : (ch.step ? `<span class="caldaypill">D${ch.step}</span>` : '');
+        mid2 = `<div class="calpnl mono-keep ${ch.actual>=0?'pos':'neg'}">${fmtMoney(ch.actual)}</div>`;
+        const tgtPlain = '$' + Math.round(Math.abs(ch.targetVal)).toLocaleString();
+        sub2 = `<div class="caltrades mono-keep">${ch.actualPct===null ? '' : fmtPct(ch.actualPct) + ' · '}tgt ${tgtPlain}</div>`;
+      } else {
+        topRt2 = ch.step ? `<span class="caldaypill">D${ch.step}</span>` : '';
+        mid2 = `<div class="calpnl gold mono-keep">+${fmtMoney(ch.targetVal).replace(/^\+/, '')}</div>`;
+        sub2 = `<div class="caltrades mono-keep">${ch.targetPct.toFixed(1)}%</div>`;
+      }
+    } else if(day && day.pnl !== null){
       cls2 += day.pnl >= 0 ? ' win' : ' loss';
-      const aCls2 = day.pnl >= 0 ? 'calpos' : 'calneg';
-      body2 = `<div class="calstack">`
-            +   `<span class="a ${aCls2}">${fmtMoney(day.pnl)}</span>`
-            +   `<span class="ap ${aCls2}">—</span>`
-            +   `<div class="sep"></div>`
-            +   `<span class="t">—</span>`
-            +   `<span class="t">—</span>`
-            + `</div>`;
+      mid2 = `<div class="calpnl mono-keep ${day.pnl>=0?'pos':'neg'}">${fmtMoney(day.pnl)}</div>`;
+      sub2 = `<div class="caltrades mono-keep">Outside plan</div>`;
     } else {
-      body2 = `<div class="calnone">—</div>`;
+      mid2 = `<div class="calpnl dim mono-keep">—</div>`;
     }
     if(key === todayKey)    cls2 += ' today';
     if(key === calSelected) cls2 += ' sel';
-    // The right cell opens the day panel: the left side is where you write,
-    // the right side is where you read.
-    html2 += `<div class="${cls2}" data-calday2="${key}"><span class="caldate">${c.d}</span>${body2}</div>`;
+    html2 += `<div class="${cls2}" data-calday2="${key}">`
+           +   `<div class="lx-cd-top"><span class="caldate mono-keep">${dPad}</span>${topRt2}</div>`
+           +   `${mid2}${sub2}`
+           + `</div>`;
   }
 
   grid.innerHTML = html;

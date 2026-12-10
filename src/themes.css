@@ -1907,46 +1907,164 @@ textarea:focus {
   align-items: center;
 }
 
-/* Option A Compact 5-Row Dual Calendars — Exact Row-for-Row Height Match */
+/* Option A Separated Rounded Tile Calendars — Exact Match to Simulation */
 #panel-calendar .callayout {
   gap: 14px;
   align-items: stretch;
 }
+#panel-calendar .caltable {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: visible !important;
+  --gold: var(--lx-amber, #E5B94E) !important;
+}
+#panel-calendar .calweekdays {
+  border: none !important;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+#panel-calendar .calweekdays div {
+  border: none !important;
+  padding: 2px 0 !important;
+  font-size: 10px !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
 #panel-calendar .calgrid {
-  gap: 4px !important;
+  gap: 5px !important;
 }
 #panel-calendar .calcell,
 #panel-calendar .calday {
-  height: 76px !important;
-  min-height: 76px !important;
-  padding: 5px 6px !important;
+  height: 62px !important;
+  min-height: 62px !important;
+  padding: 5px 7px !important;
+  border: 1px solid var(--line) !important;
   border-radius: 7px !important;
+  background: var(--lx-surface);
   box-sizing: border-box;
   overflow: hidden;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  text-align: left !important;
+  transition: border-color 0.14s, background 0.14s;
+}
+#panel-calendar .calcell:hover {
+  border-color: var(--gold) !important;
+}
+#panel-calendar .calcell.out {
+  opacity: 0.25 !important;
+  background: transparent !important;
+  border-color: rgba(128, 140, 160, 0.14) !important;
+}
+#panel-calendar .calcell.out:hover {
+  border-color: rgba(128, 140, 160, 0.14) !important;
+}
+#panel-calendar .calcell.win,
+#panel-calendar .calcell.calc.win {
+  background: rgba(46, 204, 138, 0.14) !important;
+  border-color: rgba(46, 204, 138, 0.36) !important;
+}
+#panel-calendar .calcell.loss,
+#panel-calendar .calcell.calc.loss {
+  background: rgba(241, 106, 112, 0.14) !important;
+  border-color: rgba(241, 106, 112, 0.36) !important;
+}
+#panel-calendar .calcell.sel {
+  border-color: var(--gold) !important;
+  box-shadow: inset 0 0 0 1px var(--gold) !important;
+}
+#panel-calendar .calcell.calxday {
+  background: repeating-linear-gradient(-45deg, var(--lx-panel), var(--lx-panel) 5px, transparent 5px, transparent 10px) !important;
+  opacity: 0.65 !important;
+}
+#panel-calendar .calcell.calxday::after {
+  display: none !important;
+}
+.lx-cd-top {
+  display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  line-height: 1;
 }
 #panel-calendar .calcell .caldate {
-  font-size: 10.5px;
-  line-height: 1.2;
+  width: auto !important;
+  height: auto !important;
+  border-radius: 4px !important;
+  padding: 0 !important;
+  font-size: 10px !important;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: transparent !important;
 }
-#panel-calendar .calcell .calpnl,
-#panel-calendar .calcell.calc .calpnl {
+#panel-calendar .calcell.today .caldate {
+  background: var(--gold) !important;
+  color: var(--lx-cta-ink, #0B0D11) !important;
+  padding: 1px 4px !important;
+  font-weight: 700;
+}
+#panel-calendar .calcell .calxmark {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  border: none !important;
+  padding: 0 2px !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  color: var(--ink-soft);
+  opacity: 0.55;
+  background: transparent !important;
+}
+#panel-calendar .calcell:hover .calxmark {
+  opacity: 1;
+  color: var(--loss);
+}
+#panel-calendar .calcell .caldaypill {
+  position: static !important;
+  font-size: 9px !important;
+  color: var(--ink-soft);
+  opacity: 0.65;
+}
+.lx-cd-chk {
+  color: var(--win);
+  font-weight: 800;
+  font-size: 11px;
+  line-height: 1;
+}
+#panel-calendar .calcell .calpnl {
   font-size: 12px !important;
+  font-weight: 700 !important;
   line-height: 1.15 !important;
-  margin: 1px 0 0 !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-#panel-calendar .calcell .calmeta,
-#panel-calendar .calcell .caltgt,
-#panel-calendar .calcell.calc .calpct,
-#panel-calendar .calcell.calc .calplan {
+#panel-calendar .calcell .calpnl.gold {
+  color: var(--gold) !important;
+}
+#panel-calendar .calcell .calpnl.dim {
+  color: var(--ink-soft) !important;
+  opacity: 0.55;
+}
+#panel-calendar .calcell .caltrades,
+#panel-calendar .calcell .caltgt {
   font-size: 9.5px !important;
   line-height: 1.15 !important;
   margin: 0 !important;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 #panel-calendar .calhdr {
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 /* Option A Period 2x2 KPI Tiles (matches simulation) */
