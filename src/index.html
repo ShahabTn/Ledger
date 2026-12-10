@@ -3973,8 +3973,16 @@
         <span class="lx-ck-pl mono-keep" id="ckTabPl">$0.00</span>
       </div>
       <div class="lx-ck-top-act">
-        <button type="button" class="btn secondary lx-ck-sm" id="ckTabConnectBtn">Connect MT5</button>
-        <button type="button" class="btn secondary lx-ck-arm" id="ckTabArmBtn">HOTKEYS OFF</button>
+        <div class="lx-ck-seg" id="ckTabMt5Seg" role="group" aria-label="MT5 connection">
+          <span class="lx-ck-seg-tag">MT5</span>
+          <button type="button" class="lx-ck-seg-btn on-off" id="ckTabDisconnBtn" data-mt5-act="disconnect">Disconnect</button>
+          <button type="button" class="lx-ck-seg-btn" id="ckTabConnBtn" data-mt5-act="connect">Connect</button>
+        </div>
+        <div class="lx-ck-seg" id="ckTabHkSeg" role="group" aria-label="Hotkeys">
+          <span class="lx-ck-seg-tag">HOTKEYS</span>
+          <button type="button" class="lx-ck-seg-btn on-off" id="ckTabHkOffBtn" data-hk-act="0">Off</button>
+          <button type="button" class="lx-ck-seg-btn" id="ckTabHkOnBtn" data-hk-act="1">On</button>
+        </div>
       </div>
     </div>
 
@@ -20811,10 +20819,15 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   }
 
   function drawArmed(){
-    const btn = $('ckTabArmBtn');
-    if(!btn) return;
-    btn.classList.toggle('armed', !!armed);
-    btn.textContent = armed ? 'HOTKEYS ON (F13–F15)' : 'HOTKEYS OFF';
+    const onBtn = $('ckTabHkOnBtn'), offBtn = $('ckTabHkOffBtn');
+    if(onBtn) onBtn.classList.toggle('on-gold', !!armed);
+    if(offBtn) offBtn.classList.toggle('on-off', !armed);
+  }
+
+  function drawConn(ok){
+    const cBtn = $('ckTabConnBtn'), dBtn = $('ckTabDisconnBtn');
+    if(cBtn) cBtn.classList.toggle('on-win', !!ok);
+    if(dBtn) dBtn.classList.toggle('on-off', !ok);
   }
 
   function syncPresets(){
@@ -20838,7 +20851,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       const acct = (ping && ping.data && ping.data.account) || (ping && ping.data) || null;
       if($('ckTabDot')) $('ckTabDot').classList.toggle('on', ok);
       if($('ckTabLive')){ $('ckTabLive').textContent = ok ? 'LIVE' : 'OFFLINE'; $('ckTabLive').classList.toggle('on', ok); }
-      if($('ckTabConnectBtn')) $('ckTabConnectBtn').textContent = ok ? 'Reconnect' : 'Connect MT5';
+      drawConn(ok);
       if($('ckTabAcct')) $('ckTabAcct').textContent = ok
         ? (acct && acct.login ? `#${acct.login} · ${acct.server || 'MT5'}` : 'Connected to MT5')
         : 'MT5 Not Connected';
@@ -20923,14 +20936,16 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     addLog(`Applied ${lot.toFixed(2)} lot (SL ${$('ckCalcSl')?.value || 150} pts) to Order Pad`);
   });
 
-  $('ckTabArmBtn')?.addEventListener('click', async () => {
+  async function setHotkeys(on){
     if(!ckApi || !ckApi.setArmed) return;
-    if(!armed && ckApi.setParams) await ckApi.setParams(readParams());
-    const st = await ckApi.setArmed(!armed);
+    if(on && ckApi.setParams) await ckApi.setParams(readParams());
+    const st = await ckApi.setArmed(!!on);
     armed = !!(st && st.armed);
     drawArmed();
     addLog(armed ? 'Hotkeys ON — F13/F14/F15 armed' : 'Hotkeys OFF');
-  });
+  }
+  $('ckTabHkOnBtn')?.addEventListener('click', () => setHotkeys(true));
+  $('ckTabHkOffBtn')?.addEventListener('click', () => setHotkeys(false));
 
   async function fireSide(side, label){
     if(!ckApi || !ckApi.fire){ addLog(`${label}: Electron required`); return; }
@@ -20954,13 +20969,26 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     }catch(e){ addLog('LOCK PROFIT error: ' + e.message); }
   });
 
-  $('ckTabConnectBtn')?.addEventListener('click', async () => {
+  $('ckTabConnBtn')?.addEventListener('click', async () => {
     if(!ckApi || !ckApi.engine){ addLog('Connect MT5: Electron required'); return; }
     addLog('Connecting to MT5…');
     try{
       const r = await ckApi.engine('connect', {});
       addLog(r && r.ok ? 'Connected to MetaTrader 5' : `Connect failed: ${(r && r.error) || 'open MT5 terminal'}`);
     }catch(e){ addLog('Connect error: ' + e.message); }
+    await refreshLive(false);
+  });
+  $('ckTabDisconnBtn')?.addEventListener('click', async () => {
+    if(!ckApi || !ckApi.engine){ addLog('Disconnect MT5: Electron required'); return; }
+    try{
+      if(armed && ckApi.setArmed){
+        const st = await ckApi.setArmed(false);
+        armed = !!(st && st.armed);
+        drawArmed();
+      }
+      await ckApi.engine('disconnect', {});
+      addLog('Disconnected from MT5');
+    }catch(e){ addLog('Disconnect error: ' + e.message); }
     await refreshLive(false);
   });
 
