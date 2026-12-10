@@ -2951,6 +2951,21 @@ textarea:focus {
   padding: 10px 12px;
 }
 
+#mtAnDetailPanel .card {
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+#mtAnDetailPanel h3 {
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+#mtAnDetailPanel [data-i="mtAnChartNote"],
+#mtAnDetailPanel .mtAnLegend {
+  display: none !important;
+}
+
 /* ---------- Q&A Collapsible Composer ---------- */
 .qa-topbar {
   display: flex;
