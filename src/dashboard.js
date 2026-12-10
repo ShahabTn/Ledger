@@ -12,6 +12,58 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  const DASH_LAYOUT_KEY = 'ledger_xau_dash_layout_v1';
+  const DEFAULT_DASH_LAYOUT = {
+    rows: ['kpis', 'row2', 'row3', 'row4'],
+    kpis: ['net', 'wr', 'pf', 'dd', 'hold'],
+    row2: ['inbox', 'opps'],
+    row3: ['equity', 'minical'],
+    row4: ['sessions', 'streak', 'setups']
+  };
+
+  function normOrder(arr, def) {
+    if (!Array.isArray(arr)) return def.slice();
+    const out = arr.filter(k => def.includes(k));
+    def.forEach(k => { if (!out.includes(k)) out.push(k); });
+    return out;
+  }
+
+  function getDashLayout() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(DASH_LAYOUT_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        return {
+          rows: normOrder(raw.rows, DEFAULT_DASH_LAYOUT.rows),
+          kpis: normOrder(raw.kpis, DEFAULT_DASH_LAYOUT.kpis),
+          row2: normOrder(raw.row2, DEFAULT_DASH_LAYOUT.row2),
+          row3: normOrder(raw.row3, DEFAULT_DASH_LAYOUT.row3),
+          row4: normOrder(raw.row4, DEFAULT_DASH_LAYOUT.row4)
+        };
+      }
+    } catch (e) {}
+    return {
+      rows: DEFAULT_DASH_LAYOUT.rows.slice(),
+      kpis: DEFAULT_DASH_LAYOUT.kpis.slice(),
+      row2: DEFAULT_DASH_LAYOUT.row2.slice(),
+      row3: DEFAULT_DASH_LAYOUT.row3.slice(),
+      row4: DEFAULT_DASH_LAYOUT.row4.slice()
+    };
+  }
+
+  function saveDashLayout(layout) {
+    try { localStorage.setItem(DASH_LAYOUT_KEY, JSON.stringify(layout)); } catch (e) {}
+  }
+
+  function resetDashLayout() {
+    try { localStorage.removeItem(DASH_LAYOUT_KEY); } catch (e) {}
+  }
+
+  function isDashLayoutCustom(layout) {
+    return Object.keys(DEFAULT_DASH_LAYOUT).some(k =>
+      JSON.stringify(layout[k]) !== JSON.stringify(DEFAULT_DASH_LAYOUT[k])
+    );
+  }
+
   const THEME_DEFS = [
     { id: 'obsidian', name: 'Obsidian Gold',      base: 'dark',  skin: 'obsidian', bg: '#0B0D11', panel: '#13161D', accent: '#E5B84B', tag: 'Modern Dark' },
     { id: 'tvcarbon', name: 'TradingView Carbon', base: 'dark',  skin: 'tvcarbon', bg: '#131722', panel: '#1E222D', accent: '#2962FF', tag: 'Modern Dark' },
@@ -815,9 +867,12 @@
       }
     } catch (e) {}
 
+    const layout = getDashLayout();
+    const layoutCustom = isDashLayoutCustom(layout);
+
     host.innerHTML = `
       <div class="dash-wrap">
-        <!-- Toolbar (Clean: Title + Range Switcher only) -->
+        <!-- Toolbar (Clean: Title + Range Switcher + DnD Reset) -->
         <div class="dash-toolbar">
           <div class="dash-toolbar-left">
             <span class="dash-period-title">${escHtml(s.title)}</span>
@@ -827,11 +882,17 @@
               <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
             </div>
           </div>
+          <div class="dash-toolbar-right">
+            <span class="dash-dnd-hint">Drag boxes or row grips (⋮⋮) to reorder</span>
+            ${layoutCustom ? `<button type="button" class="dash-reset-btn" id="dashResetLayoutBtn">↺ Reset layout</button>` : ''}
+          </div>
         </div>
 
         <!-- ROW 1: Exact 5-Card KPI Strip -->
+        <div class="dash-row-slot" data-dash-row="kpis">
+        <button type="button" class="dash-row-grip" draggable="true" data-dash-row-drag="kpis" title="Drag row up or down">⋮⋮</button>
         <div class="dash-kpis">
-          <div class="dash-kpi hero">
+          <div class="dash-kpi hero" data-dash-card="net" data-dash-group="kpis" draggable="true">
             <div class="dash-kpi-lbl">XAUUSD Net P&amp;L</div>
             <div class="dash-kpi-mid">
               <span class="dash-kpi-num ${s.netPl >= 0 ? 'dash-amber' : 'dash-loss'}">${fmtMoney(s.netPl)}</span>
@@ -843,7 +904,7 @@
             </div>
           </div>
 
-          <div class="dash-kpi row-flex">
+          <div class="dash-kpi row-flex" data-dash-card="wr" data-dash-group="kpis" draggable="true">
             <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
               <div class="dash-kpi-lbl">Win Rate</div>
               <div class="dash-kpi-num">${wrText}</div>
@@ -852,7 +913,7 @@
             ${buildWinDonutSvg(s.winRate)}
           </div>
 
-          <div class="dash-kpi">
+          <div class="dash-kpi" data-dash-card="pf" data-dash-group="kpis" draggable="true">
             <div class="dash-kpi-lbl">Profit Factor · R:R</div>
             <div class="dash-kpi-inline">
               <span class="dash-kpi-num">${pfText}</span>
@@ -861,22 +922,25 @@
             <div class="dash-kpi-foot">Win ${s.avgWin != null ? fmtMoney(s.avgWin, 0) : '—'} / Loss ${s.avgLoss != null ? `-$${Math.round(s.avgLoss)}` : '—'}</div>
           </div>
 
-          <div class="dash-kpi">
+          <div class="dash-kpi" data-dash-card="dd" data-dash-group="kpis" draggable="true">
             <div class="dash-kpi-lbl">${ddLabel}</div>
             <div class="dash-kpi-num ${s.maxDd > 0 || s.trough < 0 ? 'dash-loss' : ''}">${ddVal}</div>
             <div class="dash-kpi-foot">${ddSub}</div>
           </div>
 
-          <div class="dash-kpi">
+          <div class="dash-kpi" data-dash-card="hold" data-dash-group="kpis" draggable="true">
             <div class="dash-kpi-lbl">Avg Hold &amp; Giveback</div>
             <div class="dash-kpi-num">${fmtHold(s.avgHoldMin)}</div>
             <div class="dash-kpi-foot">${s.totalCamps} campaigns · ${s.avgGiveback != null ? `$${Math.round(s.totalGiveback)} left` : '—'}</div>
           </div>
         </div>
+        </div>
 
         <!-- ROW 2: Action Workspace (MT5 Positions Inbox + Missed Opportunities) -->
+        <div class="dash-row-slot" data-dash-row="row2">
+        <button type="button" class="dash-row-grip" draggable="true" data-dash-row-drag="row2" title="Drag row up or down">⋮⋮</button>
         <div class="dash-row2">
-          <div class="dash-card">
+          <div class="dash-card" data-dash-card="inbox" data-dash-group="row2" draggable="true">
             <div class="dash-card-hd">
               <div class="dash-card-title">
                 <h3>MT5 Positions Inbox</h3>
@@ -925,7 +989,7 @@
             </div>` : `<div class="dash-empty">No MT5 campaigns loaded yet — connect your EA in the MT5 tab.</div>`}
           </div>
 
-          <div class="dash-card">
+          <div class="dash-card" data-dash-card="opps" data-dash-group="row2" draggable="true">
             <div style="display:flex;flex-direction:column;gap:10px;">
               <div class="dash-card-hd">
                 <h3>Missed Opportunities</h3>
@@ -951,10 +1015,13 @@
             <button type="button" class="dash-dashed-btn" data-dash-action="log-opp">+ Quick-Log Missed Setup (Ctrl+V)</button>
           </div>
         </div>
+        </div>
 
         <!-- ROW 3: Floating Equity Curve (4 Selectable Styles + Giveback Strip) + Mon-Fri Mini Calendar Heatmap -->
+        <div class="dash-row-slot" data-dash-row="row3">
+        <button type="button" class="dash-row-grip" draggable="true" data-dash-row-drag="row3" title="Drag row up or down">⋮⋮</button>
         <div class="dash-row3">
-          <div class="dash-card">
+          <div class="dash-card" data-dash-card="equity" data-dash-group="row3" draggable="true">
             <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
               <div class="dash-card-hd">
                 <h3>${currentRange === 'today' ? "Today's Floating Equity Curve" : 'Period Equity Curve'}</h3>
@@ -972,7 +1039,7 @@
             ${eqSeries.length > 1 && eqGbOn ? buildGivebackStripHtml(eqSeries) : ''}
           </div>
 
-          <div class="dash-card">
+          <div class="dash-card" data-dash-card="minical" data-dash-group="row3" draggable="true">
             <div style="display:flex;flex-direction:column;gap:8px;">
               <div class="dash-card-hd">
                 <h3>Mini Calendar Heatmap (Mon–Fri)</h3>
@@ -989,10 +1056,13 @@
             </div>
           </div>
         </div>
+        </div>
 
         <!-- ROW 4: Session Performance | Streak & Discipline | Trade Setup Efficiency -->
+        <div class="dash-row-slot" data-dash-row="row4">
+        <button type="button" class="dash-row-grip" draggable="true" data-dash-row-drag="row4" title="Drag row up or down">⋮⋮</button>
         <div class="dash-row4">
-          <div class="dash-card">
+          <div class="dash-card" data-dash-card="sessions" data-dash-group="row4" draggable="true">
             <div class="dash-card-hd">
               <h3>Session Performance</h3>
               <span class="dash-card-sub">R &amp; Net $</span>
@@ -1016,7 +1086,7 @@
             </div>
           </div>
 
-          <div class="dash-card">
+          <div class="dash-card" data-dash-card="streak" data-dash-group="row4" draggable="true">
             <div style="display:flex;flex-direction:column;gap:10px;">
               <h3>Streak &amp; Discipline</h3>
               <div style="font-size:12px;">Current Streak: <strong class="dash-win">${s.curStreak} Green Days</strong></div>
@@ -1036,7 +1106,7 @@
             </div>
           </div>
 
-          <div class="dash-card">
+          <div class="dash-card" data-dash-card="setups" data-dash-group="row4" draggable="true">
             <div class="dash-card-hd">
               <h3>Trade Setup Efficiency</h3>
               <span class="dash-card-sub">MT5-linked tags</span>
@@ -1058,8 +1128,110 @@
             </div>` : `<div class="dash-empty">Tag trades in Log to see setup efficiency here.</div>`}
           </div>
         </div>
+        </div>
       </div>
     `;
+
+    // Apply persisted row & card ordering
+    const dashWrap = host.querySelector('.dash-wrap');
+    if (dashWrap) {
+      layout.rows.forEach(rk => {
+        const slot = dashWrap.querySelector(`.dash-row-slot[data-dash-row="${rk}"]`);
+        if (slot) dashWrap.appendChild(slot);
+      });
+    }
+    ['kpis', 'row2', 'row3', 'row4'].forEach(grp => {
+      const slot = host.querySelector(`.dash-row-slot[data-dash-row="${grp}"]`);
+      const container = slot?.querySelector('.dash-kpis, .dash-row2, .dash-row3, .dash-row4');
+      if (container && Array.isArray(layout[grp])) {
+        layout[grp].forEach(ck => {
+          const card = container.querySelector(`[data-dash-card="${ck}"]`);
+          if (card) container.appendChild(card);
+        });
+      }
+    });
+
+    // Wire Drag & Drop for cards (within row) and row grips (vertical)
+    let dragState = null;
+    const clearDndClasses = () => {
+      host.querySelectorAll('.dash-dragging, .dash-drag-over, .dash-row-over').forEach(el => {
+        el.classList.remove('dash-dragging', 'dash-drag-over', 'dash-row-over');
+      });
+    };
+    host.querySelectorAll('[data-dash-card]').forEach(card => {
+      card.addEventListener('dragstart', e => {
+        if (e.target.closest('button, select, input, a, textarea')) {
+          e.preventDefault();
+          return;
+        }
+        dragState = { type: 'card', group: card.dataset.dashGroup, key: card.dataset.dashCard };
+        try { e.dataTransfer.setData('text/plain', card.dataset.dashCard); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+        card.classList.add('dash-dragging');
+      });
+      card.addEventListener('dragover', e => {
+        if (!dragState || dragState.type !== 'card') return;
+        if (card.dataset.dashGroup !== dragState.group || card.dataset.dashCard === dragState.key) return;
+        e.preventDefault();
+        card.classList.add('dash-drag-over');
+      });
+      card.addEventListener('dragleave', () => card.classList.remove('dash-drag-over'));
+      card.addEventListener('drop', e => {
+        if (!dragState || dragState.type !== 'card') return;
+        if (card.dataset.dashGroup !== dragState.group || card.dataset.dashCard === dragState.key) return;
+        e.preventDefault();
+        const arr = layout[dragState.group].slice();
+        const from = arr.indexOf(dragState.key), to = arr.indexOf(card.dataset.dashCard);
+        if (from >= 0 && to >= 0) {
+          arr.splice(from, 1);
+          arr.splice(to, 0, dragState.key);
+          layout[dragState.group] = arr;
+          saveDashLayout(layout);
+          clearDndClasses();
+          dragState = null;
+          renderDashboard(containerId);
+        }
+      });
+      card.addEventListener('dragend', () => { clearDndClasses(); dragState = null; });
+    });
+
+    host.querySelectorAll('[data-dash-row-drag]').forEach(grip => {
+      grip.addEventListener('dragstart', e => {
+        e.stopPropagation();
+        const rk = grip.dataset.dashRowDrag;
+        dragState = { type: 'row', key: rk };
+        try { e.dataTransfer.setData('text/plain', rk); e.dataTransfer.effectAllowed = 'move'; } catch (err) {}
+        grip.closest('.dash-row-slot')?.classList.add('dash-dragging');
+      });
+      grip.addEventListener('dragend', () => { clearDndClasses(); dragState = null; });
+    });
+    host.querySelectorAll('.dash-row-slot').forEach(slot => {
+      slot.addEventListener('dragover', e => {
+        if (!dragState || dragState.type !== 'row' || slot.dataset.dashRow === dragState.key) return;
+        e.preventDefault();
+        slot.classList.add('dash-row-over');
+      });
+      slot.addEventListener('dragleave', () => slot.classList.remove('dash-row-over'));
+      slot.addEventListener('drop', e => {
+        if (!dragState || dragState.type !== 'row' || slot.dataset.dashRow === dragState.key) return;
+        e.preventDefault();
+        const arr = layout.rows.slice();
+        const from = arr.indexOf(dragState.key), to = arr.indexOf(slot.dataset.dashRow);
+        if (from >= 0 && to >= 0) {
+          arr.splice(from, 1);
+          arr.splice(to, 0, dragState.key);
+          layout.rows = arr;
+          saveDashLayout(layout);
+          clearDndClasses();
+          dragState = null;
+          renderDashboard(containerId);
+        }
+      });
+    });
+
+    host.querySelector('#dashResetLayoutBtn')?.addEventListener('click', () => {
+      resetDashLayout();
+      renderDashboard(containerId);
+    });
 
     // Wire all Dashboard interactions
     host.querySelectorAll('[data-dash-range]').forEach(btn => {
@@ -1159,6 +1331,9 @@
     buildEquitySeries,
     buildEquitySvg,
     buildMiniCalendarHtml,
+    getDashLayout,
+    saveDashLayout,
+    resetDashLayout,
     renderDashboard,
   };
 }));
