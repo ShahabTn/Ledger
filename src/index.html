@@ -17547,16 +17547,7 @@ function mtAnOpenCampaignPop(c){
     if(cl){ closeHm = hm(cl); if(!dateLbl) dateLbl = cl.toLocaleDateString(loc, {day:'numeric', month:'short', year:'2-digit'}); }
   }catch(e){}
 
-  // Option C: Timeline Strip + Non-Empty KPI Pills + Generous EA Chart Area
-  const pills = [];
-  if(c.maeR != null && isFinite(c.maeR)) pills.push(`<span class="lx-cpop-pill ${mtAnSignClass(c.maeR)}">MAE ${mtAnEscapeHtml(mtAnFmtR(c.maeR))}</span>`);
-  if(c.mfeR != null && isFinite(c.mfeR)) pills.push(`<span class="lx-cpop-pill ${mtAnSignClass(c.mfeR)}">MFE ${mtAnEscapeHtml(mtAnFmtR(c.mfeR))}</span>`);
-  if(c.giveback != null && isFinite(c.giveback) && c.giveback > 0) pills.push(`<span class="lx-cpop-pill gold">Left ${mtAnEscapeHtml(plain(c.giveback))}</span>`);
-  if(lowV !== null) pills.push(`<span class="lx-cpop-pill ${lowV < 0 ? 'neg' : ''}">Worst ${mtAnEscapeHtml(money(lowV))}</span>`);
-  if(highV !== null) pills.push(`<span class="lx-cpop-pill ${highV > 0 ? 'pos' : ''}">Best ${mtAnEscapeHtml(money(highV))}</span>`);
-  if(tailEnd !== null) pills.push(`<span class="lx-cpop-pill ${tailEnd >= 0 ? 'pos' : 'neg'}">${mtAnTailMinutes}m ${mtAnEscapeHtml(money(tailEnd))}</span>`);
-  if(costOfExit !== null) pills.push(`<span class="lx-cpop-pill ${costOfExit > 0 ? 'neg' : 'pos'}">${costOfExit > 0 ? 'Left' : 'Saved'} ${mtAnEscapeHtml(plain(costOfExit))}</span>`);
-
+  // Option 2: Wide Split Card + Capture Ring Sidebar
   const tabs = !noTail ? [0, 5, 15, 60].map(m =>
     `<button type="button" class="mtanpoptab${m === mtAnTailMinutes ? ' on' : ''}" `
     + `data-min="${m}">${m === 0 ? mtAnEscapeHtml(t('mtAnTailNone')) : m + 'm'}</button>`).join('') : '';
@@ -17565,30 +17556,67 @@ function mtAnOpenCampaignPop(c){
   const diagTip = noTail ? mtAnTailStatus(c) : '';
   const diagBadge = (!chart || noTail)
     ? `<span class="lx-cpop-diag" title="${mtAnEscapeHtml(diagTip || t('mtAnNoShape'))}">ⓘ ${!chart ? 'No intraday shape' : 'No post-exit tail'}</span>`
-    : `<span class="lx-cpop-diag">EA Tail ${mtAnTailMinutes ? mtAnTailMinutes + 'm' : 'Off'}</span>`;
+    : '';
+
+  const realPl = Number(c.realizedPl) || 0;
+  const capPct = (realPl > 0 && highV !== null && highV > 0)
+    ? Math.max(0, Math.min(100, Math.round(realPl / highV * 100)))
+    : null;
+  const ringCirc = 2 * Math.PI * 14;
+  const ringCol = realPl < 0 ? 'var(--loss)' : (capPct !== null && capPct >= 70 ? 'var(--win)' : 'var(--gold)');
+  const ringOff = capPct !== null ? ringCirc * (1 - capPct / 100) : ringCirc;
+  const ringTxt = realPl < 0 ? 'loss' : (capPct !== null ? `${capPct}%` : '—');
+  const ringSvg = `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">`
+    + `<circle cx="18" cy="18" r="14" fill="none" stroke="var(--line)" stroke-width="3.2"/>`
+    + (capPct !== null && capPct > 0 ? `<circle cx="18" cy="18" r="14" fill="none" stroke="${ringCol}" stroke-width="3.2" stroke-dasharray="${ringCirc.toFixed(1)}" stroke-dashoffset="${ringOff.toFixed(1)}" transform="rotate(-90 18 18)" stroke-linecap="round"/>` : '')
+    + `<text x="18" y="21" text-anchor="middle" fill="${realPl < 0 ? 'var(--loss)' : 'var(--ink)'}" font-size="9" font-weight="700" font-family="var(--mono)">${ringTxt}</text></svg>`;
+
+  const kvRows = [];
+  if((c.maeR != null && isFinite(c.maeR)) || (c.mfeR != null && isFinite(c.mfeR))){
+    const maeS = (c.maeR != null && isFinite(c.maeR)) ? `<span class="${mtAnSignClass(c.maeR)}">${mtAnEscapeHtml(mtAnFmtR(c.maeR))}</span>` : '—';
+    const mfeS = (c.mfeR != null && isFinite(c.mfeR)) ? `<span class="${mtAnSignClass(c.mfeR)}">${mtAnEscapeHtml(mtAnFmtR(c.mfeR))}</span>` : '—';
+    kvRows.push(`<div class="lx-cpop-kv"><span class="soft">MAE / MFE</span><span>${maeS} / ${mfeS}</span></div>`);
+  }
+  if(lowV !== null || highV !== null){
+    const wS = lowV !== null ? `<span class="${lowV < 0 ? 'neg' : ''}">${mtAnEscapeHtml(money(lowV))}</span>` : '—';
+    const bS = highV !== null ? `<span class="${highV > 0 ? 'pos' : ''}">${mtAnEscapeHtml(money(highV))}</span>` : '—';
+    kvRows.push(`<div class="lx-cpop-kv"><span class="soft">Worst / Best</span><span>${wS} / ${bS}</span></div>`);
+  }
+  if(c.giveback != null && isFinite(c.giveback) && c.giveback > 0){
+    kvRows.push(`<div class="lx-cpop-kv"><span class="soft">Left on Table</span><span class="gold">${mtAnEscapeHtml(plain(c.giveback))}</span></div>`);
+  }
+  if(tailEnd !== null){
+    kvRows.push(`<div class="lx-cpop-kv"><span class="soft">After ${mtAnTailMinutes}m</span><span class="${tailEnd >= 0 ? 'pos' : 'neg'}">${mtAnEscapeHtml(money(tailEnd))}</span></div>`);
+  }
+  if(costOfExit !== null){
+    kvRows.push(`<div class="lx-cpop-kv"><span class="soft">${costOfExit > 0 ? 'Left after exit' : 'Saved by exit'}</span><span class="${costOfExit > 0 ? 'neg' : 'pos'}">${mtAnEscapeHtml(plain(costOfExit))}</span></div>`);
+  }
+
+  const timeSpan = (openHm || closeHm) ? `${openHm || '—'}→${closeHm || '—'} (${heldShort})` : heldShort;
+  const acctMeta = [dateLbl, c.account ? `#${c.account}` : ''].filter(Boolean).join(' · ');
 
   const pop = document.createElement('div');
   pop.id = 'mtAnChartPop';
-  pop.className = 'calpop mtanpop lx-cpop-c';
+  pop.className = 'calpop mtanpop lx-cpop-c lx-cpop-opt2';
   pop.innerHTML =
-      `<div class="calpophead">`
-    +   `<div class="lx-cpop-hd-l"><strong>${mtAnEscapeHtml(c.id)}</strong><span class="lx-cpop-dir ${/buy|long/i.test(String(c.direction||''))?'pos':'neg'}">${mtAnEscapeHtml(c.direction || '')} ${mtAnFmtVol(c.volume)}</span><span class="lx-cpop-date">${mtAnEscapeHtml(dateLbl)}</span></div>`
-    +   `<div class="lx-cpop-hd-r"><span class="lx-cpop-big mono-keep ${mtAnSignClass(c.realizedPl)}">${money(c.realizedPl) || '—'}</span><button type="button" class="calpopx" aria-label="close">✕</button></div>`
-    + `</div>`
-    + `<div class="lx-cpop-timeline mono-keep">`
-    +   `<span>${mtAnEscapeHtml(openHm || '—')}</span>`
-    +   `<span class="lx-tl-line ${(Number(c.realizedPl)||0) >= 0 ? 'pos' : 'neg'}"></span>`
-    +   `<span class="lx-tl-held">${mtAnEscapeHtml(heldShort)}</span>`
-    +   `<span class="lx-tl-line ${(Number(c.realizedPl)||0) >= 0 ? 'pos' : 'neg'}"></span>`
-    +   `<span>${mtAnEscapeHtml(closeHm || '—')}</span>`
-    +   (!noTail && mtAnTailMinutes > 0 ? `<span class="lx-tl-dash"></span><span class="lx-tl-tail">+${mtAnTailMinutes}m</span>` : '')
-    + `</div>`
-    + (pills.length ? `<div class="lx-cpop-pills mono-keep">${pills.join('')}</div>` : '')
-    + (chart ? `<div class="lx-cpop-chartbox">${chart}</div>` : '')
-    + `<div class="lx-cpop-foot">`
-    +   `<div class="lx-cpop-foot-l">${tabs ? `<div class="mtanpoptabs">${tabs}</div>` : diagBadge}</div>`
-    +   `<div class="lx-cpop-foot-r">`
-    +     (c.candles ? `<button type="button" class="mtanpopchart" title="${mtAnEscapeHtml(t('mtChBtn'))}">📈 ${mtAnEscapeHtml(t('mtChBtn'))}</button>` : '')
+      `<div class="lx-cpop-split">`
+    +   `<div class="lx-cpop-left">`
+    +     `<div class="lx-cpop-lhd">`
+    +       `<div class="lx-cpop-hd-l"><strong>${mtAnEscapeHtml(c.id)}</strong><span class="lx-cpop-dir ${/buy|long/i.test(String(c.direction||''))?'pos':'neg'}">${mtAnEscapeHtml(c.direction || '')} ${mtAnFmtVol(c.volume)}</span><span class="lx-cpop-date mono-keep">${mtAnEscapeHtml(timeSpan)}</span></div>`
+    +       (tabs ? `<div class="mtanpoptabs">${tabs}</div>` : diagBadge)
+    +     `</div>`
+    +     (chart ? `<div class="lx-cpop-chartbox">${chart}</div>` : `<div class="lx-cpop-empty">${diagBadge || mtAnEscapeHtml(t('mtAnNoShape'))}</div>`)
+    +     `<div class="lx-cpop-lfoot mono-keep">${mtAnEscapeHtml(acctMeta)}</div>`
+    +   `</div>`
+    +   `<div class="lx-cpop-right">`
+    +     `<div>`
+    +       `<div class="lx-cpop-rhero">`
+    +         `<div><div class="lx-cpop-rlbl">REALIZED</div><div class="lx-cpop-big mono-keep ${mtAnSignClass(c.realizedPl)}">${money(c.realizedPl) || '—'}</div></div>`
+    +         `<div class="lx-cpop-rctl">${ringSvg}<button type="button" class="calpopx" aria-label="close">✕</button></div>`
+    +       `</div>`
+    +       `<div class="lx-cpop-kvs mono-keep">${kvRows.join('')}</div>`
+    +     `</div>`
+    +     (c.candles ? `<button type="button" class="mtanpopchart lx-cpop-cta" title="${mtAnEscapeHtml(t('mtChBtn'))}">📈 ${mtAnEscapeHtml(t('mtChBtn'))}</button>` : '')
     +   `</div>`
     + `</div>`
     + snapStripHtml(null, c);

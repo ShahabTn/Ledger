@@ -205,7 +205,7 @@ test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely 
   assert(!indexHtml.includes('id="stCandlesBtn"'), 'Duplicate Candles button should be removed from EA Path header');
   assert(indexHtml.includes('class="cardseg log-cardseg" id="cardSeg"'), 'Picture card toggle should live inside Log OCR header');
   assert(indexHtml.includes('id="lbcStartEdit"') && indexHtml.includes('id="lbcUndo"'), 'Lightbox card must open read-only with safe 2-step delete & Undo');
-  assert(indexHtml.includes('calpop mtanpop lx-cpop-c') && indexHtml.includes('lx-cpop-timeline'), 'Campaign popup should use Option C Timeline Strip');
+  assert(indexHtml.includes('calpop mtanpop lx-cpop-c lx-cpop-opt2') && indexHtml.includes('lx-cpop-split'), 'Campaign popup should use Option 2 Split Card');
   assert(themesCss.includes('#qComposeToggle') && themesCss.includes('backdrop-filter: blur(10px)'));
   assert(!indexHtml.includes("divTr.className = 'lx-day-div'"));
   assert(themesCss.includes('.lx-list7.lx-tape tbody tr:not(.lx-day-div) td'));
