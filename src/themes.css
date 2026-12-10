@@ -2242,6 +2242,54 @@ textarea:focus {
   min-height: 26px !important;
   font-size: 11px !important;
 }
+#sessSection .sesstoggle,
+#perSection .sesstoggle {
+  height: 28px !important;
+  min-height: 28px !important;
+  align-items: stretch;
+}
+.lx-sc-sub strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+.lx-be-box {
+  background: var(--lx-surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px 12px;
+  margin-top: 8px;
+}
+.lx-be-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+.lx-be-top .pos { color: var(--win); }
+.lx-be-top .neg { color: var(--loss); }
+.lx-be-track {
+  position: relative;
+  height: 7px;
+  border-radius: 99px;
+  background: var(--lx-panel);
+  overflow: visible;
+}
+.lx-be-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--gold);
+}
+.lx-be-mark {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 13px;
+  background: var(--loss);
+  border-radius: 2px;
+}
 .lx-per-tile .s {
   font-size: 10.5px;
   color: var(--ink-soft);

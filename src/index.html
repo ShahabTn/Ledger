@@ -12486,7 +12486,7 @@ function sessStats(){
   }catch(e){ /* analyser not ready */ }
 
   const rows = {};
-  SESS_ORDER.forEach(n => rows[n] = {name:n, net:0, camps:0, legs:0, wins:0, decided:0,
+  SESS_ORDER.forEach(n => rows[n] = {name:n, net:0, lots:0, camps:0, legs:0, wins:0, decided:0,
                                      legPl:[], holds:[]});
   list.forEach(c => {
     const stamp = mtAnTime(sessMode === 'exit' ? c.closeTime : c.openTime);
@@ -12498,6 +12498,8 @@ function sessStats(){
       r.net += pl;
       if(pl !== 0){ r.decided++; if(pl > 0) r.wins++; }
     }
+    const vol = Number(c.volume);
+    if(isFinite(vol) && vol > 0) r.lots += vol;
     r.camps++;
     (c.legs || []).forEach(l => {
       r.legs++;
@@ -12513,6 +12515,7 @@ function sessStats(){
     .filter(r => r.camps > 0 || n_always(r.name))
     .map(r => Object.assign(r, {
       winRate: r.decided ? r.wins / r.decided * 100 : null,
+      perLot: r.lots > 0 ? r.net / r.lots : null,
       expectancy: r.legPl.length ? r.net / r.legPl.length : null,
       hold: r.holds.length ? r.holds.reduce((a,b)=>a+b, 0) / r.holds.length : null,
     }));
@@ -12551,12 +12554,15 @@ function renderSessions(){
     const pos = r.net >= 0;
     const isBest = r.camps > 0 && r.name === best.name && r.net > 0;
     const wrTxt = r.winRate === null ? '—' : `${r.winRate.toFixed(0)}% WR`;
+    const lotTxt = (r.perLot !== null && isFinite(r.perLot))
+      ? ` · <strong>${(r.perLot >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(r.perLot)).toLocaleString()}/lot</strong>`
+      : '';
     const expTxt = (r.expectancy === null || !isFinite(r.expectancy)) ? '' : ` · ${fmtMoney(r.expectancy)}/leg`;
     const barCls = isBest ? 'gold' : (pos ? 'win' : 'loss');
     return `<div class="lx-sess-card${isBest ? ' best' : ''}">`
          + `<div class="lx-sc-hd"><b>${mtAnEscapeHtml(label(r.name))}</b>`
          + `<span class="mono-keep ${r.camps ? (pos ? 'pos' : 'neg') : 'dim'}">${r.camps ? fmtMoney(r.net) : '—'}</span></div>`
-         + `<div class="lx-sc-sub mono-keep">${r.camps ? `${r.camps} camps · ${wrTxt}${expTxt}` : 'No trades in window'}</div>`
+         + `<div class="lx-sc-sub mono-keep">${r.camps ? `${r.camps} camps · ${wrTxt}${lotTxt}${expTxt}` : 'No trades in window'}</div>`
          + `<div class="lx-sc-track"><i class="${barCls}" style="width:${pct}%"></i></div>`
          + `</div>`;
   }).join('') + `</div>`;
@@ -12973,50 +12979,76 @@ function renderPerCurve(view){
   daysArr.sort((a, b) => String(a.key || '').localeCompare(String(b.key || '')));
   const live = calDayEquityPath(camps, 150);
 
-  if(perChartStyle === 'bars' && daysArr.length){
-    const W = 1000, H = 220, PADL = 66, PADR = 22, PADT = 22, PADB = 28;
-    const cw = W - PADL - PADR, ch = H - PADT - PADB;
-    const pnls = daysArr.map(d => Number(d.pnl) || 0);
-    let run = 0;
-    const cum = pnls.map(v => { run += v; return run; });
-    const lo = Math.min(0, ...pnls, ...cum), hi = Math.max(0, ...pnls, ...cum);
-    const span = (hi - lo) || 1;
-    const Y = v => PADT + (1 - (v - lo) / span) * ch;
-    const zero = Y(0);
-    const n = daysArr.length;
-    const stepX = cw / Math.max(1, n);
-    const barW = Math.min(16, Math.max(4, stepX * 0.34));
-    const fmt = v => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
-    const lblEvery = Math.max(1, Math.ceil(n / 7));
-    const shapesSvg = daysArr.map((d, i) => {
-      const cx = PADL + (i + 0.5) * stepX;
-      const v = pnls[i];
-      const yv = Y(v);
-      const col = v >= 0 ? 'var(--win)' : 'var(--loss)';
-      const showLbl = (i === 0) || (i === n - 1 && (n - 1) % lblEvery >= Math.floor(lblEvery / 2)) || (i % lblEvery === 0 && (n - 1 - i) >= Math.ceil(lblEvery / 2));
-      const xLbl = showLbl
-        ? `<text x="${cx.toFixed(1)}" y="${(H - 9).toFixed(1)}" text-anchor="middle" class="calpophour">${mtAnEscapeHtml(String(d.key||'').slice(5))}</text>`
-        : '';
-      const top = Math.min(zero, yv);
-      const bh = Math.max(2, Math.abs(yv - zero));
-      return `<rect x="${(cx - barW/2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" fill-opacity="0.78"><title>${mtAnEscapeHtml(d.key)}: ${fmt(v)}</title></rect>${xLbl}`;
-    }).join('');
-    const cumPts = cum.map((v, i) => `${(PADL + (i + 0.5) * stepX).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
-    const lastX = PADL + (n - 0.5) * stepX;
-    const lastY = Y(cum[n - 1]);
-    const showLoLbl = lo < 0 && Math.abs((H - PADB) - (zero + 3)) >= 15;
-    const showZeroLbl = Math.abs((zero + 3) - (PADT + 6)) >= 15;
-    box.innerHTML =
-        `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
-      + `<line x1="${PADL}" y1="${zero.toFixed(1)}" x2="${W - PADR}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
-      + (showZeroLbl ? `<text x="${PADL - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" class="calpophour">$0</text>` : '')
-      + `<text x="${PADL - 6}" y="${(PADT + 6).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(hi)}</text>`
-      + (showLoLbl ? `<text x="${PADL - 6}" y="${(H - PADB).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(lo)}</text>` : '')
-      + shapesSvg
-      + `<polyline fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5,3" stroke-opacity="0.85" vector-effect="non-scaling-stroke" points="${cumPts}"/>`
-      + `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.6" fill="var(--gold)"/>`
-      + `</svg>`;
-    return;
+  if(perChartStyle === 'bars'){
+    const isMonthMode = (typeof perMode !== 'undefined' && perMode === 'month')
+      && (typeof perFocus === 'undefined' || !perFocus);
+    let barItems = [];
+    if(isMonthMode && Array.isArray(view.cells) && view.cells.some(c => c.has)){
+      barItems = view.cells.filter(c => c.has).map(c => ({ label: c.label, pnl: Number(c.pnl) || 0, tip: c.label }));
+    } else if(isMonthMode && daysArr.length > 12){
+      const moNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const byMo = new Map();
+      daysArr.forEach(d => {
+        const ym = String(d.key || '').slice(0, 7);
+        if(ym.length === 7) byMo.set(ym, (byMo.get(ym) || 0) + (Number(d.pnl) || 0));
+      });
+      barItems = Array.from(byMo.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([ym, pnl]) => {
+        const mIdx = Math.max(0, Math.min(11, Number(ym.slice(5, 7)) - 1));
+        return { label: moNames[mIdx] || ym, pnl, tip: ym };
+      });
+    } else {
+      barItems = daysArr.map(d => ({ label: String(d.key || '').slice(5), pnl: Number(d.pnl) || 0, tip: d.key }));
+    }
+    const useMonthly = isMonthMode && barItems.length > 0 && barItems.length <= 12;
+    if(barItems.length){
+      const W = 1000, H = 220, PADL = 66, PADR = 26, PADT = 26, PADB = 34;
+      const cw = W - PADL - PADR, ch = H - PADT - PADB;
+      const pnls = barItems.map(b => b.pnl);
+      let run = 0;
+      const cum = pnls.map(v => { run += v; return run; });
+      const lo = Math.min(0, ...pnls, ...cum), hi = Math.max(0, ...pnls, ...cum);
+      const span = (hi - lo) || 1;
+      const Y = v => PADT + (1 - (v - lo) / span) * ch;
+      const zero = Y(0);
+      const n = barItems.length;
+      const stepX = cw / Math.max(1, n);
+      const barW = useMonthly ? Math.min(28, Math.max(12, stepX * 0.34)) : Math.min(18, Math.max(5, stepX * 0.34));
+      const fmt = v => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
+      const lblEvery = Math.max(1, Math.ceil(n / 7));
+      const showValLbls = useMonthly || n <= 12;
+      const shapesSvg = barItems.map((b, i) => {
+        const cx = PADL + (i + 0.5) * stepX;
+        const v = pnls[i];
+        const yv = Y(v);
+        const col = v >= 0 ? 'var(--win)' : 'var(--loss)';
+        const showLbl = useMonthly || (i === 0) || (i === n - 1 && (n - 1) % lblEvery >= Math.floor(lblEvery / 2)) || (i % lblEvery === 0 && (n - 1 - i) >= Math.ceil(lblEvery / 2));
+        const xLbl = showLbl
+          ? `<text x="${cx.toFixed(1)}" y="${(H - 8).toFixed(1)}" text-anchor="middle" class="calpophour">${mtAnEscapeHtml(b.label)}</text>`
+          : '';
+        const top = Math.min(zero, yv);
+        const bh = Math.max(3, Math.abs(yv - zero));
+        const vLbl = showValLbls
+          ? `<text x="${cx.toFixed(1)}" y="${(v >= 0 ? Math.max(PADT - 8, top - 6) : Math.min(H - 22, top + bh + 12)).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="10.5" font-weight="700">${fmt(v)}</text>`
+          : '';
+        return `<rect x="${(cx - barW/2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="${useMonthly ? 4 : 3}" fill="${col}" fill-opacity="0.82"><title>${mtAnEscapeHtml(b.tip)}: ${fmt(v)}</title></rect>${vLbl}${xLbl}`;
+      }).join('');
+      const cumPts = cum.map((v, i) => `${(PADL + (i + 0.5) * stepX).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+      const lastX = PADL + (n - 0.5) * stepX;
+      const lastY = Y(cum[n - 1]);
+      const showLoLbl = lo < 0 && Math.abs((H - PADB) - (zero + 3)) >= 15;
+      const showZeroLbl = Math.abs((zero + 3) - (PADT + 6)) >= 15;
+      box.innerHTML =
+          `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+        + `<line x1="${PADL}" y1="${zero.toFixed(1)}" x2="${W - PADR}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
+        + (showZeroLbl ? `<text x="${PADL - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" class="calpophour">$0</text>` : '')
+        + `<text x="${PADL - 6}" y="${(PADT + 6).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(hi)}</text>`
+        + (showLoLbl ? `<text x="${PADL - 6}" y="${(H - PADB).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(lo)}</text>` : '')
+        + shapesSvg
+        + `<polyline fill="none" stroke="var(--gold)" stroke-width="1.7" stroke-dasharray="5,3" stroke-opacity="0.88" vector-effect="non-scaling-stroke" points="${cumPts}"/>`
+        + `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="4" fill="var(--gold)"/>`
+        + `</svg>`;
+      return;
+    }
   }
 
   if(perChartStyle === 'curve' && daysArr.length){
@@ -13406,6 +13438,18 @@ function renderPerStats(b){
   const ddSub = st.maxDd ? `Max DD ${perFmtMoney2(-Math.abs(st.maxDd))}` : 'No drawdown';
   const volSub = st.volume ? `${st.volume.toFixed(2)} lots` : '0 lots';
 
+  const hasBe = st.bePct !== null && isFinite(st.bePct) && st.winRate !== null && isFinite(st.winRate);
+  const beDiff = hasBe ? (st.winRate - st.bePct) : 0;
+  const beGaugeHtml = hasBe
+    ? `<div class="lx-be-box">`
+      + `<div class="lx-be-top"><span>Win Rate vs Break-Even</span>`
+      +   `<span class="mono-keep ${beDiff >= 0 ? 'pos' : 'neg'}">${beDiff >= 0 ? '+' : '−'}${Math.abs(beDiff).toFixed(1)}% ${beDiff >= 0 ? 'above BE' : 'under BE'}</span></div>`
+      + `<div class="lx-be-track">`
+      +   `<div class="lx-be-fill" style="width:${Math.max(0, Math.min(100, st.winRate)).toFixed(1)}%"></div>`
+      +   `<div class="lx-be-mark" style="left:${Math.max(0, Math.min(100, st.bePct)).toFixed(1)}%" title="Break-even: ${st.bePct.toFixed(1)}%"></div>`
+      + `</div></div>`
+    : '';
+
   box.innerHTML =
       `<div class="lx-per-tiles">`
     +   `<div class="lx-per-tile"><div class="l">${mtAnEscapeHtml(t('perProfitFactor'))}</div>`
@@ -13421,6 +13465,7 @@ function renderPerStats(b){
     +     `<div class="v mono-keep">${perFmtHold(st.holdMin)}</div>`
     +     `<div class="s mono-keep">${volSub} · ${st.days || 0}d</div></div>`
     + `</div>`
+    + beGaugeHtml
     + `<details class="lx-sess-det"><summary>Full Risk, Account &amp; Trade Breakdown</summary>`
     + `<div class="percols">`
     +   `<div><div class="persec">${mtAnEscapeHtml(t('perSecRisk'))}</div>`
