@@ -12924,10 +12924,10 @@ function renderPeriod(){
    "worst point" means here exactly what it means on a day -- the reddest figure
    the account ever showed, with baskets that overlapped in time stacked and
    baskets that merely followed each other not. */
-let perChartStyle = 'lollipop';
+let perChartStyle = 'bars';
 try{
   const savedPerStyle = localStorage.getItem('ledger_xau_perchart_v1');
-  if(savedPerStyle === 'lollipop' || savedPerStyle === 'bars' || savedPerStyle === 'curve') perChartStyle = savedPerStyle;
+  if(savedPerStyle === 'bars' || savedPerStyle === 'curve') perChartStyle = savedPerStyle;
 }catch(e){}
 
 function renderPerCurve(view){
@@ -12937,7 +12937,17 @@ function renderPerCurve(view){
   // whichever week or month the strip is focused on, or the whole span
   const w = (typeof perWindow === 'function') ? perWindow() : null;
   const winLabel = (w && w.label) ? w.label : '';
-  const daysArr = Array.isArray(view.win) ? view.win.filter(d => d && isFinite(Number(d.pnl))) : [];
+  let daysArr = Array.isArray(view.win) ? view.win.filter(d => d && isFinite(Number(d.pnl))) : [];
+  if(!daysArr.length && Array.isArray(camps) && camps.length){
+    const byDay = new Map();
+    camps.forEach(c => {
+      const dt = (typeof mtAnDate === 'function') ? mtAnDate(c.closeTime || c.openTime) : new Date(c.closeTime || c.openTime);
+      if(!dt || isNaN(dt.getTime())) return;
+      const key = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+      byDay.set(key, (byDay.get(key) || 0) + (Number(c.realizedPl) || 0));
+    });
+    daysArr = Array.from(byDay.entries()).sort((a,b) => a[0].localeCompare(b[0])).map(([key, pnl]) => ({ key, pnl }));
+  }
   const live = calDayEquityPath(camps, 150);
 
   const headHtml =
@@ -12945,7 +12955,6 @@ function renderPerCurve(view){
     +   `<span class="percurve-head-l">${mtAnEscapeHtml(t('perCurveTitle'))}`
     +     `<span class="percurvewin">${mtAnEscapeHtml(winLabel)}</span></span>`
     +   `<span class="lx-per-style-seg" role="group" aria-label="Period diagram style">`
-    +     `<button type="button" data-perstyle="lollipop" class="${perChartStyle==='lollipop'?'on':''}">Lollipop</button>`
     +     `<button type="button" data-perstyle="bars" class="${perChartStyle==='bars'?'on':''}">Slim Bars</button>`
     +     `<button type="button" data-perstyle="curve" class="${perChartStyle==='curve'?'on':''}">Smooth Area</button>`
     +   `</span>`
@@ -12955,14 +12964,14 @@ function renderPerCurve(view){
     box.querySelectorAll('[data-perstyle]').forEach(btn => {
       btn.addEventListener('click', () => {
         const pick = btn.getAttribute('data-perstyle');
-        perChartStyle = (pick === 'bars' || pick === 'curve') ? pick : 'lollipop';
+        perChartStyle = (pick === 'curve') ? 'curve' : 'bars';
         try{ localStorage.setItem('ledger_xau_perchart_v1', perChartStyle); }catch(e){}
         renderPerCurve(view);
       });
     });
   };
 
-  if((perChartStyle === 'lollipop' || perChartStyle === 'bars') && daysArr.length){
+  if(perChartStyle === 'bars' && daysArr.length){
     const W = 1000, H = 220, PADL = 48, PADR = 22, PADT = 22, PADB = 28;
     const cw = W - PADL - PADR, ch = H - PADT - PADB;
     const pnls = daysArr.map(d => Number(d.pnl) || 0);
@@ -12974,7 +12983,7 @@ function renderPerCurve(view){
     const zero = Y(0);
     const n = daysArr.length;
     const stepX = cw / Math.max(1, n);
-    const barW = Math.min(12, Math.max(4, stepX * 0.30));
+    const barW = Math.min(16, Math.max(6, stepX * 0.30));
     const fmt = v => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
     const shapesSvg = daysArr.map((d, i) => {
       const cx = PADL + (i + 0.5) * stepX;
@@ -12985,27 +12994,24 @@ function renderPerCurve(view){
       const xLbl = (i % lblEvery === 0 || i === n - 1)
         ? `<text x="${cx.toFixed(1)}" y="${(H - 9).toFixed(1)}" text-anchor="middle" class="calpophour">${mtAnEscapeHtml(String(d.key||'').slice(5))}</text>`
         : '';
-      if(perChartStyle === 'lollipop'){
-        return `<line x1="${cx.toFixed(1)}" y1="${zero.toFixed(1)}" x2="${cx.toFixed(1)}" y2="${yv.toFixed(1)}" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linecap="round"/>`
-             + `<circle cx="${cx.toFixed(1)}" cy="${yv.toFixed(1)}" r="4.2" fill="${col}" stroke="var(--card)" stroke-width="1.2"><title>${mtAnEscapeHtml(d.key)}: ${fmt(v)}</title></circle>`
-             + xLbl;
-      }
       const top = Math.min(zero, yv);
       const bh = Math.max(2, Math.abs(yv - zero));
-      return `<rect x="${(cx - barW/2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" fill-opacity="0.78"><title>${mtAnEscapeHtml(d.key)}: ${fmt(v)}</title></rect>${xLbl}`;
+      return `<rect x="${(cx - barW/2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${col}" fill-opacity="0.78"><title>${mtAnEscapeHtml(d.key)}: ${fmt(v)}</title></rect>${xLbl}`;
     }).join('');
     const cumPts = cum.map((v, i) => `${(PADL + (i + 0.5) * stepX).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
     const lastX = PADL + (n - 0.5) * stepX;
     const lastY = Y(cum[n - 1]);
+    const showLoLbl = lo < 0 && Math.abs((H - PADB) - (zero + 3)) >= 15;
+    const showZeroLbl = Math.abs((zero + 3) - (PADT + 6)) >= 15;
     box.innerHTML =
         headHtml
       + `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
       + `<line x1="${PADL}" y1="${zero.toFixed(1)}" x2="${W - PADR}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
-      + `<text x="${PADL - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" class="calpophour">$0</text>`
+      + (showZeroLbl ? `<text x="${PADL - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" class="calpophour">$0</text>` : '')
       + `<text x="${PADL - 6}" y="${(PADT + 6).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(hi)}</text>`
-      + (lo < 0 ? `<text x="${PADL - 6}" y="${(H - PADB).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(lo)}</text>` : '')
-      + `<polyline fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-opacity="0.75" vector-effect="non-scaling-stroke" points="${cumPts}"/>`
+      + (showLoLbl ? `<text x="${PADL - 6}" y="${(H - PADB).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(lo)}</text>` : '')
       + shapesSvg
+      + `<polyline fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-dasharray="5,3" stroke-opacity="0.85" vector-effect="non-scaling-stroke" points="${cumPts}"/>`
       + `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.6" fill="var(--gold)"/>`
       + `</svg>`;
     bindStyleToggle();

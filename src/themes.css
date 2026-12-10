@@ -1818,61 +1818,61 @@ textarea:focus {
   width: 100%;
 }
 
-/* ---------- Review 4-Sub-Tab Bar (Option C: Dense Trading-Desk Look) ---------- */
+/* ---------- Review 4-Sub-Tab Bar (Option A: Segmented Pill Bar + Rounded Cards) ---------- */
 .rev-subbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 0 14px;
-  margin-bottom: 12px;
-  min-height: 40px;
-  background: var(--lx-panel);
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  background: var(--lx-card-bg);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 12px;
 }
 
 .rev-subpills {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   gap: 4px;
-  align-self: stretch;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
 }
 
 .rev-subbtn {
-  padding: 0 13px;
-  min-height: 39px;
+  padding: 0 14px;
+  height: 31px;
   border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
+  border-radius: 7px;
   background: transparent;
   color: var(--ink-soft);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   cursor: pointer;
-  transition: color 0.14s, border-color 0.14s;
+  transition: background 0.14s, color 0.14s;
 }
 
 .rev-subbtn:hover { color: var(--ink); }
 
 .rev-subbtn.active {
-  background: transparent;
-  color: var(--gold);
-  border-bottom-color: var(--gold);
+  background: var(--gold);
+  color: var(--lx-cta-ink, var(--lx-accent-fg, #0B0D11));
   font-weight: 700;
 }
 
 .rev-pane[hidden] { display: none !important; }
 
-/* Review Trading-Desk Card Polish */
+/* Review Option A Rounded Card Polish */
 #panel-calendar .card {
-  border-radius: 8px;
+  border-radius: 12px;
 }
 #panel-calendar .setdivider {
-  margin: 10px 0 6px;
+  margin: 12px 0 8px;
 }
 
 /* Edge & Discipline 2-Column Layout */
