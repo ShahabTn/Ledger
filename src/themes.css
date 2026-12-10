@@ -1818,47 +1818,274 @@ textarea:focus {
   width: 100%;
 }
 
-/* ---------- Review 4-Sub-Tab Bar ---------- */
+/* ---------- Review 4-Sub-Tab Bar (Option C: Dense Trading-Desk Look) ---------- */
 .rev-subbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 10px 12px;
+  padding: 0 14px;
   margin-bottom: 12px;
+  min-height: 40px;
   background: var(--lx-panel);
   border: 1px solid var(--line);
-  border-radius: var(--lx-radius);
+  border-radius: 8px;
 }
 
 .rev-subpills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
+  align-self: stretch;
 }
 
 .rev-subbtn {
-  padding: 6px 13px;
-  border-radius: 7px;
-  border: 1px solid var(--line);
-  background: var(--lx-surface);
-  color: var(--ink);
-  font-size: 12.5px;
-  font-weight: 500;
+  padding: 0 13px;
+  min-height: 39px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   cursor: pointer;
+  transition: color 0.14s, border-color 0.14s;
 }
 
-.rev-subbtn:hover { border-color: var(--gold); }
+.rev-subbtn:hover { color: var(--ink); }
 
 .rev-subbtn.active {
-  background: var(--gold);
-  color: var(--lx-accent-fg);
-  border-color: var(--gold);
-  font-weight: 600;
+  background: transparent;
+  color: var(--gold);
+  border-bottom-color: var(--gold);
+  font-weight: 700;
 }
 
 .rev-pane[hidden] { display: none !important; }
+
+/* Review Trading-Desk Card Polish */
+#panel-calendar .card {
+  border-radius: 8px;
+}
+#panel-calendar .setdivider {
+  margin: 10px 0 6px;
+}
+
+/* Edge & Discipline 2-Column Layout */
+.lx-edge-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 960px) {
+  .lx-edge-grid { grid-template-columns: 1fr; }
+}
+
+/* Period Performance Diagram Style Toggle (Curve | Slim Bars) */
+.percurvesec {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.percurve-head-l {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lx-per-style-seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--lx-surface);
+}
+.lx-per-style-seg button {
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lx-per-style-seg button:hover { color: var(--ink); }
+.lx-per-style-seg button.on {
+  background: var(--gold);
+  color: var(--lx-accent-fg);
+}
+
+/* NY Hour x Weekday Heatmap */
+.lx-nyheat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.lx-nyheat-pills {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.lx-nyheat-pill {
+  height: 23px;
+  padding: 0 8px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--lx-surface);
+  color: var(--ink-soft);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.lx-nyheat-pill.gold {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(229, 185, 78, 0.12);
+  font-weight: 600;
+}
+.lx-nyheat-wrap { overflow-x: auto; }
+.lx-nyheat-tbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  font-size: 10.5px;
+}
+.lx-nyheat-tbl th {
+  font-size: 9.5px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  padding: 2px 2px 4px;
+  text-align: center;
+}
+.lx-nyheat-tbl th.day-col {
+  text-align: left;
+  width: 38px;
+  padding-left: 4px;
+}
+.lx-nyheat-cell {
+  border-radius: 4px;
+  padding: 5px 2px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 600;
+  min-width: 44px;
+  border: 1px solid transparent;
+}
+.lx-nyheat-cell:hover { border-color: var(--gold); }
+.lx-nyheat-cell.w3 { background: rgba(46, 204, 138, 0.34); color: var(--ink); }
+.lx-nyheat-cell.w2 { background: rgba(46, 204, 138, 0.21); color: var(--win); }
+.lx-nyheat-cell.w1 { background: rgba(46, 204, 138, 0.11); color: var(--win); }
+.lx-nyheat-cell.z0 { background: var(--lx-surface); color: var(--ink-soft); opacity: 0.55; }
+.lx-nyheat-cell.l1 { background: rgba(241, 106, 112, 0.14); color: var(--loss); }
+.lx-nyheat-cell.l2 { background: rgba(241, 106, 112, 0.30); color: var(--ink); }
+.lx-nyheat-sub {
+  display: block;
+  font-size: 8.5px;
+  opacity: 0.78;
+  font-weight: 500;
+  margin-top: 1px;
+}
+
+/* Compound Simulator — Uniform Aligned Input Boxes & Per-Month Rate Strip */
+#compSection .urow.u5row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+#compSection .urow.u5row .field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+}
+#compSection .urow.u5row .field > label,
+#compSection .urow.u5row .field.halfpair label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+#compSection .urow.u5row input,
+#compSection .urow.u5row select {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 10px;
+  border-radius: 6px;
+  box-sizing: border-box;
+  width: 100%;
+}
+#compSection .urow.u5row .field.halfpair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: end;
+}
+#compSection .urow.u5row .field.halfpair > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+#compSection .urow.u5row .field.halfpair .swbox {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--lx-surface);
+}
+#compSection .compmonths {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: rgba(229, 185, 78, 0.08);
+  border: 1px solid rgba(229, 185, 78, 0.30);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+#compSection .compmonths .field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+#compSection .compmonths .field label {
+  color: var(--gold);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+#compSection .compmonths input {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 9px;
+  border-radius: 6px;
+}
+@media (max-width: 980px) {
+  #compSection .urow.u5row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* ---------- MT5 Compact Header ---------- */
 .mt5-topstrip {

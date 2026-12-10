@@ -3602,6 +3602,22 @@
         <p class="hint" style="margin:12px 0 0;" id="perNote"></p>
       </div>
     </div>
+
+    <div class="setdivider">
+      <span class="setfold" id="nyHeatToggle" role="button" tabindex="0">
+        <span class="foldcaret" id="nyHeatCaret">▾</span>
+        <span>NY Hour × Weekday Heatmap</span>
+      </span>
+    </div>
+    <div id="nyHeatSection">
+      <div class="card">
+        <div class="lx-nyheat-head">
+          <div class="sessbest" id="nyHeatSummary">—</div>
+          <div class="lx-nyheat-pills" id="nyHeatPills"></div>
+        </div>
+        <div class="lx-nyheat-wrap" id="nyHeatGrid"></div>
+      </div>
+    </div>
     </div><!-- /revPaneAnalytics -->
 
     <div class="rev-pane" id="revPaneEdge" hidden>
@@ -3628,14 +3644,16 @@
         <button type="button" class="btn secondary" id="statAutoLinkBtn" data-i="statAutoLink">Link trades to MT5</button>
       </div>
 
-      <div class="card">
-        <h3 data-i="winRateBySetup">Setup tags</h3>
-        <div id="bySetup"></div>
-      </div>
+      <div class="lx-edge-grid">
+        <div class="card">
+          <h3 data-i="winRateBySetup">Setup tags</h3>
+          <div id="bySetup"></div>
+        </div>
 
-      <div class="card">
-        <h3 data-i="disciplineCheck">Discipline Check</h3>
-        <div id="discipline"></div>
+        <div class="card">
+          <h3 data-i="disciplineCheck">Discipline Check</h3>
+          <div id="discipline"></div>
+        </div>
       </div>
     </div>
     </div><!-- /revPaneEdge -->
@@ -12565,6 +12583,96 @@ function sessRenderNote(){
   const span = (!win.from && !win.to) ? t('sessRangeAll')
              : `${win.from} → ${win.to}`;
   el.textContent = `${t('sessNoteModes')} ${t('sessNoteRange').replace('{range}', span)}`;
+  renderNyHeatmap();
+}
+
+function renderNyHeatmap(){
+  const gridEl = document.getElementById('nyHeatGrid');
+  const sumEl = document.getElementById('nyHeatSummary');
+  const pillsEl = document.getElementById('nyHeatPills');
+  if(!gridEl || !sumEl || !pillsEl) return;
+  const win = (typeof sessWindow === 'function') ? sessWindow() : {from:null, to:null};
+  let all = [];
+  try{
+    if(typeof mtAnVisibleCampaigns === 'function') all = mtAnVisibleCampaigns() || [];
+  }catch(e){
+    return;
+  }
+  const camps = all.filter(c => {
+    const dt = mtAnDate(c.openTime || c.closeTime);
+    if(!dt) return false;
+    const k = `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+    if(win.from && k < win.from) return false;
+    if(win.to && k > win.to) return false;
+    return true;
+  });
+  if(!camps.length){
+    sumEl.textContent = 'No MT5 campaigns in this window yet';
+    pillsEl.innerHTML = '';
+    gridEl.innerHTML = '<p class="hint" style="margin:0;">Switch the Session range above or sync MT5 to populate the NY Hour × Weekday heatmap.</p>';
+    return;
+  }
+  const nyFmt = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', weekday: 'short', hour: '2-digit', hour12: false
+  });
+  const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const hours = [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
+  const map = {};
+  const hourTotals = {};
+  camps.forEach(c => {
+    const dt = mtAnDate(c.openTime || c.closeTime);
+    if(!dt) return;
+    const parts = nyFmt.formatToParts(dt);
+    const wd = parts.find(p => p.type === 'weekday')?.value || '';
+    const hr = Number(parts.find(p => p.type === 'hour')?.value);
+    if(!days.includes(wd) || !isFinite(hr)) return;
+    const h = hr === 24 ? 0 : hr;
+    if(!hours.includes(h)) return;
+    const key = `${wd}|${h}`;
+    if(!map[key]) map[key] = {pl: 0, cnt: 0, wins: 0};
+    const pl = Number(c.realizedPl) || 0;
+    map[key].pl += pl;
+    map[key].cnt += 1;
+    if(pl > 0) map[key].wins += 1;
+    if(!hourTotals[h]) hourTotals[h] = {pl: 0, cnt: 0};
+    hourTotals[h].pl += pl;
+    hourTotals[h].cnt += 1;
+  });
+  const activeHours = hours.filter(h => hourTotals[h] && hourTotals[h].cnt > 0);
+  const showHours = activeHours.length >= 6 ? activeHours : [3,4,5,7,8,9,10,11,12,13,14,15];
+  const vals = Object.values(map).map(v => Math.abs(v.pl));
+  const maxAbs = Math.max(1, ...vals);
+  const hrList = Object.entries(hourTotals).map(([h, v]) => ({h: Number(h), pl: v.pl, cnt: v.cnt}));
+  const bestHr = hrList.length ? hrList.reduce((a,b) => b.pl > a.pl ? b : a) : null;
+  const worstHr = hrList.length ? hrList.reduce((a,b) => b.pl < a.pl ? b : a) : null;
+  const fmtS = v => (v < 0 ? '-' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
+  sumEl.innerHTML = bestHr
+    ? `Best NY hour: <b>${String(bestHr.h).padStart(2,'0')}:00 NY</b> · <span class="${bestHr.pl>=0?'pos':'neg'} mono-keep">${fmtS(bestHr.pl)}</span> (${bestHr.cnt}T)`
+    : `${camps.length} campaigns mapped to NY time`;
+  pillsEl.innerHTML =
+      (bestHr && bestHr.pl > 0 ? `<span class="lx-nyheat-pill gold">Best: ${String(bestHr.h).padStart(2,'0')}:00 NY (${fmtS(bestHr.pl)})</span>` : '')
+    + (worstHr && worstHr.pl < 0 ? `<span class="lx-nyheat-pill">Weakest: ${String(worstHr.h).padStart(2,'0')}:00 NY (${fmtS(worstHr.pl)})</span>` : '');
+
+  const cellCls = v => {
+    if(!v || !v.cnt) return 'z0';
+    const r = Math.abs(v.pl) / maxAbs;
+    if(v.pl >= 0) return r >= 0.65 ? 'w3' : r >= 0.30 ? 'w2' : 'w1';
+    return r >= 0.50 ? 'l2' : 'l1';
+  };
+  gridEl.innerHTML =
+      `<table class="lx-nyheat-tbl mono-keep"><thead><tr><th class="day-col">DAY</th>`
+    + showHours.map(h => `<th>${String(h).padStart(2,'0')}:00</th>`).join('')
+    + `</tr></thead><tbody>`
+    + days.map(d =>
+        `<tr><th class="day-col">${d}</th>`
+        + showHours.map(h => {
+            const v = map[`${d}|${h}`];
+            const tip = v ? `${d} ${String(h).padStart(2,'0')}:00 NY — ${fmtS(v.pl)} · ${v.cnt} trades (${Math.round(v.wins/v.cnt*100)}% WR)` : `${d} ${String(h).padStart(2,'0')}:00 NY — no trades`;
+            return `<td><div class="lx-nyheat-cell ${cellCls(v)}" title="${mtAnEscapeHtml(tip)}">${v ? fmtS(v.pl) : '—'}${v ? `<span class="lx-nyheat-sub">${v.cnt}T</span>` : ''}</div></td>`;
+          }).join('')
+        + `</tr>`
+      ).join('')
+    + `</tbody></table>`;
 }
 
 function initSessions(){
@@ -12592,6 +12700,7 @@ function initSessions(){
     });
   });
   initSectionFold('sessToggle', 'sessSection', 'sessCaret', 'ledger_xau_sessfold_v2');
+  initSectionFold('nyHeatToggle', 'nyHeatSection', 'nyHeatCaret', 'ledger_xau_nyheatfold_v1');
   renderSessions();
 }
 
@@ -12815,6 +12924,12 @@ function renderPeriod(){
    "worst point" means here exactly what it means on a day -- the reddest figure
    the account ever showed, with baskets that overlapped in time stacked and
    baskets that merely followed each other not. */
+let perChartStyle = 'curve';
+try{
+  const savedPerStyle = localStorage.getItem('ledger_xau_perchart_v1');
+  if(savedPerStyle === 'bars' || savedPerStyle === 'curve') perChartStyle = savedPerStyle;
+}catch(e){}
+
 function renderPerCurve(view){
   const box = document.getElementById('perCurve');
   if(!box) return;
@@ -12822,7 +12937,74 @@ function renderPerCurve(view){
   // whichever week or month the strip is focused on, or the whole span
   const w = (typeof perWindow === 'function') ? perWindow() : null;
   const winLabel = (w && w.label) ? w.label : '';
+  const daysArr = Array.isArray(view.win) ? view.win.filter(d => d && isFinite(Number(d.pnl))) : [];
   const live = calDayEquityPath(camps, 150);
+
+  const headHtml =
+      `<div class="persec percurvesec">`
+    +   `<span class="percurve-head-l">${mtAnEscapeHtml(t('perCurveTitle'))}`
+    +     `<span class="percurvewin">${mtAnEscapeHtml(winLabel)}</span></span>`
+    +   `<span class="lx-per-style-seg" role="group" aria-label="Period diagram style">`
+    +     `<button type="button" data-perstyle="curve" class="${perChartStyle==='curve'?'on':''}">Curve</button>`
+    +     `<button type="button" data-perstyle="bars" class="${perChartStyle==='bars'?'on':''}">Slim Bars</button>`
+    +   `</span>`
+    + `</div>`;
+
+  const bindStyleToggle = () => {
+    box.querySelectorAll('[data-perstyle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        perChartStyle = btn.getAttribute('data-perstyle') === 'bars' ? 'bars' : 'curve';
+        try{ localStorage.setItem('ledger_xau_perchart_v1', perChartStyle); }catch(e){}
+        renderPerCurve(view);
+      });
+    });
+  };
+
+  if(perChartStyle === 'bars' && daysArr.length){
+    const W = 1000, H = 220, PADL = 44, PADR = 22, PADT = 20, PADB = 28;
+    const cw = W - PADL - PADR, ch = H - PADT - PADB;
+    const pnls = daysArr.map(d => Number(d.pnl) || 0);
+    let run = 0;
+    const cum = pnls.map(v => { run += v; return run; });
+    const lo = Math.min(0, ...pnls, ...cum), hi = Math.max(0, ...pnls, ...cum);
+    const span = (hi - lo) || 1;
+    const Y = v => PADT + (1 - (v - lo) / span) * ch;
+    const zero = Y(0);
+    const n = daysArr.length;
+    const stepX = cw / Math.max(1, n);
+    const barW = Math.min(12, Math.max(4, stepX * 0.34));
+    const fmt = v => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
+    const barsSvg = daysArr.map((d, i) => {
+      const cx = PADL + (i + 0.5) * stepX;
+      const v = pnls[i];
+      const yv = Y(v);
+      const top = Math.min(zero, yv);
+      const bh = Math.max(2, Math.abs(yv - zero));
+      const col = v >= 0 ? 'var(--win)' : 'var(--loss)';
+      const lblEvery = n > 18 ? 4 : n > 10 ? 2 : 1;
+      const xLbl = (i % lblEvery === 0 || i === n - 1)
+        ? `<text x="${cx.toFixed(1)}" y="${(H - 9).toFixed(1)}" text-anchor="middle" class="calpophour">${mtAnEscapeHtml(String(d.key||'').slice(5))}</text>`
+        : '';
+      return `<rect x="${(cx - barW/2).toFixed(1)}" y="${top.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="${col}" fill-opacity="0.78"><title>${mtAnEscapeHtml(d.key)}: ${fmt(v)}</title></rect>${xLbl}`;
+    }).join('');
+    const cumPts = cum.map((v, i) => `${(PADL + (i + 0.5) * stepX).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+    const lastX = PADL + (n - 0.5) * stepX;
+    const lastY = Y(cum[n - 1]);
+    box.innerHTML =
+        headHtml
+      + `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
+      + `<line x1="${PADL}" y1="${zero.toFixed(1)}" x2="${W - PADR}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
+      + `<text x="${PADL - 6}" y="${(zero + 3).toFixed(1)}" text-anchor="end" class="calpophour">$0</text>`
+      + `<text x="${PADL - 6}" y="${(PADT + 6).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(hi)}</text>`
+      + (lo < 0 ? `<text x="${PADL - 6}" y="${(H - PADB).toFixed(1)}" text-anchor="end" class="calpophour">${fmt(lo)}</text>` : '')
+      + barsSvg
+      + `<polyline fill="none" stroke="var(--gold)" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${cumPts}"/>`
+      + `<circle cx="${lastX.toFixed(1)}" cy="${lastY.toFixed(1)}" r="3.6" fill="var(--gold)"/>`
+      + `</svg>`;
+    bindStyleToggle();
+    return;
+  }
+
   if(!live){
     // Nothing to draw rather than something misleading: with no basket shapes
     // in the window there is no equity line, only banked money.
@@ -12915,16 +13097,16 @@ function renderPerCurve(view){
     : '';
 
   box.innerHTML =
-      `<div class="persec percurvesec">${mtAnEscapeHtml(t('perCurveTitle'))}`
-    + `<span class="percurvewin">${mtAnEscapeHtml(winLabel)}</span></div>`
+      headHtml
     + `<svg class="percurvesvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">`
     + grad
     + `<path d="${area}" fill="url(#perCurveGrad)"/>`
     + `<line x1="0" y1="${zero.toFixed(1)}" x2="${W}" y2="${zero.toFixed(1)}" class="calpopzero"/>`
     + gridl
-    + `<path d="${d}" fill="none" class="${live.net >= 0 ? 'calpopup' : 'calpopdn'}"/>`
+    + `<path d="${d}" fill="none" vector-effect="non-scaling-stroke" class="${live.net >= 0 ? 'calpopup' : 'calpopdn'}"/>`
     + marks
     + `</svg>` + gap;
+  bindStyleToggle();
 }
 
 // The average green day against the average red day, drawn out from the middle
@@ -19827,7 +20009,23 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     document.querySelectorAll('#revSubBar [data-rev-pane]').forEach(b => {
       b.classList.toggle('active', b.getAttribute('data-rev-pane') === pane);
     });
+    // Auto-expand folded sections when user opens their dedicated Review sub-tab
+    const autoOpenMap = {
+      analytics: [['sessSection','sessCaret'], ['perSection','perCaret'], ['nyHeatSection','nyHeatCaret'], ['scatSection','scatCaret']],
+      edge: [['tagsSection','tagsCaret']],
+      sim: [['compSection','compCaret']],
+    };
+    (autoOpenMap[pane] || []).forEach(([secId, caretId]) => {
+      const sec = document.getElementById(secId);
+      const car = document.getElementById(caretId);
+      if(sec && sec.style.display === 'none'){
+        sec.style.display = '';
+        if(car) car.textContent = '▾';
+      }
+    });
     try{ if(typeof renderCalendar === 'function') renderCalendar(); }catch(e){}
+    try{ if(pane === 'analytics' && typeof renderNyHeatmap === 'function') renderNyHeatmap(); }catch(e){}
+    try{ if(pane === 'sim' && typeof compRender === 'function') compRender(); }catch(e){}
   }
   document.querySelectorAll('#revSubBar [data-rev-pane]').forEach(btn => {
     btn.addEventListener('click', () => showReviewPane(btn.getAttribute('data-rev-pane')));
