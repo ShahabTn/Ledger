@@ -13,6 +13,15 @@
   'use strict';
 
   const DASH_LAYOUT_KEY = 'ledger_xau_dash_layout_v1';
+  const DASH_DND_KEY = 'ledger_xau_dash_dnd_v1';
+
+  function isDashDndEnabled() {
+    try { return localStorage.getItem(DASH_DND_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function setDashDndEnabled(on) {
+    try { localStorage.setItem(DASH_DND_KEY, on ? '1' : '0'); } catch (e) {}
+  }
   const DEFAULT_DASH_LAYOUT = {
     rows: ['kpis', 'row2', 'row3', 'row4'],
     kpis: ['net', 'wr', 'pf', 'dd', 'hold'],
@@ -869,10 +878,11 @@
 
     const layout = getDashLayout();
     const layoutCustom = isDashLayoutCustom(layout);
+    const dndOn = isDashDndEnabled();
 
     host.innerHTML = `
-      <div class="dash-wrap">
-        <!-- Toolbar (Clean: Title + Range Switcher + DnD Reset) -->
+      <div class="dash-wrap${dndOn ? ' dnd-on' : ''}">
+        <!-- Toolbar (Clean: Title + Range Switcher + DnD Reset when active) -->
         <div class="dash-toolbar">
           <div class="dash-toolbar-left">
             <span class="dash-period-title">${escHtml(s.title)}</span>
@@ -882,10 +892,10 @@
               <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
             </div>
           </div>
-          <div class="dash-toolbar-right">
+          ${dndOn ? `<div class="dash-toolbar-right">
             <span class="dash-dnd-hint">Drag boxes or row grips (⋮⋮) to reorder</span>
             ${layoutCustom ? `<button type="button" class="dash-reset-btn" id="dashResetLayoutBtn">↺ Reset layout</button>` : ''}
-          </div>
+          </div>` : ''}
         </div>
 
         <!-- ROW 1: Exact 5-Card KPI Strip -->
@@ -1151,7 +1161,11 @@
       }
     });
 
-    // Wire Drag & Drop for cards (within row) and row grips (vertical)
+    // Wire Drag & Drop for cards (within row) and row grips (vertical) only when enabled in Settings
+    if (!dndOn) {
+      host.querySelectorAll('[data-dash-card]').forEach(c => c.setAttribute('draggable', 'false'));
+      host.querySelectorAll('.dash-row-grip').forEach(g => { g.hidden = true; });
+    } else {
     let dragState = null;
     const clearDndClasses = () => {
       host.querySelectorAll('.dash-dragging, .dash-drag-over, .dash-row-over').forEach(el => {
@@ -1232,6 +1246,7 @@
       resetDashLayout();
       renderDashboard(containerId);
     });
+    }
 
     // Wire all Dashboard interactions
     host.querySelectorAll('[data-dash-range]').forEach(btn => {
@@ -1334,6 +1349,8 @@
     getDashLayout,
     saveDashLayout,
     resetDashLayout,
+    isDashDndEnabled,
+    setDashDndEnabled,
     renderDashboard,
   };
 }));

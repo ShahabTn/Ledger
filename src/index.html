@@ -3988,6 +3988,16 @@
                 <button type="button" data-nav-mode="side">Left Sidebar</button>
               </div>
             </div>
+            <div class="lx-nav-row" style="margin-top:10px;">
+              <div>
+                <strong style="font-size:13px;">Dashboard Box Rearrange (Drag &amp; Drop)</strong>
+                <div class="hint" style="margin:2px 0 0;">Turn on to drag boxes and rows on the Dashboard</div>
+              </div>
+              <div class="lx-nav-seg" id="lxDashDndSeg">
+                <button type="button" data-dash-dnd="0">Off</button>
+                <button type="button" data-dash-dnd="1">On</button>
+              </div>
+            </div>
           </div>
           <!-- Hidden legacy stubs so existing listeners remain safe -->
           <div hidden>
@@ -20461,6 +20471,25 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     tagMgrBtn.addEventListener('click', () => {
       tagMgrBar.hidden = !tagMgrBar.hidden;
       tagMgrBtn.classList.toggle('active', !tagMgrBar.hidden);
+    });
+  }
+
+  // Settings: Dashboard Drag & Drop Off/On toggle
+  const dndSeg = document.getElementById('lxDashDndSeg');
+  if(dndSeg && window.LedgerDashboard){
+    const paintDndSeg = () => {
+      const on = window.LedgerDashboard.isDashDndEnabled();
+      dndSeg.querySelectorAll('button[data-dash-dnd]').forEach(b => {
+        b.classList.toggle('active', (b.dataset.dashDnd === '1') === on);
+      });
+    };
+    paintDndSeg();
+    dndSeg.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-dash-dnd]');
+      if(!btn) return;
+      window.LedgerDashboard.setDashDndEnabled(btn.dataset.dashDnd === '1');
+      paintDndSeg();
+      window.LedgerDashboard.renderDashboard('dashboardRoot');
     });
   }
 

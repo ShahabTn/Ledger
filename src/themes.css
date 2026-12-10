@@ -5774,7 +5774,10 @@ textarea:focus {
   color: var(--gold);
   border-color: var(--gold);
 }
-[data-dash-card] {
+.dash-wrap:not(.dnd-on) .dash-row-grip {
+  display: none !important;
+}
+.dash-wrap.dnd-on [data-dash-card] {
   cursor: grab;
   transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
