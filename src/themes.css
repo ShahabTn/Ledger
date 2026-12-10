@@ -2290,6 +2290,31 @@ textarea:focus {
   background: var(--loss);
   border-radius: 2px;
 }
+
+/* Option 3 Hold Time vs Result: Hybrid Split (Buckets + Log-Scale Scatter) */
+.lx-scat-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 14px;
+  align-items: center;
+  margin-top: 6px;
+}
+#scatSection #scatSvg {
+  height: 250px;
+}
+#scatSection .sesstoggle {
+  height: 28px !important;
+  min-height: 28px !important;
+  align-items: stretch;
+}
+#scatSection .sesstoggle button {
+  height: 26px !important;
+  min-height: 26px !important;
+  font-size: 11px !important;
+}
+@media (max-width: 960px) {
+  .lx-scat-split { grid-template-columns: 1fr; }
+}
 .lx-per-tile .s {
   font-size: 10.5px;
   color: var(--ink-soft);
