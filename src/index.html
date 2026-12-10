@@ -8751,24 +8751,51 @@ async function snapOpenModal(id){
   const urls = await Promise.all((q.shots || []).map(sh => resolveShotDataUrl(sh).catch(() => null)));
   const linked = `${snapEsc(t('sentDayWord'))} ${snapEsc(q.date)}` + (link.camp ? ` · ${snapEsc(t('sentPosWord'))} ${snapEsc(link.camp.id)}` : '');
   const imgs = urls.filter(Boolean);
+  const qi = snapNavIds.indexOf(id);
+  const posLbl = qi >= 0 ? `${qi + 1} / ${snapNavIds.length}` : '';
   document.getElementById('modalContent').innerHTML = `
-    <div class="sentwin">
-    <div class="swbar"><b class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</b>
-      <i class="sentok">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</i>
-      <span class="sentmeta">→ ${snapEsc(q.destination) || '—'} · ${linked}</span>
-      <button class="btn secondary" id="modalPrevBtn" title="${snapEsc(t('modalPrev'))}">‹</button>
-      <button class="btn secondary" id="modalNextBtn" title="${snapEsc(t('modalNext'))}">›</button>
-      <button class="btn secondary" id="closeModalBtn" title="${snapEsc(t('modalClose'))}">✕</button></div>
-    ${q.notes ? `<div class="sentnote" dir="auto">${snapEsc(q.notes)}</div>` : ''}
-    <div class="sentimgs n${Math.min(imgs.length, 2)}">${imgs.length ? imgs.map(u => `<img src="${u}" alt="">`).join('') : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
-    <div class="footrow sentfoot">
-      <button class="btn secondary" id="sentGoDay">${snapEsc(t('sentOpenDay'))}</button>
-      <button class="btn secondary" id="sentGoPos" ${link.camp ? '' : 'disabled'}>${snapEsc(t('sentOpenPos'))}</button>
-      <button class="btn danger" id="sentDelBtn" title="${snapEsc(t('modalDelete'))}">🗑</button>
-    </div></div>`;
+    <div class="sentwin lx-snap-opt1">
+      <div class="lx-snap-hd">
+        <div class="lx-snap-hd-l">
+          <b class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</b>
+          <i class="sentok">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</i>
+          <span class="sentmeta">→ ${snapEsc(q.destination) || '—'} · ${linked}</span>
+        </div>
+        <div class="lx-snap-nav">
+          <button type="button" id="modalPrevBtn" title="${snapEsc(t('modalPrev'))}">‹</button>
+          ${posLbl ? `<span class="lx-snap-pos">${posLbl}</span>` : ''}
+          <button type="button" id="modalNextBtn" title="${snapEsc(t('modalNext'))}">›</button>
+          <button type="button" id="closeModalBtn" title="${snapEsc(t('modalClose'))}">✕</button>
+        </div>
+      </div>
+      <div class="lx-snap-grid">
+        <div class="lx-snap-stage">
+          <div class="sentimgs n${Math.min(imgs.length, 2)}">${imgs.length ? imgs.map(u => `<img src="${u}" alt="">`).join('') : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
+        </div>
+        <aside class="lx-snap-side">
+          <div>
+            <div class="lx-snap-lbl">Tutor Note</div>
+            <div class="lx-snap-note" dir="auto">${q.notes ? snapEsc(q.notes) : '<span style="opacity:.6;">—</span>'}</div>
+            <div class="lx-snap-kvs">
+              <div class="lx-snap-kv"><span>Destination</span><span>→ ${snapEsc(q.destination) || '—'}</span></div>
+              <div class="lx-snap-kv"><span>Telegram Msg</span><span>${q.messageId ? '#' + snapEsc(q.messageId) : '—'}</span></div>
+              <div class="lx-snap-kv"><span>Linked Day</span><span>${snapEsc(q.date || '—')}</span></div>
+              <div class="lx-snap-kv"><span>MT5 Position</span><span>${link.camp ? snapEsc(link.camp.id) : '<em style="opacity:.6;font-style:normal;">Not linked</em>'}</span></div>
+            </div>
+          </div>
+          <div class="lx-snap-acts">
+            <div class="lx-snap-acts-row">
+              <button class="btn" id="sentGoDay">${snapEsc(t('sentOpenDay'))}</button>
+              <button class="btn secondary" id="sentGoPos" ${link.camp ? '' : 'disabled'}>${snapEsc(t('sentOpenPos'))}</button>
+            </div>
+            <button class="btn danger" id="sentDelBtn" title="${snapEsc(t('modalDelete'))}">🗑 ${snapEsc(t('modalDelete'))}</button>
+          </div>
+        </aside>
+      </div>
+    </div>`;
   document.getElementById('modalBg').classList.add('show');
   document.querySelectorAll('#modalContent .sentimgs img').forEach(im => im.addEventListener('click', e => openLightbox(e.target.src)));
-  { const qi = snapNavIds.indexOf(id), pb = document.getElementById('modalPrevBtn'), nb = document.getElementById('modalNextBtn');
+  { const pb = document.getElementById('modalPrevBtn'), nb = document.getElementById('modalNextBtn');
     pb.disabled = qi <= 0; nb.disabled = qi < 0 || qi >= snapNavIds.length - 1;
     pb.addEventListener('click', () => { if(qi > 0) snapOpenModal(snapNavIds[qi - 1]); });
     nb.addEventListener('click', () => { if(qi >= 0 && qi < snapNavIds.length - 1) snapOpenModal(snapNavIds[qi + 1]); }); }
