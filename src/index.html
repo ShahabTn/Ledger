@@ -3386,7 +3386,6 @@
         <button type="button" class="rev-subbtn" data-rev-pane="edge">3. Edge &amp; Discipline</button>
         <button type="button" class="rev-subbtn" data-rev-pane="sim">4. Compound Sim</button>
       </div>
-      <span class="hint" style="margin:0;">Existing Review calculations preserved</span>
     </div>
 
     <div class="rev-pane" id="revPaneCal">
@@ -3723,14 +3722,19 @@
           </div>
           <div class="field halfpair lx-sim-r2-span">
             <div>
-              <label data-i="compMonthLen">Days / month</label>
+              <label data-i="compMonthLen">Trading days / month</label>
               <input type="number" step="1" min="1" max="60" id="comp_monthlen" class="mono-keep" value="20">
             </div>
             <div>
               <label data-i="compPerMonthShort">Custom rate per month</label>
               <div class="swbox">
+                <span id="compPmState" style="font-size:11.5px;font-weight:600;color:var(--ink);">Off</span>
                 <div class="toggle-track" id="comp_permonth_sw" role="button" tabindex="0" data-i-title="compPerMonth" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
               </div>
+            </div>
+            <div>
+              <label>Active schedule summary</label>
+              <div class="swbox lx-sim-sumbox mono-keep" id="compSchedSum">—</div>
             </div>
           </div>
         </div>
@@ -12985,7 +12989,7 @@ function renderPerCurve(view){
   };
 
   if(perChartStyle === 'bars' && daysArr.length){
-    const W = 1000, H = 220, PADL = 48, PADR = 22, PADT = 22, PADB = 28;
+    const W = 1000, H = 220, PADL = 66, PADR = 22, PADT = 22, PADB = 28;
     const cw = W - PADL - PADR, ch = H - PADT - PADB;
     const pnls = daysArr.map(d => Number(d.pnl) || 0);
     let run = 0;
@@ -12996,15 +13000,16 @@ function renderPerCurve(view){
     const zero = Y(0);
     const n = daysArr.length;
     const stepX = cw / Math.max(1, n);
-    const barW = Math.min(16, Math.max(6, stepX * 0.30));
+    const barW = Math.min(16, Math.max(4, stepX * 0.34));
     const fmt = v => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
+    const lblEvery = Math.max(1, Math.ceil(n / 7));
     const shapesSvg = daysArr.map((d, i) => {
       const cx = PADL + (i + 0.5) * stepX;
       const v = pnls[i];
       const yv = Y(v);
       const col = v >= 0 ? 'var(--win)' : 'var(--loss)';
-      const lblEvery = n > 18 ? 4 : n > 10 ? 2 : 1;
-      const xLbl = (i % lblEvery === 0 || i === n - 1)
+      const showLbl = (i === 0) || (i === n - 1 && (n - 1) % lblEvery >= Math.floor(lblEvery / 2)) || (i % lblEvery === 0 && (n - 1 - i) >= Math.ceil(lblEvery / 2));
+      const xLbl = showLbl
         ? `<text x="${cx.toFixed(1)}" y="${(H - 9).toFixed(1)}" text-anchor="middle" class="calpophour">${mtAnEscapeHtml(String(d.key||'').slice(5))}</text>`
         : '';
       const top = Math.min(zero, yv);
@@ -13364,40 +13369,27 @@ function renderPerStats(b){
   const tone = (v, txt) => v === null || !isFinite(v) ? '—'
     : `<i class="${v >= 0 ? 'pos' : 'neg'}">${txt}</i>`;
 
+  const pfStr = st.profitFactor === Infinity ? '∞' : perNum(st.profitFactor, 2);
+  const beSub = (st.bePct !== null && isFinite(st.bePct)) ? `BE WR: ${st.bePct.toFixed(1)}%` : '—';
+  const ddSub = st.maxDd ? `Max DD ${perFmtMoney2(-Math.abs(st.maxDd))}` : 'No drawdown';
+  const volSub = st.volume ? `${st.volume.toFixed(2)} lots` : '0 lots';
+
   box.innerHTML =
-      `<div class="perhero"><div><div class="perlab">${mtAnEscapeHtml(t('perNetPl'))}</div>`
-    +   `<div class="perbig ${sign} mono-keep">${perFmtMoney2(st.net)}</div></div>`
-    +   `<div class="perret"><div class="perlab">${mtAnEscapeHtml(t('perReturnOnStart'))}</div>`
-    +   `<div class="perretv ${st.returnPct >= 0 ? 'pos' : 'neg'} mono-keep">`
-    +     perFmtPct(st.returnPct) + `</div></div></div>`
-
-    + `<div class="perkpis">`
-    +   `<div class="perkpi"><div class="l">${mtAnEscapeHtml(t('perWinRate'))}</div>`
-    +     `<div class="v mono-keep">${perFmtPct(st.winRate)}</div></div>`
-    +   `<div class="perkpi"><div class="l">${mtAnEscapeHtml(t('perProfitFactor'))}</div>`
-    +     `<div class="v mono-keep ${st.profitFactor >= 1 ? 'pos' : 'neg'}">`
-    +       (st.profitFactor === Infinity ? '∞' : perNum(st.profitFactor, 2)) + `</div></div>`
-    +   `<div class="perkpi"><div class="l">${mtAnEscapeHtml(t('perExpectancy'))}</div>`
-    +     `<div class="v mono-keep ${st.expectancy >= 0 ? 'pos' : 'neg'}">`
-    +       perFmtMoney2(st.expectancy) + `</div></div>`
-    // Always drawn, even when a window has no winners or no losers to
-    // measure against: an empty track keeps the card exactly as tall, which
-    // is the whole point of the one-row strip above it.
-    +   (() => {
-          const has = st.bePct !== null && st.winRate !== null;
-          return `<div class="perbevn"><div class="perbevntrack${has ? '' : ' empty'}">`
-            + (has ? `<i style="width:${Math.max(0, Math.min(100, st.winRate)).toFixed(1)}%"></i>`
-                   + `<u style="left:${Math.max(0, Math.min(100, st.bePct)).toFixed(1)}%"></u>` : '')
-            + `</div><div class="perbevnfoot"><span>`
-            + (has ? mtAnEscapeHtml((st.winRate >= st.bePct ? t('perAboveBe') : t('perUnderBe'))
-                      .replace('{n}', Math.abs(st.winRate - st.bePct).toFixed(1)))
-                   : mtAnEscapeHtml(t('perBeNone')))
-            + `</span><span>`
-            + (has ? mtAnEscapeHtml(t('perBeNeeded').replace('{n}', st.bePct.toFixed(1))) : '—')
-            + `</span></div></div>`;
-        })()
+      `<div class="lx-per-tiles">`
+    +   `<div class="lx-per-tile"><div class="l">${mtAnEscapeHtml(t('perProfitFactor'))}</div>`
+    +     `<div class="v mono-keep ${st.profitFactor >= 1 ? 'pos' : 'neg'}">${pfStr}</div>`
+    +     `<div class="s mono-keep">Exp ${perFmtMoney2(st.expectancy)}</div></div>`
+    +   `<div class="lx-per-tile"><div class="l">${mtAnEscapeHtml(t('perWinRate'))}</div>`
+    +     `<div class="v mono-keep">${perFmtPct(st.winRate)}</div>`
+    +     `<div class="s mono-keep">${beSub}</div></div>`
+    +   `<div class="lx-per-tile"><div class="l">${mtAnEscapeHtml(t('perNetPl'))}</div>`
+    +     `<div class="v mono-keep ${sign}">${perFmtMoney2(st.net)}</div>`
+    +     `<div class="s mono-keep">${ddSub}</div></div>`
+    +   `<div class="lx-per-tile"><div class="l">${mtAnEscapeHtml(t('perAvgHold'))}</div>`
+    +     `<div class="v mono-keep">${perFmtHold(st.holdMin)}</div>`
+    +     `<div class="s mono-keep">${volSub} · ${st.days || 0}d</div></div>`
     + `</div>`
-
+    + `<details class="lx-sess-det"><summary>Full Risk, Account &amp; Trade Breakdown</summary>`
     + `<div class="percols">`
     +   `<div><div class="persec">${mtAnEscapeHtml(t('perSecRisk'))}</div>`
     +     row(t('perMaxDd'), perFmtMoney2(st.maxDd))
@@ -13409,11 +13401,7 @@ function renderPerStats(b){
     +   `<div><div class="persec">${mtAnEscapeHtml(t('perSecAccount'))}</div>`
     +     row(t('perStartBal'), perFmtMoney2(st.startBal))
     +     row(t('perBalance'), perFmtMoney2(st.balance))
-    +     row(t('perDepWdr'),
-            (st.acct.deposits === null && st.acct.withdrawals === null) ? '— / —'
-              : `${perFmtMoney2(st.acct.deposits || 0)} / ${perFmtMoney2(st.acct.withdrawals || 0)}`,
-            {ea: st.acct.deposits === null && st.acct.withdrawals === null,
-             pend: st.acct.deposits === null && st.acct.withdrawals === null})
+    +     row(t('perReturnOnStart'), tone(st.returnPct, perFmtPct(st.returnPct)))
     +     row(t('perDaysTraded'), st.span
             ? t('perNofM').replace('{n}', st.days).replace('{m}', st.span)
             : String(st.days))
@@ -13428,8 +13416,7 @@ function renderPerStats(b){
     +     row(t('perAvgR'), tone(st.avgR, perNum(st.avgR, 2) + 'R'))
     +   `</div>`
     + `</div>`
-    + `<div class="perlegend"><span class="perea">EA</span>`
-    +   mtAnEscapeHtml(t('perEaLegend')) + `</div>`;
+    + `</details>`;
 }
 
 function perStep(dir){
@@ -15059,45 +15046,39 @@ function renderStats(){
     if(typeof v.r === 'number' && !Number.isNaN(v.r)) g.rs.push(v.r);
     if(v.pnl > 0) g.wins++; else if(v.pnl < 0) g.losses++;
   };
-  // Two columns: what is costing money on the left, what is making it on the
-  // right. Tags with nothing decided yet become one line of chips underneath
-  // instead of a row of dashes each -- most of the list, most of the time.
+  // Option A single Setup Tags table sorted by Net P&L (matches simulation)
   const tagRows = (groups) => {
     const entries = Object.entries(groups).sort((a,b) => {
       const da = a[1].wins + a[1].losses, db = b[1].wins + b[1].losses;
       if(!da && !db) return b[1].total - a[1].total;
       if(!da) return 1;
       if(!db) return -1;
-      return a[1].net - b[1].net;
+      return b[1].net - a[1].net;
     });
     const decided = entries.filter(([,g]) => (g.wins + g.losses) > 0);
     const waiting = entries.filter(([,g]) => (g.wins + g.losses) === 0);
-    const worst = Math.max(1, ...decided.map(([,g]) => Math.abs(g.net)));
-    const tagLine = ([name,g]) => {
-      const dec = g.wins + g.losses;
-      const wr = dec ? (g.wins/dec*100) : null;
-      const avgR = g.rs.length ? g.rs.reduce((x,y)=>x+y,0)/g.rs.length : null;
-      const kind = g.net >= 0 ? 'pos' : 'neg';
-      return `<div class="tg2row">
-        <span class="tg2n">${mtAnEscapeHtml(name)}</span>
-        <span class="tg2track"><i class="${kind}" style="width:${(Math.abs(g.net)/worst*100).toFixed(0)}%"></i></span>
-        <span class="tg2v mono-keep ${kind}">${
-          (g.net >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(g.net)).toLocaleString()}</span>
-        <span class="tg2m mono-keep">${wr === null ? '—' : wr.toFixed(0)+'%'} · ${
-          avgR === null ? '—' : (avgR >= 0 ? '+' : '') + avgR.toFixed(2)+'R'} · n${dec}</span>
-      </div>`;
-    };
-    const losers  = decided.filter(([,g]) => g.net < 0);
-    const winners = decided.filter(([,g]) => g.net >= 0).reverse();
-    const col = (title, rows, kind) => `<div class="tg2col">
-        <div class="tg2hd ${kind}">${mtAnEscapeHtml(title)} · ${rows.length}</div>
-        ${rows.length ? rows.map(tagLine).join('')
-                      : `<div class="tg2empty">${mtAnEscapeHtml(t('tagNoneHere'))}</div>`}
-      </div>`;
-    return `<div class="tg2cols">`
-      + col(t('tagCosting'), losers, 'neg')
-      + col(t('tagMaking'), winners, 'pos')
-      + `</div>`
+    const tblHtml = decided.length
+      ? `<table class="lx-tag-tbl mono-keep">`
+        + `<thead><tr><th>Setup Tag</th><th class="r">Trades</th><th class="r">Win Rate</th><th class="r">Avg R</th><th class="r">Net P&amp;L</th></tr></thead><tbody>`
+        + decided.map(([name, g]) => {
+            const dec = g.wins + g.losses;
+            const wr = dec ? (g.wins / dec * 100) : 0;
+            const avgR = g.rs.length ? g.rs.reduce((x,y)=>x+y,0)/g.rs.length : null;
+            const kind = g.net >= 0 ? 'pos' : 'neg';
+            const barCls = g.net < 0 ? 'neg' : (wr >= 65 ? 'pos' : 'gold');
+            const netStr = (g.net >= 0 ? '+' : '−') + '$' + Math.abs(Math.round(g.net)).toLocaleString();
+            const rStr = avgR === null ? '—' : (avgR >= 0 ? '+' : '') + avgR.toFixed(2) + 'R';
+            return `<tr>`
+              + `<td><strong>${mtAnEscapeHtml(name)}</strong><div class="lx-tag-bar"><i class="${barCls}" style="width:${Math.max(6, Math.round(wr))}%"></i></div></td>`
+              + `<td class="r">${dec}</td>`
+              + `<td class="r ${wr >= 50 ? 'pos' : 'neg'}">${wr.toFixed(1)}%</td>`
+              + `<td class="r ${avgR === null ? 'dim' : (avgR >= 0 ? 'pos' : 'neg')}">${rStr}</td>`
+              + `<td class="r ${kind}">${netStr}</td>`
+              + `</tr>`;
+          }).join('')
+        + `</tbody></table>`
+      : `<div class="hint">${mtAnEscapeHtml(t('tagNoneHere'))}</div>`;
+    return tblHtml
       + (waiting.length ? `<div class="tg2wait">
           <div class="tg2waithd">${mtAnEscapeHtml(t('tagNoResult'))}</div>
           <div class="tg2chips">${waiting.map(([name,g]) =>
@@ -16805,6 +16786,18 @@ function compRender(){
   const growth = cfg.capital > 0 ? profit / cfg.capital * 100 : 0;
   const mult = cfg.capital > 0 && last ? last.end / cfg.capital : 0;
   const money = v => '$' + Number(v).toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  const cfgLive = compReadInputs();
+  const pmStEl = document.getElementById('compPmState');
+  const sumEl = document.getElementById('compSchedSum');
+  const nMo = Math.max(1, Math.ceil((cfgLive.days || 1) / Math.max(1, cfgLive.monthLen || 20)));
+  if(pmStEl) pmStEl.textContent = cfgLive.perMonth ? `Enabled (${nMo} mo)` : 'Off (single rate)';
+  if(sumEl){
+    const sched = cfgLive.perMonth && Array.isArray(cfgLive.monthRates) && cfgLive.monthRates.length
+      ? cfgLive.monthRates.slice(0, 4).map((r, i) => `M${i+1}: ${Number(r).toFixed(1)}%`).join(' · ') + (cfgLive.monthRates.length > 4 ? ' …' : '')
+      : `Flat ${Number(cfgLive.rate || 0).toFixed(1)}% daily for ${cfgLive.days}d`;
+    sumEl.innerHTML = `<span>${escHtml(sched)}</span><strong class="pos">${fmt(mult, 2)}×</strong>`;
+  }
 
   document.getElementById('compKpis').innerHTML =
     '<div class="stat"><div class="v mono-keep">' + money(last ? last.end : cfg.capital) + '</div>' +

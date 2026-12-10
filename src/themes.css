@@ -1907,22 +1907,121 @@ textarea:focus {
   align-items: center;
 }
 
-/* Option A Compact 5-Row Dual Calendars */
+/* Option A Compact 5-Row Dual Calendars — Exact Row-for-Row Height Match */
 #panel-calendar .callayout {
   gap: 14px;
+  align-items: stretch;
 }
 #panel-calendar .calgrid {
   gap: 4px !important;
 }
 #panel-calendar .calcell,
 #panel-calendar .calday {
-  min-height: 52px !important;
+  height: 76px !important;
+  min-height: 76px !important;
   padding: 5px 6px !important;
   border-radius: 7px !important;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#panel-calendar .calcell .caldate {
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+#panel-calendar .calcell .calpnl,
+#panel-calendar .calcell.calc .calpnl {
+  font-size: 12px !important;
+  line-height: 1.15 !important;
+  margin: 1px 0 0 !important;
+}
+#panel-calendar .calcell .calmeta,
+#panel-calendar .calcell .caltgt,
+#panel-calendar .calcell.calc .calpct,
+#panel-calendar .calcell.calc .calplan {
+  font-size: 9.5px !important;
+  line-height: 1.15 !important;
+  margin: 0 !important;
 }
 #panel-calendar .calhdr {
   margin-bottom: 8px;
 }
+
+/* Option A Period 2x2 KPI Tiles (matches simulation) */
+.lx-per-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.lx-per-tile {
+  background: var(--lx-surface);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+.lx-per-tile .l {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.lx-per-tile .v {
+  font-size: 17px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.lx-per-tile .s {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.lx-per-right .percols {
+  grid-template-columns: 1fr !important;
+  gap: 10px !important;
+  margin-top: 8px;
+}
+
+/* Option A Single Setup Tags Table (matches simulation) */
+.lx-tag-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.lx-tag-tbl th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+}
+.lx-tag-tbl td {
+  padding: 7px 8px;
+  border-bottom: 1px solid rgba(128, 140, 160, 0.12);
+  vertical-align: middle;
+}
+.lx-tag-tbl th.r, .lx-tag-tbl td.r { text-align: right; }
+.lx-tag-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--lx-panel);
+  overflow: hidden;
+  margin-top: 4px;
+  max-width: 160px;
+}
+.lx-tag-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+.lx-tag-bar i.pos { background: var(--win); }
+.lx-tag-bar i.gold { background: var(--gold); }
+.lx-tag-bar i.neg { background: var(--loss); }
 
 /* Option A 4-Card Session Grid */
 .lx-sess-cards {
@@ -2077,12 +2176,24 @@ textarea:focus {
   align-items: end;
 }
 #compSection .urow.u5row.lx-sim-r1 .lx-sim-r2-span {
-  grid-column: span 2;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  grid-column: span 4 !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr 2fr !important;
+  gap: 10px !important;
   padding-top: 8px;
   border-top: 1px solid var(--line);
+}
+#compSection .urow.u5row.lx-sim-r1 .lx-sim-r2-span .swbox {
+  justify-content: space-between !important;
+  gap: 10px;
+  padding: 0 11px !important;
+}
+.lx-sim-sumbox {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .lx-sim-split {
   display: grid;
