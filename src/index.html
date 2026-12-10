@@ -3026,6 +3026,7 @@
                 <button type="button" class="log-pill p-no" data-plan-val="no">✕ <span data-i="no">No</span></button>
               </div>
               <select id="fl_followed" class="mono-keep" hidden aria-hidden="true" tabindex="-1">
+                <option value=""></option>
                 <option value="yes" data-i="yes">Yes</option>
                 <option value="partial" data-i="partial">Partial</option>
                 <option value="no" data-i="no">No</option>
@@ -3042,6 +3043,7 @@
                 <button type="button" class="log-conv-num active" data-conv-val="5">5</button>
               </div>
               <select id="fl_grade" class="mono-keep" hidden aria-hidden="true" tabindex="-1">
+                <option value=""></option>
                 <option value="5" selected>5</option><option value="4">4</option>
                 <option value="3">3</option><option value="2">2</option><option value="1">1</option>
               </select>
@@ -15972,9 +15974,10 @@ wire('clearStagingBtn', 'click',()=>{
   if(notesEl) notesEl.value='';
   if(typeof tfSetValue === 'function') tfSetValue('fl_tf', '');
   const folEl = document.getElementById('fl_followed');
-  if(folEl) folEl.value='yes';
+  if(folEl) folEl.value='';
   const grdEl = document.getElementById('fl_grade');
-  if(grdEl) grdEl.value='5';
+  if(grdEl) grdEl.value='';
+  document.querySelectorAll('#flPlanPills [data-plan-val], #flConvPills [data-conv-val], #flTfPills [data-tf-val]').forEach(b => b.classList.remove('active'));
   flSelectedTags = new Set();
   if(typeof clearTagSearch === 'function') clearTagSearch('flTagSearch', 'flTagChips');
   if(typeof rebuildFLTagChips === 'function') rebuildFLTagChips();
@@ -20387,7 +20390,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     const gSel = document.getElementById('fl_grade');
     if(gSel){
       document.querySelectorAll('#flConvPills [data-conv-val]').forEach(b => {
-        b.classList.toggle('active', b.getAttribute('data-conv-val') === String(gSel.value || '5'));
+        b.classList.toggle('active', b.getAttribute('data-conv-val') === String(gSel.value || ''));
       });
     }
     const tfSel = document.getElementById('fl_tf');
