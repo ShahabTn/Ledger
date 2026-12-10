@@ -3122,24 +3122,15 @@
           <button type="button" data-res="be">BE</button>
         </div>
         <button type="button" id="histCalToggle" class="lx-tbtn" data-i-title="histCalToggle" aria-expanded="false">▦ Days</button>
-        <div class="lx-view-wrap">
-          <button type="button" id="histViewBtn" class="lx-tbtn" aria-expanded="false" title="View options (Folders, Opps & Tips, Cross-search)">⋯ View</button>
-          <div class="lx-view-pop" id="histViewPop" hidden>
-            <label class="kindtog xtog" data-xs-lbl="hist">
-              <input type="checkbox" id="xs_hist">
-              <span class="ktrack"><span class="kthumb"></span></span>
-              <span class="ktext"><span class="kicon">⇄</span><span>Cross-search</span></span>
-            </label>
-            <label class="kindtog" title="Folders">
-              <input type="checkbox" id="histFolderMode">
-              <span class="ktrack"><span class="kthumb"></span></span>
-              <span class="ktext"><span class="kicon">📁</span><span data-i="histFolders">Folders</span></span>
-            </label>
-            <label class="kindtog" id="histFolderOppsLbl" title="Show available Opps & Tips">
-              <input type="checkbox" id="histFolderOpps">
-              <span class="ktrack"><span class="kthumb"></span></span>
-              <span class="ktext"><span class="kicon">💡</span><span data-i="histOppsTips">Opps &amp; Tips</span></span>
-            </label>
+        <label class="lx-xs-pill" data-xs-lbl="hist" title="Show matching results from Missed &amp; Forecast when searching">
+          <input type="checkbox" id="xs_hist">
+          <span class="lx-xs-ic">⇄</span><span>Cross-search</span>
+        </label>
+        <div hidden>
+          <button type="button" id="histViewBtn"></button>
+          <div id="histViewPop" hidden>
+            <input type="checkbox" id="histFolderMode">
+            <label id="histFolderOppsLbl"><input type="checkbox" id="histFolderOpps"></label>
           </div>
         </div>
         <div class="lx-hist-summary" id="histCount"></div>
@@ -3200,24 +3191,15 @@
           <button type="button" data-range="week">Week</button>
           <button type="button" data-range="month">Month</button>
         </div>
-        <div class="lx-view-wrap">
-          <button type="button" id="oppViewBtn" class="lx-tbtn" aria-expanded="false" title="Show Opportunities, Tips & Cross-search">⋯ View</button>
-          <div class="lx-view-pop" id="oppViewPop" hidden>
-            <label class="kindtog xtog" data-xs-lbl="opps">
-              <input type="checkbox" id="xs_opps">
-              <span class="ktrack"><span class="kthumb"></span></span>
-              <span class="ktext"><span class="kicon">⇄</span><span>Cross-search</span></span>
-            </label>
-            <label class="kindtog">
-              <input type="checkbox" id="showOpps" checked>
-              <span class="ktrack"><span class="kthumb"></span></span>
-              <span class="ktext"><span class="kicon">🔍</span><span data-i="kindOpps">Opportunities</span></span>
-            </label>
-            <label class="kindtog">
-              <input type="checkbox" id="showTips" checked>
-              <span class="ktrack"><span class="kthumb"></span></span>
-              <span class="ktext"><span class="kicon">💡</span><span data-i="kindTips">Tips</span></span>
-            </label>
+        <label class="lx-xs-pill" data-xs-lbl="opps" title="Show matching results from Trades &amp; Forecast when searching">
+          <input type="checkbox" id="xs_opps">
+          <span class="lx-xs-ic">⇄</span><span>Cross-search</span>
+        </label>
+        <div hidden>
+          <button type="button" id="oppViewBtn"></button>
+          <div id="oppViewPop" hidden>
+            <input type="checkbox" id="showOpps" checked>
+            <input type="checkbox" id="showTips" checked>
           </div>
         </div>
         <div class="lx-hist-summary" id="oppQueueCount"></div>
@@ -3272,15 +3254,13 @@
           <button type="button" data-fcrange="week">Week</button>
           <button type="button" data-fcrange="month">Month</button>
         </div>
-        <div class="lx-view-wrap">
-          <button type="button" id="fcViewBtn" class="lx-tbtn" aria-expanded="false" title="Cross-search view options">⋯ View</button>
-          <div class="lx-view-pop" id="fcViewPop" hidden>
-            <label class="kindtog xtog" data-xs-lbl="fc">
-              <input type="checkbox" id="xs_fc">
-              <span class="ktrack"><span class="kthumb"></span></span>
-              <span class="ktext"><span class="kicon">⇄</span><span>Cross-search</span></span>
-            </label>
-          </div>
+        <label class="lx-xs-pill" data-xs-lbl="fc" title="Show matching results from Trades &amp; Missed when searching">
+          <input type="checkbox" id="xs_fc">
+          <span class="lx-xs-ic">⇄</span><span>Cross-search</span>
+        </label>
+        <div hidden>
+          <button type="button" id="fcViewBtn"></button>
+          <div id="fcViewPop" hidden></div>
         </div>
         <div class="lx-hist-summary" id="fcCount"></div>
       </div>
@@ -3312,7 +3292,7 @@
           <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
           <button type="button" data-range="month" data-i="sentMonth">This month</button>
         </div>
-        <select id="sentDest" class="lx-dest-sel mono-keep"></select>
+        <select id="sentDest" class="lx-dest-sel mono-keep" hidden></select>
         <span class="kindtoggles" id="sentViewDots">
           <button type="button" class="kindtog" data-view="grid" title="Grid view"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></button>
           <button type="button" class="kindtog" data-view="list" title="Grouped by position"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></span></button>

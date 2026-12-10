@@ -5680,6 +5680,43 @@ textarea:focus {
   color: var(--loss) !important;
 }
 
+/* ==================== Direct 1-Click Cross-Search Pill ==================== */
+.lx-xs-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--lx-surface, var(--paper));
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.lx-xs-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+.lx-xs-pill:hover {
+  color: var(--ink);
+  border-color: var(--ink-soft);
+}
+.lx-xs-pill:has(input:checked) {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+#sentDest[hidden] { display: none !important; }
+
 @media (max-width: 860px) {
   .lx-ea-split, .lx-set-shell, .lx-set-grid2, .lx-snap-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .lx-ea-side, .lx-snap-side { border-left: 0; border-top: 1px solid var(--line); }
