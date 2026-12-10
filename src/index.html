@@ -3702,7 +3702,10 @@
     <div id="compSection">
       <div class="card">
         <div class="lx-rev-cardhd">
-          <h3 data-i="compTitle">Compound Simulator</h3>
+          <div style="display:flex;align-items:baseline;gap:10px;min-width:0;">
+            <h3 data-i="compTitle">Compound Simulator</h3>
+            <span class="lx-sim-sum-inline mono-keep" id="compSchedSum">—</span>
+          </div>
           <span class="lx-sim-badge">Feeds Plan Targets to 1. Calendar &amp; Plan</span>
         </div>
         <div class="urow u5row lx-sim-r1">
@@ -3725,21 +3728,15 @@
               <option value="double" data-i="compFridayDouble">Double</option>
             </select>
           </div>
-          <div class="field halfpair lx-sim-r2-span">
-            <div>
-              <label data-i="compMonthLen">Trading days / month</label>
-              <input type="number" step="1" min="1" max="60" id="comp_monthlen" class="mono-keep" value="20">
-            </div>
-            <div>
-              <label data-i="compPerMonthShort">Custom rate per month</label>
-              <div class="swbox">
-                <span id="compPmState" style="font-size:11.5px;font-weight:600;color:var(--ink);">Off</span>
-                <div class="toggle-track" id="comp_permonth_sw" role="button" tabindex="0" data-i-title="compPerMonth" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
-              </div>
-            </div>
-            <div>
-              <label>Active schedule summary</label>
-              <div class="swbox lx-sim-sumbox mono-keep" id="compSchedSum">—</div>
+          <div class="field">
+            <label data-i="compMonthLen">Days / month</label>
+            <input type="number" step="1" min="1" max="60" id="comp_monthlen" class="mono-keep" value="20">
+          </div>
+          <div class="field">
+            <label data-i="compPerMonthShort">Per month</label>
+            <div class="swbox">
+              <span id="compPmState" style="font-size:11px;font-weight:600;color:var(--ink);">Off</span>
+              <div class="toggle-track" id="comp_permonth_sw" role="button" tabindex="0" data-i-title="compPerMonth" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
             </div>
           </div>
         </div>
