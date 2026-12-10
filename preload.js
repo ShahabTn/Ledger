@@ -18,6 +18,9 @@ contextBridge.exposeInMainWorld('ledgerFS', {
     close: () => ipcRenderer.invoke('tp-close'),
     state: () => ipcRenderer.invoke('tp-state'),
     onStateChange: (cb) => ipcRenderer.on('tp-window-state', (_e, s) => cb(s)),
+    request: (cmd, params) => ipcRenderer.invoke('engine:request', cmd, params),
+    storeGet: () => ipcRenderer.invoke('store:get'),
+    hotkeyGet: () => ipcRenderer.invoke('hotkey:get'),
   },
 
   // The Trading Cockpit window, opened from the ⇅ switch. IPC only — this
@@ -27,6 +30,11 @@ contextBridge.exposeInMainWorld('ledgerFS', {
     close: () => ipcRenderer.invoke('ck-close'),
     state: () => ipcRenderer.invoke('ck-state'),
     onStateChange: (cb) => ipcRenderer.on('ck-window-state', (_e, s) => cb(s)),
+    getState: () => ipcRenderer.invoke('cockpit:getState'),
+    setParams: (patch) => ipcRenderer.invoke('cockpit:setParams', patch),
+    setArmed: (on) => ipcRenderer.invoke('cockpit:setArmed', on),
+    fire: (side) => ipcRenderer.invoke('cockpit:fire', side),
+    engine: (cmd, params) => ipcRenderer.invoke('cockpit:engine', cmd, params),
   },
 
   // Ledger's dark-mode switch, passed on to the two tool windows so they

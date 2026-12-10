@@ -2730,6 +2730,7 @@
     <span class="tabspacer"></span>
     <div class="tabgroup tg-sys">
       <div class="tab" data-tab="stats" title="MT5"><span class="tab-ic">⚡</span><span class="tab-lbl" data-i="tabStats">MT5</span><i class="tabdot" id="tabDotMt5"></i></div>
+      <div class="tab" data-tab="cockpit" title="Cockpit"><span class="tab-ic">⇅</span><span class="tab-lbl">Cockpit</span></div>
       <div class="tab tab-gear" data-tab="data" data-i-title="tabSettings" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tab-lbl" data-i="tabSettings">Settings</span></div>
     </div>
     <button type="button" class="side-collapse-btn" id="sideCollapseBtn" title="Collapse or expand sidebar"><span>⇄</span><span class="side-col-lbl">Compact</span></button>
@@ -3960,6 +3961,97 @@
       </div><!-- /mtAnDetailHome -->
 
     </div><!-- /mtAnSection -->
+  </div>
+
+  <!-- ===================== COCKPIT TAB (TP Manager + Trading Cockpit) ===================== -->
+  <div class="panel" id="panel-cockpit">
+    <div class="lx-ck-top">
+      <div class="lx-ck-acct-wrap">
+        <span class="lx-ck-dot" id="ckTabDot"></span>
+        <span class="mono-keep" id="ckTabAcct">MT5 Not Connected</span>
+        <span class="lx-ck-live" id="ckTabLive">OFFLINE</span>
+        <span class="lx-ck-pl mono-keep" id="ckTabPl">$0.00</span>
+      </div>
+      <div class="lx-ck-top-act">
+        <button type="button" class="btn secondary lx-ck-arm" id="ckTabArmBtn">HOTKEYS OFF</button>
+        <button type="button" class="btn secondary" id="ckTabPopTp">↗ Pop-out TP</button>
+        <button type="button" class="btn secondary" id="ckTabPopCk">↗ Pop-out Cockpit</button>
+      </div>
+    </div>
+
+    <div class="lx-ck-grid">
+      <!-- Box 1: Trading Cockpit Order Pad -->
+      <div class="card lx-ck-box">
+        <div class="lx-ck-hd">
+          <span>TRADING COCKPIT · ORDER PAD</span>
+          <span class="lx-ck-kbd">F13–F15</span>
+        </div>
+        <div class="lx-ck-form">
+          <div class="lx-ck-row"><label for="ckTabSym">Symbol</label><input type="text" id="ckTabSym" class="mono-keep" value="XAUUSD"><span></span></div>
+          <div class="lx-ck-row"><label for="ckTabVol">Lot size</label><input type="number" step="0.01" min="0.01" id="ckTabVol" class="mono-keep" value="0.01"><span>lot</span></div>
+          <div class="lx-ck-presets" id="ckTabLotPresets">
+            <button type="button" data-lot="0.01">0.01</button>
+            <button type="button" data-lot="0.05">0.05</button>
+            <button type="button" data-lot="0.10">0.10</button>
+            <button type="button" data-lot="0.25">0.25</button>
+            <button type="button" data-lot="0.50">0.50</button>
+          </div>
+          <div class="lx-ck-row"><label for="ckTabSl">Stop loss</label><input type="number" step="1" min="0" id="ckTabSl" class="mono-keep" placeholder="optional"><span>pts</span></div>
+          <div class="lx-ck-row"><label for="ckTabTp">Take profit</label><input type="number" step="1" min="0" id="ckTabTp" class="mono-keep" placeholder="optional"><span>pts</span></div>
+          <div class="lx-ck-row"><label for="ckTabDev">Deviation</label><input type="number" step="1" min="0" id="ckTabDev" class="mono-keep" value="20"><span>pts</span></div>
+        </div>
+        <div class="lx-ck-actions">
+          <div class="lx-ck-pair">
+            <button type="button" class="btn lx-ck-buy" id="ckTabBuy">BUY · F13</button>
+            <button type="button" class="btn lx-ck-sell" id="ckTabSell">SELL · F14</button>
+          </div>
+          <button type="button" class="btn lx-ck-wins" id="ckTabWins">CLOSE WINS · F15</button>
+          <button type="button" class="btn lx-ck-half" id="ckTabHalf">CLOSE 50% · TRAIL REST</button>
+        </div>
+      </div>
+
+      <!-- Box 2: TP Manager Live Positions -->
+      <div class="card lx-ck-box">
+        <div class="lx-ck-hd">
+          <span>TP MANAGER · LIVE POSITIONS</span>
+          <span class="lx-ck-trail-lbl" id="ckTabTrailLbl">0 open</span>
+        </div>
+        <button type="button" class="btn lx-ck-lock" id="ckTabLock">
+          <span>LOCK PROFIT</span>
+          <small id="ckTabLockSub">0 in profit +$0.00 · SL 2 pts · trail · F20</small>
+        </button>
+        <div class="lx-ck-pos" id="ckTabPosList">
+          <div class="lx-ck-empty">Connect MT5 or open a position to manage live trades here.</div>
+        </div>
+        <div class="lx-ck-tp-foot">
+          <span class="hint" id="ckTabTpFoot" style="margin:0;">Waiting for MT5 engine…</span>
+          <button type="button" class="btn secondary" id="ckTabTrailStop" hidden>Stop Trail</button>
+        </div>
+      </div>
+
+      <!-- Box 3: Daily Guardrail, Lot Calc & Activity -->
+      <div class="card lx-ck-box">
+        <div class="lx-ck-hd">
+          <span>DAILY GUARDRAIL &amp; LOT CALC</span>
+          <span class="lx-ck-guard-pct" id="ckTabGuardPct">—</span>
+        </div>
+        <div class="lx-ck-guard-row">
+          <span id="ckTabGuardTxt">Today: $0</span>
+          <span class="hint" id="ckTabGuardTgt" style="margin:0;">Target: —</span>
+        </div>
+        <div class="lx-ck-prog"><div class="lx-ck-prog-fill" id="ckTabGuardFill" style="width:0%"></div></div>
+        <div class="lx-ck-calc">
+          <div class="lx-ck-row"><label for="ckCalcRisk">Risk ($)</label><input type="number" step="5" min="1" id="ckCalcRisk" class="mono-keep" value="40"><span>USD</span></div>
+          <div class="lx-ck-row"><label for="ckCalcSl">SL Dist</label><input type="number" step="10" min="10" id="ckCalcSl" class="mono-keep" value="150"><span>pts</span></div>
+          <div class="lx-ck-calc-res">
+            <span>Suggested: <b class="mono-keep" id="ckCalcOut">0.03 lot</b></span>
+            <button type="button" class="btn secondary" id="ckCalcApply">Use in Pad</button>
+          </div>
+        </div>
+        <div class="lx-ck-hd" style="margin-top:10px;margin-bottom:6px;"><span>ACTIVITY LOG</span></div>
+        <div class="lx-ck-log mono-keep" id="ckTabLog">[Cockpit] Ready — click BUY/SELL or turn on Hotkeys.</div>
+      </div>
+    </div>
   </div>
 
   <!-- ===================== SETTINGS TAB ===================== -->
@@ -5809,7 +5901,7 @@ function worldPopPlace(anchor){
 // Delegated: the clock bar replaces these elements once a second.
 document.addEventListener('click', e => {
   const ny = e.target.closest && e.target.closest('.nyslot');
-  if(ny){ worldPopOpen(ny); return; }
+  if(ny){ if(sclkEl) sclkClose(); else sclkOpen(ny); return; }
   const slot = e.target.closest && e.target.closest('.cityslot');
   if(!slot) return;
   cityPopOpen(slot.dataset.slot, slot);
@@ -12396,9 +12488,17 @@ function sclkRender(){
     const bars = sclkSegs(o, c).map(s =>
       `<i style="left:${(s[0] / 24 * 100).toFixed(3)}%; width:${((s[1] - s[0]) / 24 * 100).toFixed(3)}%"></i>`
     ).join('');
+    let kzBand = '';
+    if(!weekend && (m.key === 'sclkLondon' || m.key === 'sclkNewYork')){
+      const kzStart = sclkToDisplay(m.key === 'sclkLondon' ? 2 : 8.5, 'America/New_York', d);
+      const kzEnd   = sclkToDisplay(m.key === 'sclkLondon' ? 5 : 11,  'America/New_York', d);
+      kzBand = sclkSegs(kzStart, kzEnd).map(s =>
+        `<span class="lx-sclk-kz" title="ICT Killzone" style="left:${(s[0] / 24 * 100).toFixed(3)}%; width:${((s[1] - s[0]) / 24 * 100).toFixed(3)}%"></span>`
+      ).join('');
+    }
     rows += `<div class="sclkrow ${live ? 'live' : ''}" style="--sclk-hue:${m.hue}">`
           + `<span class="sclkname">${sessFlagSvg(m.flag)}${mtAnEscapeHtml(t(m.key))}</span>`
-          + `<span class="sclktrack">${bars}</span>`
+          + `<span class="sclktrack">${bars}${kzBand}</span>`
           + `<span class="sclkhrs mono-keep">${sclkHhmm(o)} – ${sclkHhmm(c)}</span></div>`;
   });
   sclkEl.querySelector('.sclkrows').innerHTML = rows;
@@ -12456,6 +12556,25 @@ function sclkRender(){
       + sclkHhmm(((now - sclkOffMin(zone, d) / 60) + off / 60 + 48) % 24)
       + '</b> GMT+' + Math.round(off / 60);
   }
+  const citiesBox = sclkEl.querySelector('.lx-sclk-cities');
+  if(citiesBox){
+    const cityDefs = [
+      { label: 'NEW YORK', tz: 'America/New_York', mKey: 'sclkNewYork' },
+      { label: 'LONDON',   tz: 'Europe/London',    mKey: 'sclkLondon' },
+      { label: 'BERLIN',   tz: 'Europe/Berlin',    mKey: null },
+      { label: 'TOKYO',    tz: 'Asia/Tokyo',       mKey: 'sclkTokyo' }
+    ];
+    citiesBox.innerHTML = cityDefs.map(c => {
+      const hhmm = new Intl.DateTimeFormat('en-GB', { timeZone: c.tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+      const hr = Number(hhmm.slice(0, 2));
+      const isDay = hr >= 6 && hr < 18;
+      const isOpen = c.mKey && !shutNow && open.includes(t(c.mKey));
+      return `<div class="lx-sclk-city${isOpen ? ' open' : ''}">`
+        + `<div class="lx-sclk-ctop"><span>${c.label}</span>${isOpen ? '<span class="lx-sclk-open">OPEN</span>' : `<span class="lx-sclk-day">${isDay ? '☀' : '🌙'}</span>`}</div>`
+        + `<div class="lx-sclk-ctime mono-keep">${hhmm}</div>`
+        + `</div>`;
+    }).join('');
+  }
 }
 
 function sclkPlace(anchor){
@@ -12474,7 +12593,7 @@ function sclkPlace(anchor){
 function sclkOutside(e){
   if(!sclkEl) return;
   if(sclkEl.contains(e.target)) return;
-  if(e.target.closest && e.target.closest('.session-pill')) return;
+  if(e.target.closest && (e.target.closest('.session-pill') || e.target.closest('.nyslot'))) return;
   sclkClose();
 }
 function sclkClose(){
@@ -12500,7 +12619,8 @@ function sclkOpen(anchor){
     + `<div class="sclkbody"><div class="sclkrows"></div>`
     +   `<div class="sclkshutband"></div><div class="sclknow"></div>`
     +   `<div class="sclkaxis"><div></div><div class="sclkticks"></div><div></div></div></div>`
-    + `<div class="sclkfoot"><span class="sclkfootL"></span><span class="sclkfootR"></span></div>`;
+    + `<div class="sclkfoot"><span class="sclkfootL"></span><span class="sclkfootR"></span></div>`
+    + `<div class="lx-sclk-cities"></div>`;
   document.body.appendChild(sclkEl);
 
   sclkEl.querySelector('.sclkpick').addEventListener('change', e => {
@@ -20635,6 +20755,208 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   setTimeout(() => {
     if(window.LedgerDashboard) window.LedgerDashboard.renderDashboard('dashboardRoot');
   }, 1500);
+})();
+
+(function initCockpitTab(){
+  const panel = document.getElementById('panel-cockpit');
+  if(!panel) return;
+  const $ = id => document.getElementById(id);
+  const ckApi = window.ledgerFS && window.ledgerFS.cockpit;
+  const tpApi = window.ledgerFS && window.ledgerFS.tpManager;
+  let armed = false, timer = null, tpCfg = { buffer_points: 2, trail: true };
+
+  function addLog(msg){
+    const box = $('ckTabLog'); if(!box) return;
+    const now = new Date();
+    const ts = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0') + ':' + String(now.getSeconds()).padStart(2,'0');
+    const lines = (box.textContent ? box.textContent.split('\n') : []);
+    lines.push(`[${ts}] ${msg}`);
+    box.textContent = lines.slice(-24).join('\n');
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function updateCalc(){
+    const risk = Math.max(0, Number($('ckCalcRisk')?.value) || 0);
+    const slPts = Math.max(1, Number($('ckCalcSl')?.value) || 150);
+    // For XAUUSD: 1.00 lot = $1 per 1 point (0.01 move = $1/lot on 100oz)
+    const lot = Math.max(0.01, Math.floor((risk / slPts) * 100) / 100);
+    if($('ckCalcOut')) $('ckCalcOut').textContent = lot.toFixed(2) + ' lot';
+    return lot;
+  }
+
+  function updateGuardrail(){
+    try{
+      const key = typeof calDayKey === 'function' ? calDayKey(new Date()) : '';
+      const st = key && typeof calDayStats === 'function' ? calDayStats(key) : null;
+      const net = st ? (Number(st.net) || 0) : 0;
+      const ch = key && typeof computeChain === 'function' ? computeChain()[key] : null;
+      const tgt = ch && ch.targetVal > 0 ? ch.targetVal : 0;
+      const sign = net >= 0 ? '+' : '−';
+      if($('ckTabGuardTxt')) $('ckTabGuardTxt').innerHTML = `Today: <b class="${net >= 0 ? 'pos' : 'neg'}">${sign}$${Math.abs(net).toFixed(0)}</b>`;
+      if($('ckTabGuardTgt')) $('ckTabGuardTgt').textContent = tgt > 0 ? `Target: $${Math.round(tgt)}` : 'Target: —';
+      const pct = tgt > 0 ? Math.min(100, Math.max(0, Math.round((Math.max(0, net) / tgt) * 100))) : 0;
+      if($('ckTabGuardPct')) $('ckTabGuardPct').textContent = tgt > 0 ? `${pct}% to Target` : '—';
+      const fill = $('ckTabGuardFill');
+      if(fill){ fill.style.width = pct + '%'; fill.classList.toggle('neg', net < 0); }
+    }catch(_){}
+  }
+
+  function readParams(){
+    return {
+      symbol: ($('ckTabSym')?.value || 'XAUUSD').trim() || 'XAUUSD',
+      volume: Number($('ckTabVol')?.value) || 0.01,
+      sl_points: $('ckTabSl')?.value ? Number($('ckTabSl').value) : null,
+      tp_points: $('ckTabTp')?.value ? Number($('ckTabTp').value) : null,
+      deviation: Number($('ckTabDev')?.value) || 20
+    };
+  }
+
+  function drawArmed(){
+    const btn = $('ckTabArmBtn');
+    if(!btn) return;
+    btn.classList.toggle('armed', !!armed);
+    btn.textContent = armed ? 'HOTKEYS ON (F13–F15)' : 'HOTKEYS OFF';
+  }
+
+  function syncPresets(){
+    const v = Number($('ckTabVol')?.value || 0).toFixed(2);
+    document.querySelectorAll('#ckTabLotPresets [data-lot]').forEach(b => {
+      b.classList.toggle('active', b.getAttribute('data-lot') === v);
+    });
+  }
+
+  async function refreshLive(){
+    updateGuardrail();
+    if(!ckApi || !ckApi.engine) return;
+    try{
+      const ping = await ckApi.engine('ping', {});
+      const ok = !!(ping && ping.ok && ping.data && ping.data.connected);
+      const acct = ping && ping.data && ping.data.account;
+      if($('ckTabDot')) $('ckTabDot').classList.toggle('on', ok);
+      if($('ckTabLive')){ $('ckTabLive').textContent = ok ? 'LIVE' : 'OFFLINE'; $('ckTabLive').classList.toggle('on', ok); }
+      if($('ckTabAcct')) $('ckTabAcct').textContent = ok && acct ? `#${acct.login || ''} · ${acct.server || 'MT5'}` : 'MT5 Not Connected';
+      if(ok){
+        const r = await ckApi.engine('get_positions', {});
+        const pos = (r && r.ok && r.data && Array.isArray(r.data.positions)) ? r.data.positions : [];
+        const totalPl = pos.reduce((a, p) => a + (Number(p.profit) || 0), 0);
+        const winners = pos.filter(p => (Number(p.profit) || 0) > 0);
+        const winSum = winners.reduce((a, p) => a + (Number(p.profit) || 0), 0);
+        if($('ckTabPl')){
+          $('ckTabPl').textContent = `${totalPl >= 0 ? '+' : '−'}$${Math.abs(totalPl).toFixed(2)} USD`;
+          $('ckTabPl').className = 'lx-ck-pl mono-keep ' + (totalPl >= 0 ? 'pos' : 'neg');
+        }
+        if($('ckTabTrailLbl')) $('ckTabTrailLbl').textContent = `${pos.length} open`;
+        if($('ckTabLockSub')) $('ckTabLockSub').textContent = `${winners.length} in profit ${winSum >= 0 ? '+' : ''}$${winSum.toFixed(2)} · SL ${tpCfg.buffer_points ?? 2} pts · ${tpCfg.trail !== false ? 'trail' : 'fixed'} · F20`;
+        if($('ckTabTpFoot')) $('ckTabTpFoot').textContent = `Connected · ${pos.length} open position${pos.length === 1 ? '' : 's'}`;
+        const listEl = $('ckTabPosList');
+        if(listEl){
+          listEl.innerHTML = pos.length ? pos.map(p => {
+            const pl = Number(p.profit) || 0;
+            const side = String(p.type || '').toUpperCase();
+            return `<div class="lx-ck-pos-row">
+              <div class="lx-ck-pos-top"><span>${mtAnEscapeHtml(p.symbol || 'XAUUSD')} <b class="${side === 'BUY' ? 'pos' : 'neg'}">${side}</b> ×${Number(p.volume || 0).toFixed(2)}</span><b class="mono-keep ${pl >= 0 ? 'pos' : 'neg'}">${pl >= 0 ? '+' : '−'}$${Math.abs(pl).toFixed(2)}</b></div>
+              <div class="lx-ck-pos-sub"><span>${p.tp ? 'TP ' + p.tp : 'No TP'} · ${p.sl ? 'SL ' + p.sl : 'No SL'}</span><span class="mono-keep">#${p.ticket || ''}</span></div>
+            </div>`;
+          }).join('') : `<div class="lx-ck-empty">No open positions right now.</div>`;
+        }
+      } else {
+        if($('ckTabTpFoot')) $('ckTabTpFoot').textContent = 'MT5 not connected — open MT5 terminal to trade live.';
+      }
+    }catch(_){}
+  }
+
+  async function initData(){
+    if(ckApi && ckApi.getState){
+      try{
+        const st = await ckApi.getState();
+        armed = !!(st && st.armed);
+        drawArmed();
+        if(st && st.params){
+          if($('ckTabSym')) $('ckTabSym').value = st.params.symbol || 'XAUUSD';
+          if($('ckTabVol')) $('ckTabVol').value = st.params.volume != null ? st.params.volume : '0.01';
+          if($('ckTabSl'))  $('ckTabSl').value  = st.params.sl_points != null ? st.params.sl_points : '';
+          if($('ckTabTp'))  $('ckTabTp').value  = st.params.tp_points != null ? st.params.tp_points : '';
+          if($('ckTabDev')) $('ckTabDev').value = st.params.deviation != null ? st.params.deviation : '20';
+          syncPresets();
+        }
+      }catch(_){}
+    }
+    if(tpApi && tpApi.storeGet){
+      try{
+        const st = await tpApi.storeGet();
+        if(st) tpCfg = st;
+      }catch(_){}
+    }
+    updateCalc();
+    refreshLive();
+  }
+
+  ['ckTabSym','ckTabVol','ckTabSl','ckTabTp','ckTabDev'].forEach(id => {
+    $(id)?.addEventListener('change', () => {
+      syncPresets();
+      if(ckApi && ckApi.setParams) ckApi.setParams(readParams());
+    });
+  });
+  document.querySelectorAll('#ckTabLotPresets [data-lot]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if($('ckTabVol')) $('ckTabVol').value = btn.getAttribute('data-lot');
+      syncPresets();
+      if(ckApi && ckApi.setParams) ckApi.setParams(readParams());
+    });
+  });
+
+  $('ckCalcRisk')?.addEventListener('input', updateCalc);
+  $('ckCalcSl')?.addEventListener('input', updateCalc);
+  $('ckCalcApply')?.addEventListener('click', () => {
+    const lot = updateCalc();
+    if($('ckTabVol')) $('ckTabVol').value = lot.toFixed(2);
+    if($('ckTabSl') && $('ckCalcSl')) $('ckTabSl').value = $('ckCalcSl').value;
+    syncPresets();
+    if(ckApi && ckApi.setParams) ckApi.setParams(readParams());
+    addLog(`Applied ${lot.toFixed(2)} lot (SL ${$('ckCalcSl')?.value || 150} pts) to Order Pad`);
+  });
+
+  $('ckTabArmBtn')?.addEventListener('click', async () => {
+    if(!ckApi || !ckApi.setArmed) return;
+    if(!armed && ckApi.setParams) await ckApi.setParams(readParams());
+    const st = await ckApi.setArmed(!armed);
+    armed = !!(st && st.armed);
+    drawArmed();
+    addLog(armed ? 'Hotkeys ON — F13/F14/F15 armed' : 'Hotkeys OFF');
+  });
+
+  async function fireSide(side, label){
+    if(!ckApi || !ckApi.fire){ addLog(`${label}: Electron required`); return; }
+    if(ckApi.setParams) await ckApi.setParams(readParams());
+    const r = await ckApi.fire(side);
+    if(r && !r.ok) addLog(`${label} failed — ${r.error || 'unknown error'}`);
+    else addLog(`${label} sent`);
+    setTimeout(refreshLive, 350);
+  }
+  $('ckTabBuy')?.addEventListener('click', () => fireSide('buy', 'BUY'));
+  $('ckTabSell')?.addEventListener('click', () => fireSide('sell', 'SELL'));
+  $('ckTabWins')?.addEventListener('click', () => fireSide('close_wins', 'CLOSE WINS'));
+  $('ckTabHalf')?.addEventListener('click', () => fireSide('close_half_wins', 'CLOSE 50% + TRAIL'));
+
+  $('ckTabLock')?.addEventListener('click', async () => {
+    if(!tpApi || !tpApi.request){ addLog('LOCK PROFIT: Electron required'); return; }
+    try{
+      const r = await tpApi.request('lock_profit', { buffer_points: tpCfg.buffer_points ?? 2, trail: tpCfg.trail !== false });
+      addLog(r && r.ok ? 'LOCK PROFIT applied' : `LOCK PROFIT failed: ${(r && r.error) || 'error'}`);
+      setTimeout(refreshLive, 350);
+    }catch(e){ addLog('LOCK PROFIT error: ' + e.message); }
+  });
+
+  $('ckTabPopTp')?.addEventListener('click', () => tpApi && tpApi.open && tpApi.open());
+  $('ckTabPopCk')?.addEventListener('click', () => ckApi && ckApi.open && ckApi.open());
+
+  document.querySelector('.tab[data-tab="cockpit"]')?.addEventListener('click', () => {
+    setTimeout(initData, 40);
+  });
+  timer = setInterval(() => {
+    if(panel.classList.contains('active')) refreshLive();
+  }, 2000);
+  initData();
 })();
 </script>
 </body>
