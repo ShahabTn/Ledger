@@ -6111,5 +6111,85 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
 .lx-isl-sc b.pos { color: var(--win); font-family: var(--mono); }
 .lx-isl-sc b.neg { color: var(--loss); font-family: var(--mono); }
 
+/* Settings -> Cloud Sync Option 3: Header Account Pill + Attached Segmented Toolbar */
+.lx-cloud-hd {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lx-cloud-hd .note {
+  margin-bottom: 0 !important;
+}
+.lx-cloud-hd-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.lx-cloud-inputs {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.lx-cloud-inputs.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lx-cloud-inputs.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.lx-cloud-inputs.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lx-cloud-inputs .field {
+  margin: 0 !important;
+  min-width: 0;
+}
+.lx-cloud-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.lx-cloud-seg {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.lx-cloud-seg .btn {
+  border: 0 !important;
+  border-right: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+  height: 30px !important;
+  padding: 0 13px !important;
+}
+.lx-cloud-seg .btn:last-child {
+  border-right: 0 !important;
+}
+.lx-cloud-seg .btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--ink) !important;
+}
+.lx-cloud-danger {
+  background: var(--loss-soft) !important;
+  border: 1px solid rgba(248, 113, 113, 0.38) !important;
+  color: var(--loss) !important;
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
+}
+.lx-cloud-danger:disabled {
+  opacity: 0.42;
+}
+.lx-cloud-acct {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  font-size: 11px !important;
+}
+
 
 

@@ -4061,18 +4061,28 @@
 
           <div class="lx-cloud-pane" data-cloud-pane="kd">
             <div class="lx-set-box">
-              <h4 data-i="setKdTitle">kDrive Sync</h4>
-              <p class="note" data-i="setKdNote">Mirrors your folder with kDrive, both directions, on one button press.</p>
-              <div class="setgrid">
-                <div class="field s2"><label data-i="kdDriveId">Drive ID</label><input type="text" id="kdDriveId" class="mono-keep" placeholder="1935380"></div>
-                <div class="field s2"><label data-i="kdDirId">Folder ID</label><input type="text" id="kdDirId" class="mono-keep" placeholder="34208"></div>
-                <div class="field s2"><label data-i="kdAccountId">Account ID</label><input type="text" id="kdAccountId" class="mono-keep" placeholder="1565648"></div>
-                <div class="field s2"><label data-i="kdToken">API Token</label><input type="password" id="kdToken" class="mono-keep" placeholder="••••••" autocomplete="off"></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn" id="kdSyncBtn" data-i="kdSync">Sync with kDrive</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="kdDryRunBtn" data-i="kdDryRun">Preview Changes</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="kdClearBtn" data-i="kdClear">Revoke Token</button></div>
-                <div class="field s1"><label>&nbsp;</label><button class="btn secondary" id="kdTestBtn" data-i="kdTest">Test</button></div>
-                <div class="field s1"><label>&nbsp;</label><button class="btn secondary" id="kdSaveBtn" data-i="kdSave">Save</button></div>
+              <div class="lx-cloud-hd">
+                <div>
+                  <h4 data-i="setKdTitle">kDrive Sync</h4>
+                  <p class="note" data-i="setKdNote">Mirrors your folder with kDrive, both directions, on one button press.</p>
+                </div>
+                <div class="lx-cloud-hd-act">
+                  <button class="btn danger lx-cloud-danger" id="kdClearBtn" data-i="kdClear">Revoke Token</button>
+                </div>
+              </div>
+              <div class="lx-cloud-inputs cols-4">
+                <div class="field"><label data-i="kdDriveId">Drive ID</label><input type="text" id="kdDriveId" class="mono-keep" placeholder="1935380"></div>
+                <div class="field"><label data-i="kdDirId">Folder ID</label><input type="text" id="kdDirId" class="mono-keep" placeholder="34208"></div>
+                <div class="field"><label data-i="kdAccountId">Account ID</label><input type="text" id="kdAccountId" class="mono-keep" placeholder="1565648"></div>
+                <div class="field"><label data-i="kdToken">API Token</label><input type="password" id="kdToken" class="mono-keep" placeholder="••••••" autocomplete="off"></div>
+              </div>
+              <div class="lx-cloud-bar">
+                <button class="btn" id="kdSyncBtn" data-i="kdSync">Sync with kDrive</button>
+                <div class="lx-cloud-seg">
+                  <button class="btn secondary" id="kdDryRunBtn" data-i="kdDryRun">Preview Changes</button>
+                  <button class="btn secondary" id="kdTestBtn" data-i="kdTest">Test</button>
+                  <button class="btn secondary" id="kdSaveBtn" data-i="kdSave">Save</button>
+                </div>
               </div>
               <div class="hint setstatusbox" id="kdStatusBox"></div>
               <div id="kdLedgerWarningBox"></div>
@@ -4081,18 +4091,26 @@
 
           <div class="lx-cloud-pane" data-cloud-pane="od" hidden>
             <div class="lx-set-box">
-              <h4 data-i="setOdTitle">OneDrive Backup</h4>
-              <p class="note" data-i="setOdNote">A second, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code, no token to paste.</p>
-              <div class="setgrid">
-                <div class="field s4"><label>&nbsp;</label><button class="btn" id="odSigninBtn" data-i="odSignin">Connect Account</button></div>
-                <div class="field s2"><label data-i="odClientId">Client ID (Azure app)</label><input type="text" id="odClientId" class="mono-keep" placeholder="00000000-0000-0000-0000-000000000000"></div>
-                <div class="field s2"><label data-i="odFolderPath">OneDrive Folder</label><input type="text" id="odFolderPath" class="mono-keep" placeholder="LedgerXAU-Backup"></div>
+              <div class="lx-cloud-hd">
+                <div>
+                  <h4 data-i="setOdTitle">OneDrive Backup</h4>
+                  <p class="note" data-i="setOdNote">A second, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code, no token to paste.</p>
+                </div>
+                <div class="lx-cloud-hd-act">
+                  <button class="btn lx-cloud-acct" id="odSigninBtn" data-i="odSignin">Connect Account</button>
+                  <button class="btn danger lx-cloud-danger" id="odDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button>
+                </div>
               </div>
-              <div class="setgrid">
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odSyncBtn" data-i="odSync" disabled>Upload to OneDrive</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odDryRunBtn" data-i="kdDryRun" disabled>Preview</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odTestBtn" data-i="kdTest" disabled>Test</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button></div>
+              <div class="lx-cloud-inputs cols-2">
+                <div class="field"><label data-i="odClientId">Client ID (Azure app)</label><input type="text" id="odClientId" class="mono-keep" placeholder="00000000-0000-0000-0000-000000000000"></div>
+                <div class="field"><label data-i="odFolderPath">OneDrive Folder</label><input type="text" id="odFolderPath" class="mono-keep" placeholder="LedgerXAU-Backup"></div>
+              </div>
+              <div class="lx-cloud-bar">
+                <button class="btn" id="odSyncBtn" data-i="odSync" disabled>Upload to OneDrive</button>
+                <div class="lx-cloud-seg">
+                  <button class="btn secondary" id="odDryRunBtn" data-i="kdDryRun" disabled>Preview</button>
+                  <button class="btn secondary" id="odTestBtn" data-i="kdTest" disabled>Test</button>
+                </div>
               </div>
               <div class="hint setstatusbox" id="odStatusBox"></div>
             </div>
@@ -4100,19 +4118,27 @@
 
           <div class="lx-cloud-pane" data-cloud-pane="gd" hidden>
             <div class="lx-set-box">
-              <h4 data-i="setGdTitle">Google Drive Backup</h4>
-              <p class="note" data-i="setGdNote">A third, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code. Google requires a Client Secret for this sign-in method, unlike OneDrive.</p>
-              <div class="setgrid">
-                <div class="field s2"><label>&nbsp;</label><button class="btn" id="gdSigninBtn" data-i="odSignin">Connect Account</button></div>
-                <div class="field s2"><label data-i="gdClientId">Client ID</label><input type="text" id="gdClientId" class="mono-keep" placeholder="000000000000-xxxxx.apps.googleusercontent.com"></div>
-                <div class="field s2"><label data-i="gdClientSecret">Client Secret</label><input type="password" id="gdClientSecret" class="mono-keep" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022" autocomplete="off"></div>
-                <div class="field s2"><label data-i="gdFolderName">Google Drive Folder</label><input type="text" id="gdFolderName" class="mono-keep" placeholder="LedgerXAU-Backup"></div>
+              <div class="lx-cloud-hd">
+                <div>
+                  <h4 data-i="setGdTitle">Google Drive Backup</h4>
+                  <p class="note" data-i="setGdNote">A third, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code. Google requires a Client Secret for this sign-in method, unlike OneDrive.</p>
+                </div>
+                <div class="lx-cloud-hd-act">
+                  <button class="btn lx-cloud-acct" id="gdSigninBtn" data-i="odSignin">Connect Account</button>
+                  <button class="btn danger lx-cloud-danger" id="gdDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button>
+                </div>
               </div>
-              <div class="setgrid">
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdSyncBtn" data-i="gdSync" disabled>Upload to Google Drive</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdDryRunBtn" data-i="kdDryRun" disabled>Preview</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdTestBtn" data-i="kdTest" disabled>Test</button></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button></div>
+              <div class="lx-cloud-inputs cols-3">
+                <div class="field"><label data-i="gdClientId">Client ID</label><input type="text" id="gdClientId" class="mono-keep" placeholder="000000000000-xxxxx.apps.googleusercontent.com"></div>
+                <div class="field"><label data-i="gdClientSecret">Client Secret</label><input type="password" id="gdClientSecret" class="mono-keep" placeholder="••••••" autocomplete="off"></div>
+                <div class="field"><label data-i="gdFolderName">Google Drive Folder</label><input type="text" id="gdFolderName" class="mono-keep" placeholder="LedgerXAU-Backup"></div>
+              </div>
+              <div class="lx-cloud-bar">
+                <button class="btn" id="gdSyncBtn" data-i="gdSync" disabled>Upload to Google Drive</button>
+                <div class="lx-cloud-seg">
+                  <button class="btn secondary" id="gdDryRunBtn" data-i="kdDryRun" disabled>Preview</button>
+                  <button class="btn secondary" id="gdTestBtn" data-i="kdTest" disabled>Test</button>
+                </div>
               </div>
               <div class="hint setstatusbox" id="gdStatusBox"></div>
             </div>
