@@ -7686,7 +7686,25 @@ function updateTodayChip(){
     </div>`;
   }
   const rParen = (st.dayR === null || st.dayR === undefined) ? '' : `<span class="r">(${st.dayR >= 0 ? '+' : ''}${st.dayR.toFixed(1)}R)</span>`;
-  el.innerHTML = `<div class="islpill" id="islPill"${hint}><i></i><span>${word}</span><span class="${up ? 'pos' : 'neg'}">${islMoney(n)}</span>${rParen}</div>${card}`;
+  let islSparkSvg = '';
+  try{
+    const rawC = Array.isArray(st.campaigns) ? st.campaigns.slice() : [];
+    rawC.sort((a, b) => String(a.closeTime || a.openTime || '').localeCompare(String(b.closeTime || b.openTime || '')));
+    const pts = [0];
+    let run = 0;
+    rawC.forEach(c => { run += Number(c.realizedPl) || 0; pts.push(run); });
+    if(pts.length === 1) pts.push(n);
+    const minV = Math.min(...pts), maxV = Math.max(...pts);
+    const span = maxV - minV;
+    const coords = pts.map((v, idx) => {
+      const x = 2 + (idx / Math.max(1, pts.length - 1)) * 42;
+      const y = span > 0 ? (16 - ((v - minV) / span) * 14) : 9;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const sc = up ? 'var(--win)' : 'var(--loss)';
+    islSparkSvg = `<svg class="islspark" width="46" height="18" viewBox="0 0 46 18" aria-hidden="true"><polyline points="${coords}" fill="none" stroke="${sc}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }catch(e){ islSparkSvg = ''; }
+  el.innerHTML = `<div class="islpill lx-isl-opt2" id="islPill"${hint}>${islSparkSvg}<span class="isl-lbl">${word}</span><span class="isl-val ${up ? 'pos' : 'neg'}">${islMoney(n)}</span>${rParen}</div>${card}`;
   if(open && el.classList.contains('open')) { /* card re-rendered while open: keep it open without replaying the grow */ const c = el.querySelector('.islcard'); if(c){ c.style.transition = 'none'; } }
 }
 

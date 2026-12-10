@@ -715,7 +715,19 @@
         ? `${key}: ${txt} · Target $${Math.round(targetVal)}${targetHit ? ' (Reached ✓)' : ''}`
         : `${key}: ${txt}`;
       const badge = targetHit ? `<span class="dash-cal-hit" aria-label="Target reached">✓</span>` : '';
-      cells.push(`<div class="dash-cal-cell ${cls.trim()}" title="${escHtml(tip)}">${badge}<span class="dnum">${String(d).padStart(2, '0')}</span><span class="dval">${txt}</span></div>`);
+      let valHtml = '—';
+      let barHtml = '';
+      if (typeof pl === 'number') {
+        const plSign = pl > 0 ? '+' : pl < 0 ? '-' : '';
+        const plNum = Math.abs(Math.round(pl));
+        valHtml = targetVal !== null
+          ? `${plSign}${plNum}<span class="dtgt">/${Math.round(targetVal)}</span>`
+          : txt;
+        const pct = (pl >= 0 && targetVal) ? Math.min(100, Math.round((pl / targetVal) * 100)) : 100;
+        const barCol = targetHit ? 'var(--gold)' : (pl >= 0 ? 'var(--win)' : 'var(--loss)');
+        barHtml = `<span class="dash-cal-bar"><i style="width:${pct}%;background:${barCol};"></i></span>`;
+      }
+      cells.push(`<div class="dash-cal-cell ${cls.trim()}" title="${escHtml(tip)}"><span class="dash-cal-top"><span class="dnum">${String(d).padStart(2, '0')}</span>${badge}</span><span class="dval">${valHtml}</span>${barHtml}</div>`);
     }
 
     return {
@@ -943,7 +955,7 @@
         <!-- ROW 3: Floating Equity Curve (4 Selectable Styles + Giveback Strip) + Mon-Fri Mini Calendar Heatmap -->
         <div class="dash-row3">
           <div class="dash-card">
-            <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
               <div class="dash-card-hd">
                 <h3>${currentRange === 'today' ? "Today's Floating Equity Curve" : 'Period Equity Curve'}</h3>
                 <div class="dash-eq-controls">
