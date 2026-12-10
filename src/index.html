@@ -10395,7 +10395,7 @@ function renderHistory(){
       eaPlHtml = `<span class="lx-spark-wrap">${spark}<span class="lx-pl-val ${pl >= 0 ? 'pos' : 'neg'}">${lxFmtMt5Pl(pl)}</span></span>`;
     } else {
       const note = String(tr.notes || '').split('\n')[0].trim();
-      eaPlHtml = note ? `<span class="lx-date-sub">${escHtml(note)}</span>` : '<span class="lx-date-sub">—</span>';
+      eaPlHtml = note ? escHtml(note) : '<span class="lx-date-sub">—</span>';
     }
     const matchHtml = mt5c
       ? `<button type="button" class="lx-mt5-jump" data-open-chart="${tr.id}" title="Open MT5 EA Chart"><i class="lx-mt5-dot"></i>${escHtml(mt5c.id || 'MT5')} ↗</button>`
