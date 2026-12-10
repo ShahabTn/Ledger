@@ -6524,5 +6524,84 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
   margin-top: 2px;
 }
 
+/* Hide redundant topbar TP / Cockpit popup pills (now in Cockpit tab) */
+.flashcol:not(.flashdots) {
+  display: none !important;
+}
+
+/* Crisp sizing & color specificity for Cockpit tab buttons */
+#panel-cockpit .lx-ck-top .btn,
+#panel-cockpit #ckCalcApply {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 11px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+}
+#panel-cockpit .btn.lx-ck-buy {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  background: #15803d !important;
+  border: 1px solid #16a34a !important;
+  color: #fff !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+#panel-cockpit .btn.lx-ck-sell {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  background: #b91c1c !important;
+  border: 1px solid #dc2626 !important;
+  color: #fff !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+#panel-cockpit .btn.lx-ck-wins {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  background: #0f766e !important;
+  border: 1px solid #14b8a6 !important;
+  color: #fff !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+#panel-cockpit .btn.lx-ck-half {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  background: rgba(20, 184, 166, 0.08) !important;
+  border: 1px solid #14b8a6 !important;
+  color: #2dd4bf !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+}
+#panel-cockpit .btn.lx-ck-lock {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 4px 10px !important;
+  background: #dc2626 !important;
+  border: 1px solid #ef4444 !important;
+  color: #fff !important;
+  line-height: 1.2 !important;
+}
+#panel-cockpit .btn.lx-ck-lock span {
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.03em;
+}
+#panel-cockpit .btn.lx-ck-lock small {
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  opacity: 0.92;
+}
+
 
 

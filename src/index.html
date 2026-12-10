@@ -3973,9 +3973,8 @@
         <span class="lx-ck-pl mono-keep" id="ckTabPl">$0.00</span>
       </div>
       <div class="lx-ck-top-act">
+        <button type="button" class="btn secondary lx-ck-sm" id="ckTabConnectBtn">Connect MT5</button>
         <button type="button" class="btn secondary lx-ck-arm" id="ckTabArmBtn">HOTKEYS OFF</button>
-        <button type="button" class="btn secondary" id="ckTabPopTp">↗ Pop-out TP</button>
-        <button type="button" class="btn secondary" id="ckTabPopCk">↗ Pop-out Cockpit</button>
       </div>
     </div>
 
@@ -20825,16 +20824,24 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     });
   }
 
-  async function refreshLive(){
+  async function refreshLive(autoConnect){
     updateGuardrail();
     if(!ckApi || !ckApi.engine) return;
     try{
-      const ping = await ckApi.engine('ping', {});
-      const ok = !!(ping && ping.ok && ping.data && ping.data.connected);
-      const acct = ping && ping.data && ping.data.account;
+      let ping = await ckApi.engine('ping', {});
+      let ok = !!(ping && ping.ok && ping.data && ping.data.connected);
+      if(!ok && autoConnect){
+        await ckApi.engine('connect', {});
+        ping = await ckApi.engine('ping', {});
+        ok = !!(ping && ping.ok && ping.data && ping.data.connected);
+      }
+      const acct = (ping && ping.data && ping.data.account) || (ping && ping.data) || null;
       if($('ckTabDot')) $('ckTabDot').classList.toggle('on', ok);
       if($('ckTabLive')){ $('ckTabLive').textContent = ok ? 'LIVE' : 'OFFLINE'; $('ckTabLive').classList.toggle('on', ok); }
-      if($('ckTabAcct')) $('ckTabAcct').textContent = ok && acct ? `#${acct.login || ''} · ${acct.server || 'MT5'}` : 'MT5 Not Connected';
+      if($('ckTabConnectBtn')) $('ckTabConnectBtn').textContent = ok ? 'Reconnect' : 'Connect MT5';
+      if($('ckTabAcct')) $('ckTabAcct').textContent = ok
+        ? (acct && acct.login ? `#${acct.login} · ${acct.server || 'MT5'}` : 'Connected to MT5')
+        : 'MT5 Not Connected';
       if(ok){
         const r = await ckApi.engine('get_positions', {});
         const pos = (r && r.ok && r.data && Array.isArray(r.data.positions)) ? r.data.positions : [];
@@ -20947,11 +20954,18 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     }catch(e){ addLog('LOCK PROFIT error: ' + e.message); }
   });
 
-  $('ckTabPopTp')?.addEventListener('click', () => tpApi && tpApi.open && tpApi.open());
-  $('ckTabPopCk')?.addEventListener('click', () => ckApi && ckApi.open && ckApi.open());
+  $('ckTabConnectBtn')?.addEventListener('click', async () => {
+    if(!ckApi || !ckApi.engine){ addLog('Connect MT5: Electron required'); return; }
+    addLog('Connecting to MT5…');
+    try{
+      const r = await ckApi.engine('connect', {});
+      addLog(r && r.ok ? 'Connected to MetaTrader 5' : `Connect failed: ${(r && r.error) || 'open MT5 terminal'}`);
+    }catch(e){ addLog('Connect error: ' + e.message); }
+    await refreshLive(false);
+  });
 
   document.querySelector('.tab[data-tab="cockpit"]')?.addEventListener('click', () => {
-    setTimeout(initData, 40);
+    setTimeout(() => { initData(); refreshLive(true); }, 40);
   });
   timer = setInterval(() => {
     if(panel.classList.contains('active')) refreshLive();
