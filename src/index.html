@@ -17816,9 +17816,10 @@ function mtChSvg(c, tf, W, H, col, opts){
     stopP = entryP + (isSell ? 1 : -1) * risk / (vol * 100);
   }
 
-  const TOP = opts.title ? 40 : 10, AXIS = 22;
-  const R = Math.round(Math.min(340, Math.max(250, W * 0.22)));
-  const L = 10;
+  const TOP = opts.title ? 40 : 12, AXIS = 24;
+  const cleanCanvas = !!opts.cleanCanvas;
+  const R = cleanCanvas ? 76 : Math.round(Math.min(340, Math.max(250, W * 0.22)));
+  const L = cleanCanvas ? 14 : 10;
   const plotB = H - AXIS;
   const plotH = Math.max(40, plotB - TOP);
   const plotW = Math.max(100, W - L - R);
@@ -17888,6 +17889,18 @@ function mtChSvg(c, tf, W, H, col, opts){
     o += `<text x="${x.toFixed(1)}" y="${plotB + 15}" font-size="${FS}" fill="${col.soft}" text-anchor="${k === 0 ? 'start' : k === ticks - 1 ? 'end' : 'middle'}">${mtChEsc(lbl)}</text>`;
   }
 
+  const xOpen = X(openMs), xClose = X(closeMs);
+
+  // Entry -> Exit profit/loss corridor shading (Option 3 cleanCanvas)
+  if(cleanCanvas && xOpen !== null && xClose !== null && isFinite(entryP) && isFinite(exitP)){
+    const cx1 = Math.min(xOpen, xClose), cx2 = Math.max(xOpen, xClose);
+    const cy1 = Math.min(Y(entryP), Y(exitP)), cy2 = Math.max(Y(entryP), Y(exitP));
+    const corCol = real >= 0 ? col.win : col.loss;
+    o += `<rect x="${cx1.toFixed(1)}" y="${cy1.toFixed(1)}" width="${Math.max(2, cx2 - cx1).toFixed(1)}" height="${Math.max(2, cy2 - cy1).toFixed(1)}" fill="${corCol}" fill-opacity="0.11" rx="2"/>`
+       + `<line x1="${xOpen.toFixed(1)}" y1="${TOP}" x2="${xOpen.toFixed(1)}" y2="${plotB}" stroke="${col.gold}" stroke-opacity="0.24" stroke-dasharray="3 3"/>`
+       + `<line x1="${xClose.toFixed(1)}" y1="${TOP}" x2="${xClose.toFixed(1)}" y2="${plotB}" stroke="${corCol}" stroke-opacity="0.24" stroke-dasharray="3 3"/>`;
+  }
+
   // candles
   const cw = Math.max(2, Math.min(18, bw * 0.72));
   for(let i = 0; i < n; i++){
@@ -17901,14 +17914,13 @@ function mtChSvg(c, tf, W, H, col, opts){
   }
 
   // the lines: each starts at its own moment and runs right into its label
-  const xEnd = L + plotW + 70;
-  const xOpen = X(openMs), xClose = X(closeMs);
+  const xEnd = cleanCanvas ? (L + plotW) : (L + plotW + 70);
   const items = [];
   if(isFinite(entryP)) items.push({p: entryP, x: xOpen, key: 'e', c: col.gold, solid: true,
     t: t('mtChEntry'), s: `${mtChPrice(entryP)} · ${isSell ? 'sell' : 'buy'} ${mtAnFmtVol(vol)}`});
   if(isFinite(exitP)) items.push({p: exitP, x: xClose, key: 'x', c: real >= 0 ? col.win : col.loss, solid: true,
     t: t('mtChExit'), s: `${mtChPrice(exitP)} · ${mtChMoney(real)}`});
-  if(lay.stop && isFinite(stopP)) items.push({p: stopP, x: xOpen, key: 's', c: col.soft, solid: false,
+  if(lay.stop && isFinite(stopP)) items.push({p: stopP, x: xOpen, key: 's', c: cleanCanvas ? col.loss : col.soft, solid: false,
     t: t('mtChStop'), s: `${mtChPrice(stopP)}`});
   if(lay.best && isFinite(bestP)){
     const mfe = Number(c.mfeUsd);
@@ -17923,24 +17935,49 @@ function mtChSvg(c, tf, W, H, col, opts){
     }
     it.ly = it.y;
   });
-  // labels are pushed apart so that two close prices stay readable
-  const gap = FS * 2.9;
-  const sorted = items.slice().sort((a, b) => a.y - b.y);
-  for(let i = 1; i < sorted.length; i++){ if(sorted[i].ly - sorted[i - 1].ly < gap) sorted[i].ly = sorted[i - 1].ly + gap; }
-  items.forEach(it => {
-    const x0 = it.x === null ? L : it.x;
-    o += `<line x1="${x0.toFixed(1)}" y1="${it.y.toFixed(1)}" x2="${xEnd}" y2="${it.y.toFixed(1)}" stroke="${it.c}" `
-       + `stroke-width="1.7"${it.solid ? '' : ' stroke-dasharray="6 5"'}/>`
-       + `<circle cx="${x0.toFixed(1)}" cy="${it.y.toFixed(1)}" r="4" fill="${it.c}"/>`;
-    if(Math.abs(it.ly - it.y) > 2)
-      o += `<line x1="${xEnd}" y1="${it.y.toFixed(1)}" x2="${xEnd + 6}" y2="${it.ly.toFixed(1)}" stroke="${it.c}" stroke-width="1"/>`;
-    o += `<text x="${xEnd + 10}" y="${(it.ly + 4).toFixed(1)}" font-size="${FS + 3}" font-weight="700" fill="${col.ink}" font-family="${mtChEsc(col.grot)}">${mtChEsc(it.t)}</text>`
-       + `<text x="${xEnd + 10}" y="${(it.ly + 4 + FS + 3).toFixed(1)}" font-size="${FS}" fill="${it.c}">${mtChEsc(it.s)}</text>`;
-  });
 
-  // the result, large, top left
-  o += `<text x="${L + 10}" y="${TOP + 30}" font-size="${opts.title ? 34 : 30}" font-weight="800" fill="${real >= 0 ? col.win : col.loss}" font-family="${mtChEsc(col.grot)}">${mtChMoney(real)}</text>`
-     + `<text x="${L + 12}" y="${TOP + 50}" font-size="${FS}" fill="${col.soft}">XAUUSD · ${isSell ? 'SHORT' : 'LONG'} ${mtAnFmtVol(vol)}</text>`;
+  if(cleanCanvas){
+    const gap = 20;
+    const sorted = items.slice().sort((a, b) => a.y - b.y);
+    for(let i = 1; i < sorted.length; i++){ if(sorted[i].ly - sorted[i - 1].ly < gap) sorted[i].ly = sorted[i - 1].ly + gap; }
+    items.forEach(it => {
+      const x0 = it.x === null ? L : it.x;
+      o += `<line x1="${x0.toFixed(1)}" y1="${it.y.toFixed(1)}" x2="${xEnd}" y2="${it.y.toFixed(1)}" stroke="${it.c}" `
+         + `stroke-width="${it.solid ? '1.5' : '1.2'}"${it.solid ? '' : ' stroke-dasharray="4 3"'}/>`;
+      if(it.solid){
+        o += `<circle cx="${x0.toFixed(1)}" cy="${it.y.toFixed(1)}" r="4" fill="${it.c}" stroke="${col.paper}" stroke-width="1.5"/>`;
+      }
+      const pillX = xEnd + 4;
+      const lblTxt = (it.key === 's' && stopOff ? (stopOff > 0 ? '▲ ' : '▼ ') : '') + mtChPrice(it.p);
+      let pillFill = it.c, txtFill = '#ffffff';
+      if(it.key === 'e'){ pillFill = col.gold; txtFill = '#111317'; }
+      else if(it.key === 'x'){ pillFill = real >= 0 ? col.win : col.loss; txtFill = real >= 0 ? '#08140f' : '#ffffff'; }
+      else if(it.key === 's'){ pillFill = col.loss; txtFill = '#ffffff'; }
+      else if(it.key === 'b'){ pillFill = col.paper; txtFill = col.win; }
+      const strokeAttr = it.key === 'b' ? ` stroke="${col.win}" stroke-width="1"` : '';
+      o += `<rect x="${pillX}" y="${(it.ly - 9).toFixed(1)}" width="68" height="18" rx="4" fill="${pillFill}"${strokeAttr}/>`
+         + `<text x="${pillX + 34}" y="${(it.ly + 3.5).toFixed(1)}" text-anchor="middle" fill="${txtFill}" font-family="${mtChEsc(col.mono)}" font-size="10.5" font-weight="700">${mtChEsc(lblTxt)}</text>`;
+    });
+  } else {
+    // labels are pushed apart so that two close prices stay readable
+    const gap = FS * 2.9;
+    const sorted = items.slice().sort((a, b) => a.y - b.y);
+    for(let i = 1; i < sorted.length; i++){ if(sorted[i].ly - sorted[i - 1].ly < gap) sorted[i].ly = sorted[i - 1].ly + gap; }
+    items.forEach(it => {
+      const x0 = it.x === null ? L : it.x;
+      o += `<line x1="${x0.toFixed(1)}" y1="${it.y.toFixed(1)}" x2="${xEnd}" y2="${it.y.toFixed(1)}" stroke="${it.c}" `
+         + `stroke-width="1.7"${it.solid ? '' : ' stroke-dasharray="6 5"'}/>`
+         + `<circle cx="${x0.toFixed(1)}" cy="${it.y.toFixed(1)}" r="4" fill="${it.c}"/>`;
+      if(Math.abs(it.ly - it.y) > 2)
+        o += `<line x1="${xEnd}" y1="${it.y.toFixed(1)}" x2="${xEnd + 6}" y2="${it.ly.toFixed(1)}" stroke="${it.c}" stroke-width="1"/>`;
+      o += `<text x="${xEnd + 10}" y="${(it.ly + 4).toFixed(1)}" font-size="${FS + 3}" font-weight="700" fill="${col.ink}" font-family="${mtChEsc(col.grot)}">${mtChEsc(it.t)}</text>`
+         + `<text x="${xEnd + 10}" y="${(it.ly + 4 + FS + 3).toFixed(1)}" font-size="${FS}" fill="${it.c}">${mtChEsc(it.s)}</text>`;
+    });
+
+    // the result, large, top left
+    o += `<text x="${L + 10}" y="${TOP + 30}" font-size="${opts.title ? 34 : 30}" font-weight="800" fill="${real >= 0 ? col.win : col.loss}" font-family="${mtChEsc(col.grot)}">${mtChMoney(real)}</text>`
+       + `<text x="${L + 12}" y="${TOP + 50}" font-size="${FS}" fill="${col.soft}">XAUUSD · ${isSell ? 'SHORT' : 'LONG'} ${mtAnFmtVol(vol)}</text>`;
+  }
 
   o += `</svg>`;
   return o;
@@ -18003,8 +18040,59 @@ function mtChRender(){
   st.cur = tf;
   const ti = mtChTitle(c);
   const lt = mtAnTradeForCampaign(c);
+  const legs = (c.legs || []).filter(l => isFinite(l.entryPrice));
+  const isSell = /SELL|SHORT/i.test(String(c.direction || (legs[0] && legs[0].type) || ''));
+  const vol = Number(c.volume) || legs.reduce((s, l) => s + (Number(l.volume) || 0), 0);
+  const real = Number(c.realizedPl) || 0;
+  const wavg = (arr, f) => {
+    let sv = 0, sp = 0;
+    arr.forEach(l => { const v = Number(l.volume) || 0; const p = f(l); if(isFinite(p) && v > 0){ sv += v; sp += v * p; } });
+    return sv > 0 ? sp / sv : NaN;
+  };
+  const entryP = wavg(legs, l => l.entryPrice);
+  const exitP  = wavg(legs, l => l.closePrice);
+  const openMs = mtAnTime(c.openTime), closeMs = mtAnTime(c.closeTime);
+  let bestP = NaN, worstP = NaN;
+  if(isFinite(openMs) && isFinite(closeMs)){
+    const agg = mtChSet(c, tf);
+    let hiP = -Infinity, loP = Infinity;
+    for(const b of agg.bars){
+      if(b.t + agg.ms < openMs || b.t > closeMs) continue;
+      if(b.h > hiP) hiP = b.h;
+      if(b.l < loP) loP = b.l;
+    }
+    if(isFinite(hiP) && isFinite(loP)){
+      bestP = isSell ? loP : hiP;
+      worstP = isSell ? hiP : loP;
+    }
+  }
+  const risk = Number(c.plannedRiskR);
+  const stopP = (isFinite(risk) && risk > 0 && isFinite(entryP) && vol > 0)
+    ? entryP + (isSell ? 1 : -1) * risk / (vol * 100) : NaN;
+
+  let holdTxt = '';
+  if(isFinite(openMs) && isFinite(closeMs) && closeMs >= openMs){
+    const mins = Math.round((closeMs - openMs) / 60000);
+    if(mins < 1) holdTxt = `${Math.max(1, Math.round((closeMs - openMs) / 1000))}s hold`;
+    else if(mins < 60) holdTxt = `${mins}m hold`;
+    else holdTxt = `${Math.floor(mins / 60)}h ${mins % 60}m hold`;
+  }
+  const ptsTxt = (isFinite(entryP) && isFinite(exitP))
+    ? `${(isSell ? (entryP - exitP) : (exitP - entryP)) >= 0 ? '+' : ''}${(isSell ? (entryP - exitP) : (exitP - entryP)).toFixed(2)} pts`
+    : '';
+  const subTxt = [ptsTxt, holdTxt].filter(Boolean).join(' · ') || 'XAUUSD';
+
+  const mfeUsd = Number(c.mfeUsd);
+  const capPct = (real > 0 && isFinite(mfeUsd) && mfeUsd > 0)
+    ? Math.round(Math.min(100, Math.max(0, (real / mfeUsd) * 100))) : null;
+  const ringCol = real >= 0 ? 'var(--win)' : 'var(--loss)';
+  const ringDash = capPct !== null ? (113.1 * (1 - capPct / 100)).toFixed(1) : '113.1';
+  const ringTxt = capPct !== null ? `${capPct}%` : (real < 0 ? 'loss' : '—');
+
   win.querySelector('.mtchtitle').innerHTML =
-    `${mtChEsc(ti.main)}<span class="mtchsub">${mtChEsc(ti.when)}</span>`
+    `<span class="lx-ch-cid">${mtChEsc(c.id || '')}</span>`
+    + `<span class="lx-ch-dir ${isSell ? 'short' : 'long'}">${isSell ? '▼ SHORT' : '▲ LONG'} ${mtChEsc(mtAnFmtVol(vol))}</span>`
+    + `<span class="mtchsub">XAUUSD${ti.when ? ' · ' + mtChEsc(ti.when) : ''}</span>`
     + ((lt && lt.tf) ? `<span class="mtchtraded">${mtChEsc(t('mtChTradedTf').replace('{tf}', lt.tf))}</span>` : '');
   win.querySelector('.mtchtfs').innerHTML = tfs.map(m =>
     `<button type="button" class="mtchb${m === tf ? ' on' : ''}" data-tf="${m}">${m === 60 ? 'H1' : 'M' + m}</button>`).join('');
@@ -18012,8 +18100,32 @@ function mtChRender(){
   win.querySelector('[data-act="prev"]').disabled = st.idx <= 0;
   win.querySelector('[data-act="next"]').disabled = st.idx >= st.list.length - 1;
   win.querySelector('[data-act="trade"]').disabled = !mtAnTradeForCampaign(c);
-  win.querySelector('.mtchinfo').textContent =
-    `MFE/R ${mtAnFmtR(c.mfeR)} · MAE/R ${mtAnFmtR(c.maeR)} · ${(c.legs || []).length} legs`;
+
+  const sideTop = win.querySelector('.lx-ch-side-top');
+  if(sideTop){
+    sideTop.innerHTML =
+        `<div class="lx-ch-hero">`
+      +   `<div>`
+      +     `<div class="lx-ch-pnl ${real >= 0 ? 'pos' : 'neg'}">${mtChEsc(mtChMoney(real))}</div>`
+      +     `<div class="lx-ch-sub">${mtChEsc(subTxt)}</div>`
+      +   `</div>`
+      +   `<div class="lx-ch-ring" title="${capPct !== null ? capPct + '% of MFE captured' : ''}">`
+      +     `<svg viewBox="0 0 44 44">`
+      +       `<circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="4"/>`
+      +       `<circle cx="22" cy="22" r="18" fill="none" stroke="${ringCol}" stroke-width="4" stroke-dasharray="113.1" stroke-dashoffset="${ringDash}" stroke-linecap="round"/>`
+      +     `</svg>`
+      +     `<span style="color:${ringCol}">${mtChEsc(ringTxt)}</span>`
+      +   `</div>`
+      + `</div>`
+      + `<div class="lx-ch-tele">`
+      +   `<div class="lx-ch-row gold"><span>${mtChEsc(t('mtChEntry'))} (${isSell ? 'sell' : 'buy'} ${mtChEsc(mtAnFmtVol(vol))})</span><span>${isFinite(entryP) ? mtChPrice(entryP) : '—'}</span></div>`
+      +   `<div class="lx-ch-row ${real >= 0 ? 'win' : 'loss'}"><span>${mtChEsc(t('mtChExit'))} (close)</span><span>${isFinite(exitP) ? mtChPrice(exitP) : '—'}</span></div>`
+      +   `<div class="lx-ch-row win"><span>${mtChEsc(t('mtChBest'))} (MFE)</span><span>${(isFinite(bestP) ? mtChPrice(bestP) + ' · ' : '') + mtChEsc(mtAnFmtR(c.mfeR))}</span></div>`
+      +   `<div class="lx-ch-row loss"><span>Worst Heat (MAE)</span><span>${(isFinite(worstP) ? mtChPrice(worstP) + ' · ' : '') + mtChEsc(mtAnFmtR(c.maeR))}</span></div>`
+      +   (isFinite(stopP) ? `<div class="lx-ch-row"><span>${mtChEsc(t('mtChStop'))}</span><span>${mtChPrice(stopP)}</span></div>` : '')
+      +   `<div class="lx-ch-row"><span>Legs Executed</span><span>${(c.legs || []).length} legs</span></div>`
+      + `</div>`;
+  }
   win.querySelectorAll('[data-lay]').forEach(b => b.classList.toggle('on', !!mtChLayers[b.dataset.lay]));
   mtChDraw();
 }
@@ -18021,8 +18133,8 @@ function mtChRender(){
 function mtChDraw(){
   const st = mtChState; if(!st) return;
   const body = document.getElementById('mtChBody'); if(!body) return;
-  const w = Math.max(320, body.clientWidth - 16), h = Math.max(220, body.clientHeight - 6);
-  body.innerHTML = mtChSvg(st.c, st.cur, w, h, mtChColors(), {layers: mtChLayers}) ||
+  const w = Math.max(320, body.clientWidth), h = Math.max(240, body.clientHeight);
+  body.innerHTML = mtChSvg(st.c, st.cur, w, h, mtChColors(), {layers: mtChLayers, cleanCanvas: true}) ||
     `<div class="mtchempty">${mtChEsc(t('mtChNoData'))}</div>`;
 }
 
@@ -18033,17 +18145,25 @@ function mtChOpen(c){
   const bg = document.createElement('div');
   bg.id = 'mtChBg'; bg.className = 'mtchbg';
   bg.innerHTML =
-      `<div class="mtchwin" id="mtChWin">`
+      `<div class="mtchwin lx-ch-opt3" id="mtChWin">`
     +   `<div class="mtchhead"><div class="mtchtitle"></div><div class="mtchtfs"></div>`
     +     `<div class="mtchnav"><button type="button" class="mtchb" data-act="prev">‹</button>`
     +     `<span class="mtchnavpos"></span><button type="button" class="mtchb" data-act="next">›</button>`
     +     `<button type="button" class="mtchb" data-act="close" aria-label="${mtChEsc(t('mtChClose'))}">✕</button></div></div>`
-    +   `<div class="mtchbody" id="mtChBody"></div>`
-    +   `<div class="mtchfoot"><span class="mtchinfo"></span>`
-    +     `<button type="button" class="mtchb" data-lay="stop">${mtChEsc(t('mtChStop'))}</button>`
-    +     `<button type="button" class="mtchb" data-lay="best">${mtChEsc(t('mtChBest'))}</button>`
-    +     `<button type="button" class="mtchb" data-act="trade">${mtChEsc(t('mtChTrade'))}</button>`
-    +     `<button type="button" class="mtchb" data-act="png">${mtChEsc(t('mtChPng'))}</button></div>`
+    +   `<div class="lx-ch-split">`
+    +     `<div class="mtchbody" id="mtChBody"></div>`
+    +     `<aside class="lx-ch-side" id="mtChSide">`
+    +       `<div class="lx-ch-side-top"></div>`
+    +       `<div class="lx-ch-ctrl">`
+    +         `<button type="button" class="mtchb lx-ch-tgl stop-dot" data-lay="stop"><span>${mtChEsc(t('mtChStop'))}</span><i class="lx-ch-dot"></i></button>`
+    +         `<button type="button" class="mtchb lx-ch-tgl best-dot" data-lay="best"><span>${mtChEsc(t('mtChBest'))}</span><i class="lx-ch-dot"></i></button>`
+    +         `<div class="lx-ch-acts">`
+    +           `<button type="button" class="mtchb" data-act="trade">${mtChEsc(t('mtChTrade'))} ↗</button>`
+    +           `<button type="button" class="mtchb" data-act="png">${mtChEsc(t('mtChPng'))}</button>`
+    +         `</div>`
+    +       `</div>`
+    +     `</aside>`
+    +   `</div>`
     + `</div>`;
   document.body.appendChild(bg);
   mtChState = {c, list, idx: Math.max(0, list.findIndex(x => x.key === c.key)),
