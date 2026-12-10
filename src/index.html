@@ -18366,7 +18366,9 @@ function mtAnRenderKpis(){
 }
 
 function mtAnSortedCampaigns(list){
-  if(!mtAnSortKey) return list;
+  if(!mtAnSortKey){
+    return [...list].sort((a,b) => (mtAnTime(b.closeTime || b.openTime) || 0) - (mtAnTime(a.closeTime || a.openTime) || 0));
+  }
   const copy = [...list];
   copy.sort((a,b)=>{
     let av, bv;
