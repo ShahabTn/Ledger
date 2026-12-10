@@ -3594,12 +3594,16 @@
           </div>
         </div>
         <div id="perStrip"></div>
-        <div id="perCurve"></div>
-        <div id="perRatio"></div>
-        <div id="perStats" class="perstatswrap"></div>
+        <div class="lx-per-split">
+          <div class="lx-per-left">
+            <div id="perCurve"></div>
+            <div id="perRatio"></div>
+          </div>
+          <div id="perStats" class="perstatswrap lx-per-right"></div>
+        </div>
         <!-- The picture of the numbers above it, on the same window. -->
         
-        <p class="hint" style="margin:12px 0 0;" id="perNote"></p>
+        <p class="hint" style="margin:10px 0 0;" id="perNote"></p>
       </div>
     </div>
 
@@ -3611,6 +3615,7 @@
     </div>
     <div id="nyHeatSection">
       <div class="card">
+        <div class="lx-rev-cardhd"><h3>NY Hour × Weekday Heatmap</h3></div>
         <div class="lx-nyheat-head">
           <div class="sessbest" id="nyHeatSummary">—</div>
           <div class="lx-nyheat-pills" id="nyHeatPills"></div>
@@ -3692,7 +3697,11 @@
     </div>
     <div id="compSection">
       <div class="card">
-        <div class="urow u5row">
+        <div class="lx-rev-cardhd">
+          <h3 data-i="compTitle">Compound Simulator</h3>
+          <span class="lx-sim-badge">Feeds Plan Targets to 1. Calendar &amp; Plan</span>
+        </div>
+        <div class="urow u5row lx-sim-r1">
           <div class="field">
             <label data-i="compCapital">Starting capital ($)</label>
             <input type="number" step="500" min="0" data-floor="0" data-stepbase="1" id="comp_capital" class="mono-keep" value="5000">
@@ -3712,15 +3721,13 @@
               <option value="double" data-i="compFridayDouble">Double</option>
             </select>
           </div>
-          <!-- Two halves: the box, and the switch that used to sit on a line
-               of its own underneath the whole row. -->
-          <div class="field halfpair">
+          <div class="field halfpair lx-sim-r2-span">
             <div>
               <label data-i="compMonthLen">Days / month</label>
               <input type="number" step="1" min="1" max="60" id="comp_monthlen" class="mono-keep" value="20">
             </div>
             <div>
-              <label data-i="compPerMonthShort">Per month</label>
+              <label data-i="compPerMonthShort">Custom rate per month</label>
               <div class="swbox">
                 <div class="toggle-track" id="comp_permonth_sw" role="button" tabindex="0" data-i-title="compPerMonth" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
               </div>
@@ -3731,25 +3738,33 @@
         <div class="urow u5row compmonths" id="compMonths" style="display:none;"></div>
 
         <div class="statgrid" id="compKpis"></div>
+      </div>
 
-        <div class="compchart"><svg id="compSvg" viewBox="0 0 900 220" preserveAspectRatio="none"></svg></div>
-
-        <div class="comptable">
-          <table class="logtable" id="compTable">
-            <thead>
-              <tr>
-                <th data-i="compColDay">Day</th>
-                <th data-i="compColWeekday">Weekday</th>
-                <th data-i="compColRate">Rate</th>
-                <th data-i="compColStart">Starting balance</th>
-                <th data-i="compColProfit">Profit</th>
-                <th data-i="compColEnd">Ending balance</th>
-              </tr>
-            </thead>
-            <tbody id="compBody"></tbody>
-          </table>
+      <div class="lx-sim-split">
+        <div class="card">
+          <div class="lx-rev-cardhd"><h3>Simulated Growth Curve</h3><span class="hint" style="margin:0;">What-if projection</span></div>
+          <div class="compchart"><svg id="compSvg" viewBox="0 0 900 240" preserveAspectRatio="none"></svg></div>
+          <p class="note" style="margin-top:10px;" data-i="compNote">Trading days only, five to a week, so every fifth day is a Friday. Nothing here is saved to your journal — it is a what-if, not a record.</p>
         </div>
-        <p class="note" data-i="compNote">Trading days only, five to a week, so every fifth day is a Friday. Nothing here is saved to your journal — it is a what-if, not a record.</p>
+
+        <div class="card">
+          <div class="lx-rev-cardhd"><h3>Daily Compounding Table</h3><span class="hint" style="margin:0;">Every 5th day = Friday</span></div>
+          <div class="comptable lx-sim-tblwrap">
+            <table class="logtable" id="compTable">
+              <thead>
+                <tr>
+                  <th data-i="compColDay">Day</th>
+                  <th data-i="compColWeekday">Weekday</th>
+                  <th data-i="compColRate">Rate</th>
+                  <th data-i="compColStart">Starting balance</th>
+                  <th data-i="compColProfit">Profit</th>
+                  <th data-i="compColEnd">Ending balance</th>
+                </tr>
+              </thead>
+              <tbody id="compBody"></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
     </div><!-- /revPaneSim -->
@@ -12521,31 +12536,29 @@ function renderSessions(){
   bestEl.innerHTML = `${mtAnEscapeHtml(t('sessBest'))} <b>${mtAnEscapeHtml(label(best.name))}</b>`
                    + ` · <span class="${best.net>=0?'pos':'neg'} mono-keep">${fmtMoney(best.net)}</span>`;
 
-  // Bars run out from a centre line, so a losing session reads as a bar to the
-  // left and a winning one to the right at a glance.
-  const span = Math.max(1, ...rows.map(r => Math.abs(r.net)));
-  barsEl.innerHTML = rows.map(r => {
-    const w = Math.abs(r.net) / span * 50;
+  // Option A: 4-card Session Grid (best session highlighted in gold; hide empty Off-session)
+  const visibleRows = rows.filter(r => !/off/i.test(String(r.name || '')) || r.camps > 0);
+  const span = Math.max(1, ...visibleRows.map(r => Math.abs(r.net)));
+  barsEl.innerHTML = `<div class="lx-sess-cards">` + visibleRows.map(r => {
+    const pct = r.camps ? Math.max(8, Math.round(Math.abs(r.net) / span * 100)) : 0;
     const pos = r.net >= 0;
-    const bar = r.camps
-      ? `<i style="${pos ? `left:50%` : `left:${(50 - w).toFixed(2)}%`}; width:${w.toFixed(2)}%;`
-        + ` background:var(${pos ? '--win' : '--loss'})"></i>`
-      : '';
-    return `<div class="sessrow"><span class="sessname">${sessFlags(r.name)}`
-         + `<span class="sesstxt">${mtAnEscapeHtml(label(r.name))}</span></span>`
-         + `<span class="sesstrack">${bar}</span>`
-         + `<span class="sessval mono-keep ${r.camps ? (pos?'pos':'neg') : 'dim'}">`
-         +   `${r.camps ? fmtMoney(r.net) : '—'}</span></div>`;
-  }).join('');
+    const isBest = r.camps > 0 && r.name === best.name && r.net > 0;
+    const wrTxt = r.winRate === null ? '—' : `${r.winRate.toFixed(0)}% WR`;
+    const expTxt = (r.expectancy === null || !isFinite(r.expectancy)) ? '' : ` · ${fmtMoney(r.expectancy)}/leg`;
+    const barCls = isBest ? 'gold' : (pos ? 'win' : 'loss');
+    return `<div class="lx-sess-card${isBest ? ' best' : ''}">`
+         + `<div class="lx-sc-hd"><span>${sessFlags(r.name)} <b>${mtAnEscapeHtml(label(r.name))}</b></span>`
+         + `<span class="mono-keep ${r.camps ? (pos ? 'pos' : 'neg') : 'dim'}">${r.camps ? fmtMoney(r.net) : '—'}</span></div>`
+         + `<div class="lx-sc-sub mono-keep">${r.camps ? `${r.camps} camps · ${wrTxt}${expTxt}` : 'No trades in window'}</div>`
+         + `<div class="lx-sc-track"><i class="${barCls}" style="width:${pct}%"></i></div>`
+         + `</div>`;
+  }).join('') + `</div>`;
 
   const cell = (v, cls) => `<td class="${cls || ''}">${v}</td>`;
   const money = v => (v === null || v === undefined || !isFinite(v)) ? '—' : fmtMoney(v);
-  // Fixed columns with declared widths. With the browser's automatic layout the
-  // columns were sized from their contents, so switching Entry to Exit -- where
-  // "-$1,117.47" replaces "-$863.34" -- re-measured every column and the whole
-  // table shifted sideways.
   tblEl.innerHTML =
-      `<table class="sesstbl"><colgroup>`
+      `<details class="lx-sess-det"><summary>Detailed Session Table</summary>`
+    + `<table class="sesstbl"><colgroup>`
     + `<col style="width:27%"><col style="width:13%"><col style="width:11%">`
     + `<col style="width:12%"><col style="width:10%"><col style="width:16%">`
     + `<col style="width:11%"></colgroup><thead><tr>`
@@ -12571,7 +12584,7 @@ function renderSessions(){
                  : (r.hold >= 60 ? `${(r.hold/60).toFixed(1)} h` : `${Math.round(r.hold)} min`), dim)
           + `</tr>`;
       }).join('')
-    + `</tbody></table>`;
+    + `</tbody></table></details>`;
 }
 
 // The note says which window is on screen, because once the range is anything
@@ -15102,12 +15115,56 @@ function renderStats(){
   const cGrade = trades.filter(tr=>tr.grade==='1'||tr.grade==='2').length;
   const revenge = trades.filter(tr=>emotionCode(tr.emotion)==='revenge').length;
   const fomo = trades.filter(tr=>emotionCode(tr.emotion)==='fomo').length;
+
+  const bucketSum = arr => {
+    const p = arr.filter(x => x.v.pnl !== null);
+    const w = p.filter(x => x.v.pnl > 0).length;
+    const l = p.filter(x => x.v.pnl < 0).length;
+    const net = p.reduce((a, x) => a + x.v.pnl, 0);
+    const wr = (w + l) ? Math.round(w / (w + l) * 100) : null;
+    return { n: arr.length, p: p.length, net, wr };
+  };
+  const onPlanB = bucketSum(res.filter(x => x.tr.followed === 'yes'));
+  const offPlanB = bucketSum(res.filter(x => x.tr.followed === 'no'));
+  const fmtSigned = v => (v < 0 ? '−' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString();
+
+  const convGroups = [
+    { lbl: '★★★★★', items: res.filter(x => String(x.tr.grade) === '5') },
+    { lbl: '★★★★',  items: res.filter(x => String(x.tr.grade) === '4') },
+    { lbl: '★★★',   items: res.filter(x => String(x.tr.grade) === '3') },
+    { lbl: '★–★★',  items: res.filter(x => String(x.tr.grade) === '1' || String(x.tr.grade) === '2') },
+  ].filter(g => g.items.length > 0);
+  const convHtml = convGroups.length ? `
+    <table class="lx-disc-tbl mono-keep">
+      <thead><tr><th>Conviction</th><th class="r">Trades</th><th class="r">WR</th><th class="r">Net P&amp;L</th></tr></thead>
+      <tbody>${convGroups.map(g => {
+        const b = bucketSum(g.items);
+        const cls = b.p ? (b.net >= 0 ? 'pos' : 'neg') : 'dim';
+        return `<tr><td class="gold">${g.lbl}</td><td class="r">${b.n}</td><td class="r">${b.wr === null ? '—' : b.wr + '%'}</td><td class="r ${cls}">${b.p ? fmtSigned(b.net) : '—'}</td></tr>`;
+      }).join('')}</tbody>
+    </table>` : '';
+
   document.getElementById('discipline').innerHTML = `
-    <div class="kv"><b>${t('discNoplan')}</b><span class="mono-keep">${noPlan} (${(noPlan/trades.length*100).toFixed(0)}%)</span></div>
-    <div class="kv"><b>${t('discPartial')}</b><span class="mono-keep">${partial}</span></div>
-    <div class="kv"><b>${t('discLowConviction')}</b><span class="mono-keep">${cGrade}</span></div>
-    <div class="kv"><b>${t('discRevenge')}</b><span class="mono-keep">${revenge}</span></div>
-    <div class="kv"><b>${t('discFomo')}</b><span class="mono-keep">${fomo}</span></div>
+    <div class="lx-edge-split">
+      <div class="lx-edge-box win">
+        <div class="lx-eb-lbl">✓ Followed Plan (${onPlanB.n})</div>
+        <div class="lx-eb-val mono-keep ${onPlanB.p ? (onPlanB.net >= 0 ? 'pos' : 'neg') : 'dim'}">${onPlanB.p ? fmtSigned(onPlanB.net) : '—'}</div>
+        <div class="lx-eb-sub mono-keep">${onPlanB.wr === null ? 'No closed results' : `${onPlanB.wr}% WR · ${onPlanB.p} priced`}</div>
+      </div>
+      <div class="lx-edge-box loss">
+        <div class="lx-eb-lbl">✕ Broke Plan (${offPlanB.n})</div>
+        <div class="lx-eb-val mono-keep ${offPlanB.p ? (offPlanB.net >= 0 ? 'pos' : 'neg') : 'dim'}">${offPlanB.p ? fmtSigned(offPlanB.net) : '—'}</div>
+        <div class="lx-eb-sub mono-keep">${offPlanB.wr === null ? 'No closed results' : `${offPlanB.wr}% WR · ${offPlanB.p} priced`}</div>
+      </div>
+    </div>
+    ${convHtml}
+    <div class="lx-disc-kpis">
+      <div class="kv"><b>${t('discNoplan')}</b><span class="mono-keep">${noPlan} (${(noPlan/trades.length*100).toFixed(0)}%)</span></div>
+      <div class="kv"><b>${t('discPartial')}</b><span class="mono-keep">${partial}</span></div>
+      <div class="kv"><b>${t('discLowConviction')}</b><span class="mono-keep">${cGrade}</span></div>
+      <div class="kv"><b>${t('discRevenge')}</b><span class="mono-keep">${revenge}</span></div>
+      <div class="kv"><b>${t('discFomo')}</b><span class="mono-keep">${fomo}</span></div>
+    </div>
   `;
 
 }

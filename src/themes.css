@@ -1870,9 +1870,233 @@ textarea:focus {
 /* Review Option A Rounded Card Polish */
 #panel-calendar .card {
   border-radius: 12px;
+  padding: 15px 16px;
 }
 #panel-calendar .setdivider {
-  margin: 12px 0 8px;
+  display: none !important;
+}
+#panel-calendar .rev-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lx-rev-cardhd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+  flex-wrap: wrap;
+}
+.lx-rev-cardhd h3 {
+  margin: 0 !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.lx-sim-badge {
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 185, 78, 0.45);
+  background: rgba(229, 185, 78, 0.12);
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Option A Compact 5-Row Dual Calendars */
+#panel-calendar .callayout {
+  gap: 14px;
+}
+#panel-calendar .calgrid {
+  gap: 4px !important;
+}
+#panel-calendar .calcell,
+#panel-calendar .calday {
+  min-height: 52px !important;
+  padding: 5px 6px !important;
+  border-radius: 7px !important;
+}
+#panel-calendar .calhdr {
+  margin-bottom: 8px;
+}
+
+/* Option A 4-Card Session Grid */
+.lx-sess-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 4px;
+}
+.lx-sess-card {
+  background: var(--lx-surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lx-sess-card.best {
+  border-color: var(--gold);
+  background: rgba(229, 185, 78, 0.06);
+}
+.lx-sc-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+}
+.lx-sc-sub {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+}
+.lx-sc-track {
+  height: 6px;
+  border-radius: 99px;
+  background: var(--lx-panel);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.lx-sc-track i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+}
+.lx-sc-track i.win { background: var(--win); }
+.lx-sc-track i.loss { background: var(--loss); }
+.lx-sc-track i.gold { background: var(--gold); }
+.lx-sess-det {
+  margin-top: 10px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.lx-sess-det > summary {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+  user-select: none;
+  margin-bottom: 6px;
+}
+.lx-sess-det > summary:hover { color: var(--ink); }
+
+/* Option A Period Performance Side-by-Side Split (Diagram + KPI Grid) */
+.lx-per-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-top: 12px;
+}
+.lx-per-right {
+  margin-top: 0 !important;
+}
+@media (max-width: 1020px) {
+  .lx-sess-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lx-per-split { grid-template-columns: 1fr; }
+}
+
+/* Option A Discipline Check Comparison Cards + Conviction Table */
+.lx-edge-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.lx-edge-box {
+  border-radius: 9px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  background: var(--lx-surface);
+}
+.lx-edge-box.win {
+  border-color: rgba(46, 204, 138, 0.36);
+  background: rgba(46, 204, 138, 0.08);
+}
+.lx-edge-box.loss {
+  border-color: rgba(241, 106, 112, 0.36);
+  background: rgba(241, 106, 112, 0.08);
+}
+.lx-eb-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-soft);
+}
+.lx-eb-val {
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+.lx-eb-sub {
+  font-size: 11px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.lx-disc-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.lx-disc-tbl th {
+  text-align: left;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+}
+.lx-disc-tbl td {
+  padding: 6px;
+  border-bottom: 1px solid rgba(128, 140, 160, 0.12);
+}
+.lx-disc-tbl th.r, .lx-disc-tbl td.r { text-align: right; }
+.lx-disc-tbl td.gold { color: var(--gold); }
+.lx-disc-kpis {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+/* Option A Compound Sim: 4-Col Row 1 + Aligned Row 2 + Side-by-Side Curve & Table */
+#compSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+#compSection .urow.u5row.lx-sim-r1 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+#compSection .urow.u5row.lx-sim-r1 .lx-sim-r2-span {
+  grid-column: span 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.lx-sim-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.lx-sim-tblwrap {
+  max-height: 295px;
+  overflow-y: auto;
+}
+@media (max-width: 1020px) {
+  #compSection .urow.u5row.lx-sim-r1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lx-sim-split { grid-template-columns: 1fr; }
 }
 
 /* Edge & Discipline 2-Column Layout */
