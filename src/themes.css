@@ -806,6 +806,16 @@ html[data-nav="side"] .app-main {
   padding-top: 0;
 }
 
+html[data-nav="side"] .app-main > .panel {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+html[data-nav="side"] .app-main > .panel > .card:first-child,
+html[data-nav="side"] .app-main > .panel > .lx-set-shell:first-child {
+  margin-top: 0 !important;
+}
+
 html[data-nav="side"] .tabs {
   flex-direction: column !important;
   align-items: stretch !important;
@@ -5183,11 +5193,48 @@ textarea:focus {
   padding: 0 12px !important;
   line-height: 1 !important;
   font-size: 11.5px !important;
+  font-family: var(--grot, var(--sans)) !important;
   width: auto !important;
 }
+.lx-set-box .btn[hidden],
+.lx-set-box #exportBtn {
+  display: none !important;
+}
 .lx-set-grid2 {
-  align-items: start !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  grid-auto-rows: 1fr !important;
+  align-items: stretch !important;
   gap: 10px !important;
+}
+.lx-set-box {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  font-family: var(--grot, var(--sans)) !important;
+}
+.lx-set-box h4 {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+.lx-set-box p,
+.lx-set-box .note,
+.lx-set-box .hint,
+.lx-set-box .setstatusbox {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 11.5px !important;
+  line-height: 1.4 !important;
+  color: var(--ink-soft) !important;
+}
+.lx-set-box #storageInfo,
+.lx-set-box #autoBundleInfo {
+  margin-top: 8px !important;
+}
+.lx-set-box #folderPreview {
+  display: none !important;
 }
 .lx-set-box #wipeBtn.btn.danger {
   background: var(--loss-soft) !important;
@@ -5215,7 +5262,28 @@ textarea:focus {
 .lx-arch-row input {
   height: 30px !important;
   min-height: 0 !important;
+  padding: 0 24px 0 9px !important;
+  line-height: 28px !important;
   font-size: 11.5px !important;
+  font-family: var(--grot, var(--sans)) !important;
+}
+
+/* ==================== MT5 Slim Accounts Table Override ==================== */
+.lx-ea-table tr.mtAnAccountRow {
+  display: table-row !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+.lx-ea-table th {
+  padding: 7px 10px !important;
+  white-space: nowrap;
+}
+.lx-ea-table td {
+  padding: 6px 10px !important;
+  white-space: nowrap;
+  height: 34px;
 }
 
 /* ==================== Log Tab Collapsible Tag Manager ==================== */
@@ -5251,22 +5319,81 @@ textarea:focus {
 }
 .log-tag-mgr[hidden] { display: none !important; }
 
-/* ==================== Q&A Compose Compact Footer & Shot Row ==================== */
-#qComposeCard .shotrow {
-  display: grid;
-  grid-template-columns: 76px 96px 1fr 28px;
+/* ==================== Q&A Top Dropzone & Compact Footer ==================== */
+.lx-q-dropzone {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--lx-surface, var(--paper));
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.lx-q-dropzone:hover,
+.lx-q-dropzone.drag {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+.lx-q-drop-hint {
+  font-size: 12px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.lx-q-drop-hint strong {
+  color: var(--ink);
+  font-size: 14px;
+  display: block;
+  margin-bottom: 2px;
+}
+.lx-q-thumbs {
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  margin-top: 10px;
+  justify-content: center;
+}
+.lx-q-thumbs:empty { display: none; }
+.lx-q-thumb {
+  position: relative;
+  width: 78px;
+  height: 54px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--lx-panel, var(--paper));
+}
+.lx-q-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lx-q-thumb button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
   align-items: center;
+  justify-content: center;
 }
 .lx-q-foot {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px;
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
-.lx-q-foot .addshotbtn,
 .lx-q-foot .btn {
   width: auto !important;
   height: 30px !important;
@@ -5275,13 +5402,13 @@ textarea:focus {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0 12px !important;
+  padding: 0 14px !important;
   line-height: 1 !important;
   font-size: 11.5px !important;
 }
 
 @media (max-width: 860px) {
-  .lx-ea-split, .lx-set-shell, .lx-set-grid2 { grid-template-columns: 1fr; }
+  .lx-ea-split, .lx-set-shell, .lx-set-grid2 { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .lx-ea-side { border-left: 0; border-top: 1px solid var(--line); }
   .lx-set-rail { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; }
 }

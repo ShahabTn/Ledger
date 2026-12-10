@@ -3334,8 +3334,18 @@
       <button type="button" class="btn" id="qComposeToggle">+ New Question</button>
     </div>
     <div class="card" id="qComposeCard" hidden>
-      <!-- Three boxes of one and a half units, as wide as they would be in
-           the Log form, rather than stretched across the whole card. -->
+      <!-- Top Log-style Screenshot Dropzone (no M1/Before dropdowns) -->
+      <div class="lx-q-dropzone" id="qDropZone">
+        <input type="file" id="qShotFileInp" accept="image/*" multiple hidden>
+        <div class="lx-q-drop-hint">
+          <strong>+</strong>
+          Drop chart screenshots here, click to browse, or press <b>⌘V / Ctrl+V</b>
+        </div>
+        <div class="lx-q-thumbs" id="qShotThumbs"></div>
+      </div>
+      <div class="shotlist" id="qShotList" hidden></div>
+      <button class="addshotbtn" id="qAddShotBtn" type="button" hidden></button>
+
       <div class="urow qrow">
         <div class="field">
           <label data-i="date">Date</label>
@@ -3362,12 +3372,7 @@
         <label data-i="setupTags">Tags</label>
         <div class="chips" id="qTagChips"></div>
       </div>
-      <div class="field" style="margin-bottom:10px;">
-        <label data-i="screenshots">Screenshots</label>
-        <div class="shotlist" id="qShotList"></div>
-      </div>
       <div class="lx-q-foot">
-        <button class="addshotbtn" id="qAddShotBtn" type="button" data-i="addScreenshot">+ Add Screenshot Slot</button>
         <button class="btn" id="saveQBtn" data-i="qSaveBtn">Save Question</button>
       </div>
     </div>
@@ -4143,16 +4148,16 @@
           <div class="lx-set-grid2">
             <div class="lx-set-box">
               <h4>1. Automatic Daily Copy</h4>
-              <p class="note">Saves one dated <code>.zip</code> safety copy per day into your synced folder and preserves MT5 history.</p>
+              <p class="note">Saves one dated <code>.zip</code> safety copy per day + MT5 history into your synced folder.</p>
               <div class="autobundlerow" style="margin:0;">
                 <button type="button" class="btn isauto" id="autoBundleBtn" data-i="autoBundleBtn">Daily copy to the synced folder</button>
-                <span class="hint" style="margin:0;" id="autoBundleInfo"></span>
               </div>
+              <div class="hint setstatusbox" id="autoBundleInfo"></div>
             </div>
 
             <div class="lx-set-box">
               <h4>2. Manual Backup &amp; Restore</h4>
-              <p class="note"><strong>Full Backup</strong> saves all trades &amp; screenshots. <strong>Daily Delta</strong> saves today's changes.</p>
+              <p class="note">Full Backup saves all trades &amp; screenshots; Daily Delta saves today's changes.</p>
               <div class="lx-set-btns">
                 <button class="btn" id="exportFullBundleBtn" data-i="bundleExportFull">Full Backup (.zip)</button>
                 <button class="btn secondary" id="exportDailyBundleBtn" data-i="bundleExportDaily">Daily Delta (.zip)</button>
@@ -4161,7 +4166,7 @@
                 <button class="btn secondary" id="importBtn" data-i="importBackupOld">Legacy .json</button>
               </div>
               <input type="file" accept=".json" id="importInput" style="display:none;">
-              <button class="btn secondary" id="exportBtn" style="display:none;" data-i="exportBackup">Export .json</button>
+              <button class="btn secondary" id="exportBtn" hidden style="display:none;" data-i="exportBackup">Export .json</button>
               <div class="hint setstatusbox" id="bundleStatusBox"></div>
               <div class="hint setstatusbox" id="storageInfo"></div>
             </div>
@@ -4189,14 +4194,16 @@
                 <button class="btn" id="archiveMonthBtn" data-i="archClose">Close Month</button>
               </div>
               <div class="hint setstatusbox" id="bulkCount"></div>
-              <div class="pathpreview mono-keep" id="folderPreview"></div>
+              <div class="pathpreview mono-keep" id="folderPreview" hidden></div>
               <div class="hint setstatusbox" id="archiveStatusBox"></div>
             </div>
 
             <div class="lx-set-box danger">
               <h4 style="color:var(--loss);">4. Danger Zone</h4>
               <p class="note">Permanently erases local trades, opps, and cached state. Export a Full Backup first.</p>
-              <button class="btn danger" id="wipeBtn" data-i="wipeAll">Wipe All Data</button>
+              <div class="lx-set-btns">
+                <button class="btn danger" id="wipeBtn" data-i="wipeAll">Wipe All Data</button>
+              </div>
             </div>
           </div>
         </div>
@@ -8297,9 +8304,67 @@ function addQShotSlot(tf='M1', ba='before'){
   qShotSlots.push(makeShotSlot(tf, ba));
   renderQShotSlots();
 }
-function renderQShotSlots(){ renderShotSlotsGeneric(qShotSlots, 'qShotList'); }
-document.getElementById('qAddShotBtn')?.addEventListener('click', ()=> addQShotSlot('M1','before'));
-addQShotSlot('M1','before');
+function renderQShotSlots(){
+  const host = document.getElementById('qShotThumbs');
+  if(!host) return;
+  const filled = qShotSlots.filter(s => s && s.dataUrl);
+  host.innerHTML = filled.map(s => `
+    <div class="lx-q-thumb" data-qshot-id="${s.id}">
+      <img src="${s.dataUrl}" alt="Screenshot">
+      <button type="button" data-qshot-del="${s.id}" title="Remove">✕</button>
+    </div>
+  `).join('');
+  host.querySelectorAll('[data-qshot-del]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      qShotSlots = qShotSlots.filter(x => x.id !== btn.dataset.qshotDel);
+      renderQShotSlots();
+    });
+  });
+}
+(function initQDropZone(){
+  const dz = document.getElementById('qDropZone');
+  const inp = document.getElementById('qShotFileInp');
+  if(!dz || !inp) return;
+  const addFiles = files => {
+    Array.from(files || []).forEach(f => {
+      if(!f.type || !f.type.startsWith('image/')) return;
+      const r = new FileReader();
+      r.onload = () => {
+        qShotSlots = qShotSlots.filter(s => s.dataUrl);
+        const slot = makeShotSlot('M1', 'before');
+        slot.dataUrl = r.result;
+        qShotSlots.push(slot);
+        renderQShotSlots();
+      };
+      r.readAsDataURL(f);
+    });
+  };
+  dz.addEventListener('click', e => {
+    if(e.target.closest('[data-qshot-del]')) return;
+    inp.click();
+  });
+  inp.addEventListener('change', () => { addFiles(inp.files); inp.value = ''; });
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag');
+    addFiles(e.dataTransfer?.files);
+  });
+  document.addEventListener('paste', e => {
+    const card = document.getElementById('qComposeCard');
+    const panel = document.getElementById('panel-questions');
+    if(!card || card.hidden || !panel || !panel.classList.contains('active')) return;
+    const items = e.clipboardData?.items;
+    if(!items) return;
+    const files = [];
+    for(const it of items){
+      if(it.type && it.type.startsWith('image/')){ const f = it.getAsFile(); if(f) files.push(f); }
+    }
+    if(files.length) addFiles(files);
+  });
+})();
+qShotSlots = [];
 
 function rebuildQTagChips(){
   const el = document.getElementById('qTagChips');
