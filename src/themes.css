@@ -3222,4 +3222,260 @@ textarea:focus {
   }
 }
 
+/* ============================================================================
+   4 POLISH ITEMS: Q&A 32px BTN, LOG CARD TOGGLE, FROSTED GLASS CARD, OPTION C POPUP
+   ============================================================================ */
+
+/* 1. Q&A "+ New Question" button matched to standard 32px button size */
+#qComposeToggle {
+  height: 32px !important;
+  min-height: 0 !important;
+  padding: 0 13px !important;
+  font-size: 12px !important;
+  border-radius: 8px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
+
+/* 2. Picture Card on/off toggle moved inside Log tab screenshot box header (Placement 1) */
+.log-ocr-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.log-cardseg {
+  height: 26px !important;
+  min-height: 0 !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--lx-card-bg) !important;
+  color: var(--ink-soft) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  order: 0 !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.log-cardseg:hover {
+  border-color: var(--gold) !important;
+  color: var(--ink) !important;
+}
+
+.log-cardseg.on {
+  border-color: var(--gold) !important;
+  background: var(--gold-soft, rgba(229, 185, 78, 0.16)) !important;
+  color: var(--gold) !important;
+}
+
+.log-cardseg b {
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+/* 3. Screenshot Annotation Card — Style 1 (Frosted Glass) + Safe Lightbox Edit Bar */
+.pcard {
+  background: rgba(20, 26, 40, 0.76) !important;
+  backdrop-filter: blur(10px) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.3) !important;
+  border: 1px solid rgba(255, 255, 255, 0.17) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.36) !important;
+  color: #EEF2F9 !important;
+  padding: 8px 11px !important;
+}
+
+.pcard .pcard-st,
+.pcard .pcst {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  color: #E5B94E !important;
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 3px !important;
+}
+
+#lbCardBar .lbc-del {
+  color: var(--loss) !important;
+}
+
+#lbCardBar .lbc-del.armed {
+  background: var(--loss) !important;
+  color: #FFFFFF !important;
+  border-color: var(--loss) !important;
+  font-weight: 700 !important;
+}
+
+/* 4. Dashboard / Analyser MT5 Campaign Popup — Option C (Timeline Strip + KPI Pills + Generous Chart) */
+.calpop.mtanpop.lx-cpop-c {
+  width: min(500px, 94vw) !important;
+  padding: 15px 17px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lx-cpop-c .calpophead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 9px;
+  margin-bottom: 0 !important;
+}
+
+.lx-cpop-hd-l {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.lx-cpop-dir {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--lx-panel);
+}
+
+.lx-cpop-dir.pos { background: var(--win-soft); color: var(--win); }
+.lx-cpop-dir.neg { background: var(--loss-soft); color: var(--loss); }
+
+.lx-cpop-date {
+  font-size: 11px;
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.lx-cpop-hd-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lx-cpop-big {
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.lx-cpop-big.pos { color: var(--win); }
+.lx-cpop-big.neg { color: var(--loss); }
+
+.lx-cpop-timeline {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--lx-panel);
+  font-size: 11px;
+  color: var(--ink);
+}
+
+.lx-tl-line {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.lx-tl-line.pos { background: var(--win); }
+.lx-tl-line.neg { background: var(--loss); }
+
+.lx-tl-held {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--lx-card-bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.lx-tl-dash {
+  width: 24px;
+  border-top: 2px dashed var(--gold);
+}
+
+.lx-tl-tail {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.lx-cpop-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lx-cpop-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.lx-cpop-pill.pos { background: var(--win-soft); color: var(--win); border-color: transparent; }
+.lx-cpop-pill.neg { background: var(--loss-soft); color: var(--loss); border-color: transparent; }
+.lx-cpop-pill.gold { background: var(--gold-soft, rgba(229,185,78,0.15)); color: var(--gold); border-color: transparent; }
+
+.lx-cpop-chartbox {
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 10px 6px;
+  min-height: 150px;
+}
+
+.lx-cpop-chartbox svg {
+  width: 100% !important;
+  height: auto !important;
+  min-height: 138px;
+  display: block;
+}
+
+.lx-cpop-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.lx-cpop-foot .mtanpoptabs {
+  margin: 0 !important;
+}
+
+.lx-cpop-diag {
+  font-size: 11px;
+  color: var(--ink-soft);
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--lx-panel);
+  border: 1px solid var(--line);
+  cursor: help;
+}
+
+
 

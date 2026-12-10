@@ -2718,7 +2718,6 @@
     <div class="tabgroup tg-enter">
       <div class="tab active" data-tab="dashboard" title="Dashboard"><span class="tab-ic">◫</span><span class="tab-lbl" data-i="tabDashboard">Dashboard</span></div>
       <div class="tab tab-fast" data-tab="fastlog" title="Log"><span class="tab-ic">＋</span><i class="tabdot" id="tabDotFast"></i><span class="tab-lbl" data-i="tabLog">Log</span></div>
-      <button type="button" class="cardseg" id="cardSeg" title="Cards on pictures"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg><b id="cardSegTxt">off</b></button>
     </div>
     <div class="tabgroup tg-read">
       <div class="tab" data-tab="history" title="Trades"><span class="tab-ic">≡</span><span class="tab-lbl" data-i="tabHistory">Trades</span></div>
@@ -2956,7 +2955,10 @@
       <div class="card log-ocr-card">
         <div class="log-ocr-head">
           <span class="log-ocr-lbl">⚡ Screenshots &amp; TradingView Auto-OCR</span>
-          <span class="log-ocr-hint">Drop files · Press ⌘V / Ctrl+V · Or snap in TradingView</span>
+          <div class="log-ocr-right">
+            <span class="log-ocr-hint">Drop files · Press ⌘V / Ctrl+V · Or snap in TradingView</span>
+            <button type="button" class="cardseg log-cardseg" id="cardSeg" title="Auto-attach annotation cards on captured screenshots"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none"/></svg><span>Cards ·</span><b id="cardSegTxt">off</b></button>
+          </div>
         </div>
         <div id="fastLogStaging" class="log-dropzone">
           <div class="log-drop-empty" id="fastLogStagingEmpty">
@@ -15077,39 +15079,100 @@ function flOpenEditor(item){
   const list = flStaging.filter(i => i.dataUrl);
   openLightbox(item.dataUrl, list.map(i => ({src: i.dataUrl, label: i.timeframe || '', cardRef: flItemRef(i)})), list.indexOf(item));
 }
-// ----- the big view: card on the picture + the icon row
+// ----- the big view: safe read-only view by default + explicit Edit mode with 2-click Delete & Undo
+let lbCardEditing = false;
+let lbCardHidden = false;
+let lbCardLastIdx = -1;
+let lbCardUndo = null;
+
 function lbRenderCard(keepInput){
   const layer = document.getElementById('lbCardLayer'), bar = document.getElementById('lbCardBar'), img = document.getElementById('lightboxImg');
   const it = lbImages[lbIndex], ref = it && it.cardRef;
+  if(lbIndex !== lbCardLastIdx){
+    lbCardLastIdx = lbIndex;
+    lbCardEditing = false;
+    lbCardHidden = false;
+    lbCardUndo = null;
+  }
   layer.replaceChildren();
   if(!ref){ bar.hidden = true; return; }
   bar.hidden = false;
   cardPlace(img, layer);
   const card = ref.get();
-  if(card){ const c = cardEl(card); layer.appendChild(c); cardBindDrag(c, card, layer, () => ref.set(card)); }
+  if(card && !lbCardHidden){
+    const c = cardEl(card);
+    layer.appendChild(c);
+    if(lbCardEditing) cardBindDrag(c, card, layer, () => ref.set(card));
+  }
   if(keepInput) return;
-  if(!card){ bar.innerHTML = `<button class="lbc" id="lbcAdd">🏷 + ${t('cardWord')}</button>`; document.getElementById('lbcAdd').onclick = () => { ref.set(ref.make()); lbRenderCard(); }; return; }
+
+  if(!card){
+    bar.innerHTML = `<button type="button" class="lbc" id="lbcAdd">🏷 + ${t('cardWord')}</button>`
+      + (lbCardUndo ? `<button type="button" class="lbc on" id="lbcUndo">↩ Undo Delete</button>` : '');
+    document.getElementById('lbcAdd').onclick = () => { lbCardUndo = null; lbCardEditing = true; ref.set(ref.make()); lbRenderCard(); };
+    document.getElementById('lbcUndo')?.addEventListener('click', () => {
+      if(!lbCardUndo) return;
+      const restore = lbCardUndo; lbCardUndo = null;
+      ref.set(restore); lbRenderCard();
+    });
+    return;
+  }
+
+  // Safe Read-Only View Mode by default — prevents accidental deletion when reaching for Close
+  if(!lbCardEditing){
+    bar.innerHTML = `<button type="button" class="lbc" id="lbcToggleVis">${lbCardHidden ? '👁 Show Card' : '👁 Hide Card'}</button>`
+      + `<button type="button" class="lbc on" id="lbcStartEdit">✎ Edit Card</button>`;
+    document.getElementById('lbcToggleVis').onclick = () => { lbCardHidden = !lbCardHidden; lbRenderCard(); };
+    document.getElementById('lbcStartEdit').onclick = () => { lbCardHidden = false; lbCardEditing = true; lbRenderCard(); };
+    return;
+  }
+
   bar.innerHTML = `<input type="text" id="lbcText" dir="auto" autocomplete="off" placeholder="${t('cardTextPh')}">
-    <button class="lbc" data-a="s-" title="${t('cardSizeL')} −">A−</button><button class="lbc" data-a="s+" title="${t('cardSizeL')} +">A+</button>
-    <button class="lbc" data-a="w-" title="${t('cardBoxL')} −">⇤</button><button class="lbc" data-a="w+" title="${t('cardBoxL')} +">⇥</button>
-    <button class="lbc" data-a="o" title="${t('cardOpL')}">◑</button><button class="lbc ${card.stamp ? 'on' : ''}" data-a="t" title="NYC">🕒</button>
-    <button class="lbc" data-a="all" title="${t('cardCopyAll')}">⧉</button><button class="lbc" data-a="x" title="${t('cardRemove')}">✕</button>`;
+    <button type="button" class="lbc" data-a="s-" title="${t('cardSizeL')} −">A−</button><button type="button" class="lbc" data-a="s+" title="${t('cardSizeL')} +">A+</button>
+    <button type="button" class="lbc" data-a="w-" title="${t('cardBoxL')} −">⇤</button><button type="button" class="lbc" data-a="w+" title="${t('cardBoxL')} +">⇥</button>
+    <button type="button" class="lbc" data-a="o" title="${t('cardOpL')}">◑</button><button type="button" class="lbc ${card.stamp ? 'on' : ''}" data-a="t" title="NYC">🕒</button>
+    <button type="button" class="lbc" data-a="all" title="${t('cardCopyAll')}">⧉</button>
+    <button type="button" class="lbc lbc-del" data-a="x" title="${t('cardRemove')}">🗑</button>
+    <button type="button" class="lbc on" id="lbcDone">✓ Done</button>`;
   const tx = document.getElementById('lbcText'); tx.value = card.text || '';
   let tm = null;
+  let delArmTimer = null;
   tx.addEventListener('input', () => { card.text = tx.value;
     const c = layer.querySelector('.pcard'), n = cardEl(card);
-    if(c) c.replaceWith(n); else layer.insertBefore(n, layer.firstChild);   // the card may not be drawn yet when it is still empty
+    if(c) c.replaceWith(n); else layer.insertBefore(n, layer.firstChild);
     cardBindDrag(n, card, layer, () => ref.set(card));
     clearTimeout(tm); tm = setTimeout(() => ref.set(card), 300); });
   tx.addEventListener('keydown', e => { if(e.key !== 'Escape') e.stopPropagation(); });
+  document.getElementById('lbcDone').onclick = () => { lbCardEditing = false; lbRenderCard(); };
   bar.querySelectorAll('button[data-a]').forEach(b => b.addEventListener('click', () => {
     const a = b.dataset.a, ops = [.55, .72, .88, 1];
-    if(a === 'x'){ ref.set(null); lbRenderCard(); return; }
+    if(a === 'x'){
+      if(b.dataset.armed !== '1'){
+        b.dataset.armed = '1';
+        b.textContent = 'Delete?';
+        b.classList.add('armed');
+        clearTimeout(delArmTimer);
+        delArmTimer = setTimeout(() => { b.dataset.armed = ''; b.textContent = '🗑'; b.classList.remove('armed'); }, 3500);
+        return;
+      }
+      clearTimeout(delArmTimer);
+      lbCardUndo = Object.assign({}, card);
+      lbCardEditing = false;
+      ref.set(null);
+      lbRenderCard();
+      return;
+    }
     if(a === 's-') card.size = Math.max(.6, +(card.size - .1).toFixed(2)); if(a === 's+') card.size = Math.min(2.4, +(card.size + .1).toFixed(2));
     if(a === 'w-') card.w = Math.max(.25, +(card.w - .06).toFixed(2)); if(a === 'w+') card.w = Math.min(.95, +(card.w + .06).toFixed(2));
     if(a === 'o') card.op = ops[(ops.findIndex(v => Math.abs(v - card.op) < .02) + 1) % ops.length];
     if(a === 't') card.stamp = card.stamp ? '' : ref.stamp();
-    if(a === 'all'){ ref.siblings().forEach(sr => sr.set(Object.assign({}, card, {stamp: card.stamp ? (sr.stamp() || card.stamp) : ''}))); lbRenderCard(); return; }
+    if(a === 'all'){
+      const sibs = ref.siblings();
+      const existing = sibs.filter(sr => sr.get() && (sr.get().text || '').trim()).length;
+      if(existing > 1 && !confirm(`Replace annotation cards on ${sibs.length - 1} other picture(s)?`)) return;
+      sibs.forEach(sr => sr.set(Object.assign({}, card, {stamp: card.stamp ? (sr.stamp() || card.stamp) : ''})));
+      lbRenderCard(); return;
+    }
     card.x = Math.min(card.x, Math.max(0, .98 - card.w));
     ref.set(card); lbRenderCard();
   }));
@@ -17052,99 +17115,82 @@ function mtAnCampaignPopKey(e){ if(e.key === 'Escape') mtAnCloseCampaignPop(); }
 
 function mtAnOpenCampaignPop(c){
   mtAnCloseCampaignPop();
-  const money = v => (v === null || v === undefined || !isFinite(v)) ? '—'
+  const money = v => (v === null || v === undefined || !isFinite(v)) ? null
                    : (v < 0 ? '-' : v > 0 ? '+' : '') + '$'
                      + Math.abs(Math.round(v)).toLocaleString();
-  const plain = v => (v === null || v === undefined || !isFinite(v)) ? '—'
+  const plain = v => (v === null || v === undefined || !isFinite(v)) ? null
                    : '$' + Math.abs(Math.round(v)).toLocaleString();
-  const row = (k, v, cls) => `<div class="calpoprow"><span>${mtAnEscapeHtml(k)}</span>`
-                           + `<b class="mono-keep ${cls||''}">${v}</b></div>`;
 
-  const live = (c.path && c.path.pl) ? c.path.pl : null;
+  const live = (c.path && Array.isArray(c.path.pl) && c.path.pl.length > 1) ? c.path.pl : null;
   const lowV  = live ? Math.min(...live) : null;
   const highV = live ? Math.max(...live) : null;
+  const noTail = !(c.tail && c.tail.pl && c.tail.pl.length > 1);
 
   let tailEnd = null;
-  if(mtAnTailMinutes > 0 && c.tail && c.tail.pl && c.tail.pl.length > 1){
+  if(!noTail && mtAnTailMinutes > 0){
     const have = c.tail.minutes || 60;
     const want = Math.min(mtAnTailMinutes, have);
     const n = Math.max(2, Math.round(c.tail.pl.length * (want / have)));
     tailEnd = c.tail.pl.slice(0, n).pop();
   }
-  // What leaving when you did was worth. Positive means holding would have
-  // paid more than you took; negative means the exit saved you money.
   const costOfExit = (tailEnd === null) ? null : tailEnd - (Number(c.realizedPl) || 0);
 
   const held = mtAnLiveMinutes(c);
-  const heldTxt = (held === null || !isFinite(held)) ? '—'
-    : (held >= 60 ? `${Math.floor(held/60)}h ${Math.round(held%60)}m` : `${Math.round(held)} min`);
+  const heldShort = (held === null || !isFinite(held)) ? '—'
+    : (held >= 60 ? `${Math.floor(held/60)}h ${Math.round(held%60)}m` : `${Math.round(held)}m`);
 
-  /* Whatever of the when is actually known, and nothing where it is not --
-     a blank line reads as "not recorded", "Invalid Date" reads as a broken
-     app. The two are easy to tell apart only if the app never prints the
-     second one. */
-  let when = '';
+  let openHm = '', closeHm = '', dateLbl = '';
   try{
     const loc = ({en:'en-GB', de:'de-DE', fa:'fa-IR-u-ca-gregory-nu-latn'})[currentLang] || 'en-GB';
     const o = mtAnDate(c.openTime), cl = mtAnDate(c.closeTime);
     const hm = d => d.toLocaleTimeString(loc, {hour:'2-digit', minute:'2-digit'});
-    if(o && cl){
-      when = o.toLocaleDateString(loc, {day:'numeric', month:'short', year:'2-digit'})
-           + ' · ' + hm(o) + ' → ' + hm(cl);
-    } else if(cl){
-      when = cl.toLocaleDateString(loc, {day:'numeric', month:'short', year:'2-digit'})
-           + ' · ' + hm(cl);
-    } else if(o){
-      when = o.toLocaleDateString(loc, {day:'numeric', month:'short', year:'2-digit'})
-           + ' · ' + hm(o);
-    }
-  }catch(e){ when = ''; }
+    if(o){ openHm = hm(o); dateLbl = o.toLocaleDateString(loc, {day:'numeric', month:'short', year:'2-digit'}); }
+    if(cl){ closeHm = hm(cl); if(!dateLbl) dateLbl = cl.toLocaleDateString(loc, {day:'numeric', month:'short', year:'2-digit'}); }
+  }catch(e){}
 
-  /* Off sits first, before the windows, because it is not a shorter window --
-     it is the basket on its own, with nothing after it. Some baskets are
-     easier to read without the counterfactual arguing with them. */
-  const tabs = [0, 5, 15, 60].map(m =>
+  // Option C: Timeline Strip + Non-Empty KPI Pills + Generous EA Chart Area
+  const pills = [];
+  if(c.maeR != null && isFinite(c.maeR)) pills.push(`<span class="lx-cpop-pill ${mtAnSignClass(c.maeR)}">MAE ${mtAnEscapeHtml(mtAnFmtR(c.maeR))}</span>`);
+  if(c.mfeR != null && isFinite(c.mfeR)) pills.push(`<span class="lx-cpop-pill ${mtAnSignClass(c.mfeR)}">MFE ${mtAnEscapeHtml(mtAnFmtR(c.mfeR))}</span>`);
+  if(c.giveback != null && isFinite(c.giveback) && c.giveback > 0) pills.push(`<span class="lx-cpop-pill gold">Left ${mtAnEscapeHtml(plain(c.giveback))}</span>`);
+  if(lowV !== null) pills.push(`<span class="lx-cpop-pill ${lowV < 0 ? 'neg' : ''}">Worst ${mtAnEscapeHtml(money(lowV))}</span>`);
+  if(highV !== null) pills.push(`<span class="lx-cpop-pill ${highV > 0 ? 'pos' : ''}">Best ${mtAnEscapeHtml(money(highV))}</span>`);
+  if(tailEnd !== null) pills.push(`<span class="lx-cpop-pill ${tailEnd >= 0 ? 'pos' : 'neg'}">${mtAnTailMinutes}m ${mtAnEscapeHtml(money(tailEnd))}</span>`);
+  if(costOfExit !== null) pills.push(`<span class="lx-cpop-pill ${costOfExit > 0 ? 'neg' : 'pos'}">${costOfExit > 0 ? 'Left' : 'Saved'} ${mtAnEscapeHtml(plain(costOfExit))}</span>`);
+
+  const tabs = !noTail ? [0, 5, 15, 60].map(m =>
     `<button type="button" class="mtanpoptab${m === mtAnTailMinutes ? ' on' : ''}" `
-    + `data-min="${m}">${m === 0 ? mtAnEscapeHtml(t('mtAnTailNone')) : m + ' min'}</button>`)
-    .join('');
+    + `data-min="${m}">${m === 0 ? mtAnEscapeHtml(t('mtAnTailNone')) : m + 'm'}</button>`).join('') : '';
 
   const chart = mtAnCampaignChartSvg(c);
-  const noTail = !(c.tail && c.tail.pl && c.tail.pl.length > 1);
+  const diagTip = noTail ? mtAnTailStatus(c) : '';
+  const diagBadge = (!chart || noTail)
+    ? `<span class="lx-cpop-diag" title="${mtAnEscapeHtml(diagTip || t('mtAnNoShape'))}">ⓘ ${!chart ? 'No intraday shape' : 'No post-exit tail'}</span>`
+    : `<span class="lx-cpop-diag">EA Tail ${mtAnTailMinutes ? mtAnTailMinutes + 'm' : 'Off'}</span>`;
 
   const pop = document.createElement('div');
   pop.id = 'mtAnChartPop';
-  pop.className = 'calpop mtanpop';
+  pop.className = 'calpop mtanpop lx-cpop-c';
   pop.innerHTML =
-      `<div class="calpophead"><span>${mtAnEscapeHtml(c.id)} · `
-    +   `${mtAnEscapeHtml(c.direction || '')} ${mtAnFmtVol(c.volume)}</span>`
-    +   `<button type="button" class="calpopx" aria-label="close">✕</button></div>`
-    + `<div class="mtanpopwhen">${mtAnEscapeHtml(when)}</div>`
-    + `<div class="calpopbig mono-keep ${mtAnSignClass(c.realizedPl)}">`
-    +   `${money(c.realizedPl)}</div>`
-    + (chart || `<p class="hint" style="margin:10px 0 0">${mtAnEscapeHtml(t('mtAnNoShape'))}</p>`)
-    + `<div class="mtanpoptabs">${tabs}`
-    +   `<button type="button" class="mtanpopchart"${c.candles ? '' : ' disabled'} `
-    +   `title="${mtAnEscapeHtml(c.candles ? t('mtChBtn') : t('mtChNoData'))}" aria-label="${mtAnEscapeHtml(t('mtChBtn'))}">`
-    +   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" `
-    +   `stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>`
-    +   `<span>${mtAnEscapeHtml(t('mtChBtn'))}</span></button></div>`
-    + ((noTail && mtAnTailMinutes > 0)
-        ? `<div class="calpopcover">${mtAnEscapeHtml(mtAnTailStatus(c))}</div>` : '')
-    + `<div class="calpoprows">`
-    +   row(t('mtAnWorstPoint'), money(lowV),  lowV  < 0 ? 'neg' : '')
-    +   row(t('mtAnBestPoint'),  money(highV), highV > 0 ? 'pos' : '')
-    +   row('MAE / R', mtAnFmtR(c.maeR), mtAnSignClass(c.maeR))
-    +   row('MFE / R', mtAnFmtR(c.mfeR), mtAnSignClass(c.mfeR))
-    +   row(t('mtAnColGiveback'), plain(c.giveback))
-    +   row(t('mtAnHeld'), heldTxt)
-    +   row(mtAnTailMinutes > 0
-              ? t('mtAnTailAfter').replace('{n}', mtAnTailMinutes)
-              : t('mtAnTailAfterOff'),
-            tailEnd === null ? '—' : money(tailEnd),
-            tailEnd === null ? '' : (tailEnd >= 0 ? 'pos' : 'neg'))
-    +   row(t('mtAnExitCost'),
-            costOfExit === null ? '—' : plain(costOfExit),
-            costOfExit === null ? '' : (costOfExit > 0 ? 'neg' : 'pos'))
+      `<div class="calpophead">`
+    +   `<div class="lx-cpop-hd-l"><strong>${mtAnEscapeHtml(c.id)}</strong><span class="lx-cpop-dir ${/buy|long/i.test(String(c.direction||''))?'pos':'neg'}">${mtAnEscapeHtml(c.direction || '')} ${mtAnFmtVol(c.volume)}</span><span class="lx-cpop-date">${mtAnEscapeHtml(dateLbl)}</span></div>`
+    +   `<div class="lx-cpop-hd-r"><span class="lx-cpop-big mono-keep ${mtAnSignClass(c.realizedPl)}">${money(c.realizedPl) || '—'}</span><button type="button" class="calpopx" aria-label="close">✕</button></div>`
+    + `</div>`
+    + `<div class="lx-cpop-timeline mono-keep">`
+    +   `<span>${mtAnEscapeHtml(openHm || '—')}</span>`
+    +   `<span class="lx-tl-line ${(Number(c.realizedPl)||0) >= 0 ? 'pos' : 'neg'}"></span>`
+    +   `<span class="lx-tl-held">${mtAnEscapeHtml(heldShort)}</span>`
+    +   `<span class="lx-tl-line ${(Number(c.realizedPl)||0) >= 0 ? 'pos' : 'neg'}"></span>`
+    +   `<span>${mtAnEscapeHtml(closeHm || '—')}</span>`
+    +   (!noTail && mtAnTailMinutes > 0 ? `<span class="lx-tl-dash"></span><span class="lx-tl-tail">+${mtAnTailMinutes}m</span>` : '')
+    + `</div>`
+    + (pills.length ? `<div class="lx-cpop-pills mono-keep">${pills.join('')}</div>` : '')
+    + (chart ? `<div class="lx-cpop-chartbox">${chart}</div>` : '')
+    + `<div class="lx-cpop-foot">`
+    +   `<div class="lx-cpop-foot-l">${tabs ? `<div class="mtanpoptabs">${tabs}</div>` : diagBadge}</div>`
+    +   `<div class="lx-cpop-foot-r">`
+    +     (c.candles ? `<button type="button" class="mtanpopchart" title="${mtAnEscapeHtml(t('mtChBtn'))}">📈 ${mtAnEscapeHtml(t('mtChBtn'))}</button>` : '')
+    +   `</div>`
     + `</div>`
     + snapStripHtml(null, c);
 
@@ -17156,11 +17202,10 @@ function mtAnOpenCampaignPop(c){
   if(chBtn && c.candles) chBtn.addEventListener('click', () => { mtAnCloseCampaignPop(); mtChOpen(c); });
   pop.querySelectorAll('.mtanpoptab').forEach(btn =>
     btn.addEventListener('click', () => {
-      // no `|| 15` here either: Off is 0, and 0 || 15 is 15
       const pick = Number(btn.dataset.min);
       mtAnTailMinutes = [0, 5, 15, 60].includes(pick) ? pick : 15;
       try{ localStorage.setItem('ledger_xau_tailmin', String(mtAnTailMinutes)); }catch(e){}
-      mtAnOpenCampaignPop(c);          // redraw at the new window
+      mtAnOpenCampaignPop(c);
     }));
   document.addEventListener('keydown', mtAnCampaignPopKey);
   setTimeout(() => {
