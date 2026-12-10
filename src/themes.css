@@ -503,7 +503,7 @@
   color: var(--ink);
 }
 
-/* Compact TV OCR Watcher indicator pill */
+/* Compact TV OCR Watcher indicator pill — Option 1: Labeled Split Pill */
 .flashcol.flashdots {
   display: inline-flex !important;
   flex-direction: row !important;
@@ -511,7 +511,7 @@
   gap: 3px !important;
   width: auto !important;
   height: 28px !important;
-  padding: 0 7px !important;
+  padding: 2px 4px 2px 8px !important;
   border-radius: 7px !important;
   border: 1px solid var(--line) !important;
   background: var(--lx-panel) !important;
@@ -521,26 +521,88 @@
 
 .flashcol.flashdots::before {
   content: "OCR";
-  font-size: 10.5px;
-  font-weight: 600;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
   color: var(--ink-soft);
-  margin-right: 1px;
+  margin-right: 3px;
+  padding-right: 6px;
+  border-right: 1px solid var(--line);
 }
 
 .flashcol.flashdots .theme-toggle {
-  width: 14px !important;
-  height: 18px !important;
-  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  width: auto !important;
+  height: 22px !important;
+  padding: 0 7px !important;
+  border-radius: 5px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  white-space: nowrap !important;
+}
+
+.flashcol.flashdots .theme-toggle:hover {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: var(--line) !important;
+}
+
+.flashcol.flashdots .theme-toggle.on {
+  background: var(--win-soft) !important;
+  border-color: rgba(74, 222, 128, 0.28) !important;
+}
+
+.flashcol.flashdots .theme-toggle.nofolder {
+  opacity: 0.48;
+}
+
+.flashcol.flashdots .flashicon,
+.flashcol.flashdots .wlabel,
+.flashcol.flashdots .toggle-thumb {
+  display: none !important;
+}
+
+.flashcol.flashdots .toggle-track {
+  width: 7px !important;
+  height: 7px !important;
+  min-width: 7px !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: var(--ink-soft) !important;
+  opacity: 0.45;
+  position: static !important;
 }
 
 .flashcol.flashdots .toggle-track::after {
-  width: 8px !important;
-  height: 8px !important;
-  margin: -4px 0 0 -4px !important;
+  display: none !important;
 }
 
-.flashcol.flashdots .toggle-track.on::after {
+.flashcol.flashdots .toggle-track.on {
   background: var(--win) !important;
+  opacity: 1;
+  box-shadow: 0 0 6px var(--win);
+}
+
+#watcher1Row::after {
+  content: "App";
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+#watcher2Row::after {
+  content: "Web";
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+#watcher1Row.on::after,
+#watcher2Row.on::after {
+  color: var(--win);
 }
 
 /* Sleek 1-line Clockbar pills (News · NY · Local Travel Time · Session) */
@@ -5835,6 +5897,40 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
   .lx-ea-split, .lx-set-shell, .lx-set-grid2, .lx-snap-grid { grid-template-columns: 1fr; grid-auto-rows: auto; }
   .lx-ea-side, .lx-snap-side { border-left: 0; border-top: 1px solid var(--line); }
   .lx-set-rail { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; }
+}
+
+/* Dashboard Trade Setup Efficiency — Combos | Single Tags switcher */
+.dash-setup-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.dash-setup-btn {
+  height: 22px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s;
+}
+
+.dash-setup-btn:hover {
+  color: var(--ink);
+}
+
+.dash-setup-btn.active {
+  background: var(--gold);
+  color: #111;
 }
 
 

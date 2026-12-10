@@ -14,6 +14,15 @@
 
   const DASH_LAYOUT_KEY = 'ledger_xau_dash_layout_v1';
   const DASH_DND_KEY = 'ledger_xau_dash_dnd_v1';
+  const SETUP_MODE_KEY = 'ledger_xau_setup_mode_v1';
+
+  function getSetupMode() {
+    try { return localStorage.getItem(SETUP_MODE_KEY) === 'single' ? 'single' : 'combo'; } catch (_) { return 'combo'; }
+  }
+
+  function setSetupMode(m) {
+    try { localStorage.setItem(SETUP_MODE_KEY, m === 'single' ? 'single' : 'combo'); } catch (_) {}
+  }
 
   function isDashDndEnabled() {
     try { return localStorage.getItem(DASH_DND_KEY) === '1'; } catch (e) { return false; }
@@ -268,6 +277,7 @@
     // Plan compliance & Setup Efficiency from trades
     let planYes = 0, planTotal = 0;
     const tagStats = {};
+    const comboStats = {};
     scopedTrades.forEach(tr => {
       if (tr.followed === 'yes' || tr.followed === 'no' || tr.followed === 'partial') {
         planTotal++;
@@ -284,11 +294,22 @@
         if (outcomeWin) tagStats[tg].wins++;
         tagStats[tg].pl += trPl;
       });
+      const cleanTags = [...new Set(tags.map(tg => String(tg || '').trim()).filter(Boolean))];
+      if (cleanTags.length > 0) {
+        const comboKey = cleanTags.slice().sort((a, b) => a.localeCompare(b)).join(' + ');
+        if (!comboStats[comboKey]) comboStats[comboKey] = { tag: comboKey, count: 0, wins: 0, pl: 0 };
+        comboStats[comboKey].count++;
+        if (outcomeWin) comboStats[comboKey].wins++;
+        comboStats[comboKey].pl += trPl;
+      }
     });
 
     const planPct = planTotal > 0 ? (planYes / planTotal) * 100 : null;
     const topTags = Object.values(tagStats)
       .sort((a, b) => b.count - a.count)
+      .slice(0, 4);
+    const topCombos = Object.values(comboStats)
+      .sort((a, b) => b.count - a.count || Math.abs(b.pl) - Math.abs(a.pl))
       .slice(0, 4);
 
     // All-time daily P&L for heatmap + current & best green-day streak
@@ -361,6 +382,7 @@
       planYes,
       planTotal,
       topTags,
+      topCombos,
     };
   }
 
@@ -1119,23 +1141,32 @@
           <div class="dash-card" data-dash-card="setups" data-dash-group="row4" draggable="true">
             <div class="dash-card-hd">
               <h3>Trade Setup Efficiency</h3>
-              <span class="dash-card-sub">MT5-linked tags</span>
+              ${(() => {
+                const sm = getSetupMode();
+                return `<div class="dash-setup-seg" id="dashSetupModeSeg" role="tablist" aria-label="Setup grouping mode">
+                  <button type="button" class="dash-setup-btn${sm === 'combo' ? ' active' : ''}" data-setup-mode="combo">Combos</button>
+                  <button type="button" class="dash-setup-btn${sm === 'single' ? ' active' : ''}" data-setup-mode="single">Single Tags</button>
+                </div>`;
+              })()}
             </div>
-            ${s.topTags.length ? `<div class="dash-setup-wrap">
-              ${buildSetupDonutSvg(s.topTags)}
+            ${(() => {
+              const activeSetups = getSetupMode() === 'combo' ? (s.topCombos || []) : (s.topTags || []);
+              return activeSetups.length ? `<div class="dash-setup-wrap">
+              ${buildSetupDonutSvg(activeSetups)}
               <div class="dash-setup-legend">
-                ${s.topTags.map((tg, idx) => {
+                ${activeSetups.map((tg, idx) => {
                   const wr = Math.round((tg.wins / Math.max(1, tg.count)) * 100);
                   return `<div class="dash-setup-row">
                     <span style="display:flex;align-items:center;gap:6px;overflow:hidden;">
                       <i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${tagColors[idx % tagColors.length]};flex-shrink:0;"></i>
-                      <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(tg.tag)}</span>
+                      <span title="${escHtml(tg.tag)}" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(tg.tag)}</span>
                     </span>
                     <span style="font-weight:700;white-space:nowrap;">${wr}% <span class="dash-muted" style="font-weight:400;">${tg.pl !== 0 ? fmtMoney(tg.pl, 0) : `${tg.count}×`}</span></span>
                   </div>`;
                 }).join('')}
               </div>
-            </div>` : `<div class="dash-empty">Tag trades in Log to see setup efficiency here.</div>`}
+            </div>` : `<div class="dash-empty">Tag trades in Log to see setup efficiency here.</div>`;
+            })()}
           </div>
         </div>
         </div>
@@ -1305,6 +1336,12 @@
     host.querySelector('#dashEqGbBtn')?.addEventListener('click', () => {
       setEqGivebackOn(!getEqGivebackOn());
       renderDashboard(containerId);
+    });
+    host.querySelectorAll('#dashSetupModeSeg [data-setup-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setSetupMode(btn.getAttribute('data-setup-mode'));
+        renderDashboard(containerId);
+      });
     });
     host.querySelector('#dashCalPrev')?.addEventListener('click', () => {
       calViewMonth -= 1;

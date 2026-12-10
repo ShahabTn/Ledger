@@ -12023,8 +12023,26 @@ function renderCalChart(chain){
   const last = act[act.length-1], lastT = tgt[tgt.length-1];
   const actColor = last >= lastT ? 'var(--win)' : 'var(--loss)';
 
+  // Daily P&L bars anchored along bottom baseline (Plan vs Actual Option 2)
+  const dailyVals = keys.map(k => chain[k].actual);
+  const maxAbsDaily = Math.max(1, ...dailyVals.filter(v => v !== null).map(v => Math.abs(v)));
+  const baseY = H - PB;
+  const stepW = (W - PL - PR) / Math.max(1, n - 1);
+  const barW = Math.max(3, Math.min(14, stepW * 0.55));
+  let dailyBars = '';
+  for(let i = 0; i < keys.length; i++){
+    const dv = dailyVals[i];
+    if(dv === null || dv === 0) continue;
+    const barX = x(i + 1);
+    const barH = Math.max(3, (Math.abs(dv) / maxAbsDaily) * 38);
+    const fill = dv > 0 ? 'rgba(74, 222, 128, 0.30)' : 'rgba(248, 113, 113, 0.34)';
+    const stroke = dv > 0 ? 'rgba(74, 222, 128, 0.60)' : 'rgba(248, 113, 113, 0.65)';
+    dailyBars += `<rect x="${(barX - barW/2).toFixed(1)}" y="${(baseY - barH).toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="0.75"><title>${keys[i]}: ${dv >= 0 ? '+' : ''}$${dv.toFixed(0)}</title></rect>`;
+  }
+
   box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('calChartAria')}">
     ${guides}
+    ${dailyBars}
     <path d="${path(tgt)}" fill="none" stroke="var(--gold)" stroke-width="1.8" stroke-dasharray="4 3"/>
     <path d="${path(act)}" fill="none" stroke="${actColor}" stroke-width="2"/>
     <circle cx="${x(n-1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="3" fill="${actColor}"/>
@@ -15982,7 +16000,10 @@ function setFlashSwitch(slot, on, hasFolder){
   if(sw) sw.classList.toggle('on', !!on);
   if(lbl) lbl.textContent = on ? 'On' : 'Off';
   // No folder chosen for this slot yet — dim it so it's clear why it won't turn on
-  if(row) row.classList.toggle('nofolder', !hasFolder);
+  if(row) {
+    row.classList.toggle('on', !!on);
+    row.classList.toggle('nofolder', !hasFolder);
+  }
 }
 
 // Keep the renderer's copy of the watcher state in one place.
@@ -16010,8 +16031,8 @@ async function toggleWatcherSlot(slot){
   applyWatcherStatus(await window.ledgerFS.toggleTWWatcherSlot(slot));
 }
 
-wire('watcherToggleSwitch', 'click', ()=> toggleWatcherSlot(1));
-wire('watcher2ToggleSwitch', 'click', ()=> toggleWatcherSlot(2));
+wire('watcher1Row', 'click', ()=> toggleWatcherSlot(1));
+wire('watcher2Row', 'click', ()=> toggleWatcherSlot(2));
 
 // Save fast entry
 wire('flSaveBtn', 'click', async ()=>{
