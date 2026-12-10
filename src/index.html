@@ -3050,11 +3050,21 @@
           </div>
         </div>
 
-        <!-- Row 3: Setup Tags Header + Right Search + Chips -->
+        <!-- Row 3: Setup Tags Header + Inline Tag Manager + Search + Chips -->
         <div class="log-tags-block">
           <div class="log-tags-head">
             <label class="log-lbl" style="margin:0;"><span data-i="setupTags">Setup Tags</span></label>
-            <input type="text" id="flTagSearch" class="mono-keep tagentry chipsearch log-tag-search" data-i-ph="tagSearchPh" placeholder="Search tags..." autocomplete="off" spellcheck="false">
+            <div class="log-tag-tools">
+              <span class="log-tag-add">
+                <input type="text" id="newTagInput" data-i-ph="newTagPh" placeholder="New tag..." class="mono-keep tagentry" autocomplete="off" spellcheck="false">
+                <button class="btn" id="addTagBtn" type="button" data-i="addTag">+ Add</button>
+              </span>
+              <label class="log-tag-del" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on.">
+                <div class="toggle-track" id="tagUnlockSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
+                <span data-i="setTagsUnlock">Delete tags</span>
+              </label>
+              <input type="text" id="flTagSearch" class="mono-keep tagentry chipsearch log-tag-search" data-i-ph="tagSearchPh" placeholder="Search tags..." autocomplete="off" spellcheck="false">
+            </div>
           </div>
           <div class="chips hassearch log-chips" id="flTagChips"></div>
         </div>
@@ -3801,42 +3811,28 @@
     </div>
     <div id="mtAnSection">
 
-      <!-- One card, not two: how the EA works and the accounts it feeds are
-           the same subject, and splitting them left the download button alone
-           in a card of its own. The five buttons share one line in equal
-           fifths, dropping to three per line on a narrow window. -->
       <div class="card setcard" id="mtAnAccCard">
         <h3><span class="setfold" id="mtAnAccToggle" role="button" tabindex="0"><span class="foldcaret" id="mtAnAccCaret">▾</span><span data-i="mtAnAccountsTitle">Your MT5 Accounts</span></span></h3>
         <div id="mtAnAccSection">
-        <p class="note" data-i="mtAnHowNote">A small EA (Expert Advisor) runs on your MT5 chart, watching your trades. It never places or touches a trade itself — it only records what already happened and keeps a file updated with it. This section reads that file and turns it into the stats below.</p>
-        <p class="note" data-i="mtAnAccountsNote">Attach the EA to each account you want tracked (one chart per account, even across separate MT5 installs). Then find them here — no need to type or locate anything by hand.</p>
-        <div class="setgrid fifths">
-          <div class="field">
-            <label>&nbsp;</label>
-            <button class="btn" id="mtAnFindAccountsBtn" data-i="mtAnFindAccountsBtn">Find MT5 accounts</button>
+          <div class="lx-ea-split">
+            <div class="lx-ea-left">
+              <div id="mtAnAccountsList"></div>
+              <div class="hint setstatusbox" id="mtAnStatusBox" style="padding:0 12px 10px;"></div>
+            </div>
+            <div class="lx-ea-side">
+              <div class="lx-ea-side-hd">
+                <span>EA Setup</span>
+                <span class="lx-ea-q" title="Read-only EA records MT5 trades into analyser.json. Attach to 1 chart per account — never touches or places trades.">?</span>
+              </div>
+              <button class="btn" id="mtAnFindAccountsBtn" data-i="mtAnFindAccountsBtn">Find MT5 accounts</button>
+              <button class="btn secondary" id="mtAnAutoBtn" type="button" data-i="mtAnAutoBtn">Automatic update</button>
+              <button class="btn secondary" id="mtAnAddFileBtn" data-i="mtAnAddFileBtn">Add file manually</button>
+              <div class="lx-ea-res">
+                <button class="btn secondary" id="mtAnDownloadEaBtn" data-i="mtAnDownloadEaBtn">EA (.mq5)</button>
+                <button class="btn secondary" id="mtAnGuideBtn" data-i="mtAnGuideBtn">Guide (PDF)</button>
+              </div>
+            </div>
           </div>
-          <div class="field">
-            <label>&nbsp;</label>
-            <!-- Fixed quarter-hour refresh. The interval is not written on it:
-                 the button answers on or off, and the colour says which. -->
-            <button class="btn secondary" id="mtAnAutoBtn" type="button"
-                    data-i="mtAnAutoBtn">Automatic update</button>
-          </div>
-          <div class="field">
-            <label>&nbsp;</label>
-            <button class="btn secondary" id="mtAnAddFileBtn" data-i="mtAnAddFileBtn">Add file manually</button>
-          </div>
-          <div class="field">
-            <label>&nbsp;</label>
-            <button class="btn secondary" id="mtAnDownloadEaBtn" data-i="mtAnDownloadEaBtn">EA file (.mq5)</button>
-          </div>
-          <div class="field">
-            <label>&nbsp;</label>
-            <button class="btn secondary" id="mtAnGuideBtn" data-i="mtAnGuideBtn">EA guide (PDF)</button>
-          </div>
-        </div>
-        <div class="hint setstatusbox" id="mtAnStatusBox"></div>
-        <div id="mtAnAccountsList"></div>
         </div><!-- /mtAnAccSection -->
       </div>
 
@@ -3981,353 +3977,228 @@
 
   <!-- ===================== SETTINGS TAB ===================== -->
   <div class="panel" id="panel-data">
+    <div class="lx-set-shell">
+      <nav class="lx-set-rail" id="lxSetRail">
+        <button type="button" class="lx-set-rail-btn active" data-set-pane="appearance">Appearance &amp; UI <span class="lx-set-badge">9</span></button>
+        <button type="button" class="lx-set-rail-btn" data-set-pane="folders">Folders &amp; OCR <span class="lx-set-badge">4</span></button>
+        <button type="button" class="lx-set-rail-btn" data-set-pane="cloud">Cloud Sync <span class="lx-set-badge">3</span></button>
+        <button type="button" class="lx-set-rail-btn" data-set-pane="backup">Backups &amp; Archive <span class="lx-set-badge">Clean</span></button>
+      </nav>
 
-    <div class="card setcard" id="appearanceCard">
-      <h3>Appearance &amp; Navigation</h3>
-      <p class="note">Choose any modern or classic colour theme and switch live between Top Tabs and Left Sidebar. TP Manager and Trading Cockpit stay synced automatically.</p>
-      <div class="lx-swatch-grid" id="lxThemeSwatches"></div>
-      <div class="lx-nav-row">
-        <div>
-          <strong style="font-size:13px;">Navigation Bar Position</strong>
-          <div class="hint" style="margin:2px 0 0;">Switch between Top Tabs and collapsible Left Sidebar</div>
-        </div>
-        <div class="lx-nav-seg" id="lxNavSeg">
-          <button type="button" data-nav-mode="top">Top Tabs</button>
-          <button type="button" data-nav-mode="side">Left Sidebar</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- One shared grid of 16 columns = 8 units. Every control is a whole or
-         half unit wide, so edges line up across every card on the page. -->
-
-    <div class="card setcard">
-      <h3 data-i="setFoldersTitle">Folders</h3>
-      <p class="note" data-i="setFoldersNote">Where screenshots are stored, and which TradingView folders are watched.</p>
-
-      <!-- Two columns: each folder is a label over one line (path + small buttons). -->
-      <div class="fgrid">
-        <div class="field fcell">
-          <label data-i="setAppFolder">App folder</label>
-          <div class="frow"><div class="setval mono-keep" id="folderStatusBox"></div>
-            <button class="btn secondary" id="chooseFolderBtn" data-i="setChoose">Choose…</button></div>
-        </div>
-        <div class="field fcell">
-          <label data-i="setSnapFolder">Snap · pictures sent to the tutor</label>
-          <div class="frow"><div class="setval mono-keep" id="snapFolderStatusBox"></div>
-            <button class="btn secondary" id="chooseSnapFolderBtn" data-i="setChoose">Choose…</button></div>
-        </div>
-        <div class="field fcell">
-          <label><span data-i="setTwFolder">TradingView 1 (app)</span> <span class="setbadge">⚡1</span></label>
-          <div class="frow"><div class="setval mono-keep" id="twFolderStatusBox"></div>
-            <button class="btn secondary" id="chooseTWFolderBtn" data-i="setChoose">Choose…</button></div>
-        </div>
-        <div class="field fcell">
-          <label><span data-i="setTwFolder2">TradingView 2 (web)</span> <span class="setbadge">⚡2</span> <span class="setopt" data-i="twFolder2Optional">optional</span></label>
-          <div class="frow"><div class="setval mono-keep" id="twFolder2StatusBox"></div>
-            <button class="btn secondary" id="chooseTWFolder2Btn" data-i="setChoose">Choose…</button></div>
-        </div>
-        <div class="fstatus">
-          <span id="twWatcherStatusText" class="hint setstatus">
-            <span id="twWatcherStatusDot" class="setdot"></span>
-            <span id="twWatcherStatusLabel" data-i="twWatcherOff">Watcher Off</span>
-            <span data-i="toggleFromTopBar">toggle with ⚡ in top bar</span>
-          </span>
-          <button class="btn secondary" id="ocrDiagBtn" data-i="setTestOcr">Test OCR</button>
-        </div>
-      </div>
-      <pre id="ocrDiagOutput" class="setpre"></pre>
-    </div>
-
-
-    <div class="card setcard">
-      <h3 data-i="setTagsTitle">Tags</h3>
-      <div class="setfoot settoggle tagsrow" style="border-top:none; padding-top:0; flex-wrap:nowrap; gap:10px; white-space:nowrap;">
-        <span class="tagaddjoin" style="display:flex; flex:0 0 auto;">
-          <input type="text" id="newTagInput" data-i-ph="newTagPh" class="mono-keep tagentry" style="width:142px; height:var(--ctl-h); border:1px solid var(--ink); border-radius:6px 0 0 6px; border-right:0;">
-          <button class="btn" id="addTagBtn" type="button" data-i="addTag" style="height:var(--ctl-h); width:112px; white-space:nowrap; border-radius:0 6px 6px 0; padding:0 4px; font-size:11px;">Add Tag</button>
-        </span>
-        <!-- Right of the Add Tag block: three equal slots, one switch in each, centred -->
-        <div class="tagslots">
-          <div class="tagcell">
-        <div class="toggle-track" id="tagUnlockSwitch" style="cursor:pointer; flex-shrink:0;" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on."><div class="toggle-thumb"></div></div>
-            <span data-i="setTagsUnlock">Allow tag deletion</span>
+      <div class="lx-set-main">
+        <!-- Pane 1: Appearance & Navigation -->
+        <div class="lx-set-pane" data-set-pane="appearance">
+          <div class="card setcard" id="appearanceCard">
+            <h3>Appearance &amp; Navigation</h3>
+            <p class="note">Choose any modern or classic colour theme and switch live between Top Tabs and Left Sidebar. TP Manager and Trading Cockpit stay synced automatically.</p>
+            <div class="lx-swatch-grid" id="lxThemeSwatches"></div>
+            <div class="lx-nav-row">
+              <div>
+                <strong style="font-size:13px;">Navigation Bar Position</strong>
+                <div class="hint" style="margin:2px 0 0;">Switch between Top Tabs and collapsible Left Sidebar</div>
+              </div>
+              <div class="lx-nav-seg" id="lxNavSeg">
+                <button type="button" data-nav-mode="top">Top Tabs</button>
+                <button type="button" data-nav-mode="side">Left Sidebar</button>
+              </div>
+            </div>
           </div>
-          <div class="tagcell">
-            <span data-i="setTheme">Theme</span>
-        <div class="theme-toggle" id="themeCtl" title="Light · Dark · Blue">
-          <div class="toggle-track" id="themeToggle" role="button" tabindex="0"><span class="tridot d1"></span><span class="tridot d2"></span><span class="tridot d3"></span><div class="toggle-thumb"></div></div>
-        </div>
-          </div>
-          <div class="tagcell">
-            <span data-i="setRingCol">Ring yellow</span>
-        <div class="toggle-track" id="ringColSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;" data-i-title="setRingColNote" title="Profit ring: green or the skin colour. Loss stays red."><div class="toggle-thumb"></div></div>
+          <!-- Hidden legacy stubs so existing listeners remain safe -->
+          <div hidden>
+            <div id="themeCtl"><div class="toggle-track" id="themeToggle"><div class="toggle-thumb"></div></div></div>
+            <div class="toggle-track" id="ringColSwitch"><div class="toggle-thumb"></div></div>
+            <span id="advToggle"><span id="advCaret"></span></span><div id="advSection"></div>
+            <span id="backupToggle"><span id="backupCaret"></span></span><div id="backupSection"></div>
           </div>
         </div>
+
+        <!-- Pane 2: Folders & OCR -->
+        <div class="lx-set-pane" data-set-pane="folders" hidden>
+          <div class="card setcard">
+            <h3 data-i="setFoldersTitle">Folders</h3>
+            <p class="note" data-i="setFoldersNote">Where screenshots are stored, and which TradingView folders are watched.</p>
+            <div class="fgrid">
+              <div class="field fcell">
+                <label data-i="setAppFolder">App folder</label>
+                <div class="frow"><div class="setval mono-keep" id="folderStatusBox"></div>
+                  <button class="btn secondary" id="chooseFolderBtn" data-i="setChoose">Choose…</button></div>
+              </div>
+              <div class="field fcell">
+                <label data-i="setSnapFolder">Snap · pictures sent to the tutor</label>
+                <div class="frow"><div class="setval mono-keep" id="snapFolderStatusBox"></div>
+                  <button class="btn secondary" id="chooseSnapFolderBtn" data-i="setChoose">Choose…</button></div>
+              </div>
+              <div class="field fcell">
+                <label><span data-i="setTwFolder">TradingView 1 (app)</span> <span class="setbadge">⚡1</span></label>
+                <div class="frow"><div class="setval mono-keep" id="twFolderStatusBox"></div>
+                  <button class="btn secondary" id="chooseTWFolderBtn" data-i="setChoose">Choose…</button></div>
+              </div>
+              <div class="field fcell">
+                <label><span data-i="setTwFolder2">TradingView 2 (web)</span> <span class="setbadge">⚡2</span> <span class="setopt" data-i="twFolder2Optional">optional</span></label>
+                <div class="frow"><div class="setval mono-keep" id="twFolder2StatusBox"></div>
+                  <button class="btn secondary" id="chooseTWFolder2Btn" data-i="setChoose">Choose…</button></div>
+              </div>
+              <div class="fstatus">
+                <span id="twWatcherStatusText" class="hint setstatus">
+                  <span id="twWatcherStatusDot" class="setdot"></span>
+                  <span id="twWatcherStatusLabel" data-i="twWatcherOff">Watcher Off</span>
+                  <span data-i="toggleFromTopBar">toggle with ⚡ in top bar</span>
+                </span>
+                <button class="btn secondary" id="ocrDiagBtn" data-i="setTestOcr">Test OCR</button>
+              </div>
+            </div>
+            <pre id="ocrDiagOutput" class="setpre"></pre>
+          </div>
+        </div>
+
+        <!-- Pane 3: Cloud Sync (Tabbed Providers) -->
+        <div class="lx-set-pane" data-set-pane="cloud" hidden>
+          <h3 style="margin:0 0 4px;">Cloud Sync &amp; Offsite Copies</h3>
+          <p class="note" style="margin:0 0 12px;">Pick a provider tab to configure or run sync without scrolling through stacked forms.</p>
+          <div class="lx-cloud-tabs" id="lxCloudTabs">
+            <button type="button" class="lx-cloud-tab active" data-cloud-pane="kd">kDrive · 2-Way Mirror</button>
+            <button type="button" class="lx-cloud-tab" data-cloud-pane="od">OneDrive · 1-Way</button>
+            <button type="button" class="lx-cloud-tab" data-cloud-pane="gd">Google Drive · 1-Way</button>
+            <button type="button" class="lx-cloud-tab" data-cloud-pane="sf">Sync Files</button>
+          </div>
+
+          <div class="lx-cloud-pane" data-cloud-pane="kd">
+            <div class="lx-set-box">
+              <h4 data-i="setKdTitle">kDrive Sync</h4>
+              <p class="note" data-i="setKdNote">Mirrors your folder with kDrive, both directions, on one button press.</p>
+              <div class="setgrid">
+                <div class="field s2"><label data-i="kdDriveId">Drive ID</label><input type="text" id="kdDriveId" class="mono-keep" placeholder="1935380"></div>
+                <div class="field s2"><label data-i="kdDirId">Folder ID</label><input type="text" id="kdDirId" class="mono-keep" placeholder="34208"></div>
+                <div class="field s2"><label data-i="kdAccountId">Account ID</label><input type="text" id="kdAccountId" class="mono-keep" placeholder="1565648"></div>
+                <div class="field s2"><label data-i="kdToken">API Token</label><input type="password" id="kdToken" class="mono-keep" placeholder="••••••" autocomplete="off"></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn" id="kdSyncBtn" data-i="kdSync">Sync with kDrive</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="kdDryRunBtn" data-i="kdDryRun">Preview Changes</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="kdClearBtn" data-i="kdClear">Revoke Token</button></div>
+                <div class="field s1"><label>&nbsp;</label><button class="btn secondary" id="kdTestBtn" data-i="kdTest">Test</button></div>
+                <div class="field s1"><label>&nbsp;</label><button class="btn secondary" id="kdSaveBtn" data-i="kdSave">Save</button></div>
+              </div>
+              <div class="hint setstatusbox" id="kdStatusBox"></div>
+              <div id="kdLedgerWarningBox"></div>
+            </div>
+          </div>
+
+          <div class="lx-cloud-pane" data-cloud-pane="od" hidden>
+            <div class="lx-set-box">
+              <h4 data-i="setOdTitle">OneDrive Backup</h4>
+              <p class="note" data-i="setOdNote">A second, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code, no token to paste.</p>
+              <div class="setgrid">
+                <div class="field s4"><label>&nbsp;</label><button class="btn" id="odSigninBtn" data-i="odSignin">Connect Account</button></div>
+                <div class="field s2"><label data-i="odClientId">Client ID (Azure app)</label><input type="text" id="odClientId" class="mono-keep" placeholder="00000000-0000-0000-0000-000000000000"></div>
+                <div class="field s2"><label data-i="odFolderPath">OneDrive Folder</label><input type="text" id="odFolderPath" class="mono-keep" placeholder="LedgerXAU-Backup"></div>
+              </div>
+              <div class="setgrid">
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odSyncBtn" data-i="odSync" disabled>Upload to OneDrive</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odDryRunBtn" data-i="kdDryRun" disabled>Preview</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odTestBtn" data-i="kdTest" disabled>Test</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="odDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button></div>
+              </div>
+              <div class="hint setstatusbox" id="odStatusBox"></div>
+            </div>
+          </div>
+
+          <div class="lx-cloud-pane" data-cloud-pane="gd" hidden>
+            <div class="lx-set-box">
+              <h4 data-i="setGdTitle">Google Drive Backup</h4>
+              <p class="note" data-i="setGdNote">A third, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code. Google requires a Client Secret for this sign-in method, unlike OneDrive.</p>
+              <div class="setgrid">
+                <div class="field s2"><label>&nbsp;</label><button class="btn" id="gdSigninBtn" data-i="odSignin">Connect Account</button></div>
+                <div class="field s2"><label data-i="gdClientId">Client ID</label><input type="text" id="gdClientId" class="mono-keep" placeholder="000000000000-xxxxx.apps.googleusercontent.com"></div>
+                <div class="field s2"><label data-i="gdClientSecret">Client Secret</label><input type="password" id="gdClientSecret" class="mono-keep" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022" autocomplete="off"></div>
+                <div class="field s2"><label data-i="gdFolderName">Google Drive Folder</label><input type="text" id="gdFolderName" class="mono-keep" placeholder="LedgerXAU-Backup"></div>
+              </div>
+              <div class="setgrid">
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdSyncBtn" data-i="gdSync" disabled>Upload to Google Drive</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdDryRunBtn" data-i="kdDryRun" disabled>Preview</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdTestBtn" data-i="kdTest" disabled>Test</button></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="gdDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button></div>
+              </div>
+              <div class="hint setstatusbox" id="gdStatusBox"></div>
+            </div>
+          </div>
+
+          <div class="lx-cloud-pane" data-cloud-pane="sf" hidden>
+            <div class="lx-set-box">
+              <h4 data-i="setSyncFilesTitle">Sync Files</h4>
+              <div id="syncStatusBox" class="setpre"></div>
+              <div class="lx-set-btns" style="margin-top:8px;">
+                <button class="btn secondary" id="syncRefreshBtn" data-i="syncRefreshBtn">Refresh</button>
+                <button class="btn secondary" id="syncMergeBtn" data-i="syncMergeBtn">Merge</button>
+              </div>
+              <div id="syncMergeResult" class="hint setstatusbox"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 4: Backups & Archive (De-duplicated 4-block structure) -->
+        <div class="lx-set-pane" data-set-pane="backup" hidden>
+          <h3 style="margin:0 0 4px;">Backups, Restore &amp; Monthly Archive</h3>
+          <p class="note" style="margin:0 0 12px;">Cleanly separated into Automatic Daily Copy, Manual Backup &amp; Restore, Screenshot/Month Archive, and Danger Zone.</p>
+
+          <div class="lx-set-grid2">
+            <div class="lx-set-box">
+              <h4>1. Automatic Daily Copy</h4>
+              <p class="note">Saves one dated <code>.zip</code> safety copy per day into your synced folder and preserves MT5 history.</p>
+              <div class="autobundlerow" style="margin:0;">
+                <button type="button" class="btn isauto" id="autoBundleBtn" data-i="autoBundleBtn">Daily copy to the synced folder</button>
+                <span class="hint" style="margin:0;" id="autoBundleInfo"></span>
+              </div>
+            </div>
+
+            <div class="lx-set-box">
+              <h4>2. Manual Backup &amp; Restore</h4>
+              <p class="note"><strong>Full Backup</strong> saves all trades &amp; screenshots. <strong>Daily Delta</strong> saves today's changes.</p>
+              <div class="lx-set-btns">
+                <button class="btn" id="exportFullBundleBtn" data-i="bundleExportFull">Full Backup (.zip)</button>
+                <button class="btn secondary" id="exportDailyBundleBtn" data-i="bundleExportDaily">Daily Delta (.zip)</button>
+                <button class="btn secondary" id="importBundleBtn" data-i="bundleImport">Restore (.zip)</button>
+                <button class="btn secondary" id="scanBundlesBtn" data-i="bundleScan">Scan Folder</button>
+                <button class="btn secondary" id="importBtn" data-i="importBackupOld">Legacy .json</button>
+              </div>
+              <input type="file" accept=".json" id="importInput" style="display:none;">
+              <button class="btn secondary" id="exportBtn" style="display:none;" data-i="exportBackup">Export .json</button>
+              <div class="hint setstatusbox" id="bundleStatusBox"></div>
+              <div class="hint setstatusbox" id="storageInfo"></div>
+            </div>
+
+            <div class="lx-set-box">
+              <h4>3. Export Screenshots &amp; Close Month</h4>
+              <p class="note" data-i="exportArchNote">Download filtered images as a zip, or freeze a completed month into Archive/.</p>
+              <div class="setgrid">
+                <div class="field s2">
+                  <label data-i="bulkQuick">Range</label>
+                  <select id="bulkRange" class="mono-keep">
+                    <option value="today" data-i="bulkToday">Today</option>
+                    <option value="week" data-i="bulkWeek">This week</option>
+                    <option value="month" data-i="bulkMonth">This month</option>
+                    <option value="all" data-i="bulkAll">Everything</option>
+                    <option value="custom" data-i="bulkCustom">Custom…</option>
+                  </select>
+                </div>
+                <div class="field s2"><label data-i="bulkFrom">From</label><input type="date" id="bulkFrom" class="mono-keep"></div>
+                <div class="field s2"><label data-i="bulkTo">To</label><input type="date" id="bulkTo" class="mono-keep"></div>
+                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="bulkDownloadBtn" data-i="bulkDownloadBtn">Download ZIP</button></div>
+                <div class="field s4"><label data-i="archMonth">Month</label><select id="archiveMonthSel" class="mono-keep"></select></div>
+                <div class="field s4"><label>&nbsp;</label><button class="btn" id="archiveMonthBtn" data-i="archClose">Close Month</button></div>
+              </div>
+              <div class="hint setstatusbox" id="bulkCount"></div>
+              <div class="pathpreview mono-keep" id="folderPreview"></div>
+              <div class="hint setstatusbox" id="archiveStatusBox"></div>
+            </div>
+
+            <div class="lx-set-box danger">
+              <h4 style="color:var(--loss);">4. Danger Zone</h4>
+              <p class="note">Permanently erases local trades, opps, and cached state. Export a Full Backup first.</p>
+              <button class="btn danger" id="wipeBtn" data-i="wipeAll">Wipe All Data</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-
-    <!-- Set up once, then rarely touched. The divider doubles as a switch that
-         folds this whole section away — these settings are configured once and
-         then just take up room. -->
-    <div class="setdivider">
-      <span class="setfold" id="advToggle" role="button" tabindex="0">
-        <span class="foldcaret" id="advCaret">▾</span>
-        <span data-i="setAdvanced">Advanced</span>
-      </span>
-    </div>
-    <div id="advSection">
-
-    <div class="card setcard">
-      <h3 data-i="setKdTitle">kDrive Sync</h3>
-      <p class="note" data-i="setKdNote">Mirrors your folder with kDrive, both directions, on one button press.</p>
-
-      <div class="setgrid">
-        <div class="field s2">
-          <label data-i="kdDriveId">Drive ID</label>
-          <input type="text" id="kdDriveId" class="mono-keep" placeholder="1935380">
-        </div>
-        <div class="field s2">
-          <label data-i="kdDirId">Folder ID</label>
-          <input type="text" id="kdDirId" class="mono-keep" placeholder="34208">
-        </div>
-        <div class="field s2">
-          <label data-i="kdAccountId">Account ID</label>
-          <input type="text" id="kdAccountId" class="mono-keep" placeholder="1565648">
-        </div>
-        <div class="field s2">
-          <label data-i="kdToken">API Token</label>
-          <input type="password" id="kdToken" class="mono-keep" placeholder="••••••" autocomplete="off">
-        </div>
-
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn" id="kdSyncBtn" data-i="kdSync">Sync with kDrive</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="kdDryRunBtn" data-i="kdDryRun">Preview Changes</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="kdClearBtn" data-i="kdClear">Revoke Token</button>
-        </div>
-        <div class="field s1">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="kdTestBtn" data-i="kdTest">Test</button>
-        </div>
-        <div class="field s1">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="kdSaveBtn" data-i="kdSave">Save</button>
-        </div>
-      </div>
-      <div class="hint setstatusbox" id="kdStatusBox"></div>
-      <div id="kdLedgerWarningBox"></div>
-    </div>
-
-    <!-- OneDrive — a second, independent backup destination. One-way only:
-         it uploads new or changed files, it never deletes and never reads
-         anything back into the app. Entirely separate box, separate code,
-         separate settings from kDrive above. -->
-    <div class="card setcard">
-      <h3 data-i="setOdTitle">OneDrive Backup</h3>
-      <p class="note" data-i="setOdNote">A second, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code, no token to paste.</p>
-
-      <!-- Row 1: the primary action first at 4U, then the two settings at 2U
-           each — the sign-in button is what you reach for, so it leads. -->
-      <div class="setgrid">
-        <div class="field s4">
-          <label>&nbsp;</label>
-          <button class="btn" id="odSigninBtn" data-i="odSignin">Connect Account</button>
-        </div>
-        <div class="field s2">
-          <label data-i="odClientId">Client ID (Azure app)</label>
-          <input type="text" id="odClientId" class="mono-keep" placeholder="00000000-0000-0000-0000-000000000000">
-        </div>
-        <div class="field s2">
-          <label data-i="odFolderPath">OneDrive Folder</label>
-          <input type="text" id="odFolderPath" class="mono-keep" placeholder="LedgerXAU-Backup">
-        </div>
-      </div>
-
-      <!-- Row 2: the four post-connection actions, 2U each, filling the row -->
-      <div class="setgrid">
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="odSyncBtn" data-i="odSync" disabled>Upload to OneDrive</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="odDryRunBtn" data-i="kdDryRun" disabled>Preview</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="odTestBtn" data-i="kdTest" disabled>Test</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="odDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button>
-        </div>
-      </div>
-      <div class="hint setstatusbox" id="odStatusBox"></div>
-    </div>
-
-    <!-- Google Drive — a third, independent backup destination. Same
-         one-way-only philosophy and same isolated architecture as OneDrive
-         above: its own settings, own code, uploads only, never deletes,
-         never reads back. -->
-    <div class="card setcard">
-      <h3 data-i="setGdTitle">Google Drive Backup</h3>
-      <p class="note" data-i="setGdNote">A third, one-way copy of your folder — uploads only, never deletes, never reads back. Sign in once with a device code. Google requires a Client Secret for this sign-in method, unlike OneDrive.</p>
-
-      <div class="setgrid">
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn" id="gdSigninBtn" data-i="odSignin">Connect Account</button>
-        </div>
-        <div class="field s2">
-          <label data-i="gdClientId">Client ID</label>
-          <input type="text" id="gdClientId" class="mono-keep" placeholder="000000000000-xxxxx.apps.googleusercontent.com">
-        </div>
-        <div class="field s2">
-          <label data-i="gdClientSecret">Client Secret</label>
-          <input type="password" id="gdClientSecret" class="mono-keep" placeholder="\u2022\u2022\u2022\u2022\u2022\u2022" autocomplete="off">
-        </div>
-        <div class="field s2">
-          <label data-i="gdFolderName">Google Drive Folder</label>
-          <input type="text" id="gdFolderName" class="mono-keep" placeholder="LedgerXAU-Backup">
-        </div>
-      </div>
-
-      <div class="setgrid">
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="gdSyncBtn" data-i="gdSync" disabled>Upload to Google Drive</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="gdDryRunBtn" data-i="kdDryRun" disabled>Preview</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="gdTestBtn" data-i="kdTest" disabled>Test</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="gdDisconnectBtn" data-i="odDisconnect" disabled>Disconnect</button>
-        </div>
-      </div>
-      <div class="hint setstatusbox" id="gdStatusBox"></div>
-    </div>
-
-    <div class="card setcard">
-      <h3 data-i="setSyncFilesTitle">Sync Files</h3>
-      <div id="syncStatusBox" class="setpre"></div>
-      <div class="setgrid" style="margin-top:8px;">
-        <div class="field s2">
-          <button class="btn secondary" id="syncRefreshBtn" data-i="syncRefreshBtn">Refresh</button>
-        </div>
-        <div class="field s2">
-          <button class="btn secondary" id="syncMergeBtn" data-i="syncMergeBtn">Merge</button>
-        </div>
-      </div>
-      <div id="syncMergeResult" class="hint setstatusbox"></div>
-    </div>
-
-    </div><!-- /advSection -->
-
-    <!-- Copies and archives — nothing here changes your live data -->
-    <div class="setdivider">
-      <span class="setfold" id="backupToggle" role="button" tabindex="0">
-        <span class="foldcaret" id="backupCaret">▾</span>
-        <span data-i="setBackupSection">Backup</span>
-      </span>
-    </div>
-    <div id="backupSection">
-
-    <div class="card setcard">
-      <h3 data-i="setExportTitle">Export Screenshots &amp; Archive</h3>
-      <div class="setgrid">
-        <div class="field s2">
-          <label data-i="bulkQuick">Range</label>
-          <select id="bulkRange" class="mono-keep">
-            <option value="today" data-i="bulkToday">Today</option>
-            <option value="week" data-i="bulkWeek">This week</option>
-            <option value="month" data-i="bulkMonth">This month</option>
-            <option value="all" data-i="bulkAll">Everything</option>
-            <option value="custom" data-i="bulkCustom">Custom…</option>
-          </select>
-        </div>
-        <div class="field s2">
-          <label data-i="bulkFrom">From</label>
-          <input type="date" id="bulkFrom" class="mono-keep">
-        </div>
-        <div class="field s2">
-          <label data-i="bulkTo">To</label>
-          <input type="date" id="bulkTo" class="mono-keep">
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="bulkDownloadBtn" data-i="bulkDownloadBtn">Download ZIP</button>
-        </div>
-        <div class="field s2">
-          <label data-i="archMonth">Month</label>
-          <select id="archiveMonthSel" class="mono-keep"></select>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn" id="archiveMonthBtn" data-i="archClose">Close Month</button>
-        </div>
-      </div>
-      <p class="note" data-i="exportArchNote" style="margin-top:8px;">Download images as a zip, or freeze a month's entries and screenshots into Archive/.</p>
-      <div class="hint setstatusbox" id="bulkCount"></div>
-      <div class="pathpreview mono-keep" id="folderPreview"></div>
-      <div class="hint setstatusbox" id="archiveStatusBox"></div>
-    </div>
-
-    <div class="card setcard">
-      <h3 data-i="setBackupTitle">Backup &amp; Transfer</h3>
-      <p class="note" data-i="setBackupNote">One .zip holding every entry and screenshot — for moving to the other machine, or as a safety copy. Import accepts .zip as well as older .json backups.</p>
-      <!-- The unattended half: a dated copy a day, and the MT5 history kept
-           in the synced folder so it outlives this computer. -->
-      <div class="autobundlerow">
-        <button type="button" class="btn isauto" id="autoBundleBtn" data-i="autoBundleBtn">Daily copy to the synced folder</button>
-        <span class="hint" style="margin:0;" id="autoBundleInfo"></span>
-      </div>
-      <div class="setgrid">
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn" id="exportDailyBundleBtn" data-i="bundleExportDaily">Export Bundle</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="exportFullBundleBtn" data-i="bundleExportFull">Full Backup</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="importBundleBtn" data-i="bundleImport">Import Bundle</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="scanBundlesBtn" data-i="bundleScan">Read from Folder</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn secondary" id="importBtn" data-i="importBackupOld">Import .json</button>
-        </div>
-        <div class="field s2">
-          <label>&nbsp;</label>
-          <button class="btn danger" id="wipeBtn" data-i="wipeAll">Wipe All Data</button>
-        </div>
-        <input type="file" accept=".json" id="importInput" style="display:none;">
-        <button class="btn secondary" id="exportBtn" style="display:none;" data-i="exportBackup">Export .json</button>
-      </div>
-      <div class="hint setstatusbox" id="bundleStatusBox"></div>
-      <div class="hint setstatusbox" id="storageInfo"></div>
-    </div>
-
-    </div><!-- /backupSection -->
-
   </div>
   </div><!-- /.app-main -->
   </div><!-- /.app-shell -->
@@ -19211,21 +19082,31 @@ function mtAnRenderAccountsList(){
   const box = document.getElementById('mtAnAccountsList');
   if(!box) return;
   if(mtAnAccounts.length === 0){
-    box.innerHTML = `<p class="hint" style="margin-top:4px;">${t('mtAnNoAccountsYet')}</p>`;
+    box.innerHTML = `<p class="hint" style="padding:14px 12px;margin:0;">${t('mtAnNoAccountsYet')}</p>`;
     return;
   }
-  box.innerHTML = mtAnAccounts.map(a => `
-    <div class="mtAnAccountRow" data-path="${mtAnEscapeHtml(a.filePath)}">
-      <div class="mtAnAccountInfo">
-        <div class="mtAnAccountLabel">${mtAnEscapeHtml(mtAnAccountLabel(a))}</div>
-        <span class="mtAnAccountPath" title="${mtAnEscapeHtml(a.filePath)}">${mtAnEscapeHtml(a.filePath)}</span>
-      </div>
-      <div class="mtAnAccountActions">
-        <button type="button" data-action="reveal">${t('mtAnRevealBtn')}</button>
-        <button type="button" class="mtAnRemoveBtn" data-action="remove">${t('mtAnRemoveAccountBtn')}</button>
-      </div>
-    </div>
-  `).join('');
+  const shortPath = p => {
+    const parts = String(p || '').split(/[\\/]/).filter(Boolean);
+    return parts.length > 3 ? '…/' + parts.slice(-3).join('/') : String(p || '');
+  };
+  const rowsHtml = mtAnAccounts.map(a => {
+    const lbl = mtAnAccountLabel(a) || '';
+    const m = lbl.match(/^(.*?)\s*·\s*(#\d+.*)$/);
+    const broker = m ? m[1] : (a.broker || lbl);
+    const accId = m ? m[2] : (a.login ? '#' + a.login : lbl);
+    return `<tr class="mtAnAccountRow" data-path="${mtAnEscapeHtml(a.filePath)}">
+      <td class="lx-ea-acc"><i class="lx-ea-dot"></i>${mtAnEscapeHtml(accId)}</td>
+      <td>${mtAnEscapeHtml(broker)}</td>
+      <td><div class="lx-ea-path" title="${mtAnEscapeHtml(a.filePath)}">${mtAnEscapeHtml(shortPath(a.filePath))}</div></td>
+      <td style="text-align:right;">
+        <span class="lx-ea-acts">
+          <button type="button" data-action="reveal">Finder</button>
+          <button type="button" class="mtAnRemoveBtn" data-action="remove" title="${mtAnEscapeHtml(t('mtAnRemoveAccountBtn'))}">✕</button>
+        </span>
+      </td>
+    </tr>`;
+  }).join('');
+  box.innerHTML = `<table class="lx-ea-table"><thead><tr><th>Account</th><th>Broker</th><th>Feed File</th><th style="text-align:right;">Actions</th></tr></thead><tbody>${rowsHtml}</tbody></table>`;
   box.querySelectorAll('[data-action="reveal"]').forEach(btn=>{
     btn.addEventListener('click', ()=>{
       if(!isElectron) return;
@@ -20477,6 +20358,22 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       return res;
     };
   }
+
+  // Settings Option 1: Left Category Rail + Cloud Provider Tabs
+  document.querySelectorAll('.lx-set-rail-btn[data-set-pane]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.setPane;
+      document.querySelectorAll('.lx-set-rail-btn[data-set-pane]').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.lx-set-pane[data-set-pane]').forEach(p => { p.hidden = p.dataset.setPane !== k; });
+    });
+  });
+  document.querySelectorAll('.lx-cloud-tab[data-cloud-pane]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.cloudPane;
+      document.querySelectorAll('.lx-cloud-tab[data-cloud-pane]').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.lx-cloud-pane[data-cloud-pane]').forEach(p => { p.hidden = p.dataset.cloudPane !== k; });
+    });
+  });
 
   // Apply persisted layout & render initial Dashboard + Settings swatches
   applyNavLayout(currentNavLayout());

@@ -4861,5 +4861,322 @@ textarea:focus {
   .lx-ch-side { border-left: 0; border-top: 1px solid var(--line); }
 }
 
+/* ==================== Log Tab Inline Tag Manager ==================== */
+.log-tag-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.log-tag-add {
+  display: inline-flex;
+  align-items: center;
+}
+.log-tag-add input {
+  width: 112px !important;
+  height: 26px !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  font-size: 11.5px !important;
+  border: 1px solid var(--line) !important;
+  border-right: 0 !important;
+  border-radius: 6px 0 0 6px !important;
+  background: var(--lx-panel, var(--paper)) !important;
+}
+.log-tag-add button {
+  height: 26px !important;
+  min-height: 0 !important;
+  padding: 0 9px !important;
+  font-size: 11px !important;
+  border-radius: 0 6px 6px 0 !important;
+  white-space: nowrap;
+}
+.log-tag-del {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.log-tag-tools .log-tag-search {
+  width: 128px !important;
+  height: 26px !important;
+  min-height: 0 !important;
+  font-size: 11.5px !important;
+}
+
+/* ==================== MT5 EA Setup Drawer (Option B: 65/35 Split) ==================== */
+#mtAnAccCard {
+  padding: 0 !important;
+  overflow: hidden;
+}
+#mtAnAccCard > h3 {
+  margin: 0 !important;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--lx-surface, var(--paper));
+  font-size: 12.5px;
+}
+.lx-ea-split {
+  display: grid;
+  grid-template-columns: 1.85fr 1fr;
+}
+.lx-ea-left {
+  min-width: 0;
+  padding: 0;
+}
+.lx-ea-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.lx-ea-table th {
+  text-align: left;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--lx-surface, var(--paper));
+}
+.lx-ea-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+.lx-ea-table tr:last-child td { border-bottom: 0; }
+.lx-ea-acc {
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lx-ea-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--win);
+  margin-right: 6px;
+}
+.lx-ea-path {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-soft);
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lx-ea-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.lx-ea-acts button {
+  height: 24px !important;
+  min-height: 0 !important;
+  padding: 0 8px !important;
+  font-size: 11px !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--line);
+  background: var(--lx-surface, var(--paper));
+  color: var(--ink);
+  cursor: pointer;
+}
+.lx-ea-acts button.mtAnRemoveBtn {
+  color: var(--loss);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+.lx-ea-side {
+  border-left: 1px solid var(--line);
+  background: var(--lx-surface, var(--paper));
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lx-ea-side-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+}
+.lx-ea-q {
+  width: 20px;
+  height: 20px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--lx-panel, var(--paper));
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+}
+.lx-ea-side .btn {
+  width: 100%;
+  height: 30px !important;
+  min-height: 0 !important;
+  justify-content: center;
+  font-size: 11.5px !important;
+}
+#mtAnAutoBtn.is-on,
+#mtAnAutoBtn.active {
+  background: var(--win-soft) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: var(--win) !important;
+}
+.lx-ea-res {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* ==================== Settings Tab (Option 1: Left Category Sidebar) ==================== */
+.lx-set-shell {
+  display: grid;
+  grid-template-columns: 214px 1fr;
+  background: var(--lx-panel, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  min-height: 480px;
+}
+.lx-set-rail {
+  background: var(--lx-surface, var(--paper));
+  border-right: 1px solid var(--line);
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lx-set-rail-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 11px;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lx-set-rail-btn:hover {
+  background: var(--lx-panel, var(--paper));
+  color: var(--ink);
+}
+.lx-set-rail-btn.active {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+.lx-set-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--lx-panel, var(--paper));
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+}
+.lx-set-main {
+  padding: 16px 18px;
+  min-width: 0;
+}
+.lx-set-pane[hidden] { display: none !important; }
+.lx-set-pane .setcard {
+  margin-bottom: 0 !important;
+  border: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.lx-cloud-tabs {
+  display: inline-flex;
+  background: var(--lx-surface, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.lx-cloud-tab {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lx-cloud-tab.active {
+  background: var(--gold);
+  color: #111317;
+}
+.lx-cloud-pane[hidden] { display: none !important; }
+.lx-set-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.lx-set-box {
+  background: var(--lx-surface, var(--paper));
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 13px 14px;
+}
+.lx-set-box.danger {
+  border-color: rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.04);
+}
+.lx-set-box h4 {
+  margin: 0 0 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lx-set-box .note {
+  margin: 0 0 10px !important;
+  font-size: 11.5px !important;
+}
+.lx-set-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lx-set-btns .btn {
+  height: 28px !important;
+  min-height: 0 !important;
+  padding: 0 10px !important;
+  font-size: 11.5px !important;
+}
+@media (max-width: 860px) {
+  .lx-ea-split, .lx-set-shell, .lx-set-grid2 { grid-template-columns: 1fr; }
+  .lx-ea-side { border-left: 0; border-top: 1px solid var(--line); }
+  .lx-set-rail { border-right: 0; border-bottom: 1px solid var(--line); flex-direction: row; overflow-x: auto; }
+}
+
 
 
