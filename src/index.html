@@ -3808,7 +3808,6 @@
             <div class="lx-ea-side">
               <div class="lx-ea-side-hd">
                 <span>EA Setup</span>
-                <span class="lx-ea-q" title="Read-only EA records MT5 trades into analyser.json. Attach to 1 chart per account — never touches or places trades.">?</span>
               </div>
               <button class="btn" id="mtAnFindAccountsBtn" data-i="mtAnFindAccountsBtn">Find MT5 accounts</button>
               <button class="btn secondary" id="mtAnAutoBtn" type="button" data-i="mtAnAutoBtn">Automatic update</button>
@@ -12059,8 +12058,9 @@ function tpSetLabel(state){
   if(!sw) return;
   const tp = window.ledgerFS && window.ledgerFS.tpManager;
   if(!tp){ sw.closest('#tpRow').style.display = 'none'; return; }   // browser, not the app
+  const tpRow = document.getElementById('tpRow');
   let busy = false;
-  sw.addEventListener('click', async ()=>{
+  (tpRow || sw).addEventListener('click', async ()=>{
     if(busy) return;
     busy = true;
     try{
@@ -12109,7 +12109,7 @@ function ckSetLabel(state){
     return;
   }
   let busy = false;
-  sw.addEventListener('click', async ()=>{
+  row.addEventListener('click', async ()=>{
     if(busy) return;
     busy = true;
     try{

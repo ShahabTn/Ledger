@@ -5781,6 +5781,35 @@ textarea:focus {
   cursor: grab;
   transition: opacity 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
+
+/* ==================== Quick Fixes: Yellow Logo Dots + Select a Day Equal Heights ==================== */
+.brandtile .bdot,
+.brandtile[data-day="up"] .bdot,
+.brandtile[data-day="down"] .bdot,
+html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
+  fill: var(--gold) !important;
+}
+#tpRow,
+#ckRow {
+  cursor: pointer;
+}
+.lx-cal-form .field input,
+.lx-cal-form .lx-cal-swbox,
+.lx-cal-form .btn {
+  height: 36px !important;
+  min-height: 0 !important;
+  box-sizing: border-box !important;
+}
+.lx-cal-form .lx-cal-swbox {
+  display: flex !important;
+  align-items: center !important;
+}
+.lx-cal-form .btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+}
 [data-dash-card] button,
 [data-dash-card] select,
 [data-dash-card] input,
