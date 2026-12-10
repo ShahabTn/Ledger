@@ -3457,15 +3457,12 @@
       </div>
 
       <!-- row 2, left: manual entry -->
-      <div class="card">
-        <h3 id="calEntryTitle" data-i="calEntryTitle">Select a day</h3>
-        <!-- This card is half the page wide, so the same idea on four units:
-             each box 2U, and the two buttons take the free unit each instead
-             of being pushed into a corner where they overlapped. -->
-        <!-- Three equal columns. Clear all takes a row of its own: it wipes a
-             whole month, so it does not belong shoulder to shoulder with the
-             buttons that act on the one day you have open. -->
-        <div class="urow u3row">
+      <div class="card lx-cal-entry">
+        <div class="lx-rev-cardhd">
+          <h3 id="calEntryTitle" data-i="calEntryTitle">Select a day</h3>
+          <span class="lx-cal-chip">Manual override or MT5 sync</span>
+        </div>
+        <div class="urow u3row lx-cal-form">
           <div class="field">
             <label data-i="calPnlLabel">Profit / Loss ($)</label>
             <input type="number" step="0.01" id="cal_pnl" class="mono-keep" placeholder="-231.00">
@@ -3475,35 +3472,36 @@
             <input type="number" step="1" min="0" id="cal_trades" class="mono-keep" placeholder="1">
           </div>
           <div class="field calmt5field">
-            <div class="twosw">
-              <div>
-                <label data-i="calPlanOnLabel">Plan</label>
+            <label>Plan / Source</label>
+            <div class="twosw lx-cal-swbox">
+              <div class="lx-cal-switem">
                 <div class="toggle-track" id="cal_planon" role="button" tabindex="0" data-i-title="calPlanOnHint" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
+                <span data-i="calPlanOnLabel">Plan</span>
               </div>
-              <div>
-                <label data-i="calMt5Label">From MT5</label>
+              <div class="lx-cal-switem">
                 <div class="toggle-track" id="cal_mt5" role="button" tabindex="0" data-i-title="calMt5Hint" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
+                <span data-i="calMt5Label">MT5</span>
               </div>
             </div>
           </div>
           <div class="field">
-            <label data-i="calTargetLabel">Target %</label>
+            <label data-i="calTargetLabel">Target % override</label>
             <input type="number" step="0.01" id="cal_target" class="mono-keep" placeholder="2.00">
           </div>
           <div class="field">
             <label>&nbsp;</label>
-            <button class="btn secondary" id="calClearBtn" type="button" data-i="calClearDay">Clear</button>
+            <button class="btn secondary" id="calClearBtn" type="button" data-i="calClearDay">Clear Day</button>
           </div>
           <div class="field">
             <label>&nbsp;</label>
-            <button class="btn" id="calSaveBtn" type="button" data-i="calSaveDay">Save</button>
-          </div>
-          <div class="field u3">
-            <button class="btn secondary calwipe" id="calClearMonthBtn" type="button" data-i="calClearMonth">Clear all</button>
+            <button class="btn" id="calSaveBtn" type="button" data-i="calSaveDay">Save Day</button>
           </div>
         </div>
-        <p class="note" data-i="calTargetNote">Set a start day above and the plan draws itself. Leave Target % empty to use the program's daily gain, or type one to override that day. For a day you could not trade, cross it out with the mark in the day's corner.</p>
-        <div class="formfoot" style="margin-top:auto;">
+        <div class="lx-cal-footrow">
+          <p class="note" style="margin:0;" data-i="calTargetNote">Leave Target % empty to use Compound Sim's rate, or type a custom % for this day.</p>
+          <button class="btn secondary lx-cal-clearmo" id="calClearMonthBtn" type="button" data-i="calClearMonth">Clear Month</button>
+        </div>
+        <div class="formfoot" style="margin-top:6px;">
           <span id="calEntryHint" class="hint" style="margin:0;"></span>
         </div>
       </div>
@@ -14424,7 +14422,7 @@ function renderCalendar(){
             + `>${fmtMoney(day.pnl)}</div>`;
         sub = `<div class="caltrades mono-keep">${n}T · ${srcTag}</div>`;
       } else if(ch){
-        mid = `<div class="calpnl dim mono-keep">—</div>`;
+        mid = '';
         sub = `<div class="caltgt mono-keep">${t('calTgtShort')} ${ch.targetPct.toFixed(1)}%</div>`;
       }
     }
@@ -14437,8 +14435,8 @@ function renderCalendar(){
           +   `${mid}${sub}`
           + `</div>`;
 
-    // ---- right: calculated plan (Option A left-aligned rounded tile with ✓ target-hit badge) ----
-    let cls2 = 'calcell calc', topRt2 = '', mid2 = '', sub2 = '';
+    // ---- right: Calculated Plan Calendar (matches simulation: gold target, green + ✓ when hit) ----
+    let cls2 = 'calcell calc', topRt2 = '', mid2 = '', sub2 = '', tip2 = '';
     if(skipped){
       cls2 += ' calxday';
       mid2 = `<div class="calpnl dim mono-keep">—</div>`;
@@ -14446,18 +14444,20 @@ function renderCalendar(){
     } else if(ch){
       monthTarget += ch.targetVal;
       const targetHit = ch.actual !== null && ch.actual >= ch.targetVal;
-      if(ch.actual !== null){
-        cls2 += ch.actual >= 0 ? ' win' : ' loss';
-        topRt2 = targetHit
-          ? `<span class="lx-cd-chk" title="Target hit">✓</span>`
-          : (ch.step ? `<span class="caldaypill">D${ch.step}</span>` : '');
-        mid2 = `<div class="calpnl mono-keep ${ch.actual>=0?'pos':'neg'}">${fmtMoney(ch.actual)}</div>`;
-        const tgtPlain = '$' + Math.round(Math.abs(ch.targetVal)).toLocaleString();
-        sub2 = `<div class="caltrades mono-keep">${ch.actualPct===null ? '' : fmtPct(ch.actualPct) + ' · '}tgt ${tgtPlain}</div>`;
+      const tgtFmt = '+' + fmtMoney(ch.targetVal).replace(/^\+/, '');
+      if(targetHit){
+        cls2 += ' win';
+        topRt2 = `<span class="lx-cd-chk" title="Target hit">✓</span>`;
+        mid2 = `<div class="calpnl pos mono-keep">${tgtFmt}</div>`;
       } else {
         topRt2 = ch.step ? `<span class="caldaypill">D${ch.step}</span>` : '';
-        mid2 = `<div class="calpnl gold mono-keep">+${fmtMoney(ch.targetVal).replace(/^\+/, '')}</div>`;
-        sub2 = `<div class="caltrades mono-keep">${ch.targetPct.toFixed(1)}%</div>`;
+        mid2 = `<div class="calpnl gold mono-keep">${tgtFmt}</div>`;
+      }
+      sub2 = `<div class="caltrades mono-keep">${ch.targetPct.toFixed(1)}%</div>`;
+      if(ch.actual !== null){
+        tip2 = `Actual: ${fmtMoney(ch.actual)} (${ch.actualPct===null?'—':fmtPct(ch.actualPct)}) · Target: ${tgtFmt} (${ch.targetPct.toFixed(2)}%)`;
+      } else {
+        tip2 = `Plan Target: ${tgtFmt} (${ch.targetPct.toFixed(2)}%)`;
       }
     } else if(day && day.pnl !== null){
       cls2 += day.pnl >= 0 ? ' win' : ' loss';
@@ -14468,7 +14468,7 @@ function renderCalendar(){
     }
     if(key === todayKey)    cls2 += ' today';
     if(key === calSelected) cls2 += ' sel';
-    html2 += `<div class="${cls2}" data-calday2="${key}">`
+    html2 += `<div class="${cls2}" data-calday2="${key}"${tip2 ? ` title="${mtAnEscapeHtml(tip2)}"` : ''}>`
            +   `<div class="lx-cd-top"><span class="caldate mono-keep">${dPad}</span>${topRt2}</div>`
            +   `${mid2}${sub2}`
            + `</div>`;
@@ -14521,7 +14521,7 @@ function renderCalendar(){
   if(typeof renderStats === 'function') renderStats();
 
   const legEl = document.getElementById('calLegend');
-  if(legEl) legEl.textContent = t('calLegend');
+  if(legEl) legEl.innerHTML = `<strong class="pos">✓</strong> = Target hit`;
 
   const infoEl = document.getElementById('calChainInfo');
   if(infoEl){
