@@ -6475,14 +6475,38 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
   .lx-ck-grid { grid-template-columns: 1fr !important; grid-auto-rows: auto !important; }
 }
 
-/* Unified Clock & Session Option 1: ICT Killzones + 4-City Digital Strip */
-.lx-sclk-kz {
+/* Unified Clock & Session Option 1: Razor-Slim 6px Bars + ICT Killzones + 4-City Strip */
+.sclk .sclktrack {
+  height: 6px !important;
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  overflow: visible !important;
+}
+.sclk .sclktrack i {
+  border-radius: 999px !important;
+  background: rgba(141, 151, 173, 0.24) !important;
+  box-shadow: none !important;
+}
+.sclk .sclkrow.live .sclktrack i {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.65), rgba(56, 189, 248, 0.95)) !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.35) !important;
+}
+.sclk .sclktrack.brk i.bopen {
+  background: linear-gradient(90deg, rgba(74, 222, 128, 0.45), rgba(74, 222, 128, 0.85)) !important;
+}
+.sclk .sclktrack.brk i.bshut {
+  background: rgba(248, 113, 113, 0.28) !important;
+}
+.lx-sclk-kz,
+.sclk .lx-sclk-kz {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  background: rgba(230, 184, 76, 0.22);
-  border-left: 1px dashed var(--gold);
-  border-right: 1px dashed var(--gold);
+  top: -2px !important;
+  bottom: -2px !important;
+  border: 0 !important;
+  border-top: 2px solid var(--gold) !important;
+  border-bottom: 2px solid var(--gold) !important;
+  background: rgba(230, 184, 76, 0.14) !important;
+  border-radius: 3px !important;
   pointer-events: none;
 }
 .lx-sclk-cities {
