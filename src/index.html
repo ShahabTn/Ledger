@@ -3050,21 +3050,24 @@
           </div>
         </div>
 
-        <!-- Row 3: Setup Tags Header + Inline Tag Manager + Search + Chips -->
+        <!-- Row 3: Setup Tags Header + Search + Collapsible Tag Manager -->
         <div class="log-tags-block">
           <div class="log-tags-head">
             <label class="log-lbl" style="margin:0;"><span data-i="setupTags">Setup Tags</span></label>
             <div class="log-tag-tools">
-              <span class="log-tag-add">
-                <input type="text" id="newTagInput" data-i-ph="newTagPh" placeholder="New tag..." class="mono-keep tagentry" autocomplete="off" spellcheck="false">
-                <button class="btn" id="addTagBtn" type="button" data-i="addTag">+ Add</button>
-              </span>
-              <label class="log-tag-del" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on.">
-                <div class="toggle-track" id="tagUnlockSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
-                <span data-i="setTagsUnlock">Delete tags</span>
-              </label>
               <input type="text" id="flTagSearch" class="mono-keep tagentry chipsearch log-tag-search" data-i-ph="tagSearchPh" placeholder="Search tags..." autocomplete="off" spellcheck="false">
+              <button type="button" class="log-tag-mgr-btn" id="logTagMgrBtn">⚙ Manage</button>
             </div>
+          </div>
+          <div class="log-tag-mgr" id="logTagMgrBar" hidden>
+            <span class="log-tag-add">
+              <input type="text" id="newTagInput" data-i-ph="newTagPh" placeholder="New tag..." class="mono-keep tagentry" autocomplete="off" spellcheck="false">
+              <button class="btn" id="addTagBtn" type="button" data-i="addTag">+ Add</button>
+            </span>
+            <label class="log-tag-del" data-i-title="setTagsNote" title="Your own tags can only be deleted while this is on.">
+              <div class="toggle-track" id="tagUnlockSwitch" role="button" tabindex="0" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
+              <span data-i="setTagsUnlock">Delete tags</span>
+            </label>
           </div>
           <div class="chips hassearch log-chips" id="flTagChips"></div>
         </div>
@@ -3362,12 +3365,10 @@
       <div class="field" style="margin-bottom:10px;">
         <label data-i="screenshots">Screenshots</label>
         <div class="shotlist" id="qShotList"></div>
-        <button class="addshotbtn" id="qAddShotBtn" type="button" data-i="addScreenshot">+ Add Screenshot Slot</button>
       </div>
-      <div class="urow">
-        <div class="field u2">
-          <button class="btn" id="saveQBtn" data-i="qSaveBtn">Save Question</button>
-        </div>
+      <div class="lx-q-foot">
+        <button class="addshotbtn" id="qAddShotBtn" type="button" data-i="addScreenshot">+ Add Screenshot Slot</button>
+        <button class="btn" id="saveQBtn" data-i="qSaveBtn">Save Question</button>
       </div>
     </div>
 
@@ -4168,8 +4169,8 @@
             <div class="lx-set-box">
               <h4>3. Export Screenshots &amp; Close Month</h4>
               <p class="note" data-i="exportArchNote">Download filtered images as a zip, or freeze a completed month into Archive/.</p>
-              <div class="setgrid">
-                <div class="field s2">
+              <div class="lx-arch-row">
+                <div class="field">
                   <label data-i="bulkQuick">Range</label>
                   <select id="bulkRange" class="mono-keep">
                     <option value="today" data-i="bulkToday">Today</option>
@@ -4179,11 +4180,13 @@
                     <option value="custom" data-i="bulkCustom">Custom…</option>
                   </select>
                 </div>
-                <div class="field s2"><label data-i="bulkFrom">From</label><input type="date" id="bulkFrom" class="mono-keep"></div>
-                <div class="field s2"><label data-i="bulkTo">To</label><input type="date" id="bulkTo" class="mono-keep"></div>
-                <div class="field s2"><label>&nbsp;</label><button class="btn secondary" id="bulkDownloadBtn" data-i="bulkDownloadBtn">Download ZIP</button></div>
-                <div class="field s4"><label data-i="archMonth">Month</label><select id="archiveMonthSel" class="mono-keep"></select></div>
-                <div class="field s4"><label>&nbsp;</label><button class="btn" id="archiveMonthBtn" data-i="archClose">Close Month</button></div>
+                <div class="field"><label data-i="bulkFrom">From</label><input type="date" id="bulkFrom" class="mono-keep"></div>
+                <div class="field"><label data-i="bulkTo">To</label><input type="date" id="bulkTo" class="mono-keep"></div>
+                <button class="btn secondary" id="bulkDownloadBtn" data-i="bulkDownloadBtn">Download ZIP</button>
+              </div>
+              <div class="lx-arch-row">
+                <div class="field"><label data-i="archMonth">Month</label><select id="archiveMonthSel" class="mono-keep"></select></div>
+                <button class="btn" id="archiveMonthBtn" data-i="archClose">Close Month</button>
               </div>
               <div class="hint setstatusbox" id="bulkCount"></div>
               <div class="pathpreview mono-keep" id="folderPreview"></div>
@@ -8296,7 +8299,7 @@ function addQShotSlot(tf='M1', ba='before'){
 }
 function renderQShotSlots(){ renderShotSlotsGeneric(qShotSlots, 'qShotList'); }
 document.getElementById('qAddShotBtn')?.addEventListener('click', ()=> addQShotSlot('M1','before'));
-addQShotSlot('M1','before'); addQShotSlot('M1','after');
+addQShotSlot('M1','before');
 
 function rebuildQTagChips(){
   const el = document.getElementById('qTagChips');
@@ -8368,7 +8371,7 @@ document.getElementById('saveQBtn')?.addEventListener('click', async ()=>{
   qSelectedTags = new Set();
   rebuildQTagChips();
   qShotSlots = [];
-  addQShotSlot('M1','before'); addQShotSlot('M1','after');
+  addQShotSlot('M1','before');
   renderQuestions();
 });
 
@@ -8391,7 +8394,7 @@ async function editQuestion(id){
       _existingRelPath:s.relPath||null, card: s.card, _loaded: true
     });
   }
-  if(qShotSlots.length === 0){ addQShotSlot('M1','before'); addQShotSlot('M1','after'); }
+  if(qShotSlots.length === 0){ addQShotSlot('M1','before'); }
   renderQShotSlots();
 
   const saveBtn = document.getElementById('saveQBtn');
@@ -20357,6 +20360,16 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       }catch(e){}
       return res;
     };
+  }
+
+  // Log Tab: Toggle collapsible Tag Manager bar
+  const tagMgrBtn = document.getElementById('logTagMgrBtn');
+  const tagMgrBar = document.getElementById('logTagMgrBar');
+  if(tagMgrBtn && tagMgrBar){
+    tagMgrBtn.addEventListener('click', () => {
+      tagMgrBar.hidden = !tagMgrBar.hidden;
+      tagMgrBtn.classList.toggle('active', !tagMgrBar.hidden);
+    });
   }
 
   // Settings Option 1: Left Category Rail + Cloud Provider Tabs

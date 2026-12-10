@@ -3002,10 +3002,11 @@ textarea:focus {
 
 .lx-swatch-btn {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 10px 11px;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 11px;
   border-radius: 8px;
   border: 1.5px solid var(--line);
   cursor: pointer;
@@ -3023,19 +3024,20 @@ textarea:focus {
 .lx-swatch-dots {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+  flex-shrink: 0;
 }
 
 .lx-swatch-dots i {
   display: inline-block;
-  width: 13px;
-  height: 13px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   border: 1px solid rgba(128, 128, 128, 0.45);
 }
 
-.lx-swatch-name { font-size: 12px; font-weight: 600; line-height: 1.2; }
-.lx-swatch-tag { font-size: 10.5px; opacity: 0.72; }
+.lx-swatch-name { font-size: 11.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.lx-swatch-tag { font-size: 10px; opacity: 0.65; margin-left: auto; white-space: nowrap; }
 
 .lx-nav-row {
   display: flex;
@@ -5029,13 +5031,18 @@ textarea:focus {
   width: 100%;
   height: 30px !important;
   min-height: 0 !important;
-  justify-content: center;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 10px !important;
+  line-height: 1 !important;
   font-size: 11.5px !important;
 }
+#mtAnAutoBtn.isauto,
 #mtAnAutoBtn.is-on,
 #mtAnAutoBtn.active {
   background: var(--win-soft) !important;
-  border-color: rgba(16, 185, 129, 0.4) !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
   color: var(--win) !important;
 }
 .lx-ea-res {
@@ -5166,12 +5173,113 @@ textarea:focus {
   flex-wrap: wrap;
   gap: 6px;
 }
-.lx-set-btns .btn {
-  height: 28px !important;
+.lx-set-btns .btn,
+.lx-set-box .btn {
+  height: 30px !important;
   min-height: 0 !important;
-  padding: 0 10px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  font-size: 11.5px !important;
+  width: auto !important;
+}
+.lx-set-grid2 {
+  align-items: start !important;
+  gap: 10px !important;
+}
+.lx-set-box #wipeBtn.btn.danger {
+  background: var(--loss-soft) !important;
+  border: 1px solid rgba(239, 68, 68, 0.45) !important;
+  color: var(--loss) !important;
+}
+.lx-set-box #autoBundleBtn.isauto {
+  background: var(--win-soft) !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
+  color: var(--win) !important;
+}
+.lx-arch-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.lx-arch-row .field {
+  flex: 1 1 110px;
+  min-width: 90px;
+  margin: 0 !important;
+}
+.lx-arch-row select,
+.lx-arch-row input {
+  height: 30px !important;
+  min-height: 0 !important;
   font-size: 11.5px !important;
 }
+
+/* ==================== Log Tab Collapsible Tag Manager ==================== */
+.log-tag-mgr-btn {
+  height: 26px !important;
+  min-height: 0 !important;
+  padding: 0 9px !important;
+  font-size: 11px !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--line) !important;
+  background: var(--lx-panel, var(--paper)) !important;
+  color: var(--ink-soft) !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.log-tag-mgr-btn.active {
+  border-color: var(--gold) !important;
+  color: var(--gold) !important;
+}
+.log-tag-mgr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  background: var(--lx-surface, var(--paper));
+  border: 1px solid var(--line);
+}
+.log-tag-mgr[hidden] { display: none !important; }
+
+/* ==================== Q&A Compose Compact Footer & Shot Row ==================== */
+#qComposeCard .shotrow {
+  display: grid;
+  grid-template-columns: 76px 96px 1fr 28px;
+  gap: 8px;
+  align-items: center;
+}
+.lx-q-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.lx-q-foot .addshotbtn,
+.lx-q-foot .btn {
+  width: auto !important;
+  height: 30px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 12px !important;
+  line-height: 1 !important;
+  font-size: 11.5px !important;
+}
+
 @media (max-width: 860px) {
   .lx-ea-split, .lx-set-shell, .lx-set-grid2 { grid-template-columns: 1fr; }
   .lx-ea-side { border-left: 0; border-top: 1px solid var(--line); }
