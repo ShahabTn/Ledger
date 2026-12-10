@@ -10364,7 +10364,9 @@ function renderHistory(){
       ? `<span class="lx-tag-inline">${tagArr.slice(0, 3).map(tg => `<span data-filter-tag="${escHtml(tg)}" title="Filter by #${escHtml(tg)}">${escHtml(tg)}</span>`).join(' · ')}${tagArr.length > 3 ? ` <em class="lx-chip-more">+${tagArr.length - 3}</em>` : ''}</span>`
       : '<span class="lx-date-sub">—</span>';
     const shotsN = (tr.shots || []).length;
-    const shotsHtml = shotsN > 0 ? `<span class="lx-shots-mini">📷 ${shotsN}</span>` : '<span class="lx-date-sub">—</span>';
+    const shotsHtml = shotsN > 0
+      ? `<button type="button" class="lx-shots-btn" data-open-shots="${tr.id}" title="View TradingView screenshots">📷 ${shotsN}</button>`
+      : '<span class="lx-date-sub">—</span>';
     const dateTxt = histShortDate(tr.date);
     const timeTxt = tr.time || '';
     return `<tr class="lx-row-${out}" data-id="${tr.id}" data-date="${escHtml(tr.date || '')}">
@@ -10380,8 +10382,14 @@ function renderHistory(){
 
   body.querySelectorAll('tr[data-id]:not([data-xs])').forEach(row=>{
     row.addEventListener('click', e=>{
-      if(e.target.closest('[data-match-mt5], [data-open-chart], [data-filter-tag]')) return;
+      if(e.target.closest('[data-match-mt5], [data-open-chart], [data-open-shots], [data-filter-tag]')) return;
       openModal(row.dataset.id);
+    });
+  });
+  body.querySelectorAll('[data-open-shots]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      openModal(btn.dataset.openShots, { initialTab: 'shots' });
     });
   });
   body.querySelectorAll('[data-match-mt5]').forEach(btn=>{
@@ -10393,14 +10401,7 @@ function renderHistory(){
   body.querySelectorAll('[data-open-chart]').forEach(btn=>{
     btn.addEventListener('click', e=>{
       e.stopPropagation();
-      const tr = trades.find(x => x.id === btn.dataset.openChart);
-      if(!tr) return;
-      const liveCamp = (typeof mt5ResolveLink === 'function') ? mt5ResolveLink(tr) : null;
-      if(liveCamp && typeof mtAnOpenCampaignPop === 'function'){
-        mtAnOpenCampaignPop(liveCamp);
-      } else {
-        openModal(tr.id);
-      }
+      openModal(btn.dataset.openChart, { initialTab: 'candles' });
     });
   });
   body.querySelectorAll('[data-filter-tag]').forEach(el=>{
@@ -11019,29 +11020,40 @@ updateBulkCount();
 
 /* ===================== MODAL ===================== */
 var modalLastTradeId = null;
-async function mountStudioShotStage(host, shotList, entry){
+async function mountStudioShotStage(host, shotList, entry, stageOpts){
   if(!host) return;
+  stageOpts = stageOpts || {};
   const list = Array.isArray(shotList) ? shotList : [];
-  if(!list.length){
+  const liveCamp = stageOpts.liveCamp || null;
+  const hasCandles = !!(liveCamp && liveCamp.candles);
+  const initialTab = stageOpts.initialTab || (list.length ? 'shots' : (hasCandles ? 'candles' : 'shots'));
+
+  if(!list.length && !hasCandles){
     host.innerHTML = `<div class="lx-tv-empty"><span>📷 No TradingView screenshots attached</span><small>Click <b>Edit</b> below to drop or capture screenshots.</small></div>`;
     return;
   }
+
   const labels = list.map(s => `${s.timeframe || 'Chart'} · ${s.ba === 'before' ? t('before') : t('after')}`);
+  let activeMode = (initialTab === 'candles' && hasCandles) ? 'candles' : (list.length ? 'shot' : 'candles');
   let activeIdx = 0;
+  let activeCandleTf = hasCandles ? mtChAutoTf(liveCamp) : 5;
   const resolved = new Array(list.length).fill(null);
   const failed = new Array(list.length).fill(false);
 
+  const shotTabBtns = labels.map((lbl, i) =>
+    `<button type="button" class="${activeMode === 'shot' && i === 0 ? 'active' : ''}" data-st-shot="${i}">📷 ${escHtml(lbl)}</button>`
+  ).join('');
+  const candleTabBtn = hasCandles
+    ? `<button type="button" class="lx-candles-tab ${activeMode === 'candles' ? 'active' : ''}" data-st-tab="candles">📈 MT5 Candles</button>`
+    : '';
+
   host.innerHTML = `
-    <div class="lx-tv-stage">
+    <div class="lx-tv-stage lx-tv-fill">
       <div class="lx-tv-bar">
-        <div class="lx-tv-pills">${labels.map((lbl, i) => `<button type="button" class="${i === 0 ? 'active' : ''}" data-st-shot="${i}">${escHtml(lbl)}</button>`).join('')}</div>
-        <div class="lx-tv-acts">
-          <button type="button" class="lx-tv-btn" id="stAnnotBtn" title="Add or edit annotation card">✎ Annotate</button>
-          <button type="button" class="lx-tv-btn" id="stZoomBtn" title="Open full-screen zoom &amp; pan">⤢ Zoom</button>
-        </div>
+        <div class="lx-tv-pills">${shotTabBtns}${candleTabBtn}</div>
+        <div class="lx-tv-acts" id="stStageActs"></div>
       </div>
       <div class="lx-tv-view" id="stShotView"><span class="lx-date-sub">${escHtml(t('loadingScreenshot'))}</span></div>
-      ${list.length > 1 ? `<div class="lx-tv-thumbs" id="stShotThumbs">${labels.map((lbl, i) => `<button type="button" class="lx-tv-thumb ${i === 0 ? 'active' : ''}" data-st-shot="${i}"><span class="th-img" data-th-slot="${i}">…</span><span class="th-lbl">${escHtml(lbl)}</span></button>`).join('')}</div>` : ''}
     </div>
   `;
 
@@ -11061,9 +11073,43 @@ async function mountStudioShotStage(host, shotList, entry){
   };
 
   const paintActive = () => {
-    host.querySelectorAll('[data-st-shot]').forEach(b => b.classList.toggle('active', Number(b.dataset.stShot) === activeIdx));
+    host.querySelectorAll('[data-st-shot]').forEach(b => b.classList.toggle('active', activeMode === 'shot' && Number(b.dataset.stShot) === activeIdx));
+    host.querySelector('[data-st-tab="candles"]')?.classList.toggle('active', activeMode === 'candles');
+    const acts = host.querySelector('#stStageActs');
     const view = host.querySelector('#stShotView');
     if(!view) return;
+
+    if(activeMode === 'candles' && hasCandles){
+      const tfs = mtChTfs(liveCamp);
+      if(!tfs.includes(activeCandleTf)) activeCandleTf = mtChAutoTf(liveCamp);
+      const tfInline = `<div class="lx-ctf-inline">${tfs.map(m => `<button type="button" class="${m === activeCandleTf ? 'active' : ''}" data-st-ctf="${m}">${m === 60 ? 'H1' : 'M' + m}</button>`).join('')}</div>`;
+      if(acts){
+        acts.innerHTML = `${tfInline}<button type="button" class="lx-tv-btn" id="stCandleFullBtn" title="Open fullscreen M1–H1 Candles">⤢ Fullscreen</button>`;
+        acts.querySelector('#stCandleFullBtn')?.addEventListener('click', () => { closeModal(); mtChOpen(liveCamp); });
+        acts.querySelectorAll('[data-st-ctf]').forEach(b => {
+          b.addEventListener('click', () => {
+            activeCandleTf = Number(b.dataset.stCtf);
+            paintActive();
+          });
+        });
+      }
+      const vw = Math.max(420, (view.clientWidth || 680) - 12);
+      const vh = Math.max(250, (view.clientHeight || 315) - 10);
+      const svg = (typeof mtChSvg === 'function')
+        ? mtChSvg(liveCamp, activeCandleTf, vw, vh, mtChColors(), { layers: (typeof mtChLayers !== 'undefined' ? mtChLayers : { stop: true, best: true }) })
+        : '';
+      view.classList.add('is-candles');
+      view.innerHTML = `<div class="lx-candle-svg-wrap">${svg || `<span class="lx-date-sub">${escHtml(t('mtChNoData'))}</span>`}</div>`;
+      return;
+    }
+
+    view.classList.remove('is-candles');
+    if(acts){
+      acts.innerHTML = `<button type="button" class="lx-tv-btn" id="stAnnotBtn" title="Add or edit annotation card">✎ Annotate</button><button type="button" class="lx-tv-btn" id="stZoomBtn" title="Open full-screen zoom &amp; pan">⤢ Zoom</button>`;
+      acts.querySelector('#stAnnotBtn')?.addEventListener('click', openCurrentLb);
+      acts.querySelector('#stZoomBtn')?.addEventListener('click', openCurrentLb);
+    }
+
     if(resolved[activeIdx]){
       view.innerHTML = '';
       const img = document.createElement('img');
@@ -11082,39 +11128,40 @@ async function mountStudioShotStage(host, shotList, entry){
 
   host.querySelectorAll('[data-st-shot]').forEach(btn => {
     btn.addEventListener('click', () => {
+      activeMode = 'shot';
       activeIdx = Number(btn.dataset.stShot) || 0;
       paintActive();
     });
   });
-  host.querySelector('#stZoomBtn')?.addEventListener('click', openCurrentLb);
-  host.querySelector('#stAnnotBtn')?.addEventListener('click', openCurrentLb);
+  host.querySelector('[data-st-tab="candles"]')?.addEventListener('click', () => {
+    activeMode = 'candles';
+    paintActive();
+  });
+
+  paintActive();
 
   for(let i = 0; i < list.length; i++){
     let url = null;
     try{ url = await resolveShotDataUrl(list[i]); }catch(e){}
     if(!host.isConnected) return;
-    if(url){
-      resolved[i] = url;
-      const th = host.querySelector(`[data-th-slot="${i}"]`);
-      if(th) th.innerHTML = `<img src="${url}" alt="">`;
-    } else {
-      failed[i] = true;
-      const th = host.querySelector(`[data-th-slot="${i}"]`);
-      if(th) th.textContent = '!';
-    }
-    if(i === activeIdx) paintActive();
+    if(url) resolved[i] = url;
+    else failed[i] = true;
+    if(activeMode === 'shot' && i === activeIdx) paintActive();
   }
 }
 
-function renderStudioMt5Panel(host, tr){
-  if(!host || !tr) return;
+function renderStudioMt5Panel(eaHost, legsHost, tr){
+  if(!eaHost || !legsHost || !tr) return;
   if(!tr.mt5Link){
-    host.innerHTML = `
-      <div class="lx-st-card lx-st-mt5-empty">
-        <div class="lx-st-lbl">MT5 EA Execution</div>
-        <p class="lx-date-sub" style="margin:4px 0 10px;">Not matched to an MT5 campaign yet. Link it to see the EA intraday curve, post-exit tail, MAE/MFE, and legs.</p>
+    eaHost.innerHTML = `
+      <div class="lx-st-box-hd"><strong class="lx-st-box-title">EA Intraday Path</strong></div>
+      <div class="lx-st-box-body lx-st-empty-center">
+        <p class="lx-date-sub" style="text-align:center;max-width:280px;">Not matched to an MT5 campaign yet. Link it to see the EA intraday curve, post-exit tail, MAE/MFE, and legs.</p>
         <button type="button" class="lx-st-btn primary" id="mt5LinkBtn">+ ${escHtml(t('mt5LinkBtn'))}</button>
       </div>`;
+    legsHost.innerHTML = `
+      <div class="lx-st-box-hd"><strong class="lx-st-box-title">Execution &amp; Legs</strong></div>
+      <div class="lx-st-box-body lx-st-empty-center"><span class="lx-date-sub">No MT5 execution legs linked.</span></div>`;
     wire('mt5LinkBtn', 'click', () => mt5OpenLinkPicker(tr.id));
     return;
   }
@@ -11128,12 +11175,15 @@ function renderStudioMt5Panel(host, tr){
   const snap = tr.mt5Link.snapshot;
   const src = liveCamp || snap;
   if(!src){
-    host.innerHTML = `
-      <div class="lx-st-card">
-        <div class="lx-st-lbl">MT5 EA Execution</div>
-        <p class="lx-date-sub" style="color:var(--loss);margin:4px 0 10px;">${escHtml(t('mt5LinkNotFoundNote'))}</p>
+    eaHost.innerHTML = `
+      <div class="lx-st-box-hd"><strong class="lx-st-box-title">EA Intraday Path</strong></div>
+      <div class="lx-st-box-body lx-st-empty-center">
+        <p class="lx-date-sub" style="color:var(--loss);">${escHtml(t('mt5LinkNotFoundNote'))}</p>
         <button type="button" class="lx-st-btn danger" id="mt5UnlinkBtn">${escHtml(t('mt5UnlinkBtn'))}</button>
       </div>`;
+    legsHost.innerHTML = `
+      <div class="lx-st-box-hd"><strong class="lx-st-box-title">Execution &amp; Legs</strong></div>
+      <div class="lx-st-box-body lx-st-empty-center"><span class="lx-date-sub">—</span></div>`;
     wire('mt5UnlinkBtn', 'click', () => { mt5ClearLink(tr.id); openModal(tr.id); });
     return;
   }
@@ -11163,7 +11213,6 @@ function renderStudioMt5Panel(host, tr){
     `<button type="button" class="${m === mtAnTailMinutes ? 'active' : ''}" data-st-tail="${m}">${m === 0 ? 'Off' : m + 'm'}</button>`
   ).join('');
   const chartSvg = (typeof mtAnCampaignChartSvg === 'function') ? mtAnCampaignChartSvg(src) : '';
-  const hasCandles = !!(liveCamp && liveCamp.candles);
   const volTxt = (typeof mtAnFmtVol === 'function' && src.volume) ? mtAnFmtVol(src.volume) : (src.volume ? `${src.volume}L` : '');
 
   const maeTxt = [lowV !== null ? money(lowV) : '', src.maeR != null ? mtAnFmtR(src.maeR) : ''].filter(Boolean).join(' · ') || '—';
@@ -11171,18 +11220,15 @@ function renderStudioMt5Panel(host, tr){
   const tailLbl = mtAnTailMinutes > 0 ? `After ${mtAnTailMinutes}m / Exit` : 'Post-Exit Tail';
   const tailVal = tailEnd === null ? '—' : `${money(tailEnd)}${costOfExit !== null ? (costOfExit > 0 ? ` · ${plain(costOfExit)} left` : ` · saved ${plain(costOfExit)}`) : ''}`;
 
-  host.innerHTML = `
-    <div class="lx-st-card lx-ea-card">
-      <div class="lx-ea-hd">
-        <div class="lx-ea-title">
-          <strong>EA Intraday Path</strong>
-          <span class="lx-st-chip mono-keep">${escHtml(src.id || 'MT5')}${volTxt ? ' · ' + escHtml(volTxt) : ''}${heldTxt ? ' · ' + escHtml(heldTxt) : ''}</span>
-        </div>
-        <div class="lx-ea-ctrls">
-          <div class="lx-tail-seg">${tailTabs}</div>
-          <button type="button" class="lx-st-btn sm" id="stCandlesBtn" ${hasCandles ? '' : 'disabled'} title="${hasCandles ? 'Open M1–H1 EA Candle Chart' : 'No EA candle data for this campaign'}">📈 Candles</button>
-        </div>
+  eaHost.innerHTML = `
+    <div class="lx-st-box-hd">
+      <div class="lx-ea-title">
+        <strong class="lx-st-box-title">EA Intraday Path</strong>
+        <span class="lx-st-chip mono-keep">${escHtml(src.id || 'MT5')}${volTxt ? ' · ' + escHtml(volTxt) : ''}${heldTxt ? ' · ' + escHtml(heldTxt) : ''}</span>
       </div>
+      <div class="lx-tail-seg">${tailTabs}</div>
+    </div>
+    <div class="lx-st-box-body lx-ea-body">
       <div class="lx-ea-svg-wrap">${chartSvg || `<div class="lx-date-sub" style="padding:14px 0;text-align:center;">${escHtml(t('mtAnNoShape'))}</div>`}</div>
       <div class="lx-m-grid">
         <div class="lx-m-stat"><span class="k">Worst / MAE</span><span class="v mono-keep ${lowV !== null && lowV < 0 ? 'neg' : ''}">${escHtml(maeTxt)}</span></div>
@@ -11191,11 +11237,14 @@ function renderStudioMt5Panel(host, tr){
         <div class="lx-m-stat"><span class="k">${escHtml(tailLbl)}</span><span class="v mono-keep ${costOfExit !== null ? (costOfExit > 0 ? 'neg' : 'pos') : ''}">${escHtml(tailVal)}</span></div>
       </div>
     </div>
-    <div class="lx-st-card lx-exc-card">
-      <div class="lx-exc-top">
-        <span class="lx-st-lbl" style="margin:0;">Execution &amp; Legs</span>
-        <span class="lx-date-sub mono-keep">${escHtml(src.accountLabel || '')}</span>
-      </div>
+  `;
+
+  legsHost.innerHTML = `
+    <div class="lx-st-box-hd">
+      <strong class="lx-st-box-title">Execution &amp; Legs</strong>
+      <span class="lx-date-sub mono-keep">${escHtml(src.accountLabel || '')}</span>
+    </div>
+    <div class="lx-st-box-body lx-exc-card">
       ${mt5LegsCompactHtml(src)}
       <div class="lx-st-actions">
         ${liveCamp ? `<button type="button" class="lx-st-btn sm" id="mt5JumpBtn">${escHtml(t('mt5JumpBtn'))}</button>` : ''}
@@ -11206,27 +11255,26 @@ function renderStudioMt5Panel(host, tr){
   `;
 
   mt5WireLegsToggle();
-  host.querySelectorAll('[data-st-tail]').forEach(btn => {
+  eaHost.querySelectorAll('[data-st-tail]').forEach(btn => {
     btn.addEventListener('click', () => {
       const pick = Number(btn.dataset.stTail);
       mtAnTailMinutes = [0, 5, 15, 60].includes(pick) ? pick : 15;
       try{ localStorage.setItem('ledger_xau_tailmin', String(mtAnTailMinutes)); }catch(e){}
-      renderStudioMt5Panel(host, tr);
+      renderStudioMt5Panel(eaHost, legsHost, tr);
     });
   });
-  if(hasCandles){
-    wire('stCandlesBtn', 'click', () => { closeModal(); mtChOpen(liveCamp); });
-  }
   wire('mt5UnlinkBtn', 'click', () => { mt5ClearLink(tr.id); openModal(tr.id); });
   wire('mt5OpenBtn', 'click', () => mt5OpenInMt5(liveCamp || { legs: (snap && snap.legs) || [] }));
   if(liveCamp) wire('mt5JumpBtn', 'click', () => mt5JumpToAnalyser(liveCamp));
 }
 
-async function openModal(id){
+async function openModal(id, opts){
+  opts = opts || {};
   const tr = trades.find(x=>x.id===id);
   if(!tr) return;
   modalLastTradeId = id;
   const shotList = tr.shots || [];
+  const liveCamp = (typeof mt5ResolveLink === 'function') ? mt5ResolveLink(tr) : null;
   const mt5c = lxLinkedMt5(tr);
   const realPl = histTradePl(tr);
   const idx = currentFilteredIds.indexOf(id);
@@ -11239,6 +11287,15 @@ async function openModal(id){
       const hm = d => `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
       if(o && cl) timeRange = `${hm(o)} → ${hm(cl)}`;
     }catch(e){}
+  }
+
+  // Direction mismatch warning if journal direction disagrees with linked MT5 campaign
+  let dirWarnChip = '';
+  if(mt5c && mt5c.direction && tr.direction){
+    const mt5Side = /buy|long/i.test(String(mt5c.direction)) ? 'long' : (/sell|short/i.test(String(mt5c.direction)) ? 'short' : '');
+    if(mt5Side && mt5Side !== tr.direction){
+      dirWarnChip = `<span class="lx-st-chip warn" title="Journal direction differs from linked MT5 campaign">⚠ Differs from MT5 (${mt5Side.toUpperCase()})</span>`;
+    }
   }
 
   // Only show non-empty manual price/emotion chips (ZERO "—" rows!)
@@ -11275,6 +11332,7 @@ async function openModal(id){
           ${tr.session ? `<span class="lx-st-chip">${escHtml(tr.session)}</span>` : ''}
           ${plBadge}
           ${histConvBarsHtml(tr.grade)}
+          ${dirWarnChip}
         </div>
         <div class="lx-st-head-r">
           <button type="button" class="lx-st-ic" id="modalPrevBtn" title="${t('modalPrev')}">‹</button>
@@ -11283,20 +11341,20 @@ async function openModal(id){
         </div>
       </div>
 
-      <div class="lx-st-body">
-        <div class="lx-st-left">
-          <div id="studioShotStage"></div>
-          <div class="lx-st-card">
-            <div class="lx-st-tags">
-              ${planChip}
-              ${manualChips}
-              ${(tr.tags || []).map(x => `<span class="lx-st-chip">${escHtml(x)}</span>`).join('')}
-            </div>
-            <div class="lx-st-lbl" style="margin-top:10px;">${t('notes')}</div>
+      <div class="lx-st-body lx-st-grid2x2" id="mt5LinkSection">
+        <div class="lx-st-box" id="studioShotStage"></div>
+        <div class="lx-st-box" id="studioEaBox"></div>
+        <div class="lx-st-box" id="studioJournalBox">
+          <div class="lx-st-box-hd">
+            <strong class="lx-st-box-title">Journal · Plan · Notes</strong>
+            ${planChip}
+          </div>
+          <div class="lx-st-box-body">
+            ${(manualChips || (tr.tags || []).length) ? `<div class="lx-st-tags">${manualChips}${(tr.tags || []).map(x => `<span class="lx-st-chip">${escHtml(x)}</span>`).join('')}</div>` : ''}
             <div class="lx-st-note">${escHtml(tr.notes || '') || '<span class="lx-date-sub">No notes recorded for this trade.</span>'}</div>
           </div>
         </div>
-        <div class="lx-st-right" id="mt5LinkSection"></div>
+        <div class="lx-st-box" id="studioLegsBox"></div>
       </div>
 
       <div class="lx-st-foot">
@@ -11318,8 +11376,8 @@ async function openModal(id){
   const nextBtn = document.getElementById('modalNextBtn');
   prevBtn.disabled = idx <= 0;
   nextBtn.disabled = idx >= currentFilteredIds.length - 1;
-  prevBtn.addEventListener('click', ()=>{ if(idx>0) openModal(currentFilteredIds[idx-1]); });
-  nextBtn.addEventListener('click', ()=>{ if(idx<currentFilteredIds.length-1) openModal(currentFilteredIds[idx+1]); });
+  prevBtn.addEventListener('click', ()=>{ if(idx>0) openModal(currentFilteredIds[idx-1], opts); });
+  nextBtn.addEventListener('click', ()=>{ if(idx<currentFilteredIds.length-1) openModal(currentFilteredIds[idx+1], opts); });
 
   wire('deleteTradeBtn', 'click', async ()=>{
     if(confirm(t('confirmDelete'))){
@@ -11332,8 +11390,9 @@ async function openModal(id){
     }
   });
 
-  mountStudioShotStage(document.getElementById('studioShotStage'), shotList, tr);
-  renderStudioMt5Panel(document.getElementById('mt5LinkSection'), tr);
+  const candleCamp = (liveCamp && liveCamp.candles) ? liveCamp : ((mt5c && mt5c.candles) ? mt5c : null);
+  mountStudioShotStage(document.getElementById('studioShotStage'), shotList, tr, { liveCamp: candleCamp, initialTab: opts.initialTab });
+  renderStudioMt5Panel(document.getElementById('studioEaBox'), document.getElementById('studioLegsBox'), tr);
 }
 function closeModal(){ document.getElementById('modalBg').classList.remove('show'); }
 /* While a position window is open the page behind must not scroll: the wheel only moves what is inside the window,
@@ -19095,7 +19154,7 @@ function mt5RenderLinkSection(tr){
   const el = document.getElementById('mt5LinkSection');
   if(!el) return;
   if(el.closest('.lx-studio')){
-    renderStudioMt5Panel(el, tr);
+    openModal(tr.id);
     return;
   }
 

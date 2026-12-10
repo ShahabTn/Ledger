@@ -200,6 +200,9 @@ test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely 
   assert(indexHtml.includes('data-open-chart=') && indexHtml.includes('data-filter-tag='));
   assert(indexHtml.includes('lx-conv-stars') && indexHtml.includes('histShortDate'));
   assert(indexHtml.includes('class="lx-studio"') && indexHtml.includes('mountStudioShotStage') && indexHtml.includes('renderStudioMt5Panel'));
+  assert(indexHtml.includes('lx-st-grid2x2') && indexHtml.includes('data-open-shots=') && indexHtml.includes('data-st-tab="candles"'));
+  assert(indexHtml.includes('Differs from MT5'));
+  assert(!indexHtml.includes('id="stCandlesBtn"'), 'Duplicate Candles button should be removed from EA Path header');
   assert(!indexHtml.includes("divTr.className = 'lx-day-div'"));
   assert(themesCss.includes('.lx-list7.lx-tape tbody tr:not(.lx-day-div) td'));
   assert(themesCss.includes('#modalContent:has(.lx-studio)') && themesCss.includes('.calpop.mtanpop'));
