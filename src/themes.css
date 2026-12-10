@@ -1609,6 +1609,7 @@ textarea:focus {
   border-radius: var(--lx-radius) !important;
   background: var(--lx-surface) !important;
   padding: 14px !important;
+  cursor: pointer;
 }
 
 #fastLogStaging:hover {
@@ -5262,6 +5263,78 @@ textarea:focus {
 .lx-set-box #exportBtn {
   display: none !important;
 }
+
+/* Unified typography & control sizing across all 4 Settings sub-tabs */
+.lx-set-shell,
+.lx-set-main,
+.lx-set-pane {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 12px !important;
+}
+.lx-set-pane h3 {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--ink) !important;
+  margin: 0 0 4px !important;
+}
+.lx-set-pane h4,
+.lx-set-pane .lx-nav-row strong {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  color: var(--ink) !important;
+}
+.lx-set-pane p,
+.lx-set-pane .note,
+.lx-set-pane .hint,
+.lx-set-pane .setstatusbox,
+.lx-set-pane .setstatus {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 11.5px !important;
+  line-height: 1.45 !important;
+  color: var(--ink-soft) !important;
+}
+.lx-set-pane .field > label {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: var(--ink-soft) !important;
+  margin-bottom: 4px !important;
+}
+.lx-set-pane input[type="text"],
+.lx-set-pane input[type="password"],
+.lx-set-pane input[type="number"],
+.lx-set-pane select {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 12px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  box-sizing: border-box !important;
+}
+.lx-set-pane .mono-keep,
+.lx-set-pane .setval {
+  font-family: var(--mono) !important;
+  font-size: 11.5px !important;
+}
+.lx-set-pane .btn {
+  font-family: var(--grot, var(--sans)) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.lx-set-pane .btn[hidden],
+.lx-set-pane #exportBtn {
+  display: none !important;
+}
 .lx-set-grid2 {
   display: grid !important;
   grid-template-columns: 1fr 1fr !important;
@@ -5855,16 +5928,28 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
 #ckRow {
   cursor: pointer;
 }
+.lx-cal-form .field.calmt5field {
+  padding-bottom: 0 !important;
+  justify-content: flex-start !important;
+}
+.lx-cal-form .field > label {
+  line-height: 14px !important;
+  height: 14px !important;
+  margin: 0 !important;
+}
 .lx-cal-form .field input,
 .lx-cal-form .lx-cal-swbox,
 .lx-cal-form .btn {
   height: 36px !important;
-  min-height: 0 !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  margin: 0 !important;
   box-sizing: border-box !important;
 }
 .lx-cal-form .lx-cal-swbox {
   display: flex !important;
   align-items: center !important;
+  padding: 0 10px !important;
 }
 .lx-cal-form .btn {
   display: inline-flex !important;

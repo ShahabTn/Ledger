@@ -15837,28 +15837,22 @@ function renderFLStaging(){
 
 // Clear staging
 /* ---- Drag & drop into the Fast tab staging area ---------------------- */
-// Dropped images are added exactly like watcher captures: portrait shots are
+// Dropped or clicked images are added exactly like watcher captures: portrait shots are
 // flagged as SMT, and the same OCR pipeline fills in the timeframe.
 (function setupFastDropZone(){
   const zone = document.getElementById('fastLogStaging');
   if(!zone) return;
 
-  const highlight = on => {
-    zone.style.borderColor = on ? 'var(--gold)' : '';
-    zone.style.background  = on ? 'rgba(184,137,62,0.10)' : '';
-  };
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.id = 'fastLogFileInput';
+  fileInput.accept = 'image/*';
+  fileInput.multiple = true;
+  fileInput.hidden = true;
+  (zone.parentElement || document.body).appendChild(fileInput);
 
-  ['dragenter','dragover'].forEach(evt=>
-    zone.addEventListener(evt, e=>{ e.preventDefault(); e.stopPropagation(); highlight(true); }));
-  ['dragleave','dragend'].forEach(evt=>
-    zone.addEventListener(evt, e=>{ e.preventDefault(); e.stopPropagation(); highlight(false); }));
-
-  zone.addEventListener('drop', async e=>{
-    e.preventDefault(); e.stopPropagation();
-    highlight(false);
-
-    const files = Array.from(e.dataTransfer?.files || [])
-      .filter(f => f.type.startsWith('image/'));
+  async function handleFastLogFiles(fileList){
+    const files = Array.from(fileList || []).filter(f => f.type && f.type.startsWith('image/'));
     if(!files.length) return;
 
     for(const file of files){
@@ -15905,12 +15899,43 @@ function renderFLStaging(){
         showToast(t('fastLogPickTF'), 4000);
       }
     }
+  }
+
+  const highlight = on => {
+    zone.style.borderColor = on ? 'var(--gold)' : '';
+    zone.style.background  = on ? 'rgba(184,137,62,0.10)' : '';
+  };
+
+  ['dragenter','dragover'].forEach(evt=>
+    zone.addEventListener(evt, e=>{ e.preventDefault(); e.stopPropagation(); highlight(true); }));
+  ['dragleave','dragend'].forEach(evt=>
+    zone.addEventListener(evt, e=>{ e.preventDefault(); e.stopPropagation(); highlight(false); }));
+
+  zone.addEventListener('drop', async e=>{
+    e.preventDefault(); e.stopPropagation();
+    highlight(false);
+    await handleFastLogFiles(e.dataTransfer?.files);
+  });
+
+  zone.addEventListener('click', e=>{
+    if(e.target.closest('button, select, input, a, .fl-item, .fl-card, .thumb, img')) return;
+    fileInput.click();
+  });
+
+  fileInput.addEventListener('change', async ()=>{
+    if(fileInput.files && fileInput.files.length){
+      await handleFastLogFiles(fileInput.files);
+    }
+    fileInput.value = '';
   });
 })();
 
 wire('clearStagingBtn', 'click',()=>{
   flStaging=[];
   renderFLStaging();
+  flSelectedTags = new Set();
+  document.querySelectorAll('#flTagChips .chip.active').forEach(c => c.classList.remove('active'));
+  if(typeof clearTagSearch === 'function') clearTagSearch('flTagSearch', 'flTagChips');
 });
 
 // Listen for screenshots from the watcher (pushed by main.js)
