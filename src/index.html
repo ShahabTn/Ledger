@@ -2694,6 +2694,9 @@
         </div>
         <!-- One ⚡ switch per watch folder: 1 = TradingView desktop app,
              2 = TradingView in the browser. Both start on. -->
+        <!-- OCR pill + sync chip side by side, so the chip stays right after
+             the pill instead of being spread out by the bar's spacing. -->
+        <div class="ocrsyncgroup">
         <div class="flashcol flashdots">
           <div class="theme-toggle" id="watcher1Row" title="Watch folder 1 — TradingView app (Ctrl+Shift+S toggles both)">
             <span class="flashicon">⚡<b>1</b></span>
@@ -2705,6 +2708,11 @@
             <div class="toggle-track" id="watcher2ToggleSwitch"><div class="toggle-thumb"></div></div>
             <span class="wlabel" id="watcher2Label">Off</span>
           </div>
+        </div>
+        <!-- Sync state: green = carried to kDrive, red = not; reason on hover -->
+        <div class="syncchip" id="syncStateText" title="">
+          <i id="syncStateDot"></i><span id="syncStateLabel"></span>
+        </div>
         </div>
       </div>
     </div>
@@ -4256,9 +4264,6 @@
             <div class="lx-set-box">
               <h4>1. Automatic Daily Copy</h4>
               <p class="note">Saves one dated <code>.zip</code> safety copy per day + MT5 history into your synced folder.</p>
-              <div class="autobundlerow" style="margin:0;">
-                <button type="button" class="btn isauto" id="autoBundleBtn" data-i="autoBundleBtn">Daily copy to the synced folder</button>
-              </div>
               <div class="hint setstatusbox" id="autoBundleInfo"></div>
             </div>
 
@@ -4552,7 +4557,7 @@ const I18N = {
     orphanFound:"orphaned", orphanOf:"of", orphanNone:"No orphaned screenshots", orphanMoved:"moved to _deleted/", orphanDone:"Orphans moved aside",
     setTagsTitle:"Tags", setTagsUnlock:"Allow tag deletion", undo:"Undo", tagRemoved:"Tag removed:",
     setTagsNote:"Your own tags can only be deleted while this is on. With it off they behave like every other tag, so a stray click cannot remove one.",
-    setChoose:"Choose…", setRemove:"Remove", setTestOcr:"Test OCR", setAdvanced:"Advanced", setBackupSection:"Backup", setBackupSection:"Backup", importBackupOld:"Import .json",
+    setChoose:"Choose…", setRemove:"Remove", setTestOcr:"Test OCR", ssMissing:"Not synced · folder missing", ssByApp:"Synced by kDrive app", ssSaved:"saved", ssLast:"Last sync", ssNotLast:"Not synced · last", ssNotYet:"Not synced yet", ssLocal:"Not synced · local folder only", ssNot:"Not synced", ssSynced:"Synced", setAdvanced:"Advanced", setBackupSection:"Backup", setBackupSection:"Backup", importBackupOld:"Import .json",
     archTitle:"Monthly Archive", archMonth:"Month", archClose:"Close Month",
     archNote:"Writes a frozen copy of one month — its entries and their screenshots — into Archive/<month>/. Your originals stay where they are; the archive is never touched again.",
     archEntries:"entries", archEmpty:"Nothing to archive for", archDone:"Month archived", archPickMonth:"Pick a month first.",
@@ -4963,7 +4968,7 @@ const I18N = {
     orphanFound:"verwaist", orphanOf:"von", orphanNone:"Keine verwaisten Screenshots", orphanMoved:"nach _deleted/ verschoben", orphanDone:"Verwaiste beiseitegelegt",
     setTagsTitle:"Tags", setTagsUnlock:"Tag-Löschen erlauben", undo:"Rückgängig", tagRemoved:"Tag entfernt:",
     setTagsNote:"Eigene Tags lassen sich nur löschen, solange das eingeschaltet ist. Ausgeschaltet verhalten sie sich wie jeder andere Tag — ein Fehlklick kann keinen entfernen.",
-    setChoose:"Wählen…", setRemove:"Entfernen", setTestOcr:"OCR testen", setAdvanced:"Erweitert", setBackupSection:"Sicherung", setBackupSection:"Sicherung", importBackupOld:".json importieren",
+    setChoose:"Wählen…", setRemove:"Entfernen", setTestOcr:"OCR testen", ssMissing:"Nicht synchron · Ordner fehlt", ssByApp:"Synchron über kDrive-App", ssSaved:"gespeichert", ssLast:"Letzte Synchronisierung", ssNotLast:"Nicht synchron · zuletzt", ssNotYet:"Noch nicht synchronisiert", ssLocal:"Nicht synchron · nur lokaler Ordner", ssNot:"Nicht synchron", ssSynced:"Synchron", setAdvanced:"Erweitert", setBackupSection:"Sicherung", setBackupSection:"Sicherung", importBackupOld:".json importieren",
     archTitle:"Monatsarchiv", archMonth:"Monat", archClose:"Monat abschließen",
     archNote:"Schreibt eine eingefrorene Kopie eines Monats — Einträge und Screenshots — nach Archive/<Monat>/. Deine Originale bleiben liegen; das Archiv wird nie wieder angefasst.",
     archEntries:"Einträge", archEmpty:"Nichts zu archivieren für", archDone:"Monat archiviert", archPickMonth:"Zuerst einen Monat wählen.",
@@ -5372,7 +5377,7 @@ const I18N = {
     orphanFound:"بی‌صاحب", orphanOf:"از", orphanNone:"تصویر بی‌صاحبی نیست", orphanMoved:"به _deleted/ منتقل شد", orphanDone:"کنار گذاشته شد",
     setTagsTitle:"تگ‌ها", setTagsUnlock:"اجازهٔ حذف تگ", undo:"بازگردانی", tagRemoved:"تگ حذف شد:",
     setTagsNote:"تگ‌های دلخواه فقط وقتی این روشن است حذف می‌شوند. خاموش که باشد مثل بقیهٔ تگ‌ها رفتار می‌کنند.",
-    setChoose:"انتخاب…", setRemove:"حذف", setTestOcr:"آزمایش OCR", setAdvanced:"پیشرفته", setBackupSection:"پشتیبان", setBackupSection:"پشتیبان", importBackupOld:"ورود json.",
+    setChoose:"انتخاب…", setRemove:"حذف", setTestOcr:"آزمایش OCR", ssMissing:"همگام نیست · پوشه پیدا نشد", ssByApp:"همگام با برنامه‌ی kDrive", ssSaved:"ذخیره", ssLast:"آخرین همگام‌سازی", ssNotLast:"همگام نیست · آخرین", ssNotYet:"هنوز همگام نشده", ssLocal:"همگام نیست · فقط پوشه‌ی محلی", ssNot:"همگام نیست", ssSynced:"همگام", setAdvanced:"پیشرفته", setBackupSection:"پشتیبان", setBackupSection:"پشتیبان", importBackupOld:"ورود json.",
     archTitle:"بایگانی ماهانه", archMonth:"ماه", archClose:"بستن ماه",
     archNote:"یک نسخهٔ ثابت از یک ماه — ورودی‌ها و تصاویر — در Archive/<ماه>/ می‌نویسد. اصل داده‌ها سر جایشان می‌مانند.",
     archEntries:"ورودی", archEmpty:"چیزی برای بایگانی نیست:", archDone:"ماه بایگانی شد", archPickMonth:"ابتدا یک ماه انتخاب کن.",
@@ -6768,7 +6773,17 @@ function writeOwnLedgerFile(immediate){
     // kDrive sync; see AUTOMATIC kDRIVE SYNC.
     const cmp = ledgerComparablePayload();
     if(cmp !== _lastLedgerWritten){ _lastLedgerWritten = cmp; kdAutoDirty = true; }
-    return window.ledgerFS.writeJsonFile(ownLedgerName(), ledgerPayload(appPlatform), screenshotFolder);
+    return window.ledgerFS.writeJsonFile(ownLedgerName(), ledgerPayload(appPlatform), screenshotFolder).then(res => {
+      if(res && res.ok){
+        try{
+          const st = JSON.parse(localStorage.getItem('ledger_xau_sync_state_v1') || '{}') || {};
+          st.savedAt = Date.now();
+          localStorage.setItem('ledger_xau_sync_state_v1', JSON.stringify(st));
+        }catch(e){}
+        if(typeof syncStatePaint === 'function') syncStatePaint();
+      }
+      return res;
+    });
   };
   if(immediate) return doWrite();
   return new Promise(resolve=>{
@@ -7222,6 +7237,7 @@ async function runKDriveSync(dryRun, quiet){
                 : r?.error === 'list-failed'  ? `${t('kdListFailed')}: ${r.detail||''}`
                 : (r?.detail || r?.error || '?');
       setKDriveStatus('\u2717 ' + why);
+      if(!dryRun) syncStateRecord(false, why);
       return;
     }
     if(r.dryRun){
@@ -7252,10 +7268,12 @@ async function runKDriveSync(dryRun, quiet){
       + (r.removed ? ` \u2715${r.removed}` : '')
       + `, ${r.created} ${t('kdFolders')}`
       + (r.failed ? ` \u2014 ${r.failed} ${t('bundleFailedN')}: ${(r.errors||[])[0]||''}` : ''));
+    syncStateRecord(!r.failed, r.failed ? `${r.failed} ${t('bundleFailedN')}` : '');
     if(!quiet) showToast(t('kdSynced'));
   }catch(e){
     console.error('[kDrive] sync failed', e);
     setKDriveStatus('\u2717 ' + e.message);
+    if(!dryRun) syncStateRecord(false, e.message);
   }finally{
     kdSyncRunning = false;
     kdAutoQuiet = false;
@@ -7325,6 +7343,70 @@ async function kdAutoTick(){
   }
 }
 setInterval(kdAutoTick, 30 * 1000);
+
+/* ---- Sync state: small text + green/red dot (top bar, after the OCR pill) ---
+   Green: the folder is carried to kDrive and nothing is waiting.
+     - folder inside the kDrive desktop folder: the kDrive app syncs it, so the
+       text shows when the journal was last saved there;
+     - kDrive set up in Backup: the last sync that went through, with no
+       change older than 20 minutes still waiting.
+   Red: never synced, the last sync failed, a change has waited over 20
+   minutes, the folder is missing, or the folder is not synced anywhere. */
+const SYNC_STATE_KEY = 'ledger_xau_sync_state_v1';
+let syncDirtySince = 0;
+function syncStateGet(){ try{ return JSON.parse(localStorage.getItem(SYNC_STATE_KEY) || '{}') || {}; }catch(e){ return {}; } }
+function syncStateRecord(ok, why){
+  const st = syncStateGet();
+  if(ok){ st.okAt = Date.now(); st.err = ''; syncDirtySince = 0; }
+  else { st.failAt = Date.now(); st.err = String(why || ''); }
+  try{ localStorage.setItem(SYNC_STATE_KEY, JSON.stringify(st)); }catch(e){}
+  syncStatePaint();
+}
+function syncHm(ms){
+  const d = new Date(ms), p = n => String(n).padStart(2, '0');
+  const today = new Date().toDateString() === d.toDateString();
+  return (today ? '' : `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} `) + `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+async function syncStatePaint(){
+  const dot = document.getElementById('syncStateDot');
+  const label = document.getElementById('syncStateLabel');
+  const box = document.getElementById('syncStateText');
+  if(box && !isElectron){ box.style.display = 'none'; return; }   // browser preview: nothing is synced
+  if(!dot || !label) return;
+  if(kdAutoDirty && !syncDirtySince) syncDirtySince = Date.now();
+  if(!kdAutoDirty) syncDirtySince = 0;
+  let green = false, text = '', tip = '', when = 0;
+  try{
+    if(!screenshotFolder || screenshotFolderMissing){
+      text = t('ssMissing');
+    } else {
+      const info = window.ledgerFS.folderSyncInfo ? await window.ledgerFS.folderSyncInfo() : null;
+      const cfg = window.ledgerFS.kdriveGetConfig ? await window.ledgerFS.kdriveGetConfig() : null;
+      const st = syncStateGet();
+      if(info && info.insideKDrive){
+        green = true; when = st.savedAt || 0;
+        text = t('ssByApp') + (st.savedAt ? ' · ' + t('ssSaved') + ' ' + syncHm(st.savedAt) : '');
+        tip = screenshotFolder;
+      } else if(cfg && cfg.hasToken && cfg.driveId && cfg.directoryId){
+        const waitingTooLong = syncDirtySince && Date.now() - syncDirtySince > 20 * 60 * 1000;
+        const lastFailed = st.failAt && (!st.okAt || st.failAt > st.okAt);
+        green = !!st.okAt && !lastFailed && !waitingTooLong; when = st.okAt || 0;
+        text = st.okAt ? (green ? t('ssLast') : t('ssNotLast')) + ' ' + syncHm(st.okAt) : t('ssNotYet');
+        tip = lastFailed ? st.err : '';
+      } else {
+        text = t('ssLocal');
+        tip = screenshotFolder;
+      }
+    }
+  }catch(e){ text = t('ssNot'); }
+  dot.style.background = green ? '#30D158' : '#FF453A';
+  // The top bar only has room for a word and a time; the full reason is the
+  // hover text.
+  label.textContent = green ? (t('ssSynced') + (when ? ' ' + syncHm(when) : '')) : t('ssNot');
+  if(box) box.title = text + (tip ? '\n' + tip : '');
+}
+setInterval(syncStatePaint, 30 * 1000);
+setTimeout(syncStatePaint, 3000);
 
 if(isElectron && window.ledgerFS.onKDriveSyncProgress){
   window.ledgerFS.onKDriveSyncProgress(msg => { setKDriveStatus(msg); updateGlobalSyncProgress(msg); });

@@ -6871,3 +6871,37 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
 
 
 
+
+/* Sync state chip — sits right after the OCR pill, same height and frame.
+   Small text and a dot: green when the folder is carried to kDrive, red when
+   not. The full reason is the hover text. */
+.syncchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--lx-panel);
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: default;
+}
+.syncchip:empty { display: none; }
+.syncchip i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-soft);
+  display: inline-block;
+}
+.ocrsyncgroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}

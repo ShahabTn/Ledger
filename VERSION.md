@@ -1,7 +1,9 @@
 # Ledger XAU — version marker
 
 ## Everything saved automatically (S1)
-No visible change; only what happens in the background.
+Visible: a small sync chip right after the OCR pill in the top bar — green dot + "Synced 23:41" when the folder is
+carried to kDrive (by the kDrive app, or by the automatic sync with nothing waiting over 20 min), red dot + "Not
+synced" otherwise; hover for the reason. The daily-copy button in Backup is gone. Everything else is background.
 - **Folder:** if no Ledger folder was ever chosen, one is made at start — `kDrive/Ledger XAU` when the kDrive desktop
   app is on this computer, otherwise `Documents/Ledger XAU`. Choosing a folder by hand works as before.
 - **On disk at once:** at start and after choosing a folder, the journal is written to `ledger_U.json` straight away,
@@ -18,7 +20,7 @@ No visible change; only what happens in the background.
   out whenever their campaign is found (live or in the archive).
 - **Settings travel with the journal:** custom tags, hidden MT5 campaigns (now also keyed by MT5 login) and the
   compound settings are in `ledger_U.json`; the newer change wins on merge.
-- **Daily `.zip` copy** is always on. **Monthly archive** is written by itself for every finished month (last month
+- **Daily `.zip` copy** is always on (its button in Backup is removed). **Monthly archive** is written by itself for every finished month (last month
   is refreshed during the first 7 days if it changed).
 - Checks: `npm run test:autosave` (real main + preload + page in jsdom against temp folders).
 

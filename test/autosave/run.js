@@ -4,7 +4,7 @@
 //   npm run test:autosave            (needs: npm install, for jsdom)
 const { spawnSync } = require('child_process');
 const path = require('path');
-const runs = [['t1_fresh_mac.js'], ['t2_more.js', '-', 'all'], ['t5_auto.js', '-', 'all']];
+const runs = [['t1_fresh_mac.js'], ['t2_more.js', '-', 'all'], ['t5_auto.js', '-', 'all'], ['t7_syncdot.js']];
 let failed = 0;
 for (const r of runs) {
   const out = spawnSync(process.execPath, [path.join(__dirname, r[0]), ...r.slice(1)], { encoding: 'utf8', timeout: 240000 });
