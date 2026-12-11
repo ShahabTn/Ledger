@@ -1,6 +1,20 @@
 # Ledger XAU — version marker
 
 ## Everything saved automatically (S1)
+
+### Screen preferences sync too
+- Theme, language, calendar options, clocks and time zone, session/period
+  settings, chart layout, analyser filters, folds, sidebar, Fast Log card and
+  similar settings are gathered as one group (`prefs.ui`) in `ledger_U.json`
+  and travel with kDrive / Google Drive like everything else.
+- Any change is noticed automatically (one watch on app storage) and saved
+  about 2 seconds later. Newest change wins.
+- Not included: journal data (synced on its own), sync status, caches and
+  "already seen" markers that only make sense on one computer.
+- A new laptop (no journal yet) takes the settings from the folder and opens
+  the page once more at start so they show; it never pushes its defaults.
+  Settings that arrive while the app is running apply at next start.
+- Test: `test/autosave/t8_screenprefs.js`.
 Visible: a small chip right after the OCR pill in the top bar — "Synced 00:05  KD ●  GD ●": the newest good sync,
 then one dot per service in use (KD = kDrive, GD = Google Drive), green when that service carries the folder (its
 desktop app, or the automatic sync with nothing waiting over 20 min), red when not. With no service in use: "Not

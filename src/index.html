@@ -6299,8 +6299,78 @@ function prefsRead(key, fallback){
   try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
   catch(e){ return fallback; }
 }
+/* ---- Screen preferences travel too ----------------------------------
+   Theme, language, calendar and clock options, chart layout, folds, filters
+   and the like are each kept in this computer's app storage. They are
+   gathered here as one group, stored in ledger_U.json and synced with
+   everything else, so a new laptop opens looking the way you left it.
+   Every app key is included except the ones below: journal data (already
+   synced on its own), the three settings above, and records that only make
+   sense on this computer (sync status, caches, "already seen" markers). */
+const UI_PREF_SKIP = new Set([
+  'ledger_xau_trades_v2','ledger_xau_opportunities_v1','ledger_xau_forecasts_v1',
+  'ledger_xau_questions_v1','ledger_xau_calendar_v1','ledger_xau_account_v1',
+  'ledger_xau_account_v1_at','ledger_xau_deleted_v1','ledger_xau_deleted_files_v1',
+  'ledger_custom_tags_v1','ledger_analyser_hidden_v1','ledger_xau_compound_v1',
+  'ledger_xau_prefs_at_v1','ledger_xau_sync_state_v1','ledger_xau_kd_imported_v1',
+  'ledger_iptz_cache_v1','ledger_xau_snap_seen_v1','ledger_xau_last_export_v1',
+  'ledger_xau_autobundle_v1','ledger_xau_autobundle_v1_day',
+  'ledger_xau_lab_v1','ledger_xau_modalvar_v1'
+]);
+function uiPrefKey(k){
+  return typeof k === 'string' && /^ledger/.test(k) && !UI_PREF_SKIP.has(k)
+    && !k.startsWith('ledger_xau_kdrive_old_') && !/^ledger_[MW]_/.test(k);
+}
+function uiPrefsRead(){
+  const out = {};
+  try{
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if(uiPrefKey(k)) out[k] = localStorage.getItem(k);
+    }
+  }catch(e){}
+  return out;
+}
+// A machine with no journal of its own yet is a new laptop: its settings are
+// only defaults, so they must never win over the real ones from the folder.
+const uiFreshMachine = (()=>{ try{ return !localStorage.getItem('ledger_xau_trades_v2'); }catch(e){ return true; } })();
+let uiPrefsLive = false, uiPrefsApplying = false, uiPrefsTimer = null, uiPrefsArrived = false;
+function uiPrefChanged(){
+  prefsTouch('ui');
+  clearTimeout(uiPrefsTimer);
+  uiPrefsTimer = setTimeout(() => { try{ writeOwnLedgerFile(); }catch(e){} }, 1500);
+}
+// Every place that saves a screen setting goes through localStorage.setItem,
+// so one watch here catches them all without touching each of them.
+(function(){
+  try{
+    const P = Storage.prototype, origSet = P.setItem, origRm = P.removeItem;
+    P.setItem = function(k, v){
+      const watch = uiPrefsLive && !uiPrefsApplying && this === window.localStorage && uiPrefKey(k);
+      const before = watch ? this.getItem(k) : null;
+      origSet.call(this, k, v);
+      if(watch && before !== String(v)) uiPrefChanged();
+    };
+    P.removeItem = function(k){
+      const watch = uiPrefsLive && !uiPrefsApplying && this === window.localStorage && uiPrefKey(k);
+      const had = watch && this.getItem(k) !== null;
+      origRm.call(this, k);
+      if(had) uiPrefChanged();
+    };
+  }catch(e){}
+})();
+// Called once the folder has been read at start.
+function uiPrefsStart(){
+  if(prefsAt.ui == null && !uiFreshMachine && Object.keys(uiPrefsRead()).length){
+    prefsTouch('ui');                 // first run of this version on your usual Mac
+    try{ writeOwnLedgerFile(); }catch(e){}
+  }
+  uiPrefsLive = true;
+}
+
 function prefsPayload(){
   return {
+    ui:         { v: uiPrefsRead(), at: prefsAt.ui || 0 },
     customTags: { v: customTags, at: prefsAt.customTags || 0 },
     mtAnHidden: { v: prefsRead(PREF_KEYS.mtAnHidden, {}), at: prefsAt.mtAnHidden || 0 },
     compound:   { v: prefsRead(PREF_KEYS.compound, null), at: prefsAt.compound || 0 }
@@ -6344,6 +6414,24 @@ function mergePrefs(p){
       try{ if(typeof mtAnRenderCampaignsTable === 'function'){ mtAnRenderKpis(); mtAnRenderCampaignsTable(); } }catch(e){}
     }
     if(at > mine) prefsAtSet('mtAnHidden', at);
+  }
+
+  if(ok(p.ui) && p.ui.v && typeof p.ui.v === 'object'){
+    const at = Number(p.ui.at) || 0, mine = prefsAt.ui || 0;
+    if(at > mine){
+      const cur = uiPrefsRead();
+      let diff = false;
+      uiPrefsApplying = true;
+      try{
+        Object.keys(p.ui.v).forEach(k => {
+          const v = p.ui.v[k];
+          if(!uiPrefKey(k) || typeof v !== 'string' || cur[k] === v) return;
+          try{ localStorage.setItem(k, v); diff = true; }catch(e){}
+        });
+      }finally{ uiPrefsApplying = false; }
+      prefsAtSet('ui', at);
+      if(diff){ changed = true; uiPrefsArrived = true; }
+    }
   }
 
   if(ok(p.compound) && p.compound.v && typeof p.compound.v === 'object'){
@@ -6642,8 +6730,20 @@ async function initScreenshotFolder(){
     if(!screenshotFolderMissing){
       await loadFromFolder();
       await ensureLedgerOnDisk();
+      // Screen settings from the folder were applied to storage, but the page
+      // was already drawn with the old ones: open it once more to show them.
+      // Only at start, and only once, so nothing you are doing is interrupted.
+      if(uiPrefsArrived){
+        let again = false;
+        try{ again = sessionStorage.getItem('ledger_ui_reloaded') === '1'; }catch(e){}
+        if(!again){
+          try{ sessionStorage.setItem('ledger_ui_reloaded', '1'); }catch(e){}
+          try{ location.reload(); return; }catch(e){}
+        }
+      }
     }
   }
+  uiPrefsStart();
   updateFolderStatusUI();
   updateSyncUI();
 }
