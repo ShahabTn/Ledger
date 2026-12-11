@@ -3120,53 +3120,50 @@ textarea:focus {
 
 .lx-swatch-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 6px;
   margin-top: 8px;
-}
-
-@media (max-width: 680px) {
-  .lx-swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .lx-swatch-btn {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 11px;
-  border-radius: 8px;
-  border: 1.5px solid var(--line);
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
   cursor: pointer;
   text-align: left;
+  min-width: 0;
   transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .lx-swatch-btn:hover { transform: translateY(-1px); }
 
 .lx-swatch-btn.active {
-  box-shadow: 0 0 0 2px var(--gold);
+  box-shadow: 0 0 0 1.5px var(--gold);
   border-color: var(--gold);
 }
 
 .lx-swatch-dots {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   flex-shrink: 0;
 }
 
 .lx-swatch-dots i {
   display: inline-block;
-  width: 11px;
-  height: 11px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   border: 1px solid rgba(128, 128, 128, 0.45);
 }
 
-.lx-swatch-name { font-size: 11.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.lx-swatch-tag { font-size: 10px; opacity: 0.65; margin-left: auto; white-space: nowrap; }
+.lx-swatch-name { font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-swatch-tag { display: none; } /* shown as the card's tooltip instead */
 
 .lx-nav-row {
   display: flex;

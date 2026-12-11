@@ -16,6 +16,12 @@
     if (m.reply) { const w = wait.get(m.reply); if (w) { wait.delete(m.reply); w(m.result); } return; }
     if (m.event) { (ev[m.event] || []).forEach((cb) => { try { cb(m.payload); } catch (err) { console.error(err); } }); return; }
     if (m.view) document.dispatchEvent(new CustomEvent('snap:view', { detail: m.view }));
+    if (m.theme && typeof m.theme === 'object') {
+      // Ledger's theme colours: SnapShot and its Settings page look like the rest of the app.
+      const root = document.documentElement.style;
+      for (const [k, v] of Object.entries(m.theme)) if (/^--[a-z0-9-]+$/.test(k) && typeof v === 'string' && v) root.setProperty(k, v);
+      document.documentElement.dataset.base = m.base === 'light' ? 'light' : 'dark';
+    }
   });
   const call = (method, ...args) => new Promise((resolve) => {
     const id = ++seq;
