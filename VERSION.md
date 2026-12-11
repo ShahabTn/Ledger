@@ -4,14 +4,15 @@
 Visible: a small chip right after the OCR pill in the top bar — "Synced 00:05  KD ●  GD ●": the newest good sync,
 then one dot per service in use (KD = kDrive, GD = Google Drive), green when that service carries the folder (its
 desktop app, or the automatic sync with nothing waiting over 20 min), red when not. With no service in use: "Not
-synced" and a red dot. Hover for each service's reason. The daily-copy button in Backup is gone. Everything else is
+synced" and a red dot. Hover for each service's reason. The automatic-copy box in Backup is gone (boxes renumbered 1–3). Everything else is
 background.
 - **Folder:** if no Ledger folder was ever chosen, one is made at start — `kDrive/Ledger XAU` when the kDrive desktop
   app is on this computer, otherwise `Documents/Ledger XAU`. Choosing a folder by hand works as before.
 - **On disk at once:** at start and after choosing a folder, the journal is written to `ledger_U.json` straight away,
   and pictures still held inside entries are moved out into real files.
 - **TradingView captures** are copied into `Captures/<year>/<month>/<day>/` the moment they arrive, before Save. The
-  original in TradingView's folder is never touched.
+  original in TradingView's folder is never touched. Once a capture is logged, its Captures copy is removed (here and,
+  through the sync, in the clouds); captures never logged stay.
 - **Automatic kDrive and Google Drive sync** (API; OneDrive stays manual): once soon after start, every 15 min, and 3 min after a real change — only while the
   window has had no click or key for 2 min and no dialog is open. No overlay; a click during it brings up the usual
   sync overlay until it ends. Each only when it is set up in Backup and the folder is not already inside its desktop
@@ -22,8 +23,9 @@ background.
   out whenever their campaign is found (live or in the archive).
 - **Settings travel with the journal:** custom tags, hidden MT5 campaigns (now also keyed by MT5 login) and the
   compound settings are in `ledger_U.json`; the newer change wins on merge.
-- **Daily `.zip` copy** is always on (its button in Backup is removed). **Monthly archive** is written by itself for every finished month (last month
-  is refreshed during the first 7 days if it changed).
+- **No automatic daily `.zip` and no automatic month archive**: kDrive and Google Drive are the two copies, and the
+  daily zip repeated every picture each day. The manual Backup and Close Month buttons stay.
+- **MT5 history** (`Ledger-archive/`) is written without indentation — same data, about a third smaller.
 - Checks: `npm run test:autosave` (real main + preload + page in jsdom against temp folders).
 
 ## Chart candles on the light skin (K7)

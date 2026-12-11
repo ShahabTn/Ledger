@@ -49,6 +49,8 @@ contextBridge.exposeInMainWorld('ledgerFS', {
   // folder is already carried by the kDrive desktop app.
   ensureDefaultFolder: () => ipcRenderer.invoke('ensure-default-folder'),
   folderSyncInfo: () => ipcRenderer.invoke('folder-sync-info'),
+  // Removes the Captures/ copy of a TradingView capture once it is logged.
+  removeCapture: (captureKey) => ipcRenderer.invoke('remove-capture', captureKey),
 
   // Returns the currently saved folder path (from persisted settings),
   // or null if none has been chosen yet.

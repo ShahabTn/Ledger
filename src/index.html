@@ -4261,17 +4261,11 @@
         <!-- Pane 4: Backups & Archive (De-duplicated 4-block structure) -->
         <div class="lx-set-pane" data-set-pane="backup" hidden>
           <h3 style="margin:0 0 4px;">Backups, Restore &amp; Monthly Archive</h3>
-          <p class="note" style="margin:0 0 12px;">Cleanly separated into Automatic Daily Copy, Manual Backup &amp; Restore, Screenshot/Month Archive, and Danger Zone.</p>
+          <p class="note" style="margin:0 0 12px;">Manual Backup &amp; Restore, Screenshot/Month Archive, and Danger Zone. Day-to-day copies are your synced folders (kDrive, Google Drive).</p>
 
           <div class="lx-set-grid2">
             <div class="lx-set-box">
-              <h4>1. Automatic Daily Copy</h4>
-              <p class="note">Saves one dated <code>.zip</code> safety copy per day + MT5 history into your synced folder.</p>
-              <div class="hint setstatusbox" id="autoBundleInfo"></div>
-            </div>
-
-            <div class="lx-set-box">
-              <h4>2. Manual Backup &amp; Restore</h4>
+              <h4>1. Manual Backup &amp; Restore</h4>
               <p class="note">Full Backup saves all trades &amp; screenshots; Daily Delta saves today's changes.</p>
               <div class="lx-set-btns">
                 <button class="btn" id="exportFullBundleBtn" data-i="bundleExportFull">Full Backup (.zip)</button>
@@ -4287,7 +4281,7 @@
             </div>
 
             <div class="lx-set-box">
-              <h4>3. Export Screenshots &amp; Close Month</h4>
+              <h4>2. Export Screenshots &amp; Close Month</h4>
               <p class="note" data-i="exportArchNote">Download filtered images as a zip, or freeze a completed month into Archive/.</p>
               <div class="lx-arch-row">
                 <div class="field">
@@ -4314,7 +4308,7 @@
             </div>
 
             <div class="lx-set-box danger">
-              <h4 style="color:var(--loss);">4. Danger Zone</h4>
+              <h4 style="color:var(--loss);">3. Danger Zone</h4>
               <p class="note">Permanently erases local trades, opps, and cached state. Export a Full Backup first.</p>
               <div class="lx-set-btns">
                 <button class="btn danger" id="wipeBtn" data-i="wipeAll">Wipe All Data</button>
@@ -7551,6 +7545,28 @@ async function persistShot(shot, entryForNaming, category){
     return Object.assign({ timeframe: shot.timeframe, ba: shot.ba, dataUrl: shot.dataUrl }, shot.card !== undefined ? {card: shot.card} : {});
   }
   return Object.assign({ timeframe: shot.timeframe, ba: shot.ba, dataUrl: shot.dataUrl }, shot.card !== undefined ? {card: shot.card} : {});
+}
+// A logged capture now has its own file in Trades/ (or Opportunities/...),
+// so its copy in Captures/ goes. Only for pictures that really reached the
+// folder. The removed path is recorded like any deleted picture, so the
+// automatic kDrive / Google Drive sync removes it there as well instead of
+// bringing it back.
+async function forgetCaptureCopies(items, shots){
+  if(!isElectron || !window.ledgerFS.removeCapture) return 0;
+  let n = 0;
+  for(let i = 0; i < items.length; i++){
+    const key = items[i] && items[i].filename;
+    if(!key || !shots[i] || !shots[i].relPath) continue;
+    try{
+      const r = await window.ledgerFS.removeCapture(key);
+      if(r && r.ok && r.rel){
+        deletedFiles[r.rel] = { at: Date.now(), done: {} };
+        n++;
+      }
+    }catch(e){}
+  }
+  if(n) saveDeletedFiles();
+  return n;
 }
 async function persistAllShots(shotList, entryForNaming, category){
   const results = [];
@@ -15720,10 +15736,8 @@ async function autoArchiveMonths(){
     if(info) info.textContent = t('autoBundleInfo');
     // Not at startup: the folder and the trades are still loading. A minute in,
     // and then every six hours the app stays open.
-    setTimeout(autoBundleMaybe, 60000);
-    setInterval(autoBundleMaybe, 6 * 3600 * 1000);
-    setTimeout(autoArchiveMonths, 90000);
-    setInterval(autoArchiveMonths, 6 * 3600 * 1000);
+    // No automatic daily .zip and no automatic month archive any more (see
+    // autoBundleOn). autoArchiveMonths() is kept for a manual run.
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
@@ -16705,6 +16719,7 @@ wire('flSaveBtn', 'click', async ()=>{
     draftForNaming, category
   );
   shots.forEach((sh, i) => { const c = flItemCard(flItems[i]); if(c) sh.card = cardHasText(c) ? c : false; });
+  forgetCaptureCopies(flItems, shots);
   const thumbDataUrl = flStaging[0]?.dataUrl || null;
 
   const entry = {
@@ -20038,13 +20053,13 @@ async function mtAnMergeArchive(live, liveByAccount){
    The journal itself already writes ledger.json on every save; this is the
    versioned copy, so a bad day can be undone rather than only mirrored. */
 const AUTO_BUNDLE_KEY = 'ledger_xau_autobundle_v1';
-// Always on now: the daily copy is part of keeping everything saved without
-// having to think about it. The button stays where it is and simply shows on;
-// clicking it can no longer switch the daily copy off.
-function autoBundleOn(){ return true; }
+// Off: the journal is already kept in two synced places (kDrive and Google
+// Drive), and a daily .zip repeated every picture each day. Copies are made
+// by hand with the Backup buttons when wanted.
+function autoBundleOn(){ return false; }
 function autoBundleSet(on){
-  on = true;
-  localStorage.setItem(AUTO_BUNDLE_KEY, '1');
+  on = false;
+  localStorage.setItem(AUTO_BUNDLE_KEY, '0');
   const btn = document.getElementById('autoBundleBtn');
   if(btn){
     btn.classList.toggle('secondary', !on);

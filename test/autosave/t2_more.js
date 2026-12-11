@@ -25,6 +25,17 @@ async function t2() {
   assert.strictEqual(found.length, 1, 'one capture copied');
   assert(fs.existsSync(path.join(TV, 'XAUUSD_2026-12-10_14-03.png')), 'original left in place');
   assert(h.sentToRenderer.some(([ch]) => ch === 'tw-screenshot-captured'), 'Fast Log still receives it');
+  // Logged: the Captures copy goes, and is marked for removal from the clouds.
+  const r = await loadRenderer(REPO, h.api, {});
+  await sleep(1500);
+  const n = await r.w.eval(`forgetCaptureCopies([{filename: 'XAUUSD_2026-12-10_14-03.png'}], [{relPath: 'Trades/x.png'}])`);
+  const left = []; if (fs.existsSync(path.join(F, 'Captures'))) walk(path.join(F, 'Captures')); 
+  const gone = !fs.existsSync(found[0]);
+  const marked = r.w.eval(`Object.keys(deletedFiles).filter(k => k.startsWith('Captures/'))`);
+  say('T2 after logging: removed', n, 'file gone:', gone, 'marked for cloud removal:', [...marked]);
+  assert(n === 1 && gone && marked.length === 1, 'logged capture copy removed');
+  // Not logged (picture never reached the folder): nothing removed.
+  assert.strictEqual(await r.w.eval(`forgetCaptureCopies([{filename: 'other.png'}], [{dataUrl: 'x'}])`), 0);
   await h.handlers['stop-tw-watcher']({});
   say('T2 PASS');
 }

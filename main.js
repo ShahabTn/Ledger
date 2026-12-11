@@ -715,6 +715,40 @@ function saveCaptureCopy(srcPath, filename, watchedFolder) {
   }
 }
 
+// Once a capture has been saved into an entry, its copy in Captures/ is a
+// duplicate of the entry's own picture, so it is removed. Captures that were
+// never logged stay. Looks in the last 7 day folders only, newest first, and
+// removes the newest matching copy. Returns its path relative to the Ledger
+// folder (so the sync can remove it from kDrive / Google Drive too).
+ipcMain.handle('remove-capture', (_e, captureKey) => {
+  try {
+    const root = getScreenshotFolder();
+    if (!root || typeof captureKey !== 'string' || !captureKey) return { ok: false };
+    const name = path.basename(captureKey.replace(/^tw2:/, ''));
+    const ext = path.extname(name), base = path.basename(name, ext);
+    const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp('^\\d{6}_' + esc(base) + '(_\\d+)?' + esc(ext) + '$');
+    const capRoot = path.join(root, 'Captures');
+    const days = [];
+    const ls = d => { try { return fs.readdirSync(d); } catch (e) { return []; } };
+    for (const y of ls(capRoot).sort().reverse())
+      for (const m of ls(path.join(capRoot, y)).sort().reverse())
+        for (const d of ls(path.join(capRoot, y, m)).sort().reverse())
+          if (days.length < 7) days.push(path.join(capRoot, y, m, d));
+    for (const dir of days) {
+      const hit = ls(dir).filter(f => re.test(f)).sort().reverse()[0];
+      if (!hit) continue;
+      const full = path.join(dir, hit);
+      fs.unlinkSync(full);
+      removeEmptyAncestorFolders(root, dir);
+      return { ok: true, rel: path.relative(root, full).split(path.sep).join('/') };
+    }
+    return { ok: true, rel: null };
+  } catch (e) {
+    return { ok: false, error: e && e.message };
+  }
+});
+
 function startTWWatcher(folder, slot = 1) {
   // Restart only this slot's watcher — the other slot keeps running.
   if (twWatchers[slot]) { twWatchers[slot].close(); twWatchers[slot] = null; }
@@ -3129,8 +3163,10 @@ ipcMain.handle('archive-campaigns', (_e, folder, login, campaigns) => {
       }
       if(dirty || merged.length !== have.length){
         const tmp = file + '.tmp';
+        // Written without indentation: the same data, about a third smaller,
+        // and this file is re-synced every time a campaign is added.
         fs.writeFileSync(tmp, JSON.stringify(
-          { login: who, month, savedAt: new Date().toISOString(), campaigns: merged }, null, 1));
+          { login: who, month, savedAt: new Date().toISOString(), campaigns: merged }));
         fs.renameSync(tmp, file);               // atomic, so a synced folder never sees half a file
         written++;
       }

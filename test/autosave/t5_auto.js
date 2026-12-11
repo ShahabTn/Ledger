@@ -58,33 +58,26 @@ async function t5() {
 }
 
 async function t6() {
+  // No automatic daily .zip or month archive any more (two synced places are
+  // the copies); the manual buttons still work.
   const F = fs.mkdtempSync('/tmp/t6-');
   const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
   const trades = [
     { id: 'a', date: '2026-10-03', time: '09:00', direction: 'short', tags: [], shots: [{ timeframe: '1m', ba: 'after', dataUrl: PNG }], updatedAt: 1 },
-    { id: 'b', date: '2026-11-12', time: '10:00', direction: 'long', tags: [], shots: [], updatedAt: 1 },
   ];
   const h = makeHarness(REPO, { settings: { screenshotFolder: F } });
-  const r = await loadRenderer(REPO, h.api, { ledger_xau_trades_v2: JSON.stringify(trades), ledger_xau_autobundle_v1: '0' });
+  const r = await loadRenderer(REPO, h.api, { ledger_xau_trades_v2: JSON.stringify(trades) });
   await sleep(2000);
-  say('T6 autoBundleOn with old "off" setting:', r.w.eval('autoBundleOn()'));
-  assert.strictEqual(r.w.eval('autoBundleOn()'), true);
-  r.w.eval('autoBundleSet(false)');
-  assert.strictEqual(r.w.eval('autoBundleOn()'), true, 'cannot be switched off');
+  assert.strictEqual(r.w.eval('autoBundleOn()'), false, 'automatic daily zip off');
   await r.w.eval('autoBundleMaybe()');
-  await r.w.eval('autoArchiveMonths()');
-  const bundles = fs.existsSync(path.join(F, 'Ledger-bundles')) ? fs.readdirSync(path.join(F, 'Ledger-bundles')) : [];
-  const arch = fs.existsSync(path.join(F, 'Archive')) ? fs.readdirSync(path.join(F, 'Archive')) : [];
-  say('T6 bundles:', bundles, 'archived months:', arch);
-  assert(bundles.length === 1, 'daily bundle written');
-  assert.deepStrictEqual(arch.sort(), ['2026-10', '2026-11'], 'finished months archived');
-  const oct = JSON.parse(fs.readFileSync(path.join(F, 'Archive', '2026-10', 'ledger.json'), 'utf8'));
-  assert.strictEqual(oct.trades.length, 1);
-  assert(fs.existsSync(path.join(F, 'Archive', '2026-10', 'screenshots', oct.trades[0].shots[0].relPath)), 'picture archived with it');
-  // Second run: nothing rewritten.
-  const m1 = fs.statSync(path.join(F, 'Archive', '2026-10', 'ledger.json')).mtimeMs;
-  await sleep(50); await r.w.eval('autoArchiveMonths()');
-  assert.strictEqual(fs.statSync(path.join(F, 'Archive', '2026-10', 'ledger.json')).mtimeMs, m1, 'archived month left alone');
+  assert(!fs.existsSync(path.join(F, 'Ledger-bundles')), 'no automatic zip');
+  assert(!fs.existsSync(path.join(F, 'Archive')), 'no automatic month archive');
+  assert(r.w.document.getElementById('exportFullBundleBtn') && r.w.document.getElementById('archiveMonthBtn'), 'manual buttons stay');
+  assert(!/Automatic Daily Copy/.test(r.w.document.body.innerHTML), 'automatic-copy box gone');
+  const ok = await r.w.eval(`archiveMonth('2026-10')`);
+  const arch = fs.readdirSync(path.join(F, 'Archive'));
+  say('T6 manual Close Month ->', arch);
+  assert.deepStrictEqual(arch, ['2026-10'], 'manual archive still works');
   say('T6 PASS');
 }
 
