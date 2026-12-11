@@ -8300,9 +8300,10 @@ function snapHostView(v){ snapAppView = v; snapPost({ view: v }); }
 /* ===================== TAB DOTS + TODAY CHIP ===================== */
 function updateTabDots(){
   const f = document.getElementById('tabDotFast'); if(f) f.classList.toggle('on', !!twWatcherActive);
+  // Green while MT5's Automatic update is on (the green button in EA Setup).
   const m = document.getElementById('tabDotMt5');
-  let connected = false; try{ connected = (mtAnAccounts || []).length > 0; }catch(e){}
-  if(m) m.classList.toggle('on', connected);
+  let auto = false; try{ auto = !!mtAnAutoOn(); }catch(e){}
+  if(m) m.classList.toggle('on', auto);
 }
 function ringGold(){ try{ return localStorage.getItem('ledger_xau_ringcol_v1') === 'gold'; }catch(e){ return false; } }
 function ringApply(){
@@ -20426,7 +20427,7 @@ async function mtAnDoSyncAll(){
    folder synced by OneDrive, MT5 writing through a temp file. This runs the
    same work as the button on a timer, so neither needs noticing. */
 const MTAN_AUTO_KEY = 'ledger_xau_mtan_auto_v1';
-const MTAN_AUTO_MINS = 15;          // fixed; the button says on or off, nothing else
+const MTAN_AUTO_MINS = 2;           // fixed; the button says on or off, nothing else
 let mtAnAutoTimer = null, mtAnAutoBusy = false, mtAnAutoLast = 0;
 
 function mtAnAutoOn(){
@@ -20476,6 +20477,7 @@ async function mtAnAutoRun(){
 function mtAnAutoApply(){
   if(mtAnAutoTimer){ clearInterval(mtAnAutoTimer); mtAnAutoTimer = null; }
   mtAnAutoPaint();
+  try{ updateTabDots(); }catch(e){}   // the MT5 tab's dot follows this switch
   if(!mtAnAutoOn()) return;
   mtAnAutoTimer = setInterval(mtAnAutoRun, MTAN_AUTO_MINS * 60 * 1000);
 }
