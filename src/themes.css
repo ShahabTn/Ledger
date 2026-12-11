@@ -6923,3 +6923,11 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
   border-radius: 12px;
   background: #131416;
 }
+
+/* Child legs: each header sits over its own values -- ticket left, type
+   centred, every number and time right (they were right, the headers left). */
+#mtAnLegsTable th, #mtAnLegsTable td { text-align: right !important; }
+#mtAnLegsTable th:nth-child(1), #mtAnLegsTable td:nth-child(1) { text-align: left !important; }
+#mtAnLegsTable th:nth-child(2), #mtAnLegsTable td:nth-child(2) { text-align: center !important; }
+#mtAnLegsTable tr.empty-row td { text-align: center !important; }
+#mtAnLegsTable td .mtAnSub { text-align: right; }
