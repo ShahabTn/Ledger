@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>SnapShot</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="side-scroll">
+      <div class="brand">
+        <button class="brand-logo-btn" id="about" type="button" aria-label="What this app does and its shortcuts" title="What this app does · shortcuts">
+          <img class="brand-logo" src="logo.svg" alt="">
+        </button>
+        <button class="brand-txt-btn" id="watch" type="button" aria-pressed="false" title="Take new TradingView screenshots automatically (click to switch on)">
+          <span class="brand-txt"><b>SnapShot<i class="nd" aria-hidden="true"></i></b><span>Chart → Telegram</span></span>
+        </button>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><span>TEXT</span></div>
+        <textarea id="txt" dir="rtl" lang="fa" rows="4" placeholder="متن فارسی اینجا…"></textarea>
+        <div class="hint">Type or paste Persian here, or send it from Vira.</div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-head"><span>TEXT ON PICTURE</span><button class="link" id="reset" type="button">Bottom left</button></div>
+        <div class="sr"><span class="sl-l">Text</span><input type="range" id="size" min="0.8" max="4" step="0.1" value="1.5" title="Size of the letters"><span class="sl-v" id="sizev">1.5 %</span></div>
+        <div class="sr"><span class="sl-l">Width</span><input type="range" id="bw" min="15" max="95" step="1" value="40" title="Width of the box"><span class="sl-v" id="bwv">40 %</span></div>
+        <div class="sr"><span class="sl-l">Height</span><input type="range" id="bh" min="5" max="60" step="1" value="14" title="Height of the box"><span class="sl-v" id="bhv">14 %</span></div>
+        <div class="sr"><span class="sl-l">Opacity</span><input type="range" id="alpha" min="0.15" max="1" step="0.05" value="0.93" title="Left = see-through, right = solid"><span class="sl-v" id="alphav">93 %</span></div>
+        <div class="sr"><span class="sl-l">Auto-fit</span><div class="seg" id="fit"><button type="button" data-fit="off" title="You set letters and box yourself">Off</button><button type="button" data-fit="box" title="The box follows the text">Box</button><button type="button" data-fit="text" title="The letters fit the box">Text</button></div></div>
+        <div class="hint">Drag the card to move it · double-click = back</div>
+      </div>
+
+      <div class="sec">
+        <div class="timecard">
+          <div class="sec-head"><label class="tick"><input type="checkbox" id="timeon" checked><span>TIME ON PICTURE</span></label><button class="auto" id="timereset" type="button" title="Use the screenshot time again">Auto</button></div>
+          <div class="trow">
+            <div class="tl"><input id="timehm" class="tbig" spellcheck="false" autocomplete="off" maxlength="5" placeholder="18:16" aria-label="Time"><span class="nyc">NYC</span></div>
+            <input id="timedate" class="tsmall" spellcheck="false" autocomplete="off" placeholder="Nov 29, 2026" aria-label="Date">
+          </div>
+        </div>
+      </div>
+
+      <div class="sec" id="places-sec">
+        <div class="sec-head"><span>SEND TO</span></div>
+        <div id="places"></div>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <i class="dot" id="tgdot" title="Checking Telegram…"></i>
+      <span class="sp"></span>
+      <button class="ibtn" id="refresh" type="button" title="Check the Telegram connection again" aria-label="Check connection">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+      <button class="ibtn" id="open-set" type="button" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <span id="fname" class="fname">No picture yet</span>
+      <span class="sp"></span>
+      <div class="seg" role="group" aria-label="Layout">
+        <button class="ibtn sq on" data-layout="single" type="button" title="One picture" aria-label="One picture" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/></svg></button>
+        <button class="ibtn sq" data-layout="side" type="button" title="Two pictures, left and right" aria-label="Two pictures side by side" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><line x1="12" y1="5" x2="12" y2="19"/></svg></button>
+        <button class="ibtn sq" data-layout="stack" type="button" title="Two pictures, top and bottom" aria-label="Two pictures stacked" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
+        <button class="ibtn sq" data-layout="grid" type="button" title="Four pictures" aria-label="Four pictures" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="4" y1="12" x2="20" y2="12"/></svg></button>
+        <button class="ibtn sq" data-layout="rows" type="button" title="Three pictures in rows" aria-label="Three pictures in rows" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3"/><line x1="4" y1="9.7" x2="20" y2="9.7"/><line x1="4" y1="14.3" x2="20" y2="14.3"/></svg></button>
+      </div>
+      <button class="btn small" id="open" type="button">Open…</button>
+      <button class="btn small" id="clear" type="button">Clear</button>
+    </div>
+    <div class="stage" id="stage">
+      <div class="drop" id="drop">
+        <div class="drop-t">Drop a screenshot here</div>
+        <div class="drop-s">or press <kbd>⌘</kbd><kbd>V</kbd> to paste one, or use Open…</div>
+      </div>
+      <canvas id="cv" hidden></canvas>
+    </div>
+    <div class="bar">
+      <label class="chk"><input type="checkbox" id="asfile"><span>Send as file (sharper, no preview)</span></label>
+      <span class="sp"></span>
+      <span id="msg" class="msg" role="status"></span>
+      <button class="btn primary big" id="send" type="button" disabled>Send to Telegram</button>
+    </div>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-labelledby="set-title">
+    <div class="card-head"><b id="set-title">Settings</b><button class="x" id="set-x" type="button" aria-label="Close">×</button></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="tg" type="button" role="tab">Telegram</button>
+      <button class="tab" data-tab="more" type="button" role="tab">More</button>
+      <button class="tab" data-tab="adv" type="button" role="tab">Advanced</button>
+    </div>
+
+    <div class="pane" id="pane-tg">
+      <div class="grp-h">Account <button class="link" id="goto-my" type="button">get API keys ↗</button></div>
+      <div class="two">
+        <label class="fld"><span>API ID</span><input id="apiId" inputmode="numeric" autocomplete="off" placeholder="12345678"></label>
+        <label class="fld"><span>API hash</span><input id="apiHash" type="password" autocomplete="off"></label>
+      </div>
+      <div class="row-actions">
+        <button class="btn small" id="connect" type="button">Connect</button>
+        <button class="btn small danger" id="disconnect" type="button" hidden>Disconnect</button>
+        <span class="acct" id="acct"></span>
+      </div>
+      <div class="ask" id="ask" hidden>
+        <label class="fld"><span id="ask-l"></span><input id="ask-i" autocomplete="off"></label>
+        <button class="btn small primary" id="ask-ok" type="button">OK</button>
+      </div>
+
+      <div class="grp-h">Places <span class="soft">topic link: right-click the topic in Telegram → Copy Link · switch them on and off in the sidebar</span></div>
+      <div class="drow">
+        <span class="dn">1</span>
+        <input id="label" autocomplete="off" placeholder="Name" aria-label="Name of place 1">
+        <input id="link" autocomplete="off" placeholder="https://t.me/c/1234567890/5" aria-label="Topic link of place 1">
+        <button class="btn small" id="check" type="button">Check</button>
+      </div>
+      <div class="drow">
+        <span class="dn">2</span>
+        <input id="label2" autocomplete="off" placeholder="Name" aria-label="Name of place 2">
+        <input id="link2" autocomplete="off" placeholder="optional" aria-label="Topic link of place 2">
+        <button class="btn small" id="check2" type="button">Check</button>
+      </div>
+      <div class="drow">
+        <span class="dn">3</span>
+        <input id="label3" autocomplete="off" placeholder="Name" aria-label="Name of place 3">
+        <input id="link3" autocomplete="off" placeholder="optional" aria-label="Topic link of place 3">
+        <button class="btn small" id="check3" type="button">Check</button>
+      </div>
+      <div class="acct" id="check-r"></div>
+    </div>
+
+    <div class="pane" id="pane-more" hidden>
+      <div class="mrow"><span class="ml">TradingView folder</span><button class="btn small" id="w-choose" type="button">Choose…</button><span class="acct" id="w-path">none yet</span></div>
+      <div class="mrow"><span class="ml">Copy for Ledger</span><label class="chk"><input type="checkbox" id="ledgerCopy" checked><span>after each send</span></label><button class="btn small" id="show-out" type="button">Show folder</button></div>
+      <div class="mrow"><span class="ml">From Vira</span><span class="acct"><span id="port">127.0.0.1:47831</span> · <span id="vira-state"></span></span></div>
+    </div>
+
+    <div class="pane" id="pane-adv" hidden>
+      <div class="grp-h">kDrive backup <span class="soft">saves a copy of everything you send</span></div>
+      <label class="fld"><span>Token</span><input id="kdToken" type="password" autocomplete="off"></label>
+      <div class="two">
+        <label class="fld"><span>Folder name</span><input id="kdFolder" autocomplete="off" placeholder="Trade/SnapShot"></label>
+        <label class="fld"><span>Drive ID <i class="soft">(number in the kDrive web address)</i></span><input id="kdDrive" inputmode="numeric" autocomplete="off" placeholder="123456"></label>
+      </div>
+      <div class="row-actions">
+        <label class="chk"><input type="checkbox" id="kdOn"><span>Back up after each send</span></label>
+        <button class="btn small" id="kd-test" type="button">Test</button>
+        <button class="link" id="kd-token-link" type="button">get a token ↗</button>
+      </div>
+      <div class="acct" id="kd-r"></div>
+    </div>
+
+    <div class="card-foot"><span class="msg" id="set-msg" role="status"></span><button class="btn primary" id="set-save" type="button">Save</button></div>
+  </div>
+</div>
+
+<div class="modal" id="help" hidden>
+  <div class="card help" role="dialog" aria-labelledby="help-title">
+    <div class="card-head"><b id="help-title">SnapShot</b><button class="x" id="help-x" type="button" aria-label="Close">×</button></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-help="en" type="button" role="tab">English</button>
+      <button class="tab" data-help="fa" type="button" role="tab">فارسی</button>
+    </div>
+
+    <div class="pane" id="help-en">
+      <p class="lead">Drop a TradingView screenshot in, write your note in Persian, and send it to your Telegram topics as yourself.</p>
+      <div class="grp-h">Three steps</div>
+      <ol class="steps">
+        <li><b>Get the picture in.</b> Drop it on the window, paste it with <kbd>⌘</kbd><kbd>V</kbd>, or use the <b>Open…</b> button. Or switch on auto-catch: click the name <b>SnapShot</b> — the dot turns yellow and every new screenshot in your TradingView folder lands here by itself.</li>
+        <li><b>Write the note.</b> Type it in the box, or send it over from Vira.</li>
+        <li><b>Send.</b> Tick the places under <b>Send to</b>, then press <b>Send to Telegram</b>. A copy is kept for Ledger, and backed up to kDrive if you switched that on.</li>
+      </ol>
+      <div class="grp-h">Shortcuts</div>
+      <table class="keys">
+        <tr><td><kbd>⌘</kbd><kbd>V</kbd></td><td>Paste a screenshot</td></tr>
+        <tr><td><kbd>⌘</kbd><kbd>↩</kbd></td><td>Send, from the text box</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close this window</td></tr>
+        <tr><td>Drag the card</td><td>Move the text on the picture</td></tr>
+        <tr><td>Double-click the card</td><td>Put it back, bottom left</td></tr>
+        <tr><td>Click <b>SnapShot</b></td><td>Auto-catch on and off</td></tr>
+        <tr><td>Click the logo</td><td>This window</td></tr>
+      </table>
+    </div>
+
+    <div class="pane" id="help-fa" dir="rtl" lang="fa" hidden>
+      <p class="lead">عکس تریدینگ‌ویو را بینداز داخل برنامه، یادداشت فارسی‌ات را بنویس و با حساب خودت به تاپیک‌های تلگرام بفرست.</p>
+      <div class="grp-h">سه قدم</div>
+      <ol class="steps">
+        <li><b>عکس را بیاور.</b> روی پنجره رهاش کن، با <kbd>⌘</kbd><kbd>V</kbd> بچسبان، یا <bdi dir="ltr"><b>Open…</b></bdi> را بزن. یا گرفتن خودکار را روشن کن: روی نام <bdi dir="ltr"><b>SnapShot</b></bdi> کلیک کن — نقطه زرد می‌شود و هر عکس تازه‌ای در پوشهٔ تریدینگ‌ویو خودش به اینجا می‌آید.</li>
+        <li><b>یادداشت را بنویس.</b> در کادر تایپ کن، یا از ویرا بفرست.</li>
+        <li><b>بفرست.</b> در بخش <bdi dir="ltr"><b>Send to</b></bdi> مقصدها را تیک بزن و دکمهٔ <bdi dir="ltr"><b>Send to Telegram</b></bdi> را بزن. یک کپی برای لجر نگه داشته می‌شود و اگر <bdi dir="ltr">kDrive</bdi> را روشن کرده باشی، پشتیبان هم می‌گیرد.</li>
+      </ol>
+      <div class="grp-h">میان‌برها</div>
+      <table class="keys">
+        <tr><td><kbd>⌘</kbd><kbd>V</kbd></td><td>چسباندن عکس</td></tr>
+        <tr><td><kbd>⌘</kbd><kbd>↩</kbd></td><td>فرستادن، از داخل کادر متن</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>بستن این پنجره</td></tr>
+        <tr><td>کشیدن کارت</td><td>جابه‌جایی متن روی عکس</td></tr>
+        <tr><td>دوبار کلیک روی کارت</td><td>برگشت به پایین‌چپ</td></tr>
+        <tr><td>کلیک روی <bdi dir="ltr"><b>SnapShot</b></bdi></td><td>روشن و خاموش کردن گرفتن خودکار</td></tr>
+        <tr><td>کلیک روی لوگو</td><td>همین پنجره</td></tr>
+      </table>
+    </div>
+
+    <div class="card-foot"><span class="msg soft" id="help-v"></span><button class="btn primary" id="help-ok" type="button">Got it</button></div>
+  </div>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<script src="bridge.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,5 +1,28 @@
 # Ledger XAU — version marker
 
+## SnapShot inside Ledger (branch Ledger&SS)
+- Two new tabs at the right end of the top bar: **SnapShot** and **Settings**
+  (SnapShot's own settings, shown as a page). In the sidebar layout they
+  sit at the end of the list.
+- SnapShot's page is unchanged (`src/snapshot/`: index.html, app.js,
+  styles.css, logo) and runs in an iframe in the SnapShot tab. `bridge.js`
+  gives it the same `window.snap` it had in the separate app; Ledger passes
+  the calls to the main process (`window.ledgerFS.snapApp`, channels `snap:*`).
+- Main side in `snapshot-app/main/` (Telegram as you, TradingView watcher,
+  Vira receiver on 127.0.0.1:47831, copy for the Tutor tab, kDrive backup),
+  started from `main.js` after the window opens.
+- Settings: `~/Library/Application Support/Ledger XAU/snapshot-config.json`.
+  On first start the plain settings of the separate SnapShot app (API ID,
+  places, folders) are carried over; the API hash, Telegram login and
+  kDrive token are entered once more (they are locked to the other app's
+  keychain entry).
+- Sent pictures still go to `~/Documents/SnapShot/sent`, so the Tutor tab
+  keeps working; after each send Ledger reads them in at once.
+- Vira text switches Ledger to the SnapShot tab. Close the separate SnapShot
+  app, or the Vira port is taken by it.
+- New dependencies: `telegram`, `big-integer` (run `npm install` before
+  building). SnapShot's tests: `test/snapshot-app/`, part of `npm test`.
+
 ## Everything saved automatically (S1)
 
 ### Screen preferences sync too

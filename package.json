@@ -1,14 +1,14 @@
 {
   "name": "ledger-xau",
   "version": "1.0.0",
-  "description": "XAUUSD scalping trading journal — offline desktop app",
+  "description": "XAUUSD scalping trading journal \u2014 offline desktop app",
   "main": "main.js",
   "author": "ShahabTn (https://github.com/ShahabTn)",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node test/snap-reader.test.js",
+    "test": "node test/snap-reader.test.js && node test/snapshot-app/link.test.js && node test/snapshot-app/misc.test.js && node test/snapshot-app/kdrive.test.js",
     "test:autosave": "node test/autosave/run.js",
     "build": "electron-builder",
     "build:mac": "electron-builder --mac",
@@ -31,6 +31,7 @@
       "main.js",
       "snap-reader.js",
       "preload.js",
+      "snapshot-app/**/*",
       "src/**/*",
       "resources/**/*",
       "tp/**/*",
@@ -127,6 +128,8 @@
   },
   "dependencies": {
     "pngjs": "^7.0.0",
-    "tesseract.js": "5.1.1"
+    "tesseract.js": "5.1.1",
+    "telegram": "^2.26.22",
+    "big-integer": "^1.6.52"
   }
 }

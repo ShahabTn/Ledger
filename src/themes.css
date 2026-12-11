@@ -6911,3 +6911,15 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
   gap: 4px;
   margin-left: 4px;
 }
+
+/* SnapShot tabs sit at the right end of the top bar; its page fills the panel. */
+html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto !important; }
+#panel-snapshot iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 150px);
+  min-height: 560px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #131416;
+}

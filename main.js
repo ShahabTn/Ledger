@@ -508,6 +508,11 @@ app.whenReady().then(() => {
   buildMenu();
   createWindow();
 
+  // SnapShot (chart -> Telegram) runs inside Ledger: its page is the
+  // "SnapShot" tab, its Telegram / watcher / Vira receiver run here.
+  try { require('./snapshot-app/main').init(() => mainWindow); }
+  catch (e) { console.error('[SnapShot] could not start:', e && e.message); }
+
   // ── Watcher starts ON ─────────────────────────────────────────
   // If a TradingView folder has already been picked, the watcher comes up
   // active on launch instead of waiting for a manual toggle. With no folder

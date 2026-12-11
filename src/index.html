@@ -2744,6 +2744,10 @@
       <div class="tab" data-tab="cockpit" title="Cockpit"><span class="tab-ic">⇅</span><span class="tab-lbl">Cockpit</span></div>
       <div class="tab tab-gear" data-tab="data" data-i-title="tabSettings" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tab-lbl" data-i="tabSettings">Settings</span></div>
     </div>
+    <div class="tabgroup tg-snap">
+      <div class="tab" data-tab="snapshot" title="SnapShot"><span class="tab-ic">◳</span><span class="tab-lbl">SnapShot</span></div>
+      <div class="tab" data-tab="snapset" title="SnapShot settings"><span class="tab-ic">⚙</span><span class="tab-lbl">Settings</span></div>
+    </div>
     <button type="button" class="side-collapse-btn" id="sideCollapseBtn" title="Collapse or expand sidebar"><span>⇄</span><span class="side-col-lbl">Compact</span></button>
   </div>
 
@@ -3966,6 +3970,11 @@
   </div>
 
   <!-- ===================== COCKPIT TAB (TP Manager + Trading Cockpit) ===================== -->
+  <!-- ===================== SNAPSHOT TAB (chart -> Telegram; also its Settings tab) ===================== -->
+  <div class="panel" id="panel-snapshot">
+    <iframe id="snapFrame" title="SnapShot" src="snapshot/index.html"></iframe>
+  </div>
+
   <div class="panel" id="panel-cockpit">
     <div class="lx-ck-top">
       <div class="lx-ck-acct-wrap">
@@ -8219,7 +8228,7 @@ setInterval(tickClock, 1000);
 
 /* ===================== TABS ===================== */
 window.activateTab = function(tabKey){
-  const panelKey = tabKey === 'log' ? 'log' : tabKey;
+  const panelKey = tabKey === 'log' ? 'log' : tabKey === 'snapset' ? 'snapshot' : tabKey;
   const navKey = tabKey === 'log' ? 'fastlog' : tabKey;
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
@@ -8234,6 +8243,7 @@ window.activateTab = function(tabKey){
   if(panelKey==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
   if(panelKey==='calendar') renderCalendar();
   if(panelKey==='stats') renderStats();
+  if(panelKey==='snapshot' && typeof snapHostView === 'function') snapHostView(tabKey === 'snapset' ? 'settings' : 'main');
   if(panelKey==='data'){ updateFolderPreview(); updateSyncUI(); if(typeof window.renderLxSettingsUI === 'function') window.renderLxSettingsUI(); }
 };
 document.querySelectorAll('.tab').forEach(tb=>{
@@ -8242,6 +8252,47 @@ document.querySelectorAll('.tab').forEach(tb=>{
   });
 });
 
+
+/* ===================== SNAPSHOT INSIDE LEDGER =====================
+   SnapShot's own page runs in the iframe of the SnapShot tab, unchanged.
+   Its calls (Telegram, watcher, settings) arrive here as messages and go to
+   the main process through window.ledgerFS.snapApp; replies and events go
+   back the same way. The Settings tab next to it shows SnapShot's settings
+   as a page. */
+const SNAP_CALLS = new Set(['getConfig','saveConfig','connect','logout','check','send','chooseWatchFolder',
+  'setWatch','testKdrive','showOutbox','answer','openExternal']);
+let snapAppView = 'main';
+function snapFrameWin(){ const f = document.getElementById('snapFrame'); return f && f.contentWindow; }
+function snapPost(m){ const w = snapFrameWin(); if(w) w.postMessage(Object.assign({ __snap: 1 }, m), '*'); }
+function snapHostView(v){ snapAppView = v; snapPost({ view: v }); }
+(function snapHostInit(){
+  const api = isElectron && window.ledgerFS && window.ledgerFS.snapApp;
+  if(!api){
+    // Only the desktop app can reach Telegram.
+    document.querySelectorAll('.tab[data-tab="snapshot"], .tab[data-tab="snapset"]').forEach(t => t.hidden = true);
+    const f = document.getElementById('snapFrame'); if(f) f.removeAttribute('src');
+    return;
+  }
+  window.addEventListener('message', async e => {
+    if(!e.source || e.source !== snapFrameWin()) return;
+    const m = e.data;
+    if(!m || m.__snap !== 1) return;
+    if(m.go){ window.activateTab(m.go === 'settings' ? 'snapset' : 'snapshot'); return; }
+    if(!m.call || !SNAP_CALLS.has(m.call)) return;
+    let r;
+    try{ r = await api[m.call](...(Array.isArray(m.args) ? m.args : [])); }
+    catch(err){ r = { ok: false, error: String((err && err.message) || err) }; }
+    if(m.id) snapPost({ reply: m.id, result: r });
+  });
+  // The page reloads with the frame: tell it which of the two tabs it is in.
+  const f = document.getElementById('snapFrame');
+  if(f) f.addEventListener('load', () => snapPost({ view: snapAppView }));
+  api.onAsk(p => snapPost({ event: 'ask', payload: p }));
+  api.onWatchFile(p => snapPost({ event: 'watchFile', payload: p }));
+  api.onExtText(p => { window.activateTab('snapshot'); snapPost({ event: 'extText', payload: p }); });
+  // A send leaves a copy for the Tutor tab: read it in now rather than at the next poll.
+  api.onSent(() => { try{ snapImport(); }catch(err){} });
+})();
 
 /* ===================== TAB DOTS + TODAY CHIP ===================== */
 function updateTabDots(){
