@@ -20834,17 +20834,12 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     });
   }
 
-  async function refreshLive(autoConnect){
+  async function refreshLive(){
     updateGuardrail();
     if(!ckApi || !ckApi.engine) return;
     try{
-      let ping = await ckApi.engine('ping', {});
-      let ok = !!(ping && ping.ok && ping.data && ping.data.connected);
-      if(!ok && autoConnect){
-        await ckApi.engine('connect', {});
-        ping = await ckApi.engine('ping', {});
-        ok = !!(ping && ping.ok && ping.data && ping.data.connected);
-      }
+      const ping = await ckApi.engine('ping', {});
+      const ok = !!(ping && ping.ok && ping.data && ping.data.connected);
       const acct = (ping && ping.data && ping.data.account) || (ping && ping.data) || null;
       if($('ckTabDot')) $('ckTabDot').classList.toggle('on', ok);
       if($('ckTabLive')){ $('ckTabLive').textContent = ok ? 'LIVE' : 'OFFLINE'; $('ckTabLive').classList.toggle('on', ok); }
@@ -20904,6 +20899,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
         if(st) tpCfg = st;
       }catch(_){}
     }
+    drawConn(false);
     updateCalc();
     refreshLive();
   }
@@ -20990,7 +20986,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   });
 
   document.querySelector('.tab[data-tab="cockpit"]')?.addEventListener('click', () => {
-    setTimeout(() => { initData(); refreshLive(true); }, 40);
+    setTimeout(initData, 40);
   });
   timer = setInterval(() => {
     if(panel.classList.contains('active')) refreshLive();
