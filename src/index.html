@@ -1900,8 +1900,10 @@
      H4 first, M5 last. Only the grip starts a reorder, so the picture
      drop zones keep accepting dropped image files as before. */
   .shotgrip{
-    width:22px; height:30px; padding:0; cursor:grab; background:transparent;
-    border:none; color:var(--ink-soft); font-size:14px; line-height:1; opacity:.55;
+    display:flex; align-items:center; justify-content:center;
+    width:22px; height:30px; cursor:grab; color:var(--ink-soft);
+    font-size:15px; line-height:1; opacity:.55; user-select:none;
+    touch-action:none;            /* so a drag is not read as a scroll */
   }
   .shotgrip:hover{opacity:1; color:var(--gold);}
   .shotgrip:active{cursor:grabbing;}
@@ -8933,13 +8935,6 @@ function updateRRPreview(){
 function makeShotSlot(timeframe, ba){
   return { id: 'shot_'+Math.random().toString(36).slice(2,9), timeframe: timeframe||'M1', ba: ba||'before', dataUrl: null };
 }
-var SLOT_DRAG_TYPE = 'text/x-ledger-shot-slot';
-// The literal is repeated on purpose: this runs from drag handlers, and it
-// must never depend on the constant above having been assigned yet.
-function isSlotDrag(e){
-  try { return !!e.dataTransfer && Array.from(e.dataTransfer.types).includes('text/x-ledger-shot-slot'); }
-  catch(_) { return false; }
-}
 function renderShotSlotsGeneric(slots, listElId){
   const list = document.getElementById(listElId);
   if(!list) return;        // the tab that owns this list is not on the page
@@ -9009,7 +9004,6 @@ function renderShotSlotsGeneric(slots, listElId){
     });
     // Drag and drop support
     drop.addEventListener('dragover', e=>{
-      if(isSlotDrag(e)) return;          // a row is being reordered, not a file
       e.preventDefault();
       drop.style.borderColor = 'var(--gold)';
       drop.style.background = 'rgba(184,137,62,0.08)';
@@ -9019,7 +9013,6 @@ function renderShotSlotsGeneric(slots, listElId){
       drop.style.background = '';
     });
     drop.addEventListener('drop', e=>{
-      if(isSlotDrag(e)) return;
       e.preventDefault();
       drop.style.borderColor = '';
       drop.style.background = '';
@@ -9029,36 +9022,61 @@ function renderShotSlotsGeneric(slots, listElId){
       }
     });
 
-    // Reorder by the grip. The marker type is checked everywhere, so a row
-    // being dragged is never mistaken for an image file being dropped.
-    const grip = document.createElement('button');
-    grip.className = 'shotgrip'; grip.type = 'button'; grip.draggable = true;
-    grip.textContent = '⠿'; grip.title = t('shotReorder');
-    grip.addEventListener('dragstart', e=>{
-      e.dataTransfer.setData(SLOT_DRAG_TYPE, String(slots.indexOf(slot)));
-      e.dataTransfer.effectAllowed = 'move';
-      row.classList.add('shotrow-dragging');
-    });
-    grip.addEventListener('dragend', ()=>{
-      row.classList.remove('shotrow-dragging');
-      list.querySelectorAll('.shotrow-over').forEach(r=>r.classList.remove('shotrow-over'));
-    });
-    row.addEventListener('dragover', e=>{
-      if(!isSlotDrag(e)) return;
-      e.preventDefault(); e.dataTransfer.dropEffect = 'move';
-      row.classList.add('shotrow-over');
-    });
-    row.addEventListener('dragleave', ()=> row.classList.remove('shotrow-over'));
-    row.addEventListener('drop', e=>{
-      if(!isSlotDrag(e)) return;
+    // Reorder by the grip. Plain pointer events, not HTML5 drag-and-drop:
+    // the picture boxes already own the file drag, and a <button> does not
+    // start an HTML5 drag reliably inside Electron. Works for rows stacked
+    // down the page and for cards side by side, because the row under the
+    // pointer is found on both axes.
+    const grip = document.createElement('span');
+    grip.className = 'shotgrip';
+    grip.setAttribute('role', 'button');
+    grip.setAttribute('aria-label', t('shotReorder'));
+    grip.title = t('shotReorder');
+    grip.textContent = '\u283f';
+    grip.addEventListener('pointerdown', e=>{
+      if(e.button !== 0 && e.pointerType === 'mouse') return;
       e.preventDefault(); e.stopPropagation();
-      row.classList.remove('shotrow-over');
-      const from = parseInt(e.dataTransfer.getData(SLOT_DRAG_TYPE), 10);
-      const to = slots.indexOf(slot);
-      if(!isFinite(from) || from < 0 || from === to || to < 0) return;
-      const [moved] = slots.splice(from, 1);
-      slots.splice(to, 0, moved);
-      renderShotSlotsGeneric(slots, listElId);
+      const rows = [...list.querySelectorAll('.shotrow')];
+      const from = rows.indexOf(row);
+      if(from < 0) return;
+      row.classList.add('shotrow-dragging');
+      const rowUnder = (x, y)=>{
+        let hit = rows.find(r=>{
+          const b = r.getBoundingClientRect();
+          return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+        });
+        if(hit) return hit;
+        // Outside every row (between them, or past the ends): take the nearest centre.
+        let best = null, bestD = Infinity;
+        rows.forEach(r=>{
+          const b = r.getBoundingClientRect();
+          const dx = x - (b.left + b.width / 2), dy = y - (b.top + b.height / 2);
+          const d = dx * dx + dy * dy;
+          if(d < bestD){ bestD = d; best = r; }
+        });
+        return best;
+      };
+      const paint = ev=>{
+        const over = rowUnder(ev.clientX, ev.clientY);
+        rows.forEach(r=> r.classList.remove('shotrow-over'));
+        if(over && over !== row) over.classList.add('shotrow-over');
+      };
+      const finish = ev=>{
+        document.removeEventListener('pointermove', paint);
+        document.removeEventListener('pointerup', finish);
+        document.removeEventListener('pointercancel', finish);
+        rows.forEach(r=> r.classList.remove('shotrow-over'));
+        row.classList.remove('shotrow-dragging');
+        const target = rowUnder(ev.clientX, ev.clientY);
+        const to = rows.indexOf(target);
+        if(to < 0 || to === from) return;
+        const [moved] = slots.splice(from, 1);
+        slots.splice(to, 0, moved);
+        renderShotSlotsGeneric(slots, listElId);
+      };
+      document.addEventListener('pointermove', paint);
+      document.addEventListener('pointerup', finish);
+      document.addEventListener('pointercancel', finish);
     });
 
     const rm = document.createElement('button');

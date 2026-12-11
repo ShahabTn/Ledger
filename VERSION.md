@@ -488,4 +488,4 @@ come back to.
 ## v2-fixes (on top of Ledger&SS)
 - Background Google Drive / kDrive sync no longer blocks the app: a small corner chip shows progress, and the full-screen overlay appears only for a sync you started yourself or for the few seconds of the ledger merge.
 - MT5 campaigns table: new Date column after ID (sortable; tooltip shows the full open -> close range).
-- Chart screenshots: drag the grip to reorder the rows, so H4 can come first and M5 last.
+- Chart screenshots: drag the grip to reorder the rows, so H4 can come first and M5 last (pointer-based, works in Electron).
