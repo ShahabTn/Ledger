@@ -1907,6 +1907,12 @@
   }
   .shotgrip:hover{opacity:1; color:var(--gold);}
   .shotgrip:active{cursor:grabbing;}
+  /* Captured-screenshot cards: drag one sideways to reorder, so the higher
+     timeframe can sit first. A plain click still opens the editor — a drag
+     only begins once the pointer has actually moved. */
+  .flcard{cursor:grab; touch-action:none;}
+  .flcard-dragging{opacity:.45; cursor:grabbing;}
+  .flcard-over{outline:2px dashed var(--gold); outline-offset:3px; border-radius:var(--r);}
   .shotrow-dragging{opacity:.45;}
   .shotrow-over{outline:2px dashed var(--gold); outline-offset:3px; border-radius:var(--r);}
   /* The marker for SMT / multi rows moves to the first select, since the row
@@ -16668,12 +16674,16 @@ function renderFLStaging(){
 
   flStaging.forEach(item=>{
     const wrap = document.createElement('div');
+    wrap.className = 'flcard';
+    wrap.dataset.flcard = '1';
+    wrap.title = t('shotReorder');
     wrap.style.cssText='display:inline-flex;flex-direction:column;gap:3px;align-items:center;min-width:112px;';
 
     // Screenshot thumbnail
     const imgWrap = document.createElement('div');
     imgWrap.style.cssText='position:relative;';
     const img = document.createElement('img');
+    img.draggable = false;
     img.src = item.dataUrl;
     img.style.cssText=`height:80px;width:auto;border-radius:var(--r);cursor:zoom-in;
       border:2px solid ${item.isMulti ? 'var(--gold)' : 'var(--line)'};`;
@@ -16727,6 +16737,63 @@ function renderFLStaging(){
       baSel.appendChild(o);
     });
     baSel.addEventListener('change',()=>{ item.ba = baSel.value; });
+
+    // Drag a card left or right to reorder. Nothing happens until the
+    // pointer has moved a few pixels, so a click still opens the editor.
+    wrap.addEventListener('pointerdown', e=>{
+      if(e.button !== 0 && e.pointerType === 'mouse') return;
+      if(e.target.closest('select') || e.target.closest('button')) return;
+      const startX = e.clientX, startY = e.clientY;
+      const from = flStaging.indexOf(item);
+      if(from < 0) return;
+      let dragging = false;
+      const cards = ()=> [...area.querySelectorAll('[data-flcard]')];
+      const cardUnder = (x, y)=>{
+        const all = cards();
+        let hit = all.find(c=>{
+          const b = c.getBoundingClientRect();
+          return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom;
+        });
+        if(hit) return hit;
+        let best = null, bestD = Infinity;
+        all.forEach(c=>{
+          const b = c.getBoundingClientRect();
+          const dx = x - (b.left + b.width / 2), dy = y - (b.top + b.height / 2);
+          const d = dx * dx + dy * dy;
+          if(d < bestD){ bestD = d; best = c; }
+        });
+        return best;
+      };
+      const move = ev=>{
+        if(!dragging){
+          if(Math.abs(ev.clientX - startX) < 5 && Math.abs(ev.clientY - startY) < 5) return;
+          dragging = true;
+          wrap.classList.add('flcard-dragging');
+        }
+        const over = cardUnder(ev.clientX, ev.clientY);
+        cards().forEach(c=> c.classList.remove('flcard-over'));
+        if(over && over !== wrap) over.classList.add('flcard-over');
+      };
+      const up = ev=>{
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', up);
+        document.removeEventListener('pointercancel', up);
+        cards().forEach(c=> c.classList.remove('flcard-over'));
+        wrap.classList.remove('flcard-dragging');
+        if(!dragging) return;              // a plain click: let it open the editor
+        // Swallow the click this drag would otherwise end with.
+        window.addEventListener('click', ce=>{ ce.stopPropagation(); ce.preventDefault(); },
+                                { capture:true, once:true });
+        const to = cards().indexOf(cardUnder(ev.clientX, ev.clientY));
+        if(to < 0 || to === from) return;
+        const [moved] = flStaging.splice(from, 1);
+        flStaging.splice(to, 0, moved);
+        renderFLStaging();
+      };
+      document.addEventListener('pointermove', move);
+      document.addEventListener('pointerup', up);
+      document.addEventListener('pointercancel', up);
+    });
 
     wrap.appendChild(imgWrap);
     wrap.appendChild(tfSel);
