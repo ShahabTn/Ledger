@@ -20767,7 +20767,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   const $ = id => document.getElementById(id);
   const ckApi = window.ledgerFS && window.ledgerFS.cockpit;
   const tpApi = window.ledgerFS && window.ledgerFS.tpManager;
-  let armed = false, timer = null, tpCfg = { buffer_points: 2, trail: true };
+  let armed = false, userConnected = false, timer = null, tpCfg = { buffer_points: 2, trail: true };
 
   function addLog(msg){
     const box = $('ckTabLog'); if(!box) return;
@@ -20834,12 +20834,26 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     });
   }
 
+  function renderDisconnectedState(){
+    if($('ckTabDot')) $('ckTabDot').classList.remove('on');
+    if($('ckTabLive')){ $('ckTabLive').textContent = 'OFFLINE'; $('ckTabLive').classList.remove('on'); }
+    drawConn(false);
+    if($('ckTabAcct')) $('ckTabAcct').textContent = 'MT5 Disconnected';
+    if($('ckTabPl')){ $('ckTabPl').textContent = '$0.00'; $('ckTabPl').className = 'lx-ck-pl mono-keep'; }
+    if($('ckTabTrailLbl')) $('ckTabTrailLbl').textContent = '0 open';
+    if($('ckTabLockSub')) $('ckTabLockSub').textContent = `0 in profit +$0.00 · SL ${tpCfg.buffer_points ?? 2} pts · ${tpCfg.trail !== false ? 'trail' : 'fixed'} · F20`;
+    if($('ckTabPosList')) $('ckTabPosList').innerHTML = `<div class="lx-ck-empty">MT5 is disconnected — click Connect to manage live trades.</div>`;
+    if($('ckTabTpFoot')) $('ckTabTpFoot').textContent = 'Disconnected — click Connect to attach MT5.';
+  }
+
   async function refreshLive(){
     updateGuardrail();
+    if(!userConnected){ renderDisconnectedState(); return; }
     if(!ckApi || !ckApi.engine) return;
     try{
       const ping = await ckApi.engine('ping', {});
       const ok = !!(ping && ping.ok && ping.data && ping.data.connected);
+      if(!ok){ userConnected = false; renderDisconnectedState(); return; }
       const acct = (ping && ping.data && ping.data.account) || (ping && ping.data) || null;
       if($('ckTabDot')) $('ckTabDot').classList.toggle('on', ok);
       if($('ckTabLive')){ $('ckTabLive').textContent = ok ? 'LIVE' : 'OFFLINE'; $('ckTabLive').classList.toggle('on', ok); }
@@ -20967,11 +20981,19 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     addLog('Connecting to MT5…');
     try{
       const r = await ckApi.engine('connect', {});
-      addLog(r && r.ok ? 'Connected to MetaTrader 5' : `Connect failed: ${(r && r.error) || 'open MT5 terminal'}`);
-    }catch(e){ addLog('Connect error: ' + e.message); }
-    await refreshLive(false);
+      if(r && r.ok){
+        userConnected = true;
+        addLog('Connected to MetaTrader 5');
+      } else {
+        userConnected = false;
+        addLog(`Connect failed: ${(r && r.error) || 'open MT5 terminal'}`);
+      }
+    }catch(e){ userConnected = false; addLog('Connect error: ' + e.message); }
+    await refreshLive();
   });
   $('ckTabDisconnBtn')?.addEventListener('click', async () => {
+    userConnected = false;
+    renderDisconnectedState();
     if(!ckApi || !ckApi.engine){ addLog('Disconnect MT5: Electron required'); return; }
     try{
       if(armed && ckApi.setArmed){
@@ -20982,14 +21004,13 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       await ckApi.engine('disconnect', {});
       addLog('Disconnected from MT5');
     }catch(e){ addLog('Disconnect error: ' + e.message); }
-    await refreshLive(false);
   });
 
   document.querySelector('.tab[data-tab="cockpit"]')?.addEventListener('click', () => {
     setTimeout(initData, 40);
   });
   timer = setInterval(() => {
-    if(panel.classList.contains('active')) refreshLive();
+    if(panel.classList.contains('active') && userConnected) refreshLive();
   }, 2000);
   initData();
 })();
