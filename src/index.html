@@ -19939,18 +19939,40 @@ function mt5LegsCompactHtml(src){
   const ofWay = tBest > 0 ? Math.round(Math.max(0, tPl) / tBest * 100) : 0;
   const axisMax = Math.max(0.01, ...rows.map(r => Math.max(Math.abs(r.worst), Math.abs(r.best), Math.abs(r.pl))));   // longest bar fills the track
   const money = v => (v < 0 ? '−' : '+') + '$' + Math.abs(v).toFixed(Math.abs(v) < 100 ? 2 : 0);
+  const legTimeRange = leg => {
+    try{
+      const parseD = typeof mtAnDate === 'function' ? mtAnDate : (v => v ? new Date(v) : null);
+      const o = parseD(leg.openTime), cl = parseD(leg.closeTime);
+      if(!o || isNaN(o.getTime())) return '';
+      const hm = d => `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      if(!cl || isNaN(cl.getTime())) return hm(o);
+      const mins = Math.max(0, Math.round((cl.getTime() - o.getTime()) / 60000));
+      const dur = mins >= 60 ? `${Math.floor(mins/60)}h ${mins%60}m` : (mins < 1 ? '<1m' : `${mins}m`);
+      return `${hm(o)} → ${hm(cl)} · ${dur}`;
+    }catch(_){ return ''; }
+  };
+  const legPriceRange = leg => {
+    const ep = Number(leg.entryPrice != null ? leg.entryPrice : leg.openPrice);
+    const cp = Number(leg.closePrice);
+    return (Number.isFinite(ep) && ep > 0 && Number.isFinite(cp) && cp > 0)
+      ? `${ep.toFixed(1)} → ${cp.toFixed(1)}` : '';
+  };
   const rowHtml = (r, i) => {
     const { leg, pl, worst, best, sign } = r;
     const w = Math.abs(worst) / axisMax * 50, bw = best / axisMax * 50;
     const dot = 50 + Math.max(-50, Math.min(50, pl / axisMax * 50));
     let cap;
     if(pl < 0) cap = t('mtAnClosedLoss'); else if(pl === 0 || best <= 0) cap = t('mtAnBreakeven'); else cap = Math.round(pl / best * 100) + '%';
-    return `<div class="row mdleg ${i >= 3 ? 'extra' : ''}">
-      <span class="tk">#${mtAnEscapeHtml(String(leg.ticket))}</span>
+    const timeTxt = legTimeRange(leg), priceTxt = legPriceRange(leg);
+    return `<div class="row mdleg lx-leg9 ${i >= 3 ? 'extra' : ''}">
+      <span class="tk-wrap"><span class="tk">#${mtAnEscapeHtml(String(leg.ticket))}</span>${timeTxt ? `<span class="lx-leg-sub">${mtAnEscapeHtml(timeTxt)}</span>` : ''}</span>
       <span class="side ${sign >= 0 ? 'buy' : ''}">${sign >= 0 ? 'BUY' : 'SELL'}</span>
-      <span>${Number.isFinite(leg.volume) ? leg.volume.toFixed(2) : '—'}</span>
-      <div class="bar"><span style="width:${50 - w}%"></span><span style="width:${w}%;background:var(--chart-red);border-radius:5px 0 0 5px"></span><span style="width:${bw}%;background:var(--chart-green);border-radius:0 5px 5px 0"></span>
-        <i class="zero" style="left:50%;top:-3px;bottom:-3px"></i><i class="dot" style="left:${dot}%"></i></div>
+      <span class="lots">${Number.isFinite(leg.volume) ? leg.volume.toFixed(2) : '—'}</span>
+      <div class="bar-wrap">
+        <div class="bar"><span style="width:${50 - w}%"></span><span style="width:${w}%;background:var(--chart-red);border-radius:999px 0 0 999px"></span><span style="width:${bw}%;background:var(--chart-green);border-radius:0 999px 999px 0"></span>
+          <i class="zero" style="left:50%;top:-2px;bottom:-2px"></i><i class="dot" style="left:${dot}%"></i></div>
+        ${priceTxt ? `<span class="lx-leg-sub">${mtAnEscapeHtml(priceTxt)}</span>` : ''}
+      </div>
       <span class="res ${pl < 0 ? 'neg' : 'pos'}">${money(pl)}</span><span class="cap">${mtAnEscapeHtml(cap)}</span></div>`;
   };
   const extra = rows.length - 3;
@@ -19962,7 +19984,7 @@ function mt5LegsCompactHtml(src){
     <div class="mdlegsum"><span>${t('mdLegsCount').replace('{n}', legs.length).replace('{lots}', lots.toFixed(2))}</span>
       <span>${t('mdBanked')} <b class="${tPl < 0 ? 'neg' : ''}">${money(tPl)}</b>${tPl > 0 ? ' · ' + ofWay + '% ' + t('mdOfWay') : ''}</span></div>
     <div class="mdlegs" id="mdLegs">
-      <div class="row head"><span>${t('mdLeg')}</span><span>${t('mdSide')}</span><span>${t('mdLots')}</span><span>${t('mdStopTarget')}</span><span>${t('mdResult')}</span><span>${t('mdOfTarget')}</span></div>
+      <div class="row head"><span>${t('mdLeg')} · Time</span><span>${t('mdSide')}</span><span>${t('mdLots')}</span><span>${t('mdStopTarget')}</span><span>${t('mdResult')}</span><span>Target</span></div>
       ${rows.map(rowHtml).join('')}
       ${extra > 0 ? `<div class="more" id="mdLegsMore" data-n="${rows.length}">▾ ${t('mdShowAll').replace('{n}', rows.length)}</div>` : ''}
     </div>`;
