@@ -566,7 +566,12 @@
   function showTab(id) {
     // only the Settings tabs — the help window has tabs of its own
     $$('#modal .tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === id));
-    $('#pane-tg').hidden = id !== 'tg'; $('#pane-more').hidden = id !== 'more'; $('#pane-adv').hidden = id !== 'adv';
+    // Inside Ledger (the Settings tab) all three parts sit on one page, so
+    // nothing is hidden there. The stand-alone popup keeps its categories.
+    const onePage = document.body.classList.contains('as-settings');
+    $('#pane-tg').hidden   = !onePage && id !== 'tg';
+    $('#pane-more').hidden = !onePage && id !== 'more';
+    $('#pane-adv').hidden  = !onePage && id !== 'adv';
   }
   $$('#modal .tab').forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
 

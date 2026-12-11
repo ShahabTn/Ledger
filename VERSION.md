@@ -490,3 +490,4 @@ come back to.
 - MT5 campaigns table: new Date column after ID (sortable; tooltip shows the full open -> close range). The open-campaign panel spans every column, so Child Legs and Price Range line up with the row above.
 - Chart screenshots: reorder by dragging — the captured-screenshot cards sideways (drag the picture), and the slot rows by their grip. A plain click still opens the editor.
 - MT5: campaigns with no legs and no realised result are ignored (a second EA instance on another chart writes these, making one trade appear twice). Still-open baskets are kept.
+- SnapShot Settings tab inside Ledger: one page, no Telegram / More / Advanced categories. Telegram on the left, Folders & Links plus kDrive backup on the right. The stand-alone SnapShot popup keeps its tabs.
