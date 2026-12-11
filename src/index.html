@@ -19991,8 +19991,9 @@ function mtAnRenderCampaignsTable(){
     const detailRow = document.createElement('tr');
     detailRow.className = 'mtAnDetailRow';
     const cell = document.createElement('td');
-    // eleven columns since Journal was split out of the actions cell
-    cell.colSpan = 11;
+    // Span whatever the row above actually has, so adding or removing a
+    // column can never leave the panel one column short again.
+    cell.colSpan = selectedRow.children.length || 12;
     detailRow.appendChild(cell);
     selectedRow.after(detailRow);
     cell.appendChild(detailPanel);
