@@ -20473,12 +20473,28 @@ async function mtAnMergeArchive(live, liveByAccount){
     // account, in opening order. Same trades in, same numbers out, whatever
     // grouping the EA happened to write this minute (hidden flags and the
     // archive go by ticket, never by this number).
+    // A finished campaign with no legs and nothing realised is not a trade.
+    // The EA writes one of these when a second copy of it is attached to
+    // another chart: that copy starts tracking a basket that is already
+    // running, so it closes with the same timestamp but an empty history.
+    // Dropping them here means one trade can never show up twice. A basket
+    // still open (no close time) is kept, legs or not.
+    const mtAnIsGhost = c => !((c.legs || []).length)
+      && Math.abs(Number(c.realizedPl) || 0) < 0.005
+      && !!c.closeTime;
+    const ghosts = out.filter(mtAnIsGhost);
+    if(ghosts.length){
+      console.warn('[Analyser] ignored ' + ghosts.length +
+        ' campaign(s) with no legs and no result — check that the EA is on one chart only');
+    }
+    const real = out.filter(c => !mtAnIsGhost(c));
+
     const seq = {};
-    out.forEach(c => {
+    real.forEach(c => {
       const n = seq[c.accountKey] = (seq[c.accountKey] || 0) + 1;
       c.id = `C-${n}`; c.key = `${c.accountKey}::${c.id}`;
     });
-    return out;
+    return real;
   }catch(e){ console.warn('[Archive] read skipped', e && e.message); }
   return live;
 }

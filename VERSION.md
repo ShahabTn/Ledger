@@ -489,3 +489,4 @@ come back to.
 - Background Google Drive / kDrive sync no longer blocks the app: a small corner chip shows progress, and the full-screen overlay appears only for a sync you started yourself or for the few seconds of the ledger merge.
 - MT5 campaigns table: new Date column after ID (sortable; tooltip shows the full open -> close range). The open-campaign panel spans every column, so Child Legs and Price Range line up with the row above.
 - Chart screenshots: reorder by dragging — the captured-screenshot cards sideways (drag the picture), and the slot rows by their grip. A plain click still opens the editor.
+- MT5: campaigns with no legs and no realised result are ignored (a second EA instance on another chart writes these, making one trade appear twice). Still-open baskets are kept.
