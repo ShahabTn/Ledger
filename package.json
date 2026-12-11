@@ -9,6 +9,7 @@
   "scripts": {
     "start": "electron .",
     "test": "node test/snap-reader.test.js",
+    "test:autosave": "node test/autosave/run.js",
     "build": "electron-builder",
     "build:mac": "electron-builder --mac",
     "build:win": "electron-builder --win",
@@ -20,7 +21,8 @@
   },
   "devDependencies": {
     "electron": "^44.0.0",
-    "electron-builder": "^26.0.0"
+    "electron-builder": "^26.0.0",
+    "jsdom": "^24.0.0"
   },
   "build": {
     "appId": "com.shahab.ledgerxau",

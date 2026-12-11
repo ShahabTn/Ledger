@@ -78,7 +78,7 @@ function safeResolve(baseFolder, relativePath) {
 // expects to find.
 const PROTECTED_TOP_LEVEL_FOLDERS = new Set([
   'Trades', 'Opportunities', 'Forecasts', 'Questions', 'Archive',
-  '_archive', '_imported', '_deleted'
+  '_archive', '_imported', '_deleted', 'Captures'
 ]);
 function removeEmptyAncestorFolders(root, startDir) {
   const normalizedRoot = path.resolve(root);
@@ -209,6 +209,56 @@ ipcMain.handle('choose-folder', async () => {
 
 ipcMain.handle('get-saved-folder', () => {
   return getScreenshotFolder();
+});
+
+/* ===================== DEFAULT FOLDER + kDRIVE DETECTION =====================
+   Without a chosen folder the journal lived only inside the app's own storage:
+   nothing on disk, nothing for kDrive to carry to another laptop. So when no
+   folder has been chosen, one is picked automatically — inside the kDrive
+   desktop folder when this computer has one, so it syncs by itself, otherwise
+   in Documents. Choosing a folder by hand still works exactly as before. */
+function findKDriveDesktopFolder() {
+  const home = app.getPath('home');
+  const roots = [home, path.join(home, 'Library', 'CloudStorage')];
+  for (const root of roots) {
+    let names = [];
+    try { names = fs.readdirSync(root); } catch (e) { continue; }
+    for (const name of names.sort()) {
+      if (!/^kdrive/i.test(name)) continue;
+      const full = path.join(root, name);
+      try { if (fs.statSync(full).isDirectory()) return full; } catch (e) {}
+    }
+  }
+  return null;
+}
+// True when the folder sits inside a kDrive desktop-synced folder, i.e. the
+// kDrive app already carries every file in it to the cloud on its own.
+function isInsideKDriveFolder(folder) {
+  if (!folder) return false;
+  return path.resolve(folder).split(path.sep).some(seg => /^kdrive/i.test(seg));
+}
+ipcMain.handle('ensure-default-folder', () => {
+  const current = getScreenshotFolder();
+  if (current) return current;
+  try {
+    const kd = findKDriveDesktopFolder();
+    const base = kd || path.join(app.getPath('documents'), 'Ledger XAU');
+    const folder = kd ? path.join(kd, 'Ledger XAU') : base;
+    fs.mkdirSync(folder, { recursive: true });
+    const settings = readSettings();
+    settings.screenshotFolder = folder;
+    settings.screenshotFolderAuto = true;
+    writeSettings(settings);
+    console.log('[Folder] none chosen — using', folder);
+    return folder;
+  } catch (e) {
+    console.error('[Folder] default folder failed', e && e.message);
+    return null;
+  }
+});
+ipcMain.handle('folder-sync-info', () => {
+  const folder = getScreenshotFolder();
+  return { folder, insideKDrive: isInsideKDriveFolder(folder) };
 });
 
 ipcMain.handle('check-folder-exists', (event, folderPath) => {
@@ -628,6 +678,36 @@ function toggleTWWatcherSlot(slot) {
   notifyRenderer('tw-watcher-status', twStatusPayload());
 }
 
+// Copies one TradingView capture into <Ledger folder>/Captures/<year>/<month>/<day>/.
+// Never moves or deletes the original. Skipped quietly when no Ledger folder
+// exists yet, or when the watched folder is itself inside Captures/.
+const CAPTURE_MONTHS = ['01_January','02_February','03_March','04_April','05_May','06_June',
+  '07_July','08_August','09_September','10_October','11_November','12_December'];
+function saveCaptureCopy(srcPath, filename, watchedFolder) {
+  try {
+    const root = getScreenshotFolder();
+    if (!root || !fs.existsSync(root)) return null;
+    const capRoot = path.join(root, 'Captures');
+    if (path.resolve(watchedFolder || '').startsWith(path.resolve(capRoot))) return null;
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const dir = path.join(capRoot, String(d.getFullYear()), CAPTURE_MONTHS[d.getMonth()], day);
+    fs.mkdirSync(dir, { recursive: true });
+    const stamp = `${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    let dest = path.join(dir, `${stamp}_${path.basename(filename)}`);
+    for (let n = 2; fs.existsSync(dest); n++) {
+      const ext = path.extname(filename);
+      dest = path.join(dir, `${stamp}_${path.basename(filename, ext)}_${n}${ext}`);
+    }
+    fs.copyFileSync(srcPath, dest);
+    return dest;
+  } catch (e) {
+    console.error('[Captures] copy failed', e && e.message);
+    return null;
+  }
+}
+
 function startTWWatcher(folder, slot = 1) {
   // Restart only this slot's watcher — the other slot keeps running.
   if (twWatchers[slot]) { twWatchers[slot].close(); twWatchers[slot] = null; }
@@ -666,6 +746,11 @@ function startTWWatcher(folder, slot = 1) {
 
             const dataUrl = imageFileToDataUrl(fullPath);
             if (!dataUrl) return;
+
+            // Kept in the Ledger folder the moment it arrives, so a capture
+            // that is never logged (app closed, Fast Log cleared) is still
+            // saved and synced, not only held in the Fast Log's memory.
+            saveCaptureCopy(fullPath, filename, folder);
 
             const dims = getImageDimensions(fullPath);
             const isMulti = !!(dims && dims.height > dims.width);

@@ -6264,7 +6264,96 @@ function getAllTags(){
   const extra = customTags.filter(x=>!defaultsLower.has(String(x).toLowerCase()));
   return [...DEFAULT_TAGS, ...extra].sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
 }
-function saveCustomTags(){ localStorage.setItem(CUSTOM_TAGS_KEY, JSON.stringify(customTags)); }
+function saveCustomTags(){
+  const before = localStorage.getItem(CUSTOM_TAGS_KEY);
+  const next = JSON.stringify(customTags);
+  localStorage.setItem(CUSTOM_TAGS_KEY, next);
+  if(before !== next){
+    prefsTouch('customTags');
+    if(isElectron && screenshotFolder && !screenshotFolderMissing) writeOwnLedgerFile();
+  }
+}
+
+/* ---- Settings that travel with the journal ---------------------------
+   Custom tags, hidden MT5 campaigns and the compound settings used to live
+   only in this computer's app storage, so a new laptop started without them.
+   They now go into ledger_U.json beside the trades. Each carries the time it
+   was last changed; on a merge the newer one wins, and when neither side was
+   ever changed (both 0) tags and hidden flags are combined rather than one
+   side being thrown away. Keys are written out literally because the
+   constants for two of them are declared further down the page. */
+const PREFS_AT_KEY = 'ledger_xau_prefs_at_v1';
+const PREF_KEYS = { customTags: 'ledger_custom_tags_v1',
+                    mtAnHidden: 'ledger_analyser_hidden_v1',
+                    compound:   'ledger_xau_compound_v1' };
+let prefsAt = {};
+try{ prefsAt = JSON.parse(localStorage.getItem(PREFS_AT_KEY) || '{}') || {}; }catch(e){ prefsAt = {}; }
+function prefsAtSet(name, at){
+  prefsAt[name] = at;
+  try{ localStorage.setItem(PREFS_AT_KEY, JSON.stringify(prefsAt)); }catch(e){}
+}
+function prefsTouch(name){ prefsAtSet(name, Date.now()); }
+function prefsRead(key, fallback){
+  try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; }
+  catch(e){ return fallback; }
+}
+function prefsPayload(){
+  return {
+    customTags: { v: customTags, at: prefsAt.customTags || 0 },
+    mtAnHidden: { v: prefsRead(PREF_KEYS.mtAnHidden, {}), at: prefsAt.mtAnHidden || 0 },
+    compound:   { v: prefsRead(PREF_KEYS.compound, null), at: prefsAt.compound || 0 }
+  };
+}
+// Folds settings from another machine's ledger file in. Returns true if
+// anything here changed.
+function mergePrefs(p){
+  if(!p || typeof p !== 'object') return false;
+  let changed = false;
+  const ok = x => x && typeof x === 'object' && 'v' in x;
+
+  if(ok(p.customTags) && Array.isArray(p.customTags.v)){
+    const at = Number(p.customTags.at) || 0, mine = prefsAt.customTags || 0;
+    let next = null;
+    if(at > mine) next = p.customTags.v.map(String);
+    else if(at === mine){
+      const u = [...new Set([...customTags.map(String), ...p.customTags.v.map(String)])];
+      if(u.length !== customTags.length) next = u;
+    }
+    if(next && JSON.stringify(next) !== JSON.stringify(customTags)){
+      customTags = next;
+      try{ localStorage.setItem(PREF_KEYS.customTags, JSON.stringify(customTags)); }catch(e){}
+      changed = true;
+      try{ if(typeof rebuildTagChips === 'function') rebuildTagChips(); }catch(e){}
+      try{ if(typeof rebuildFLTagChips === 'function') rebuildFLTagChips(); }catch(e){}
+    }
+    if(at > mine) prefsAtSet('customTags', at);
+  }
+
+  if(ok(p.mtAnHidden) && p.mtAnHidden.v && typeof p.mtAnHidden.v === 'object'){
+    const at = Number(p.mtAnHidden.at) || 0, mine = prefsAt.mtAnHidden || 0;
+    const cur = prefsRead(PREF_KEYS.mtAnHidden, {});
+    let next = null;
+    if(at > mine) next = p.mtAnHidden.v;
+    else if(at === mine) next = Object.assign({}, p.mtAnHidden.v, cur);
+    if(next && JSON.stringify(next) !== JSON.stringify(cur)){
+      try{ localStorage.setItem(PREF_KEYS.mtAnHidden, JSON.stringify(next)); }catch(e){}
+      try{ mtAnHidden = next; }catch(e){ /* analyser not set up yet; it reads storage when it is */ }
+      changed = true;
+      try{ if(typeof mtAnRenderCampaignsTable === 'function'){ mtAnRenderKpis(); mtAnRenderCampaignsTable(); } }catch(e){}
+    }
+    if(at > mine) prefsAtSet('mtAnHidden', at);
+  }
+
+  if(ok(p.compound) && p.compound.v && typeof p.compound.v === 'object'){
+    const at = Number(p.compound.at) || 0, mine = prefsAt.compound || 0;
+    if(at > mine){
+      try{ localStorage.setItem(PREF_KEYS.compound, JSON.stringify(p.compound.v)); }catch(e){}
+      prefsAtSet('compound', at);
+      changed = true;
+    }
+  }
+  return changed;
+}
 
 /* ---- Deleting custom tags is locked by default ------------------------
    The ✕ used to be part of the chip's own text, and a click counted as
@@ -6397,6 +6486,7 @@ function mergeLedgerObjectIntoState(d){
   if(!d) return false;
   mergeDeletedIds(d.deletedIds);
   mergeDeletedFiles(d.deletedFiles);
+  mergePrefs(d.prefs);
   trades        = mergeById([...trades,        ...extractArray(d,'trades')]);
   opportunities = mergeById([...opportunities, ...extractArray(d,'opportunities')]);
   forecasts     = mergeById([...forecasts,     ...extractArray(d,'forecasts')]);
@@ -6421,6 +6511,7 @@ async function loadFromFolder(){
     if(!d) return false;
     mergeDeletedIds(d.deletedIds);
     mergeDeletedFiles(d.deletedFiles);
+    mergePrefs(d.prefs);
     tradeSets.push(extractArray(d,'trades'));
     oppSets.push(extractArray(d,'opportunities'));
     fcSets.push(extractArray(d,'forecasts'));
@@ -6538,10 +6629,18 @@ async function initScreenshotFolder(){
   appPlatform = await window.ledgerFS.getPlatform();
 
   screenshotFolder = await window.ledgerFS.getSavedFolder();
+  // Never chosen: pick one now (inside kDrive when this computer has the
+  // kDrive app), so nothing is ever kept only inside the app.
+  if(!screenshotFolder && window.ledgerFS.ensureDefaultFolder){
+    screenshotFolder = await window.ledgerFS.ensureDefaultFolder();
+  }
   if(screenshotFolder){
     const exists = await window.ledgerFS.checkFolderExists(screenshotFolder);
     screenshotFolderMissing = !exists;
-    if(!screenshotFolderMissing) await loadFromFolder();
+    if(!screenshotFolderMissing){
+      await loadFromFolder();
+      await ensureLedgerOnDisk();
+    }
   }
   updateFolderStatusUI();
   updateSyncUI();
@@ -6622,7 +6721,8 @@ function ledgerPayload(platform){
     forecasts: stripImages(forecasts),
     questions: stripImages(questions),
     calendar: calendarData,
-    accountSize, accountSizeAt
+    accountSize, accountSizeAt,
+    prefs: prefsPayload()
   };
 }
 
@@ -6632,14 +6732,28 @@ function ledgerPayload(platform){
 // payload including a live timestamp meant that question could never be
 // answered "no", even when nothing about the data itself was different.
 function ledgerComparablePayload(){
-  return JSON.stringify({
+  return ledgerComparableFrom({
     deletedIds, deletedFiles,
     trades: stripImages(trades),
     opportunities: stripImages(opportunities),
     forecasts: stripImages(forecasts),
     questions: stripImages(questions),
     calendar: calendarData,
-    accountSize, accountSizeAt
+    accountSize, accountSizeAt,
+    prefs: prefsPayload()
+  });
+}
+// The same comparable string built from any ledger-shaped object, e.g. the
+// file as it sits on disk -- so "is the file already up to date" can be asked.
+function ledgerComparableFrom(o){
+  o = o || {};
+  return JSON.stringify({
+    deletedIds: o.deletedIds, deletedFiles: o.deletedFiles,
+    trades: o.trades, opportunities: o.opportunities,
+    forecasts: o.forecasts, questions: o.questions,
+    calendar: o.calendar,
+    accountSize: o.accountSize, accountSizeAt: o.accountSizeAt,
+    prefs: o.prefs
   });
 }
 
@@ -6649,7 +6763,13 @@ let _ledgerWriteTimer = null;
 function writeOwnLedgerFile(immediate){
   if(!isElectron || !screenshotFolder || screenshotFolderMissing) return Promise.resolve();
   if(_ledgerWriteTimer){ clearTimeout(_ledgerWriteTimer); _ledgerWriteTimer = null; }
-  const doWrite = () => window.ledgerFS.writeJsonFile(ownLedgerName(), ledgerPayload(appPlatform), screenshotFolder);
+  const doWrite = () => {
+    // A real change (not a rewrite of the same content) queues a background
+    // kDrive sync; see AUTOMATIC kDRIVE SYNC.
+    const cmp = ledgerComparablePayload();
+    if(cmp !== _lastLedgerWritten){ _lastLedgerWritten = cmp; kdAutoDirty = true; }
+    return window.ledgerFS.writeJsonFile(ownLedgerName(), ledgerPayload(appPlatform), screenshotFolder);
+  };
   if(immediate) return doWrite();
   return new Promise(resolve=>{
     _ledgerWriteTimer = setTimeout(()=>{ _ledgerWriteTimer = null; doWrite().then(resolve, resolve); }, 400);
@@ -6659,18 +6779,85 @@ function writeOwnLedgerFile(immediate){
 // Kept under the old name because several places call it.
 async function writeOwnPlatformFiles(){ return writeOwnLedgerFile(true); }
 
+/* ---- Always on disk ---------------------------------------------------
+   Run after the folder is read at startup, and after a folder is chosen.
+   Before this, work kept in the app's own storage (from before a folder was
+   chosen, or while the folder was missing) only reached the folder with the
+   next edit. Now it is written straight away, and pictures still held inside
+   the journal are moved out into real files. */
+let _lastLedgerWritten = null;
+let kdAutoDirty = false;
+async function ensureLedgerOnDisk(){
+  if(!isElectron || !screenshotFolder || screenshotFolderMissing) return;
+  try{
+    const moved = await moveInlineShotsToFolder();
+    const onDisk = await window.ledgerFS.readJsonFile(ownLedgerName(), screenshotFolder);
+    if(moved || !onDisk || ledgerComparableFrom(onDisk) !== ledgerComparablePayload()){
+      await writeOwnLedgerFile(true);
+    } else {
+      _lastLedgerWritten = ledgerComparablePayload();
+    }
+  }catch(e){ console.warn('[Folder] could not bring the journal up to date on disk', e && e.message); }
+}
+
+// Pictures saved while no folder was set were kept inside the entry itself.
+// Each is written to the folder the same way a new one would be, and the
+// entry then points at the file. Entries without a date keep theirs inline
+// (they are still in ledger_U.json, so nothing is lost).
+async function moveInlineShotsToFolder(){
+  const lists = [[trades,'Trades'], [opportunities,'Opportunities'], [forecasts,'Forecasts'], [questions,'Questions']];
+  const used = new Set();
+  let moved = 0;
+  for(const [list, category] of lists){
+    for(const e of list){
+      if(!e || !Array.isArray(e.shots) || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ''))) continue;
+      let touched = false;
+      for(let i = 0; i < e.shots.length; i++){
+        const s = e.shots[i];
+        if(!s || s.relPath || !s.dataUrl) continue;
+        const ext = extFromDataUrl(s.dataUrl);
+        let rel = buildZipEntryPath(e, s, ext, category);
+        for(let n = 2; used.has(rel) || await window.ledgerFS.readScreenshot(rel); n++){
+          rel = buildZipEntryPath(e, s, ext, category).replace(new RegExp('\\.' + ext + '$'), `_${n}.${ext}`);
+        }
+        const r = await window.ledgerFS.writeScreenshot(rel, s.dataUrl);
+        if(!r || !r.ok) continue;
+        used.add(rel);
+        const c = Object.assign({}, s, { relPath: rel });
+        delete c.dataUrl;
+        e.shots[i] = c;
+        touched = true; moved++;
+      }
+      if(touched) e.updatedAt = Date.now();
+    }
+  }
+  if(moved){
+    try{
+      localStorage.setItem(STORAGE_KEY,     JSON.stringify(stripImages(trades)));
+      localStorage.setItem(OPP_STORAGE_KEY, JSON.stringify(stripImages(opportunities)));
+      localStorage.setItem(FC_STORAGE_KEY,  JSON.stringify(stripImages(forecasts)));
+      localStorage.setItem(Q_STORAGE_KEY,   JSON.stringify(stripImages(questions)));
+    }catch(e){}
+    console.log('[Folder] moved', moved, 'pictures out of the journal into files');
+  }
+  return moved;
+}
+
 /* ---- Monthly archive --------------------------------------------------
    A frozen copy of one month: its entries and their screenshots, written once
    into Archive/<YYYY-MM>/ and never touched again. The originals stay in the
    main folder, so the app keeps working exactly as before — the archive is a
    safety copy beside it, not a move. */
-async function archiveMonth(ym){
-  const btn = document.getElementById('archiveMonthBtn');
+async function archiveMonth(ym, quiet){
+  // quiet: the automatic run (see autoArchiveMonths) -- no button, no status
+  // line, no toast; it only reports back whether the month was written.
+  const say = quiet ? (()=>{}) : setArchiveStatus;
+  const btn = quiet ? null : document.getElementById('archiveMonthBtn');
   const label = btn ? btn.textContent : '';
   if(!isElectron || !screenshotFolder || screenshotFolderMissing){
-    showToast(t('toastFolderBrowserOnly')); return;
+    if(!quiet) showToast(t('toastFolderBrowserOnly')); return false;
   }
-  if(!/^\d{4}-\d{2}$/.test(ym)){ setArchiveStatus(t('archPickMonth')); return; }
+  if(!/^\d{4}-\d{2}$/.test(ym)){ say(t('archPickMonth')); return; }
   if(btn){ btn.disabled = true; btn.textContent = t('bundleBuilding'); }
 
   try{
@@ -6687,7 +6874,7 @@ async function archiveMonth(ym){
     const count = payload.trades.length + payload.opportunities.length
                 + payload.forecasts.length + payload.questions.length;
     if(!count && !Object.keys(payload.calendar).length){
-      setArchiveStatus(`${t('archEmpty')} ${ym}`); return;
+      say(`${t('archEmpty')} ${ym}`); return;
     }
 
     const dir = `Archive/${ym}`;
@@ -6699,7 +6886,7 @@ async function archiveMonth(ym){
       // directories regardless. That produced exactly what was reported:
       // an Archive/<month>/ folder full of screenshots with no ledger.json
       // in it at all.
-      setArchiveStatus('\u2717 ' + (wr?.error || '?'));
+      say('\u2717 ' + (wr?.error || '?'));
       return;
     }
 
@@ -6716,12 +6903,13 @@ async function archiveMonth(ym){
       if(ok) copied++; else missing++;
     }
 
-    setArchiveStatus(`\u2713 ${dir} — ${count} ${t('archEntries')}, ${copied} ${t('bundleImages')}`
+    say(`\u2713 ${dir} — ${count} ${t('archEntries')}, ${copied} ${t('bundleImages')}`
                      + (missing ? ` (${missing} ${t('bundleMissing')})` : ''));
-    showToast(t('archDone'));
+    if(!quiet) showToast(t('archDone'));
+    return true;
   }catch(e){
     console.error('[Archive] failed', e);
-    setArchiveStatus('\u2717 ' + e.message);
+    say('\u2717 ' + e.message);
   }finally{
     if(btn){ btn.disabled = false; btn.textContent = label; }
   }
@@ -6987,11 +7175,18 @@ document.addEventListener('visibilitychange', ()=>{
 // No bundle, no import step on the other side.
 let kdSyncRunning = false;
 
-async function runKDriveSync(dryRun){
-  if(globalSyncRunning){ showToast(t('syncBusyRefused')); return; }
+async function runKDriveSync(dryRun, quiet){
+  if(globalSyncRunning){ if(!quiet) showToast(t('syncBusyRefused')); return; }
   kdSyncRunning = true;
-  beginGlobalSync(t('kdWorking'));
-  const btn = document.getElementById(dryRun ? 'kdDryRunBtn' : 'kdSyncBtn');
+  if(quiet){
+    // Background run: same lock, no overlay. If you start using the app while
+    // it runs, kdAutoGuardInput() brings the usual overlay up at that moment.
+    globalSyncRunning = true;
+    kdAutoQuiet = true;
+  } else {
+    beginGlobalSync(t('kdWorking'));
+  }
+  const btn = quiet ? null : document.getElementById(dryRun ? 'kdDryRunBtn' : 'kdSyncBtn');
   const label = btn ? btn.textContent : '';
   if(btn){ btn.disabled = true; btn.textContent = t('kdWorking'); }
   try{
@@ -7057,12 +7252,13 @@ async function runKDriveSync(dryRun){
       + (r.removed ? ` \u2715${r.removed}` : '')
       + `, ${r.created} ${t('kdFolders')}`
       + (r.failed ? ` \u2014 ${r.failed} ${t('bundleFailedN')}: ${(r.errors||[])[0]||''}` : ''));
-    showToast(t('kdSynced'));
+    if(!quiet) showToast(t('kdSynced'));
   }catch(e){
     console.error('[kDrive] sync failed', e);
     setKDriveStatus('\u2717 ' + e.message);
   }finally{
     kdSyncRunning = false;
+    kdAutoQuiet = false;
     endGlobalSync();
     if(btn){ btn.disabled = false; btn.textContent = label; }
   }
@@ -7072,6 +7268,64 @@ document.getElementById('tagUnlockSwitch')?.addEventListener('click', ()=> setTa
 
 document.getElementById('kdDryRunBtn')?.addEventListener('click', ()=> runKDriveSync(true));
 document.getElementById('kdSyncBtn')?.addEventListener('click', ()=> runKDriveSync(false));
+/* ===================== AUTOMATIC kDRIVE SYNC =====================
+   The Sync button used to be the only way anything reached kDrive over the
+   API. Now the same sync runs by itself:
+     - once soon after start, then every 15 minutes,
+     - and 3 minutes after the journal really changed,
+   but only while you are not using the window (no click or key for 2 minutes)
+   and no dialog is open, so it never lands in the middle of an edit. It runs
+   without the overlay; if you click or type while it is still going, the
+   usual "syncing" overlay appears and holds that input until it finishes,
+   which is exactly what a manual sync does.
+   It runs only when kDrive is set up in Backup (token, drive, folder id) and
+   the Ledger folder is NOT already inside the kDrive desktop folder -- there
+   the kDrive app itself carries every file, and a second writer would only
+   fight it. */
+const KD_AUTO_IDLE_MS   = 2 * 60 * 1000;
+const KD_AUTO_EVERY_MS  = 15 * 60 * 1000;
+const KD_AUTO_CHANGE_MS = 3 * 60 * 1000;
+let kdAutoQuiet = false, kdAutoLastRun = 0, kdAutoLastInput = Date.now(), kdAutoBusy = false;
+
+function kdAutoGuardInput(e){
+  kdAutoLastInput = Date.now();
+  if(!(kdAutoQuiet && globalSyncRunning)) return;
+  e.preventDefault(); e.stopPropagation();
+  const ov = document.getElementById('globalSyncOverlay');
+  const txt = document.getElementById('globalSyncOverlayText');
+  if(txt) txt.textContent = t('kdWorking');
+  if(ov) ov.style.display = 'flex';
+}
+['mousedown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, kdAutoGuardInput, true));
+['mousemove', 'wheel'].forEach(ev => window.addEventListener(ev, () => { kdAutoLastInput = Date.now(); }, { capture: true, passive: true }));
+
+async function kdAutoTick(){
+  if(kdAutoBusy || !isElectron || !window.ledgerFS.kdriveGetConfig || !window.ledgerFS.folderSyncInfo) return;
+  if(globalSyncRunning || kdSyncRunning) return;
+  if(!screenshotFolder || screenshotFolderMissing) return;
+  const now = Date.now();
+  if(now - kdAutoLastInput < KD_AUTO_IDLE_MS) return;
+  if(document.querySelector('.modal-bg.show, #modalBg.show')) return;
+  const due = (now - kdAutoLastRun >= KD_AUTO_EVERY_MS)
+           || (kdAutoDirty && now - kdAutoLastRun >= KD_AUTO_CHANGE_MS);
+  if(!due) return;
+  kdAutoBusy = true;
+  try{
+    const cfg = await window.ledgerFS.kdriveGetConfig();
+    if(!cfg || !cfg.hasToken || !cfg.driveId || !cfg.directoryId) return;
+    const info = await window.ledgerFS.folderSyncInfo();
+    if(info && info.insideKDrive) return;
+    kdAutoLastRun = now;
+    kdAutoDirty = false;
+    await runKDriveSync(false, true);
+  }catch(e){
+    console.warn('[kDrive] automatic sync skipped', e && e.message);
+  }finally{
+    kdAutoBusy = false;
+  }
+}
+setInterval(kdAutoTick, 30 * 1000);
+
 if(isElectron && window.ledgerFS.onKDriveSyncProgress){
   window.ledgerFS.onKDriveSyncProgress(msg => { setKDriveStatus(msg); updateGlobalSyncProgress(msg); });
 }
@@ -10855,7 +11109,8 @@ async function buildBundleBytes(mode){
     forecasts: stripImages(forecasts),
     questions: stripImages(questions),
     calendar: calendarData,
-    accountSize, accountSizeAt
+    accountSize, accountSizeAt,
+    prefs: prefsPayload()
   };
   files.unshift({ name: 'ledger.json', bytes: strToBytes(JSON.stringify(manifest)) });
 
@@ -15245,14 +15500,13 @@ function autoLinkScan(apply){
     }
     const c = cands[0];
     if(apply){
+      // Same full copy a hand-made link keeps (account, lots, times, giveback,
+      // equity, price path, every leg), and the real MT5 login rather than
+      // digits guessed from the account's label.
       tr.mt5Link = {
-        accountLogin: String(c.accountLabel || '').replace(/\D/g, '') || null,
+        accountLogin: mt5LoginForCampaign(c),
         tickets: (c.legs || []).map(l => l.ticket).filter(Boolean),
-        snapshot: {
-          savedAt: Date.now(), id: c.id, direction: c.direction,
-          realizedPl: c.realizedPl, maeR: c.maeR, mfeR: c.mfeR,
-          legs: (c.legs || []).slice(0, 60)
-        },
+        snapshot: mt5MakeSnapshot(c),
         auto: true
       };
       tr.updatedAt = Date.now();
@@ -15276,6 +15530,51 @@ function autoLinkRun(){
   showToast(parts.join(' · '));
 }
 
+/* ===================== AUTOMATIC MONTHLY ARCHIVE =====================
+   Every finished month gets its frozen copy in Archive/<YYYY-MM>/ by itself
+   (entries + their pictures), exactly what the Archive button makes. The month
+   just finished is refreshed during the first 7 days of the new one, so late
+   edits to it are caught; after that it is left alone like any other.
+   Months already archived are never rewritten. */
+let autoArchiveBusy = false;
+async function autoArchiveMonths(){
+  if(autoArchiveBusy || !isElectron || !screenshotFolder || screenshotFolderMissing) return;
+  autoArchiveBusy = true;
+  try{
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const thisMonth = `${now.getFullYear()}-${pad(now.getMonth() + 1)}`;
+    const prev = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonth = `${prev.getFullYear()}-${pad(prev.getMonth() + 1)}`;
+    const months = new Set();
+    [...trades, ...opportunities, ...forecasts, ...questions].forEach(e => {
+      if(typeof e?.date === 'string' && /^\d{4}-\d{2}/.test(e.date)) months.add(e.date.slice(0, 7));
+    });
+    Object.keys(calendarData || {}).forEach(d => { if(/^\d{4}-\d{2}/.test(d)) months.add(d.slice(0, 7)); });
+    for(const ym of [...months].sort()){
+      if(ym >= thisMonth) continue;
+      const have = await window.ledgerFS.readJsonFile(`Archive/${ym}/ledger.json`, screenshotFolder);
+      let refresh = ym === lastMonth && now.getDate() <= 7;
+      if(have && refresh){
+        // Rewrite only when something in that month really changed since.
+        const inMonth = e => typeof e?.date === 'string' && e.date.startsWith(ym);
+        const same = (a, b) => JSON.stringify(a || []) === JSON.stringify(b);
+        refresh = !(same(have.trades,        stripImages(trades.filter(inMonth)))
+                 && same(have.opportunities, stripImages(opportunities.filter(inMonth)))
+                 && same(have.forecasts,     stripImages(forecasts.filter(inMonth)))
+                 && same(have.questions,     stripImages(questions.filter(inMonth))));
+      }
+      if(have && !refresh) continue;
+      const ok = await archiveMonth(ym, true);
+      if(ok) console.log('[Archive] month written automatically:', ym);
+    }
+  }catch(e){
+    console.warn('[Archive] automatic run skipped', e && e.message);
+  }finally{
+    autoArchiveBusy = false;
+  }
+}
+
 (function initAutoBundle(){
   const ready = () => {
     const btn = document.getElementById('autoBundleBtn');
@@ -15290,6 +15589,8 @@ function autoLinkRun(){
     // and then every six hours the app stays open.
     setTimeout(autoBundleMaybe, 60000);
     setInterval(autoBundleMaybe, 6 * 3600 * 1000);
+    setTimeout(autoArchiveMonths, 90000);
+    setInterval(autoArchiveMonths, 6 * 3600 * 1000);
   };
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready);
   else ready();
@@ -16350,6 +16651,7 @@ wire('chooseFolderBtn', 'click', async ()=>{
     // an older trades_U.json silently discarded local work that hadn't been
     // uploaded yet.
     const res = await loadFromFolder();
+    await ensureLedgerOnDisk();
     const tradesLoaded = !!(res && res.trades > 0);
     updateSyncUI();
 
@@ -16510,7 +16812,8 @@ syncPriceToggleSwitch();
 applyPriceToggle();
 updateStorageInfo();
 updateRRPreview();
-initScreenshotFolder();
+// Other start-up work that needs the folder (the MT5 archive) waits on this.
+window.__ledgerFolderReady = initScreenshotFolder();
 /* =========================================================================
    ONEDRIVE — second, independent backup destination (renderer side)
    Entirely self-contained: its own element IDs, its own functions, its own
@@ -17194,10 +17497,18 @@ function compRender(){
 
   compDrawChart(rows, cfg);
   try{
-    localStorage.setItem(COMP_KEY, JSON.stringify({
+    const before = localStorage.getItem(COMP_KEY);
+    const next = JSON.stringify({
       capital:cfg.capital, days:cfg.days, rate:cfg.rate, friday:cfg.friday,
       monthLen:cfg.monthLen, perMonth:cfg.perMonth, monthRates:cfg.monthRates,
-    }));
+    });
+    localStorage.setItem(COMP_KEY, next);
+    // Only a real change counts, not every redraw -- otherwise the journal
+    // file would be rewritten and re-synced on every render.
+    if(before !== null && before !== next){
+      prefsTouch('compound');
+      if(isElectron && screenshotFolder && !screenshotFolderMissing) writeOwnLedgerFile();
+    }
   }catch(e){}
 }
 
@@ -17386,20 +17697,53 @@ function mtAnTicketSig(c){
   const t = (c.legs || []).map(l => String(l.ticket)).filter(x => x && x !== '—').sort();
   return t.length ? `${c.accountKey}::T${t.join(',')}` : null;
 }
-function mtAnIsHidden(c){ const sg = mtAnTicketSig(c); return sg ? !!mtAnHidden[sg] : !!mtAnHidden[c.key]; }
+// The two keys above both start with the export file's path on THIS computer,
+// so on another laptop they match nothing. A third key uses the MT5 login
+// instead, which is the same everywhere -- that is the one that lets a hidden
+// flag survive a new laptop or a removed MT5 account (archive::<login>).
+function mtAnLoginOf(c){
+  if(!c) return null;
+  const acc = (typeof mtAnAccounts !== 'undefined' ? mtAnAccounts : []).find(a => a.filePath === c.accountKey);
+  if(acc && acc.login != null) return String(acc.login);
+  const k = String(c.accountKey || '');
+  return k.startsWith('archive::') ? k.slice(9) : null;
+}
+function mtAnLoginSig(c){
+  const login = mtAnLoginOf(c);
+  const t = (c.legs || []).map(l => String(l.ticket)).filter(x => x && x !== '—').sort();
+  return (login && t.length) ? `L${login}::T${t.join(',')}` : null;
+}
+function mtAnIsHidden(c){
+  const lg = mtAnLoginSig(c);
+  if(lg && mtAnHidden[lg]) return true;
+  const sg = mtAnTicketSig(c); return sg ? !!mtAnHidden[sg] : !!mtAnHidden[c.key];
+}
 // Flags saved by id only get their ticket twin once, so from then on the trade
 // itself decides, not whichever number it happens to carry today.
 function mtAnMigrateHidden(list){
   let ch = false;
-  (list || []).forEach(c => { const sg = mtAnTicketSig(c); if(sg && mtAnHidden[c.key] && !mtAnHidden[sg]){ mtAnHidden[sg] = mtAnHidden[c.key]; ch = true; } });
+  (list || []).forEach(c => {
+    const sg = mtAnTicketSig(c);
+    if(sg && mtAnHidden[c.key] && !mtAnHidden[sg]){ mtAnHidden[sg] = mtAnHidden[c.key]; ch = true; }
+    const lg = mtAnLoginSig(c), v = (sg && mtAnHidden[sg]) || mtAnHidden[c.key];
+    if(lg && v && !mtAnHidden[lg]){ mtAnHidden[lg] = v; ch = true; }
+  });
   if(ch) mtAnSaveHidden();
 }
 function mtAnSetHidden(c, on){
-  const sg = mtAnTicketSig(c);
-  if(on){ const v = {reason:'', hiddenAt: new Date().toISOString()}; mtAnHidden[c.key] = v; if(sg) mtAnHidden[sg] = v; }
-  else { delete mtAnHidden[c.key]; if(sg) delete mtAnHidden[sg]; }
+  const sg = mtAnTicketSig(c), lg = mtAnLoginSig(c);
+  if(on){ const v = {reason:'', hiddenAt: new Date().toISOString()}; mtAnHidden[c.key] = v; if(sg) mtAnHidden[sg] = v; if(lg) mtAnHidden[lg] = v; }
+  else { delete mtAnHidden[c.key]; if(sg) delete mtAnHidden[sg]; if(lg) delete mtAnHidden[lg]; }
 }
-function mtAnSaveHidden(){ localStorage.setItem(MTAN_HIDDEN_KEY, JSON.stringify(mtAnHidden)); }
+function mtAnSaveHidden(){
+  const before = localStorage.getItem(MTAN_HIDDEN_KEY);
+  const next = JSON.stringify(mtAnHidden);
+  localStorage.setItem(MTAN_HIDDEN_KEY, next);
+  if(before !== next){
+    prefsTouch('mtAnHidden');
+    if(isElectron && screenshotFolder && !screenshotFolderMissing) writeOwnLedgerFile();
+  }
+}
 
 // A campaign "gave back profit" when price gave it at least this much of
 // its peak floating profit (MFE) before it was finally closed — e.g. it
@@ -19561,12 +19905,13 @@ async function mtAnMergeArchive(live, liveByAccount){
    The journal itself already writes ledger.json on every save; this is the
    versioned copy, so a bad day can be undone rather than only mirrored. */
 const AUTO_BUNDLE_KEY = 'ledger_xau_autobundle_v1';
-function autoBundleOn(){
-  const v = localStorage.getItem(AUTO_BUNDLE_KEY);
-  return v === null ? true : v === '1';        // on unless turned off
-}
+// Always on now: the daily copy is part of keeping everything saved without
+// having to think about it. The button stays where it is and simply shows on;
+// clicking it can no longer switch the daily copy off.
+function autoBundleOn(){ return true; }
 function autoBundleSet(on){
-  localStorage.setItem(AUTO_BUNDLE_KEY, on ? '1' : '0');
+  on = true;
+  localStorage.setItem(AUTO_BUNDLE_KEY, '1');
   const btn = document.getElementById('autoBundleBtn');
   if(btn){
     btn.classList.toggle('secondary', !on);
@@ -19591,7 +19936,10 @@ async function autoBundleMaybe(){
 }
 
 async function mtAnDoSyncAll(){
-  if(!isElectron || mtAnAccounts.length === 0) return;
+  // No MT5 account connected (a new laptop, or the account was removed) still
+  // goes on: everything below simply has no live file to read, and
+  // mtAnMergeArchive() brings back every campaign kept in Ledger-archive/.
+  if(!isElectron) return;
 
   // Exact-path dedupe FIRST, unconditionally -- two entries can share the
   // literal same file path (this is what actually causes two "Account
@@ -19704,6 +20052,7 @@ async function mtAnDoSyncAll(){
   mtAnRenderKpis();
   mtAnRenderCampaignsTable();
   mtAnRenderLegsTable();
+  try{ mt5UpgradeLinkSnapshots(); }catch(e){ console.warn('[MT5] snapshot upgrade skipped', e && e.message); }
 }
 
 // Finds every analyser_export*.json on this machine and adds any that
@@ -19721,8 +20070,14 @@ const MTAN_AUTO_MINS = 15;          // fixed; the button says on or off, nothing
 let mtAnAutoTimer = null, mtAnAutoBusy = false, mtAnAutoLast = 0;
 
 function mtAnAutoOn(){
-  try{ return !!(JSON.parse(localStorage.getItem(MTAN_AUTO_KEY) || '{}').on); }
-  catch(e){ return false; }
+  // On unless it was switched off: finding new MT5 accounts on its own is
+  // what keeps their history flowing into Ledger-archive/ without anyone
+  // having to remember to press Find.
+  try{
+    const raw = localStorage.getItem(MTAN_AUTO_KEY);
+    if(raw === null) return true;
+    return !!(JSON.parse(raw).on);
+  }catch(e){ return true; }
 }
 function mtAnAutoSave(on){
   try{ localStorage.setItem(MTAN_AUTO_KEY, JSON.stringify({on: !!on, mins: MTAN_AUTO_MINS})); }
@@ -19875,7 +20230,10 @@ if(isElectron && window.ledgerFS.onAnalyserAutoUpdate){
   mtAnAccounts = await window.ledgerFS.analyserGetAccounts();
   mtAnRenderAccountsList();
   mtAnRenderAccountTabs();
-  if(mtAnAccounts.length > 0) await mtAnDoSyncAll();
+  // The archive lives in the Ledger folder, which may still be loading; read
+  // it once the folder is known, with or without any MT5 account connected.
+  try{ await window.__ledgerFolderReady; }catch(e){}
+  await mtAnDoSyncAll();
 })();
 
 /* =========================================================================
@@ -19890,16 +20248,66 @@ if(isElectron && window.ledgerFS.onAnalyserAutoUpdate){
    rather than silently reattaching to whatever now happens to share that
    id. Nothing here touches mtAnCampaigns/mtAnAccounts -- purely reads them.
    ========================================================================= */
+// The MT5 login a campaign belongs to: from its connected account, or, for a
+// campaign that now only exists in Ledger-archive/ (account removed, new
+// laptop), from the archive's own folder name.
+function mt5LoginForCampaign(c){
+  if(!c) return null;
+  const acc = mtAnAccounts.find(a => a.filePath === c.accountKey);
+  if(acc && acc.login != null) return acc.login;
+  const k = String(c.accountKey || '');
+  if(k.startsWith('archive::')) return k.slice(9) || null;
+  return String(c.accountLabel || '').replace(/\D/g, '') || null;
+}
 function mt5ResolveLink(tr){
   if(!tr.mt5Link || !Array.isArray(tr.mt5Link.tickets) || tr.mt5Link.tickets.length === 0) return null;
   const wanted = tr.mt5Link.tickets.map(String).slice().sort().join(',');
+  const wantLogin = tr.mt5Link.accountLogin == null ? null : String(tr.mt5Link.accountLogin);
   for(const c of mtAnCampaigns){
-    const acc = mtAnAccounts.find(a => a.filePath === c.accountKey);
-    if(!acc || acc.login == null || acc.login !== tr.mt5Link.accountLogin) continue;
+    const login = mt5LoginForCampaign(c);
+    // Compared as text: a login read from the export is a number, one kept in
+    // an older auto-link or in the archive folder name is a string.
+    if(login == null || wantLogin == null || String(login) !== wantLogin) continue;
     const have = (c.legs || []).map(l => String(l.ticket)).slice().sort().join(',');
     if(have === wanted) return c;
   }
   return null;
+}
+
+// Links made by the older auto-link kept only part of the numbers. Whenever
+// the campaign can still be found (live or in the archive), the copy inside
+// the trade is filled out to the full one, so it is complete before the MT5
+// account or its files ever go away. Runs after each analyser read.
+function mt5UpgradeLinkSnapshots(){
+  let n = 0;
+  for(const tr of trades){
+    const ln = tr && tr.mt5Link;
+    if(!ln || !ln.snapshot) continue;
+    const sn = ln.snapshot;
+    const thin = sn.openTime === undefined || sn.accountLabel === undefined || sn.volume === undefined;
+    if(!thin) continue;
+    let c = mt5ResolveLink(tr);
+    if(!c && Array.isArray(ln.tickets) && ln.tickets.length){
+      // Older auto-links guessed the login from the account's label, so the
+      // login may not match. MT5 ticket numbers are unique, so one campaign
+      // with exactly these tickets is the right one; the login is corrected.
+      const wanted = ln.tickets.map(String).sort().join(',');
+      const hits = mtAnCampaigns.filter(x => (x.legs || []).map(l => String(l.ticket)).sort().join(',') === wanted);
+      if(hits.length === 1){ c = hits[0]; ln.accountLogin = mt5LoginForCampaign(c); }
+    }
+    if(!c) continue;
+    const fresh = mt5MakeSnapshot(c);
+    // Only when the fuller copy really adds something -- a campaign that has
+    // no open time at all would otherwise be "upgraded" on every read.
+    const keys = o => Object.keys(o || {}).filter(k => o[k] !== undefined).length;
+    const legKeys = o => ((o && o.legs) || []).reduce((a, l) => a + keys(l), 0);
+    if(keys(fresh) <= keys(sn) && legKeys(fresh) <= legKeys(sn)) continue;
+    ln.snapshot = fresh;
+    tr.updatedAt = Date.now();
+    n++;
+  }
+  if(n){ console.log('[MT5] filled out', n, 'linked trade snapshot(s)'); save(); }
+  return n;
 }
 
 
@@ -20260,9 +20668,8 @@ function mt5RenderLinkCandidates(){
 function mt5SetLink(tradeId, campaign){
   const tr = trades.find(x=>x.id===tradeId);
   if(!tr || !campaign) return;
-  const acc = mtAnAccounts.find(a => a.filePath === campaign.accountKey);
   tr.mt5Link = {
-    accountLogin: acc ? acc.login : null,
+    accountLogin: mt5LoginForCampaign(campaign),
     tickets: (campaign.legs || []).map(l => l.ticket),
     snapshot: mt5MakeSnapshot(campaign),
   };

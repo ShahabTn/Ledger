@@ -1,5 +1,27 @@
 # Ledger XAU — version marker
 
+## Everything saved automatically (S1)
+No visible change; only what happens in the background.
+- **Folder:** if no Ledger folder was ever chosen, one is made at start — `kDrive/Ledger XAU` when the kDrive desktop
+  app is on this computer, otherwise `Documents/Ledger XAU`. Choosing a folder by hand works as before.
+- **On disk at once:** at start and after choosing a folder, the journal is written to `ledger_U.json` straight away,
+  and pictures still held inside entries are moved out into real files.
+- **TradingView captures** are copied into `Captures/<year>/<month>/<day>/` the moment they arrive, before Save. The
+  original in TradingView's folder is never touched.
+- **Automatic kDrive sync** (API): once soon after start, every 15 min, and 3 min after a real change — only while the
+  window has had no click or key for 2 min and no dialog is open. No overlay; a click during it brings up the usual
+  sync overlay until it ends. Only when kDrive is set up in Backup and the folder is not already inside the kDrive
+  desktop folder (that app syncs it itself).
+- **MT5 history without MT5:** the analyser reads `Ledger-archive/` even with no MT5 account connected (new laptop,
+  account removed), and waits for the folder before reading it. Finding MT5 accounts on its own is on by default.
+- **Auto-link** keeps the same full MT5 copy as a hand-made link, with the real login. Older thin links are filled
+  out whenever their campaign is found (live or in the archive).
+- **Settings travel with the journal:** custom tags, hidden MT5 campaigns (now also keyed by MT5 login) and the
+  compound settings are in `ledger_U.json`; the newer change wins on merge.
+- **Daily `.zip` copy** is always on. **Monthly archive** is written by itself for every finished month (last month
+  is refreshed during the first 7 days if it changed).
+- Checks: `npm run test:autosave` (real main + preload + page in jsdom against temp folders).
+
 ## Chart candles on the light skin (K7)
 - Blue candles have a thin black outline on the light skin; their wicks stay blue.
 - The two ⚡ dots in the header are plain solid circles when on (the blurred glow around them is gone), in every skin.

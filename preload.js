@@ -44,6 +44,11 @@ contextBridge.exposeInMainWorld('ledgerFS', {
   // Opens a native folder picker. Returns the chosen absolute path, or
   // null if the user cancelled.
   chooseFolder: () => ipcRenderer.invoke('choose-folder'),
+  // Picks a Ledger folder automatically when none was ever chosen (inside the
+  // kDrive desktop folder when there is one), and says whether the current
+  // folder is already carried by the kDrive desktop app.
+  ensureDefaultFolder: () => ipcRenderer.invoke('ensure-default-folder'),
+  folderSyncInfo: () => ipcRenderer.invoke('folder-sync-info'),
 
   // Returns the currently saved folder path (from persisted settings),
   // or null if none has been chosen yet.
