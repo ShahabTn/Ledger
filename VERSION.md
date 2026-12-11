@@ -1,19 +1,21 @@
 # Ledger XAU — version marker
 
 ## Everything saved automatically (S1)
-Visible: a small sync chip right after the OCR pill in the top bar — green dot + "Synced 23:41" when the folder is
-carried to kDrive (by the kDrive app, or by the automatic sync with nothing waiting over 20 min), red dot + "Not
-synced" otherwise; hover for the reason. The daily-copy button in Backup is gone. Everything else is background.
+Visible: a small chip right after the OCR pill in the top bar — "Synced 00:05  KD ●  GD ●": the newest good sync,
+then one dot per service in use (KD = kDrive, GD = Google Drive), green when that service carries the folder (its
+desktop app, or the automatic sync with nothing waiting over 20 min), red when not. With no service in use: "Not
+synced" and a red dot. Hover for each service's reason. The daily-copy button in Backup is gone. Everything else is
+background.
 - **Folder:** if no Ledger folder was ever chosen, one is made at start — `kDrive/Ledger XAU` when the kDrive desktop
   app is on this computer, otherwise `Documents/Ledger XAU`. Choosing a folder by hand works as before.
 - **On disk at once:** at start and after choosing a folder, the journal is written to `ledger_U.json` straight away,
   and pictures still held inside entries are moved out into real files.
 - **TradingView captures** are copied into `Captures/<year>/<month>/<day>/` the moment they arrive, before Save. The
   original in TradingView's folder is never touched.
-- **Automatic kDrive sync** (API): once soon after start, every 15 min, and 3 min after a real change — only while the
+- **Automatic kDrive and Google Drive sync** (API; OneDrive stays manual): once soon after start, every 15 min, and 3 min after a real change — only while the
   window has had no click or key for 2 min and no dialog is open. No overlay; a click during it brings up the usual
-  sync overlay until it ends. Only when kDrive is set up in Backup and the folder is not already inside the kDrive
-  desktop folder (that app syncs it itself).
+  sync overlay until it ends. Each only when it is set up in Backup and the folder is not already inside its desktop
+  folder (that app syncs it itself). One sync at a time.
 - **MT5 history without MT5:** the analyser reads `Ledger-archive/` even with no MT5 account connected (new laptop,
   account removed), and waits for the folder before reading it. Finding MT5 accounts on its own is on by default.
 - **Auto-link** keeps the same full MT5 copy as a hand-made link, with the real login. Older thin links are filled

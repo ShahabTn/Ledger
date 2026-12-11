@@ -6905,3 +6905,9 @@ html[data-ringcol="gold"] .brandtile[data-day="up"] .bdot {
   gap: 6px;
   flex-shrink: 0;
 }
+.syncchip .syncsvc {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}

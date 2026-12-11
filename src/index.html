@@ -2711,7 +2711,10 @@
         </div>
         <!-- Sync state: green = carried to kDrive, red = not; reason on hover -->
         <div class="syncchip" id="syncStateText" title="">
-          <i id="syncStateDot"></i><span id="syncStateLabel"></span>
+          <span id="syncStateLabel"></span>
+          <span class="syncsvc" id="syncSvcKD" style="display:none">KD<i></i></span>
+          <span class="syncsvc" id="syncSvcGD" style="display:none">GD<i></i></span>
+          <i id="syncStateDot"></i>
         </div>
         </div>
       </div>
@@ -6772,7 +6775,7 @@ function writeOwnLedgerFile(immediate){
     // A real change (not a rewrite of the same content) queues a background
     // kDrive sync; see AUTOMATIC kDRIVE SYNC.
     const cmp = ledgerComparablePayload();
-    if(cmp !== _lastLedgerWritten){ _lastLedgerWritten = cmp; kdAutoDirty = true; }
+    if(cmp !== _lastLedgerWritten){ _lastLedgerWritten = cmp; kdAutoDirty = true; gdAutoDirty = true; }
     return window.ledgerFS.writeJsonFile(ownLedgerName(), ledgerPayload(appPlatform), screenshotFolder).then(res => {
       if(res && res.ok){
         try{
@@ -6801,7 +6804,7 @@ async function writeOwnPlatformFiles(){ return writeOwnLedgerFile(true); }
    next edit. Now it is written straight away, and pictures still held inside
    the journal are moved out into real files. */
 let _lastLedgerWritten = null;
-let kdAutoDirty = false;
+let kdAutoDirty = false, gdAutoDirty = false;
 async function ensureLedgerOnDisk(){
   if(!isElectron || !screenshotFolder || screenshotFolderMissing) return;
   try{
@@ -7210,8 +7213,13 @@ async function runKDriveSync(dryRun, quiet){
     // Real runs only — a Preview must never write anything, and the ledger
     // step genuinely writes (this machine's own file always, U only once
     // the integrity check passes).
+    let ledgerProblem = '';
     if(!dryRun){
       const ledgerResult = await syncKDriveLedgerPerMachine();
+      if(!ledgerResult.ok && !ledgerResult.skipped){
+        ledgerProblem = ledgerResult.warning ? t('kdLedgerIntegrityWarning').replace('{n}', ledgerResult.missingCount || '?')
+                                             : t('kdLedgerConflict') + ': ' + (ledgerResult.error || '?');
+      }
       if(!ledgerResult.ok && !ledgerResult.skipped && !ledgerResult.warning){
         setKDriveStatus('\u2717 ' + t('kdLedgerConflict') + ': ' + (ledgerResult.error || '?'));
         // Screenshots are independent of the ledger data, so still let them
@@ -7237,7 +7245,7 @@ async function runKDriveSync(dryRun, quiet){
                 : r?.error === 'list-failed'  ? `${t('kdListFailed')}: ${r.detail||''}`
                 : (r?.detail || r?.error || '?');
       setKDriveStatus('\u2717 ' + why);
-      if(!dryRun) syncStateRecord(false, why);
+      if(!dryRun) syncStateRecord(false, why, 'kd');
       return;
     }
     if(r.dryRun){
@@ -7268,12 +7276,12 @@ async function runKDriveSync(dryRun, quiet){
       + (r.removed ? ` \u2715${r.removed}` : '')
       + `, ${r.created} ${t('kdFolders')}`
       + (r.failed ? ` \u2014 ${r.failed} ${t('bundleFailedN')}: ${(r.errors||[])[0]||''}` : ''));
-    syncStateRecord(!r.failed, r.failed ? `${r.failed} ${t('bundleFailedN')}` : '');
+    syncStateRecord(!r.failed && !ledgerProblem, ledgerProblem || (r.failed ? `${r.failed} ${t('bundleFailedN')}` : ''), 'kd');
     if(!quiet) showToast(t('kdSynced'));
   }catch(e){
     console.error('[kDrive] sync failed', e);
     setKDriveStatus('\u2717 ' + e.message);
-    if(!dryRun) syncStateRecord(false, e.message);
+    if(!dryRun) syncStateRecord(false, e.message, 'kd');
   }finally{
     kdSyncRunning = false;
     kdAutoQuiet = false;
@@ -7317,48 +7325,67 @@ function kdAutoGuardInput(e){
 ['mousedown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, kdAutoGuardInput, true));
 ['mousemove', 'wheel'].forEach(ev => window.addEventListener(ev, () => { kdAutoLastInput = Date.now(); }, { capture: true, passive: true }));
 
+// One tick looks after both services. Google Drive follows exactly the same
+// rules as kDrive (connected in Backup, folder not already inside the Google
+// Drive desktop folder). Only one sync runs at a time; OneDrive stays manual.
+let gdAutoLastRun = 0;
 async function kdAutoTick(){
-  if(kdAutoBusy || !isElectron || !window.ledgerFS.kdriveGetConfig || !window.ledgerFS.folderSyncInfo) return;
-  if(globalSyncRunning || kdSyncRunning) return;
+  if(kdAutoBusy || !isElectron || !window.ledgerFS.folderSyncInfo) return;
+  if(globalSyncRunning || kdSyncRunning || (typeof gdSyncRunning !== 'undefined' && gdSyncRunning)) return;
   if(!screenshotFolder || screenshotFolderMissing) return;
   const now = Date.now();
   if(now - kdAutoLastInput < KD_AUTO_IDLE_MS) return;
   if(document.querySelector('.modal-bg.show, #modalBg.show')) return;
-  const due = (now - kdAutoLastRun >= KD_AUTO_EVERY_MS)
-           || (kdAutoDirty && now - kdAutoLastRun >= KD_AUTO_CHANGE_MS);
-  if(!due) return;
+  const isDue = (last, dirty) => (now - last >= KD_AUTO_EVERY_MS) || (dirty && now - last >= KD_AUTO_CHANGE_MS);
   kdAutoBusy = true;
   try{
-    const cfg = await window.ledgerFS.kdriveGetConfig();
-    if(!cfg || !cfg.hasToken || !cfg.driveId || !cfg.directoryId) return;
     const info = await window.ledgerFS.folderSyncInfo();
-    if(info && info.insideKDrive) return;
-    kdAutoLastRun = now;
-    kdAutoDirty = false;
-    await runKDriveSync(false, true);
+    if(isDue(kdAutoLastRun, kdAutoDirty) && !(info && info.insideKDrive) && window.ledgerFS.kdriveGetConfig){
+      const cfg = await window.ledgerFS.kdriveGetConfig();
+      if(cfg && cfg.hasToken && cfg.driveId && cfg.directoryId){
+        kdAutoLastRun = now; kdAutoDirty = false;
+        await runKDriveSync(false, true);
+        return;                       // the next tick (30 s) can do Google Drive
+      }
+    }
+    if(isDue(gdAutoLastRun, gdAutoDirty) && !(info && info.insideGDrive) && window.ledgerFS.gdriveGetConfig){
+      const g = await window.ledgerFS.gdriveGetConfig();
+      if(g && g.connected){
+        gdAutoLastRun = now; gdAutoDirty = false;
+        await runGDriveSync(false, true);
+      }
+    }
   }catch(e){
-    console.warn('[kDrive] automatic sync skipped', e && e.message);
+    console.warn('[Sync] automatic sync skipped', e && e.message);
   }finally{
     kdAutoBusy = false;
   }
 }
 setInterval(kdAutoTick, 30 * 1000);
 
-/* ---- Sync state: small text + green/red dot (top bar, after the OCR pill) ---
-   Green: the folder is carried to kDrive and nothing is waiting.
-     - folder inside the kDrive desktop folder: the kDrive app syncs it, so the
-       text shows when the journal was last saved there;
-     - kDrive set up in Backup: the last sync that went through, with no
-       change older than 20 minutes still waiting.
-   Red: never synced, the last sync failed, a change has waited over 20
-   minutes, the folder is missing, or the folder is not synced anywhere. */
+/* ---- Sync chip in the top bar, after the OCR pill ----------------------
+   "Synced 00:05  KD ●  GD ●" — the time of the newest good sync, then one
+   dot per service that is in use (KD = kDrive, GD = Google Drive). A service
+   is in use when the Ledger folder is inside its desktop folder (its own app
+   syncs it; the time is when the journal was last saved there) or when it is
+   connected in Backup (the automatic sync above; green when the last one went
+   through and no change has waited over 20 minutes). Red otherwise. With no
+   service in use: "Not synced" and a red dot. Details per service on hover. */
 const SYNC_STATE_KEY = 'ledger_xau_sync_state_v1';
-let syncDirtySince = 0;
-function syncStateGet(){ try{ return JSON.parse(localStorage.getItem(SYNC_STATE_KEY) || '{}') || {}; }catch(e){ return {}; } }
-function syncStateRecord(ok, why){
+const syncDirtySince = { kd: 0, gd: 0 };
+function syncStateGet(){
+  let st = {};
+  try{ st = JSON.parse(localStorage.getItem(SYNC_STATE_KEY) || '{}') || {}; }catch(e){ st = {}; }
+  // First version kept kDrive's result at the top level.
+  if(!st.kd && (st.okAt || st.failAt)) st.kd = { okAt: st.okAt, failAt: st.failAt, err: st.err };
+  return st;
+}
+function syncStateRecord(ok, why, svc){
+  svc = svc || 'kd';
   const st = syncStateGet();
-  if(ok){ st.okAt = Date.now(); st.err = ''; syncDirtySince = 0; }
-  else { st.failAt = Date.now(); st.err = String(why || ''); }
+  const s2 = st[svc] = st[svc] || {};
+  if(ok){ s2.okAt = Date.now(); s2.err = ''; syncDirtySince[svc] = 0; }
+  else { s2.failAt = Date.now(); s2.err = String(why || ''); }
   try{ localStorage.setItem(SYNC_STATE_KEY, JSON.stringify(st)); }catch(e){}
   syncStatePaint();
 }
@@ -7367,43 +7394,67 @@ function syncHm(ms){
   const today = new Date().toDateString() === d.toDateString();
   return (today ? '' : `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} `) + `${p(d.getHours())}:${p(d.getMinutes())}`;
 }
+// {use, green, when, text} for one service.
+function syncSvcState(svc, inside, connected, st, dirty){
+  if(dirty && !syncDirtySince[svc]) syncDirtySince[svc] = Date.now();
+  if(!dirty) syncDirtySince[svc] = 0;
+  const name = svc === 'kd' ? 'kDrive' : 'Google Drive';
+  if(inside){
+    return { use: true, green: true, when: st.savedAt || 0,
+      text: name + ': ' + t('ssByApp').replace('kDrive', name) + (st.savedAt ? ' · ' + t('ssSaved') + ' ' + syncHm(st.savedAt) : '') };
+  }
+  if(connected){
+    const s2 = st[svc] || {};
+    const waitingTooLong = syncDirtySince[svc] && Date.now() - syncDirtySince[svc] > 20 * 60 * 1000;
+    const lastFailed = s2.failAt && (!s2.okAt || s2.failAt > s2.okAt);
+    const green = !!s2.okAt && !lastFailed && !waitingTooLong;
+    const text = name + ': ' + (s2.okAt ? (green ? t('ssLast') : t('ssNotLast')) + ' ' + syncHm(s2.okAt) : t('ssNotYet'))
+               + (lastFailed && s2.err ? ' — ' + s2.err : '');
+    return { use: true, green, when: s2.okAt || 0, text };
+  }
+  return { use: false };
+}
 async function syncStatePaint(){
-  const dot = document.getElementById('syncStateDot');
-  const label = document.getElementById('syncStateLabel');
   const box = document.getElementById('syncStateText');
+  const label = document.getElementById('syncStateLabel');
+  const dot = document.getElementById('syncStateDot');
   if(box && !isElectron){ box.style.display = 'none'; return; }   // browser preview: nothing is synced
-  if(!dot || !label) return;
-  if(kdAutoDirty && !syncDirtySince) syncDirtySince = Date.now();
-  if(!kdAutoDirty) syncDirtySince = 0;
-  let green = false, text = '', tip = '', when = 0;
+  if(!box || !label || !dot) return;
+  const svcEls = { kd: document.getElementById('syncSvcKD'), gd: document.getElementById('syncSvcGD') };
+  const states = {};
+  let tip = '';
   try{
     if(!screenshotFolder || screenshotFolderMissing){
-      text = t('ssMissing');
+      tip = t('ssMissing');
     } else {
-      const info = window.ledgerFS.folderSyncInfo ? await window.ledgerFS.folderSyncInfo() : null;
-      const cfg = window.ledgerFS.kdriveGetConfig ? await window.ledgerFS.kdriveGetConfig() : null;
+      const info = await window.ledgerFS.folderSyncInfo() || {};
+      const kc = window.ledgerFS.kdriveGetConfig ? await window.ledgerFS.kdriveGetConfig() : null;
+      const gc = window.ledgerFS.gdriveGetConfig ? await window.ledgerFS.gdriveGetConfig() : null;
       const st = syncStateGet();
-      if(info && info.insideKDrive){
-        green = true; when = st.savedAt || 0;
-        text = t('ssByApp') + (st.savedAt ? ' · ' + t('ssSaved') + ' ' + syncHm(st.savedAt) : '');
-        tip = screenshotFolder;
-      } else if(cfg && cfg.hasToken && cfg.driveId && cfg.directoryId){
-        const waitingTooLong = syncDirtySince && Date.now() - syncDirtySince > 20 * 60 * 1000;
-        const lastFailed = st.failAt && (!st.okAt || st.failAt > st.okAt);
-        green = !!st.okAt && !lastFailed && !waitingTooLong; when = st.okAt || 0;
-        text = st.okAt ? (green ? t('ssLast') : t('ssNotLast')) + ' ' + syncHm(st.okAt) : t('ssNotYet');
-        tip = lastFailed ? st.err : '';
-      } else {
-        text = t('ssLocal');
-        tip = screenshotFolder;
-      }
+      states.kd = syncSvcState('kd', !!info.insideKDrive,
+        !info.insideKDrive && !!(kc && kc.hasToken && kc.driveId && kc.directoryId), st, kdAutoDirty);
+      states.gd = syncSvcState('gd', !!info.insideGDrive,
+        !info.insideGDrive && !!(gc && gc.connected), st, gdAutoDirty);
+      const used = Object.values(states).filter(x => x.use);
+      tip = used.length ? used.map(x => x.text).join('\n') : t('ssLocal');
+      tip += '\n' + screenshotFolder;
     }
-  }catch(e){ text = t('ssNot'); }
-  dot.style.background = green ? '#30D158' : '#FF453A';
-  // The top bar only has room for a word and a time; the full reason is the
-  // hover text.
-  label.textContent = green ? (t('ssSynced') + (when ? ' ' + syncHm(when) : '')) : t('ssNot');
-  if(box) box.title = text + (tip ? '\n' + tip : '');
+  }catch(e){ tip = t('ssNot'); }
+  const used = Object.entries(states).filter(([, x]) => x.use);
+  const greens = used.filter(([, x]) => x.green);
+  const newest = greens.reduce((m, [, x]) => Math.max(m, x.when || 0), 0);
+  label.textContent = greens.length ? (t('ssSynced') + (newest ? ' ' + syncHm(newest) : '')) : t('ssNot');
+  for(const k of ['kd', 'gd']){
+    const el = svcEls[k]; if(!el) continue;
+    const x = states[k];
+    el.style.display = x && x.use ? '' : 'none';
+    const d = el.querySelector('i');
+    if(d && x && x.use) d.style.background = x.green ? '#30D158' : '#FF453A';
+  }
+  // The lone dot only when no service is in use at all.
+  dot.style.display = used.length ? 'none' : '';
+  dot.style.background = '#FF453A';
+  box.title = tip;
 }
 setInterval(syncStatePaint, 30 * 1000);
 setTimeout(syncStatePaint, 3000);
@@ -20904,19 +20955,27 @@ document.getElementById('gdTestBtn')?.addEventListener('click', async ()=>{
 });
 
 let gdSyncRunning = false;
-async function runGDriveSync(dryRun){
-  if(globalSyncRunning){ showToast(t('syncBusyRefused')); return; }
+async function runGDriveSync(dryRun, quiet){
+  if(globalSyncRunning){ if(!quiet) showToast(t('syncBusyRefused')); return; }
   gdSyncRunning = true;
-  beginGlobalSync(t('odWorking'));
-  const btn = document.getElementById(dryRun ? 'gdDryRunBtn' : 'gdSyncBtn');
+  if(quiet){
+    // Background run, same rules as the automatic kDrive sync.
+    globalSyncRunning = true;
+    kdAutoQuiet = true;
+  } else {
+    beginGlobalSync(t('odWorking'));
+  }
+  const btn = quiet ? null : document.getElementById(dryRun ? 'gdDryRunBtn' : 'gdSyncBtn');
   const label = btn ? btn.textContent : '';
   if(btn){ btn.disabled = true; btn.textContent = t('odWorking'); }
   try{
     setGdStatus(t('odWorking'));
 
+    let ledgerProblem = '';
     if(!dryRun){
       const ledgerResult = await syncSharedLedger('gdrive');
       if(!ledgerResult.ok && !ledgerResult.skipped){
+        ledgerProblem = t('kdLedgerConflict') + ': ' + (ledgerResult.error || '?');
         setGdStatus('\u2717 ' + t('kdLedgerConflict') + ': ' + (ledgerResult.error || '?'));
       }
     }
@@ -20931,6 +20990,7 @@ async function runGDriveSync(dryRun){
                 : r?.error === 'no-folder'     ? t('odNoAppFolder')
                 : (r?.error || '?');
       setGdStatus('\u2717 ' + why + (r?.detail ? ': ' + r.detail : ''));
+      if(!dryRun) syncStateRecord(false, why, 'gd');
       return;
     }
     if(r.dryRun){
@@ -20949,12 +21009,15 @@ async function runGDriveSync(dryRun){
       + (r.removed ? ` \u2715${r.removed}` : '')
       + `, ${r.created} ${t('kdFolders')}`
       + (r.failed ? ` \u2014 ${r.failed} ${t('bundleFailedN')}: ${(r.errors||[])[0]||''}` : ''));
-    showToast(t('odSynced'));
+    syncStateRecord(!r.failed && !ledgerProblem, ledgerProblem || (r.failed ? `${r.failed} ${t('bundleFailedN')}` : ''), 'gd');
+    if(!quiet) showToast(t('odSynced'));
   }catch(e){
     console.error('[Google Drive] sync failed', e);
     setGdStatus('\u2717 ' + e.message);
+    if(!dryRun) syncStateRecord(false, e.message, 'gd');
   }finally{
     gdSyncRunning = false;
+    kdAutoQuiet = false;
     endGlobalSync();
     if(btn){ btn.disabled = false; btn.textContent = label; }
   }

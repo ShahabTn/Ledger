@@ -256,9 +256,16 @@ ipcMain.handle('ensure-default-folder', () => {
     return null;
   }
 });
+// Same idea for the Google Drive desktop app: on the Mac its folders live in
+// ~/Library/CloudStorage/GoogleDrive-<account>/My Drive, older versions used
+// ~/Google Drive, and on Windows it is a drive letter holding "My Drive".
+function isInsideGDriveFolder(folder) {
+  if (!folder) return false;
+  return path.resolve(folder).split(path.sep).some(seg => /^(google ?drive|my drive$)/i.test(seg));
+}
 ipcMain.handle('folder-sync-info', () => {
   const folder = getScreenshotFolder();
-  return { folder, insideKDrive: isInsideKDriveFolder(folder) };
+  return { folder, insideKDrive: isInsideKDriveFolder(folder), insideGDrive: isInsideGDriveFolder(folder) };
 });
 
 ipcMain.handle('check-folder-exists', (event, folderPath) => {
