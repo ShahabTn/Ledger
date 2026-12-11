@@ -800,6 +800,7 @@
     border-radius:var(--r); padding:0 8px; cursor:pointer;}
   .mtAnTagFilter:disabled{opacity:.45; cursor:default;}
   .mtAnTagFilter.active{border-color:var(--gold); color:var(--gold);}
+  .mtAnScopeSel{width:auto; max-width:140px; padding:0 6px;}
 
   /* ===== Setup tag table =====
      Win rate, money and R on one line, because a tag can win often and still
@@ -2227,7 +2228,7 @@
   .mtAnDaySum .ds .l{font-size:10px; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-soft); font-weight:700;}
   .mtAnDaySum .ds .v{font-family:var(--mono); font-size:15px; font-weight:700; color:var(--ink);}
   .mtAnDaySum .ds .v.pos{color:var(--chart-green);} .mtAnDaySum .ds .v.neg{color:var(--chart-red);}
-  .mtAnDayWrap{position:relative; display:grid; grid-template-columns:1fr 1fr;
+  .mtAnDayWrap{position:relative; display:grid; grid-template-columns:auto minmax(96px,1fr) minmax(110px,1fr);
     gap:8px; align-items:center;}
   .mtAnDayBtn{height:var(--ctl-h); padding:0 12px; font-size:12px;
     width:100%; justify-content:center;}
@@ -3856,6 +3857,8 @@
           <button type="button" class="mtAnEyeBtn" id="mtAnShowHiddenSwitch" aria-pressed="false" data-i-title="mtAnShowHidden" title="Show hidden"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><b id="mtAnHiddenCount">0</b></button>
           <div class="mtAnDaySum" id="mtAnDaySummary" style="display:none;"></div>
           <div class="mtAnDayWrap">
+            <!-- Which MT5 accounts the analyses use, here and in the whole app. -->
+            <select id="mtAnScopeSel" class="mtAnTagFilter mtAnScopeSel mono-keep" title="MT5 accounts"></select>
             <button type="button" class="btn secondary mtAnDayBtn" id="mtAnDayBtn" aria-haspopup="true">📅 <span id="mtAnDayBtnLbl" data-i="mtAnDayBtn">Day</span><span class="mtAnDayClear" id="mtAnDayClear" role="button" tabindex="0" style="display:none;" title="">✕</span></button>
             <div class="mtAnCalPop" id="mtAnCalPop" style="display:none;"></div>
             <!-- Campaigns have no tags of their own; this filters by the tags
@@ -4665,7 +4668,7 @@ const I18N = {
     mtAnFindAccountsBtn:"Find MT5 accounts", mtAnAddFileBtn:"Add file manually", mtAnNoAccountsYet:"No accounts connected yet.",
     mtAnAccountsFoundNew:"Found and added", mtAnAccountsFoundNone:"No new accounts found — already up to date.",
     mtAnRevealBtn:"Show in Finder", mtAnRemoveAccountBtn:"Remove", mtAnConfirmRemoveAccount:"Stop tracking this account? Its campaigns stay in the export file — you can add it back any time.",
-    mtAnUnknownAccount:"Account (not synced yet)", mtAnAllAccounts:"All accounts",
+    mtAnUnknownAccount:"Account (not synced yet)", mtAnAllAccounts:"All accounts", mtAnScopeActive:"All active MT5", mtAnScopeRemoved:"Removed MT5", mtAnScopeRemovedOne:"removed", mtAnScopeEverything:"All MT5 incl. removed",
     mtAnColAccount:"Account",
     mt5LinkBtn:"Link to MT5 campaign", mt5LinkTitle:"Link to MT5 Campaign",
     mt5LinkNote:"Search and pick the campaign this trade matches — matched by ticket number, so it stays correct even if you add or remove MT5 accounts later.",
@@ -5074,7 +5077,7 @@ const I18N = {
     mtAnFindAccountsBtn:"MT5-Konten finden", mtAnAddFileBtn:"Datei manuell hinzufügen", mtAnNoAccountsYet:"Noch keine Konten verbunden.",
     mtAnAccountsFoundNew:"Gefunden und hinzugefügt", mtAnAccountsFoundNone:"Keine neuen Konten gefunden — bereits aktuell.",
     mtAnRevealBtn:"Im Finder zeigen", mtAnRemoveAccountBtn:"Entfernen", mtAnConfirmRemoveAccount:"Dieses Konto nicht mehr verfolgen? Die Kampagnen bleiben in der Export-Datei — du kannst es jederzeit wieder hinzufügen.",
-    mtAnUnknownAccount:"Konto (noch nicht synchronisiert)", mtAnAllAccounts:"Alle Konten",
+    mtAnUnknownAccount:"Konto (noch nicht synchronisiert)", mtAnAllAccounts:"Alle Konten", mtAnScopeActive:"Alle aktiven MT5", mtAnScopeRemoved:"Entfernte MT5", mtAnScopeRemovedOne:"entfernt", mtAnScopeEverything:"Alle MT5 inkl. entfernte",
     mtAnColAccount:"Konto",
     mt5LinkBtn:"Mit MT5-Kampagne verknüpfen", mt5LinkTitle:"Mit MT5-Kampagne verknüpfen",
     mt5LinkNote:"Suche und wähle die Kampagne, zu der dieser Trade passt — die Zuordnung erfolgt über die Ticketnummer, bleibt also auch dann korrekt, wenn du später MT5-Konten hinzufügst oder entfernst.",
@@ -5483,7 +5486,7 @@ const I18N = {
     mtAnFindAccountsBtn:"پیدا کردن حساب‌های MT5 من", mtAnAddFileBtn:"افزودن دستی فایل", mtAnNoAccountsYet:"هنوز حسابی وصل نشده.",
     mtAnAccountsFoundNew:"پیدا و اضافه شد", mtAnAccountsFoundNone:"حساب جدیدی پیدا نشد — قبلاً به‌روز بود.",
     mtAnRevealBtn:"نمایش در Finder", mtAnRemoveAccountBtn:"حذف", mtAnConfirmRemoveAccount:"ردیابی این حساب متوقف شود؟ کمپین‌ها در فایل خروجی می‌مانند — هر وقت می‌توانی دوباره اضافهش کنی.",
-    mtAnUnknownAccount:"حساب (هنوز همگام‌سازی نشده)", mtAnAllAccounts:"همه حساب‌ها",
+    mtAnUnknownAccount:"حساب (هنوز همگام‌سازی نشده)", mtAnAllAccounts:"همه حساب‌ها", mtAnScopeActive:"همه MT5های فعال", mtAnScopeRemoved:"MT5های حذف‌شده", mtAnScopeRemovedOne:"حذف‌شده", mtAnScopeEverything:"همه MT5ها با حذف‌شده‌ها",
     mtAnColAccount:"حساب",
     mt5LinkBtn:"اتصال به کمپین MT5", mt5LinkTitle:"اتصال به کمپین MT5",
     mt5LinkNote:"کمپینی را که با این ترید مطابقت دارد جستجو و انتخاب کن — تطبیق بر اساس شماره تیکت است، پس حتی اگر بعداً حساب MT5 اضافه یا حذف کنی هم درست می‌ماند.",
@@ -14001,9 +14004,7 @@ function perAllTimeNet(){
 function mtAnAccountTotals(from, to){
   let equity = null, deposits = null, withdrawals = null, any = false;
   try{
-    const wanted = mtAnActiveFilter === 'all'
-      ? Object.keys(mtAnAccountInfo)
-      : Object.keys(mtAnAccountInfo).filter(k => k === mtAnActiveFilter);
+    const wanted = Object.keys(mtAnAccountInfo).filter(k => mtAnKeyInScope(k));
     wanted.forEach(k => {
       const info = mtAnAccountInfo[k];
       if(!info) return;
@@ -15200,9 +15201,10 @@ function renderCalAccountPick(){
   // out of the calendar altogether and leaves only what you typed yourself.
   // That last one is the MT5 toggle seen from the other side, so the two stay
   // in step: switch the toggle off and the picker lands here by itself.
-  const opts = accounts.map(a => ({key:a.filePath, label:mtAnAccountLabel(a)}))
-    .concat([{key:'all',  label:t('mtAnAllAccounts')},
-             {key:'none', label:t('calAcctTypedOnly')}]);
+  let opts;
+  try{ opts = mtAnScopeOptions(); }
+  catch(e){ opts = [{key:'all', label:t('mtAnAllAccounts')}].concat(accounts.map(a => ({key:a.filePath, label:mtAnAccountLabel(a)}))); }
+  opts = opts.concat([{key:'none', label:t('calAcctTypedOnly')}]);
   sel.innerHTML = opts.map(o =>
     `<option value="${mtAnEscapeHtml(o.key)}">${mtAnEscapeHtml(o.label)}</option>`).join('');
   const want = !calMt5On ? 'none' : (opts.some(o => o.key === active) ? active : 'all');
@@ -15633,7 +15635,7 @@ wire('calClearMonthBtn', 'click', ()=>{
     // The last entry is not an account: it switches the analyser out of the
     // calendar, which is what the MT5 toggle does.
     if(acct.value === 'none'){ calSetMt5On(false); return; }
-    mtAnActiveFilter = acct.value;
+    mtAnSetFilter(acct.value);
     if(typeof mtAnRenderAccountTabs === 'function') mtAnRenderAccountTabs();
     if(typeof mtAnRenderKpis === 'function') mtAnRenderKpis();
     if(typeof mtAnRenderCampaignsTable === 'function') mtAnRenderCampaignsTable();
@@ -17979,7 +17981,64 @@ let mtAnCampaigns = [];        // normalized campaigns, ALL connected accounts, 
 // now reports. Keyed by the export file's path.
 let mtAnAccountInfo = {};
 let mtAnAccounts = [];         // [{filePath, login, broker}] -- mirrors main process settings
-let mtAnActiveFilter = 'all';  // 'all' or an account's filePath (its stable key)
+/* Which MT5 accounts every analysis uses (MT5 tab, Dashboard, Review, totals):
+     'all'        every account still connected (the default)
+     'removed'    only accounts that were removed -- their positions are kept
+                  in Ledger-archive, so their history stays readable
+     'everything' connected and removed together
+     <key>        one account (a connected account's file path, or
+                  'archive::<login>' for a removed one)
+   Remembered, and synced with the other screen settings. */
+const MTAN_SCOPE_KEY = 'ledger_xau_mtan_scope_v1';
+let mtAnActiveFilter = (() => { try{ return localStorage.getItem(MTAN_SCOPE_KEY) || 'all'; }catch(e){ return 'all'; } })();
+function mtAnSetFilter(v){
+  mtAnActiveFilter = v || 'all';
+  try{ localStorage.setItem(MTAN_SCOPE_KEY, mtAnActiveFilter); }catch(e){}
+}
+function mtAnIsRemovedKey(k){ return !mtAnAccounts.some(a => a.filePath === k); }
+function mtAnKeyInScope(k){
+  const f = mtAnActiveFilter;
+  if(f === 'everything') return true;
+  if(f === 'removed') return mtAnIsRemovedKey(k);
+  // With no account connected at all (a new laptop, say) the saved history is
+  // all there is, so it is shown rather than an empty analyser.
+  if(f === 'all') return !mtAnAccounts.length || !mtAnIsRemovedKey(k);
+  return k === f;
+}
+// The choices: all connected, each connected, then removed ones, then both.
+function mtAnScopeOptions(){
+  const opts = [{key:'all', label:t('mtAnScopeActive')}];
+  mtAnAccounts.forEach(a => opts.push({key:a.filePath, label:mtAnAccountLabel(a)}));
+  const removed = {};
+  (mtAnCampaigns || []).forEach(c => { if(mtAnIsRemovedKey(c.accountKey)) removed[c.accountKey] = c.accountLabel || c.accountKey.replace(/^archive::/, '#'); });
+  const rk = Object.keys(removed);
+  if(rk.length){
+    opts.push({key:'removed', label:t('mtAnScopeRemoved')});
+    if(rk.length > 1 || mtAnActiveFilter === rk[0]) rk.forEach(k => opts.push({key:k, label:removed[k] + ' · ' + t('mtAnScopeRemovedOne')}));
+    opts.push({key:'everything', label:t('mtAnScopeEverything')});
+  }
+  return opts;
+}
+function mtAnRenderScopeSel(){
+  const sel = document.getElementById('mtAnScopeSel');
+  if(!sel) return;
+  const opts = mtAnScopeOptions();
+  // A remembered account that is gone from the list falls back to all connected.
+  if(!opts.some(o => o.key === mtAnActiveFilter) && mtAnAccounts.length && (mtAnCampaigns || []).length) mtAnSetFilter('all');
+  sel.innerHTML = opts.map(o => `<option value="${mtAnEscapeHtml(o.key)}">${mtAnEscapeHtml(o.label)}</option>`).join('');
+  sel.value = opts.some(o => o.key === mtAnActiveFilter) ? mtAnActiveFilter : 'all';
+  sel.classList.toggle('active', mtAnActiveFilter !== 'all');
+}
+// Redraws everything that reads the choice.
+function mtAnApplyScope(v){
+  mtAnSetFilter(v);
+  mtAnRenderAccountTabs();
+  mtAnRenderKpis();
+  mtAnRenderCampaignsTable();
+  if(typeof renderCalendar === 'function') renderCalendar();
+  try{ if(document.getElementById('panel-dashboard')?.classList.contains('active') && window.LedgerDashboard) window.LedgerDashboard.renderDashboard('dashboardRoot'); }catch(e){}
+}
+document.getElementById('mtAnScopeSel')?.addEventListener('change', e => mtAnApplyScope(e.target.value));
 let mtAnSelectedKey = null;    // composite "<accountKey>::<campaign.id>" -- ids alone can collide across accounts
 let mtAnSortKey = null;
 let mtAnSortAsc = true;
@@ -19181,7 +19240,7 @@ function mtAnExtractCampaignsArray(data){
 }
 
 function mtAnCampaignsForActiveAccount(){
-  return mtAnActiveFilter === 'all' ? mtAnCampaigns : mtAnCampaigns.filter(c => c.accountKey === mtAnActiveFilter);
+  return mtAnCampaigns.filter(c => mtAnKeyInScope(c.accountKey));
 }
 function mtAnVisibleCampaigns(){
   return mtAnCampaignsForActiveAccount().filter(c => !mtAnIsHidden(c));
@@ -20041,16 +20100,18 @@ function mtAnRenderAccountTabs(){
   // The calendar's account picker lists the same accounts as these chips, so
   // it is rebuilt here too -- including when an account is added or removed.
   if(typeof renderCalAccountPick === 'function') renderCalAccountPick();
+  mtAnRenderScopeSel();
   const bar = document.getElementById('mtAnAccountTabs');
   if(!bar) return;
-  if(mtAnAccounts.length <= 1){ bar.innerHTML = ''; return; } // nothing to switch between
+  // The picker beside Day does this job now, including removed accounts.
+  if(true){ bar.innerHTML = ''; return; }
   const chips = [{key:'all', label: t('mtAnAllAccounts')}, ...mtAnAccounts.map(a=>({key:a.filePath, label: mtAnAccountLabel(a)}))];
   bar.innerHTML = chips.map(c=>
     `<div class="chip${mtAnActiveFilter===c.key?' sel':''}" data-key="${mtAnEscapeHtml(c.key)}"><span>${mtAnEscapeHtml(c.label)}</span></div>`
   ).join('');
   bar.querySelectorAll('.chip').forEach(el=>{
     el.addEventListener('click', ()=>{
-      mtAnActiveFilter = el.dataset.key;
+      mtAnSetFilter(el.dataset.key);
       mtAnRenderAccountTabs();
       mtAnRenderKpis();
       mtAnRenderCampaignsTable();
@@ -20103,7 +20164,7 @@ function mtAnRenderAccountsList(){
       const filePath = btn.closest('.mtAnAccountRow').dataset.path;
       mtAnAccounts = mtAnAccounts.filter(a => a.filePath !== filePath);
       mtAnCampaigns = mtAnCampaigns.filter(c => c.accountKey !== filePath);
-      if(mtAnActiveFilter === filePath) mtAnActiveFilter = 'all';
+      if(mtAnActiveFilter === filePath) mtAnSetFilter('all');
       if(isElectron) await window.ledgerFS.analyserSetAccounts(mtAnAccounts);
       mtAnRenderAccountsList();
       mtAnRenderAccountTabs();
@@ -20771,7 +20832,8 @@ function mt5JumpToAnalyser(campaign){
 
   document.querySelector('.tab[data-tab="stats"]')?.click();
 
-  mtAnActiveFilter = campaign.accountKey;
+  // Jumping to a campaign shows its account, unless it is already in view.
+  if(!mtAnKeyInScope(campaign.accountKey)) mtAnSetFilter(campaign.accountKey);
   mtAnRenderAccountTabs();
   mtAnRenderKpis();
 

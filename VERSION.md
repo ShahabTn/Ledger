@@ -1,5 +1,19 @@
 # Ledger XAU — version marker
 
+## MT5 account picker (branch Ledger&SS)
+- A small picker beside **Day** in the MT5 tab: **All active MT5** (default),
+  each connected account, **Removed MT5**, each removed account, and
+  **All MT5 incl. removed**.
+- Removed accounts keep their positions in `Ledger-archive`; they are now
+  left out of the analyses unless picked here.
+- The choice applies to every analysis in the app (MT5 tab, Dashboard,
+  Review calendar, stats sections, account totals); Review's own account
+  picker offers the same choices and follows it. Remembered and synced with
+  the other screen settings.
+- With no MT5 account connected at all (a new laptop) the saved history is
+  shown, so nothing looks lost.
+- Test: `test/autosave/t9_mt5scope.js`.
+
 ## SnapShot inside Ledger (branch Ledger&SS)
 - Two new tabs at the right end of the top bar: **SnapShot** and **Settings**
   (SnapShot's own settings, shown as a page). In the sidebar layout they
