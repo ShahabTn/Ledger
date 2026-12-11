@@ -465,3 +465,15 @@ wide now, choose later.
 | EA export file | `...\MQL5\Files\analyser_export*.json` | same, inside the prefix |
 
 Deleting the build folder never touches your journal, your archive or MT5.
+
+## M3 — install straight from GitHub (no zip)
+
+Always builds the current state of branch `Ledger&SS`. Prints which commit it
+got, so there is never any doubt about which version is installed.
+
+```bash
+B="Ledger&SS"; D=~/Developer/LedgerApp/ledger-electron; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger_XAU.git "$D" && cd "$D"; fi && echo "GOT: $(git log -1 --format='%h %s')" && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app"; hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' | sort -ru | while read DK; do hdiutil detach "$DK" -force >/dev/null 2>&1; done; open "/Applications/Ledger XAU.app"; echo "FERTIG"
+```
+
+The first run clones the repo and installs node_modules, so it takes a few
+minutes. Every run after that only fetches what changed.
