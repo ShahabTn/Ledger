@@ -492,3 +492,4 @@ come back to.
 - MT5: campaigns with no legs and no realised result are ignored (a second EA instance on another chart writes these, making one trade appear twice). Still-open baskets are kept.
 - SnapShot Settings tab inside Ledger: one page, no Telegram / More / Advanced categories. Telegram on the left, Folders & Links plus kDrive backup on the right. The stand-alone SnapShot popup keeps its tabs.
 - Dashboard MT5 inbox: new Link button beside Chart and Journal, to attach a position to a trade that was already logged (same mt5Link as the Trades side).
+- Trade modal, Execution & Legs: the action buttons moved out of the scrolling area into a footer, and RESULT now carries the captured % so five columns fit. A one-leg trade shows no scrollbars at all; the vertical one still appears for a long campaign, the horizontal one no longer appears.

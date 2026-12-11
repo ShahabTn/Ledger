@@ -6928,3 +6928,34 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
 #mtAnLegsTable th:nth-child(2), #mtAnLegsTable td:nth-child(2) { text-align: center !important; }
 #mtAnLegsTable tr.empty-row td { text-align: center !important; }
 #mtAnLegsTable td .mtAnSub { text-align: right; }
+
+/* ---- Execution & Legs: fewer scrollbars ----------------------------------
+   The three buttons used to sit inside the scrolling body, so a single-leg
+   trade was already a few pixels too tall and the bar could cut them in
+   half. They are a footer of the box now, outside the scroll.
+   RESULT and the captured % share one column: five columns fit the panel,
+   six did not, and the % was the one pushed out of sight. Losing the sixth
+   column is what removes the horizontal bar — asking for overflow-y alone
+   makes the browser scroll the other axis too. */
+.lx-st-foot {
+  flex: none;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--line);
+}
+#modalContent .mdlegs .row {
+  grid-template-columns: 122px 46px 42px minmax(0, 1fr) 104px !important;
+}
+#modalContent .mdlegs .res-wrap {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  min-width: 0;
+  text-align: right;
+}
+#modalContent .mdlegs .res-wrap .cap { opacity: .72; font-size: .92em; }
+#modalContent .mdlegs .row.head > span:last-child { text-align: right; }
+/* A narrow panel used to let the long "Stop ◂ entry ▸ target" header run
+   over RESULT; it clips now instead of overlapping. */
+#modalContent .mdlegs .row.head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

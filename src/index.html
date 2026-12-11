@@ -12102,11 +12102,11 @@ function renderStudioMt5Panel(eaHost, legsHost, tr){
     </div>
     <div class="lx-st-box-body lx-exc-card">
       ${mt5LegsCompactHtml(src)}
-      <div class="lx-st-actions">
-        ${liveCamp ? `<button type="button" class="lx-st-btn sm" id="mt5JumpBtn">${escHtml(t('mt5JumpBtn'))}</button>` : ''}
-        <button type="button" class="lx-st-btn sm" id="mt5OpenBtn">${escHtml(t('mt5OpenBtn'))}</button>
-        <button type="button" class="lx-st-btn sm danger" id="mt5UnlinkBtn">${escHtml(t('mt5UnlinkBtn'))}</button>
-      </div>
+    </div>
+    <div class="lx-st-foot lx-st-actions">
+      ${liveCamp ? `<button type="button" class="lx-st-btn sm" id="mt5JumpBtn">${escHtml(t('mt5JumpBtn'))}</button>` : ''}
+      <button type="button" class="lx-st-btn sm" id="mt5OpenBtn">${escHtml(t('mt5OpenBtn'))}</button>
+      <button type="button" class="lx-st-btn sm danger" id="mt5UnlinkBtn">${escHtml(t('mt5UnlinkBtn'))}</button>
     </div>
   `;
 
@@ -20981,7 +20981,7 @@ function mt5LegsCompactHtml(src){
           <i class="zero" style="left:50%;top:-2px;bottom:-2px"></i><i class="dot" style="left:${dot}%"></i></div>
         ${priceTxt ? `<span class="lx-leg-sub">${mtAnEscapeHtml(priceTxt)}</span>` : ''}
       </div>
-      <span class="res ${pl < 0 ? 'neg' : 'pos'}">${money(pl)}</span><span class="cap">${mtAnEscapeHtml(cap)}</span></div>`;
+      <span class="res-wrap"><span class="res ${pl < 0 ? 'neg' : 'pos'}">${money(pl)}</span>${cap ? `<span class="cap">${mtAnEscapeHtml(cap)}</span>` : ''}</span></div>`;
   };
   const extra = rows.length - 3;
   return `
@@ -20992,7 +20992,7 @@ function mt5LegsCompactHtml(src){
     <div class="mdlegsum"><span>${t('mdLegsCount').replace('{n}', legs.length).replace('{lots}', lots.toFixed(2))}</span>
       <span>${t('mdBanked')} <b class="${tPl < 0 ? 'neg' : ''}">${money(tPl)}</b>${tPl > 0 ? ' · ' + ofWay + '% ' + t('mdOfWay') : ''}</span></div>
     <div class="mdlegs" id="mdLegs">
-      <div class="row head"><span>${t('mdLeg')} · Time</span><span>${t('mdSide')}</span><span>${t('mdLots')}</span><span>${t('mdStopTarget')}</span><span>${t('mdResult')}</span><span>Target</span></div>
+      <div class="row head"><span>${t('mdLeg')} · Time</span><span>${t('mdSide')}</span><span>${t('mdLots')}</span><span>${t('mdStopTarget')}</span><span>${t('mdResult')}</span></div>
       ${rows.map(rowHtml).join('')}
       ${extra > 0 ? `<div class="more" id="mdLegsMore" data-n="${rows.length}">▾ ${t('mdShowAll').replace('{n}', rows.length)}</div>` : ''}
     </div>`;
