@@ -213,8 +213,47 @@ button.brand:hover .brand-logo { filter: brightness(1.15); }
 .help .keys b { color: var(--accent); }
 .help .card-foot .msg { font-size: 11px; color: #7c7f87; }
 
-/* Inside Ledger XAU: the Settings tab shows the settings card as a page. */
+/* Inside Ledger XAU: the Settings tab is drawn like Ledger's own Settings tab --
+   a category list on the left, the chosen part on the right, Ledger's colours
+   and font. Only this page changes; SnapShot's own window keeps its look. */
+@font-face { font-family: 'Poppins'; font-weight: 400; src: url('../fonts/Poppins-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Poppins'; font-weight: 500; src: url('../fonts/Poppins-Medium.ttf') format('truetype'); }
+@font-face { font-family: 'Poppins'; font-weight: 700; src: url('../fonts/Poppins-Bold.ttf') format('truetype'); }
+body.as-settings { --lx-panel: #13161d; --lx-surface: #1a1e27; --lx-line: #252a36; --lx-ink: #f1f3f5; --lx-soft: #969daa; --lx-gold: #e5b84b;
+  background: var(--lx-panel); font-family: 'Poppins', Inter, -apple-system, sans-serif; }
 body.as-settings .app { display: none; }
-body.as-settings #modal { position: static; inset: auto; height: 100%; background: transparent; align-items: flex-start; overflow-y: auto; padding: 24px 0; }
-body.as-settings #modal .card { max-height: none; }
+body.as-settings #modal { position: static; inset: auto; display: block; height: 100%; background: var(--lx-panel); padding: 0; }
+body.as-settings #modal .card {
+  display: grid; grid-template-columns: 214px 1fr; grid-template-rows: auto 1fr auto;
+  width: 100%; height: 100%; max-height: none; padding: 0; gap: 0; overflow: hidden;
+  background: var(--lx-panel); border: none; border-radius: 0; box-shadow: none;
+}
+body.as-settings #modal .card-head { display: none; }
+/* the category list */
+body.as-settings #modal .tabs {
+  grid-column: 1; grid-row: 1 / span 3; display: flex; flex-direction: column; gap: 4px;
+  margin: 0; padding: 12px 10px; border: none; border-right: 1px solid var(--lx-line); background: var(--lx-surface);
+}
+body.as-settings #modal .tab {
+  text-align: left; border: none; border-radius: 8px; margin: 0; padding: 9px 11px;
+  font-size: 12.5px; font-weight: 700; color: var(--lx-soft); background: transparent;
+}
+body.as-settings #modal .tab::after { display: none; }
+body.as-settings #modal .tab:hover { color: var(--lx-ink); background: var(--lx-panel); }
+body.as-settings #modal .tab.on { color: var(--lx-gold); background: rgba(229,184,75,.10); box-shadow: none; border: none; }
+/* the chosen part */
+body.as-settings #modal .pane { grid-column: 2; grid-row: 1 / span 2; padding: 16px 18px; overflow-y: auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+body.as-settings #modal .pane[hidden] { display: none; }
+body.as-settings #modal .pane::before { font-size: 14px; font-weight: 700; letter-spacing: .02em; color: var(--lx-ink); margin-bottom: 2px; }
+body.as-settings #pane-tg::before { content: 'TELEGRAM'; }
+body.as-settings #pane-more::before { content: 'FOLDERS & LINKS'; }
+body.as-settings #pane-adv::before { content: 'KDRIVE BACKUP'; }
+body.as-settings #modal .grp-h { color: var(--lx-ink); font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none;
+  padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--lx-line); }
+body.as-settings #modal .pane > .grp-h:first-child { border-top: none; padding-top: 0; margin-top: 0; }
+body.as-settings #modal .soft, body.as-settings #modal .fld > span, body.as-settings #modal .acct, body.as-settings #modal .ml { color: var(--lx-soft); }
+body.as-settings #modal input:not([type=checkbox]) { background: var(--lx-surface); border-color: var(--lx-line); border-radius: 8px; }
+body.as-settings #modal .btn:not(.primary) { background: var(--lx-surface); border-color: var(--lx-line); }
+body.as-settings #modal .mrow { padding: 10px 0; border-bottom: 1px solid var(--lx-line); }
+body.as-settings #modal .card-foot { grid-column: 2; grid-row: 3; padding: 12px 18px; border-top: 1px solid var(--lx-line); }
 body.as-settings #set-x { display: none; }
