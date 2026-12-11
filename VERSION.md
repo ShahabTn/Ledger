@@ -484,3 +484,8 @@ come back to.
 - Trade popup compact: notes + MT5 account side by side, one combined legs bar, slim legs table (3 shown, rest on "Show all"), screenshots as small thumbnails in one row, bigger readable type; long "Synced with this trade" text removed
 
 - Opportunity, Tip, Forecast and Tutor popups use the same compact layout (two-column facts, chips, notes box, small screenshot row)
+
+## v2-fixes (on top of Ledger&SS)
+- Background Google Drive / kDrive sync no longer blocks the app: a small corner chip shows progress, and the full-screen overlay appears only for a sync you started yourself or for the few seconds of the ledger merge.
+- MT5 campaigns table: new Date column after ID (sortable; tooltip shows the full open -> close range).
+- Chart screenshots: drag the grip to reorder the rows, so H4 can come first and M5 last.
