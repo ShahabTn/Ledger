@@ -21266,9 +21266,12 @@ function mt5RenderLinkCandidates(){
     });
   });
 }
-function mt5SetLink(tradeId, campaign){
+/* Joins a campaign to a trade and nothing else. The Dashboard inbox links
+   from the other end, where no trade modal is open, so it calls this
+   instead of mt5SetLink below. Returns false when either side is gone. */
+function mt5LinkCampaignToTrade(tradeId, campaign){
   const tr = trades.find(x=>x.id===tradeId);
-  if(!tr || !campaign) return;
+  if(!tr || !campaign) return false;
   tr.mt5Link = {
     accountLogin: mt5LoginForCampaign(campaign),
     tickets: (campaign.legs || []).map(l => l.ticket),
@@ -21276,6 +21279,11 @@ function mt5SetLink(tradeId, campaign){
   };
   tr.updatedAt = Date.now();    // so a sync merge keeps this edit instead of an older copy
   save();
+  return true;
+}
+function mt5SetLink(tradeId, campaign){
+  if(!mt5LinkCampaignToTrade(tradeId, campaign)) return;
+  const tr = trades.find(x=>x.id===tradeId);
   mt5CloseLinkPicker();
   showToast(`${t('mt5LinkedToast')} ${campaign.id}`);
   mt5RenderLinkSection(tr);

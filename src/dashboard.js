@@ -826,6 +826,116 @@
   let calViewYear = null;
   let calViewMonth = null;
 
+  /* ---------------------------------------------------------------------
+     Attach an MT5 campaign to a trade that was logged earlier.
+     The journal side already has a picker that goes trade -> campaign; this
+     is the same join made from the inbox, campaign -> trade. The writing
+     itself is mt5LinkCampaignToTrade() in index.html, so both directions
+     produce exactly the same mt5Link.
+     Defaults chosen here: trades from the campaign's own day are offered
+     first and widen to three days when that finds nothing; every direction
+     is listed rather than filtered, because a trade logged the wrong way
+     round should still be reachable; a pick that disagrees on direction or
+     sits more than 12 hours away asks before it links.
+     --------------------------------------------------------------------- */
+  function dashTradeMs(tr) {
+    if (!tr || !tr.date) return NaN;
+    const ms = Date.parse(String(tr.date) + 'T' + String(tr.time || '00:00'));
+    return isFinite(ms) ? ms : NaN;
+  }
+  function dashIsLong(v) {
+    const d = String(v || '').toUpperCase();
+    return d.startsWith('B') || d === 'LONG';
+  }
+  function dashGap(ms) {
+    const m = Math.round(Math.abs(ms) / 60000);
+    if (m < 60) return m + ' min';
+    const h = Math.floor(m / 60);
+    return h < 24 ? h + 'h ' + (m % 60) + 'm' : Math.round(h / 24) + 'd';
+  }
+  function dashCloseLinkPicker() {
+    document.getElementById('dashLinkPicker')?.remove();
+    document.removeEventListener('keydown', dashLinkPickerKey, true);
+  }
+  function dashLinkPickerKey(e) { if (e.key === 'Escape') { e.stopPropagation(); dashCloseLinkPicker(); } }
+
+  function dashOpenLinkPicker(camp, containerId) {
+    dashCloseLinkPicker();
+    const all = (typeof trades !== 'undefined' && Array.isArray(trades)) ? trades : [];
+    const campMs = Date.parse(camp.openTime || camp.closeTime || '') || 0;
+    const free = all
+      .filter(tr => tr && !tr.mt5Link && tr.date)
+      .map(tr => ({ tr, ms: dashTradeMs(tr) }))
+      .filter(x => isFinite(x.ms))
+      .sort((a, b) => Math.abs(a.ms - campMs) - Math.abs(b.ms - campMs));
+
+    const DAY = 86400000;
+    let list = free.filter(x => Math.abs(x.ms - campMs) <= DAY / 2);
+    let note = 'Trades from this day with no MT5 position yet — nearest in time first.';
+    if (!list.length) {
+      list = free.filter(x => Math.abs(x.ms - campMs) <= 3 * DAY);
+      note = 'Nothing on this day, so the three days around it are shown.';
+    }
+    let showingAll = false;
+    if (!list.length) { list = free; showingAll = true; note = 'No trade is close in time, so every unlinked trade is listed.'; }
+
+    const el = document.createElement('div');
+    el.id = 'dashLinkPicker';
+    const render = () => {
+      const rows = (showingAll ? free : list).slice(0, 40);
+      el.innerHTML = `
+        <div class="dash-lp-back"></div>
+        <div class="dash-lp-card" role="dialog" aria-label="Attach position to a trade">
+          <div class="dash-lp-head">Attach ${escHtml(camp.id)} to a trade you already logged</div>
+          <div class="dash-lp-note">${escHtml(note)}</div>
+          ${rows.length ? `<div class="dash-lp-list">${rows.map((x, i) => {
+            const tr = x.tr;
+            const mismatch = dashIsLong(tr.direction) !== dashIsLong(camp.direction);
+            const pics = (tr.shots || []).filter(sh => sh && (sh.dataUrl || sh.rel || sh.path)).length;
+            const when = (x.ms < campMs ? 'before' : 'after');
+            return `<button type="button" class="dash-lp-row" data-lp="${i}">
+              <span class="dash-lp-when"><b>${escHtml(String(tr.date))}</b> ${escHtml(String(tr.time || ''))}</span>
+              <span class="dash-dir-tag ${dashIsLong(tr.direction) ? 'long' : 'short'}">${dashIsLong(tr.direction) ? 'LONG' : 'SHORT'}${mismatch ? ' !' : ''}</span>
+              <span class="dash-lp-tags">${escHtml((tr.tags || []).slice(0, 3).join(' · ')) || '—'}</span>
+              <span class="dash-lp-pics">${pics ? pics + ' pics' : 'no pics'}</span>
+              <span class="dash-lp-gap">${dashGap(x.ms - campMs)} ${when}</span>
+            </button>`;
+          }).join('')}</div>` : `<div class="dash-lp-empty">Every trade already has an MT5 position attached.</div>`}
+          <div class="dash-lp-foot">
+            <span>${showingAll ? 'Showing every unlinked trade.' : 'Only trades without a link are listed.'}</span>
+            <span>
+              ${(!showingAll && free.length > list.length) ? '<button type="button" class="dash-act-btn" id="dashLpAll">Show all</button>' : ''}
+              <button type="button" class="dash-act-btn" id="dashLpCancel">Cancel</button>
+            </span>
+          </div>
+        </div>`;
+      el.querySelector('.dash-lp-back').addEventListener('click', dashCloseLinkPicker);
+      el.querySelector('#dashLpCancel').addEventListener('click', dashCloseLinkPicker);
+      el.querySelector('#dashLpAll')?.addEventListener('click', () => { showingAll = true; note = 'Every unlinked trade, nearest in time first.'; render(); });
+      el.querySelectorAll('[data-lp]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const x = rows[Number(btn.getAttribute('data-lp'))];
+          if (!x) return;
+          const mismatch = dashIsLong(x.tr.direction) !== dashIsLong(camp.direction);
+          const far = Math.abs(x.ms - campMs) > 12 * 3600000;
+          if ((mismatch || far) && !window.confirm(
+                'This trade is ' + (mismatch ? 'the opposite direction' : '') +
+                (mismatch && far ? ' and ' : '') + (far ? dashGap(x.ms - campMs) + ' away in time' : '') +
+                '.\n\nAttach ' + camp.id + ' to it anyway?')) return;
+          if (typeof mt5LinkCampaignToTrade === 'function' && mt5LinkCampaignToTrade(x.tr.id, camp)) {
+            dashCloseLinkPicker();
+            if (typeof showToast === 'function') showToast(camp.id + ' attached to the trade of ' + x.tr.date);
+            renderDashboard(containerId || 'dashboardRoot');
+            if (typeof mtAnRenderCampaignsTable === 'function') { try { mtAnRenderCampaignsTable(); } catch (e) {} }
+          }
+        });
+      });
+    };
+    render();
+    document.body.appendChild(el);
+    document.addEventListener('keydown', dashLinkPickerKey, true);
+  }
+
   function renderDashboard(containerId) {
     if (typeof document === 'undefined') return;
     const host = document.getElementById(containerId || 'dashboardRoot');
@@ -1012,7 +1122,8 @@
                         <button type="button" class="dash-act-btn" data-dash-chart="${idx}">Chart</button>
                         ${linkedTr
                           ? `<button type="button" class="dash-act-btn" data-dash-view-tr="${escHtml(linkedTr.id)}">View</button>`
-                          : `<button type="button" class="dash-act-btn primary" data-dash-nav="fastlog">Journal</button>`}
+                          : `<button type="button" class="dash-act-btn dash-link-btn" data-dash-link="${idx}" title="Attach this position to a trade you already logged">\u{1F517} Link</button>
+                             <button type="button" class="dash-act-btn primary" data-dash-nav="fastlog">Journal</button>`}
                       </td>
                     </tr>`;
                   }).join('')}
@@ -1315,6 +1426,13 @@
         } else if (typeof window.activateTab === 'function') {
           window.activateTab('stats');
         }
+      });
+    });
+    host.querySelectorAll('[data-dash-link]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const row = inboxRows[Number(btn.getAttribute('data-dash-link'))];
+        if (row && row.camp) dashOpenLinkPicker(row.camp, containerId);
       });
     });
     host.querySelectorAll('[data-dash-view-tr]').forEach(btn => {

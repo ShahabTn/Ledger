@@ -491,3 +491,4 @@ come back to.
 - Chart screenshots: reorder by dragging — the captured-screenshot cards sideways (drag the picture), and the slot rows by their grip. A plain click still opens the editor.
 - MT5: campaigns with no legs and no realised result are ignored (a second EA instance on another chart writes these, making one trade appear twice). Still-open baskets are kept.
 - SnapShot Settings tab inside Ledger: one page, no Telegram / More / Advanced categories. Telegram on the left, Folders & Links plus kDrive backup on the right. The stand-alone SnapShot popup keeps its tabs.
+- Dashboard MT5 inbox: new Link button beside Chart and Journal, to attach a position to a trade that was already logged (same mt5Link as the Trades side).
