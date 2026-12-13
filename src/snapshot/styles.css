@@ -1,3 +1,8 @@
+/* Vazirmatn (Non-Latin cut) for Persian, shared with the main window.
+   SIL Open Font License — see ../fonts/Vazirmatn-OFL.txt */
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:400;src:url('../fonts/Vazirmatn-NL-Regular.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:500;src:url('../fonts/Vazirmatn-NL-Medium.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:700;src:url('../fonts/Vazirmatn-NL-Bold.woff2') format('woff2');font-display:swap;}
 /* Snap — same skin as SmarTag / Vira / Ledger: ink background, gold accent, Inter */
 :root {
   --bg: #131416; --panel: #1a1b1e; --card: #1c1d20; --line: #2a2b2f; --line2: #3a3c41;

@@ -10,6 +10,14 @@
 @font-face{font-family:'Poppins';font-style:normal;font-weight:500;src:url('fonts/Poppins-Medium.ttf') format('truetype');font-display:block;}
 @font-face{font-family:'Poppins';font-style:normal;font-weight:700;src:url('fonts/Poppins-Bold.ttf') format('truetype');font-display:block;}
 @font-face{font-family:'Poppins';font-style:italic;font-weight:400;src:url('fonts/Poppins-Italic.ttf') format('truetype');font-display:block;}
+/* Vazirmatn, the Persian font, in its Non-Latin cut: it carries no Latin
+   letters at all, so it can only ever supply Persian and Arabic glyphs.
+   That is why it sits behind Poppins in the stacks below instead of in
+   front — Latin text keeps Poppins, Persian text gets Vazirmatn, with no
+   rule needed per element. SIL Open Font License, see fonts/Vazirmatn-OFL.txt */
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:400;src:url('fonts/Vazirmatn-NL-Regular.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:500;src:url('fonts/Vazirmatn-NL-Medium.woff2') format('woff2');font-display:swap;}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-weight:700;src:url('fonts/Vazirmatn-NL-Bold.woff2') format('woff2');font-display:swap;}
 :root{
     --paper: #ECE7DA;
     --paper-deep: #DFD8C6;
@@ -31,8 +39,8 @@
     --chart-red-soft: #E8897E;
     --chart-green: #2F9E52;
     /* one typeface for the whole app (Poppins, bundled in src/fonts); --mono and --grot stay as names so nothing else changes */
-    --mono: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
-    --grot: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'Poppins', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --grot: 'Poppins', 'Vazirmatn', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --r: 3px;
     /* One height and one font size for every single-line control in the app,
        so nothing in a row is ever a pixel taller than its neighbour. */
@@ -183,7 +191,7 @@
     font-family:var(--grot);
     -webkit-font-smoothing:antialiased;
   }
-  html[dir="rtl"] body{ font-family: var(--grot), Tahoma, sans-serif; }
+  html[dir="rtl"] body{ font-family: 'Poppins', 'Vazirmatn', Tahoma, sans-serif; }
   html[dir="rtl"] .mono-keep{ direction:ltr; unicode-bidi:embed; }
   /* Charts are drawn with fixed left-to-right coordinates, so they keep that
      direction in Persian too. Without this the page direction flipped what
