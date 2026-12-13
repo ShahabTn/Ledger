@@ -1042,11 +1042,6 @@ html[data-nav="side"][data-side-collapsed="1"] .tabs .tab:hover::after {
 html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn { height: 36px; justify-content: center; border-bottom: 1px solid transparent; margin-top: 0; }
 html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn .side-col-ic { margin-left: 0; }
 
-/* Open bar floats over the page: the layout always reserves the 64px compact
-   column (negative margin), so toggling never moves or resizes the content. */
-html[data-nav="side"] .tabs { margin-right: -122px !important; z-index: 30; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
-html[data-nav="side"][data-side-collapsed="1"] .tabs { margin-right: 0 !important; box-shadow: none; }
-
 /* ==========================================================================
    UNIVERSAL MODERN CONTROLS (Applies to ALL 9 Themes — Kills Legacy Ink Borders)
    ========================================================================== */

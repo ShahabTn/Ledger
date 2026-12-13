@@ -514,7 +514,3 @@ come back to.
 ## Side bar: tighter rows, icons 22px
 - Rows 44px to 36px (sidebar 632px to 516px tall), same in compact mode so nothing jumps. Icons 22px (half step below 24). Font stays 11px.
 - Stub-tested only.
-
-## Side bar: open bar floats over the page
-- The layout always reserves the 64px compact column. Opening the sidebar overlays the page (z-index 30, shadow); content position and width no longer change (measured: content at x=100, 1270px wide in both modes).
-- Stub-tested only.
