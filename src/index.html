@@ -22070,5 +22070,11 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   initData();
 })();
 </script>
+<script>
+/* keep --mast-h equal to the pinned header height (wraps on narrow windows) */
+(function(){var m=document.querySelector('.masthead');if(!m)return;
+function u(){document.documentElement.style.setProperty('--mast-h',m.offsetHeight+'px');}
+u();if(window.ResizeObserver)new ResizeObserver(u).observe(m);window.addEventListener('resize',u);})();
+</script>
 </body>
 </html>

@@ -494,3 +494,8 @@ come back to.
 - Dashboard MT5 inbox: new Link button beside Chart and Journal, to attach a position to a trade that was already logged (same mt5Link as the Trades side).
 - Trade modal, Execution & Legs: the action buttons moved out of the scrolling area into a footer, and RESULT now carries the captured % so five columns fit. A one-leg trade shows no scrollbars at all; the vertical one still appears for a long campaign, the horizontal one no longer appears.
 - Persian font: Vazirmatn (Non-Latin cut, SIL OFL) bundled in src/fonts and added behind Poppins in every stack, so all Persian text in the app and in SnapShot uses it while Latin text stays Poppins. 66 KB for three weights.
+
+## Pinned header
+- The header strip (logo, TODAY, OCR, sync, news, clocks) now stays at the top while scrolling (`.masthead` sticky, z-index 45, below modals).
+- Left tab bar sticks just under it (`--mast-h`, set from JS, follows window resizes).
+- Tested in the Playwright stub only (header at y=0 and tabs at y=63 after scrolling 600px); not tested in real Electron.

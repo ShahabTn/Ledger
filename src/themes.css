@@ -294,6 +294,16 @@
   .masthead { flex-wrap: wrap !important; }
 }
 
+/* Header stays pinned while the page scrolls. The background is the page
+   colour so content slides under it cleanly; --mast-h (set from JS) lets the
+   left tab bar sit right below it. z-index stays under modals and menus. */
+.masthead {
+  position: sticky !important;
+  top: 0;
+  z-index: 45;
+  background: var(--paper);
+}
+
 .masthead-left {
   display: flex !important;
   align-items: center !important;
@@ -889,7 +899,7 @@ html[data-nav="side"] .tabs {
   border: 1px solid var(--line) !important;
   border-radius: var(--lx-radius);
   position: sticky;
-  top: 12px;
+  top: calc(var(--mast-h, 0px) + 12px);
 }
 
 html[data-nav="side"] .tabs .tab {
