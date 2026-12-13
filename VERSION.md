@@ -505,3 +505,8 @@ come back to.
 - Compact mode: icons only, active tab is a gold tile, name shown in a `[ Name ]` tooltip on hover. Compact toggle icon flips direction.
 - One icon per tab (the red-boxed extras in the mockup are not built). SnapShot Settings shows its full name in the side bar only. Top-tabs layout is unchanged.
 - Tested in the Playwright stub in dark and light, expanded and compact, not in real Electron.
+
+## Side bar: smaller icons and font, no vertical jump
+- Icons 24px to 20px, labels 12px to 11px.
+- Expanded and compact bars now have identical top, height and row positions (measured: rows at y=70, 114, 158 ... 598 in both), so only the width changes when toggling.
+- Not tested in real Electron.

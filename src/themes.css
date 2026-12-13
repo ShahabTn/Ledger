@@ -990,19 +990,19 @@ html[data-nav="side"] .tabs .tab {
   border-radius: 0 !important;
   border-bottom: 1px solid var(--line) !important;
   padding: 0 4px !important;
-  font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+  font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
   color: var(--ink);
 }
 html[data-nav="side"] .tabs .tab > .tab-gear-svg, html[data-nav="side"] .tabs .tab > svg.gear-top { display: none !important; }
-html[data-nav="side"] .tabs .tab .tab-lbl { order: 1; text-transform: uppercase; letter-spacing: .07em; font-size: 12px; font-weight: 500; }
+html[data-nav="side"] .tabs .tab .tab-lbl { order: 1; text-transform: uppercase; letter-spacing: .07em; font-size: 11px; font-weight: 500; }
 .tabs .tab .lbl-pre { display: none; }
 html[data-nav="side"] .tabs .tab .lbl-pre { display: inline; }
 html[data-nav="side"] .tabs .tab::before { display: none !important; }
 html[data-nav="side"] .tabs .tab .tab-ic {
-  order: 3; margin-left: auto; width: 24px; height: 24px; display: inline-flex !important;
+  order: 3; margin-left: auto; width: 20px; height: 20px; display: inline-flex !important;
   align-items: center; justify-content: center; color: var(--ink-soft); transition: color .15s, filter .15s;
 }
-html[data-nav="side"] .tabs .tab .tab-ic svg { width: 24px; height: 24px; }
+html[data-nav="side"] .tabs .tab .tab-ic svg { width: 20px; height: 20px; }
 html[data-nav="side"] .tabs .tab:hover { background: transparent !important; color: var(--gold); }
 html[data-nav="side"] .tabs .tab:hover .tab-ic { color: var(--gold); }
 html[data-nav="side"] .tabs .tab.active {
@@ -1014,17 +1014,17 @@ html[data-nav="side"] .tabs .tab .tabbadge { order: 2; margin-left: 8px; }
 html[data-nav="side"] .tabs .tab .tabdot { position: absolute; right: 38px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; }
 html[data-nav="side"] .side-collapse-btn {
   height: 44px; margin-top: 0; padding: 0 4px; border: 0; border-radius: 0; background: transparent;
-  justify-content: flex-start; font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+  justify-content: flex-start; font-size: 11px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
 }
 html[data-nav="side"] .side-collapse-btn:hover { color: var(--gold); border: 0; }
 html[data-nav="side"] .side-collapse-btn .side-col-ic {
-  display: inline-flex !important; margin-left: auto; width: 24px; height: 24px; align-items: center; justify-content: center; width: 24px;
+  display: inline-flex !important; margin-left: auto; width: 20px; height: 20px; align-items: center; justify-content: center; width: 20px;
 }
-html[data-nav="side"] .side-collapse-btn .side-col-ic svg { width: 24px; height: 24px; }
+html[data-nav="side"] .side-collapse-btn .side-col-ic svg { width: 20px; height: 20px; }
 html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn .side-col-ic svg { transform: scaleX(-1); }
-html[data-nav="side"][data-side-collapsed="1"] .tabs { width: 64px !important; padding: 10px 8px !important; gap: 6px !important; border-radius: 18px; }
+html[data-nav="side"][data-side-collapsed="1"] .tabs { width: 64px !important; padding: 6px 8px 8px !important; gap: 0 !important; }
 html[data-nav="side"][data-side-collapsed="1"] .tabs .tab {
-  height: 42px !important; border-bottom: 0 !important; border-radius: 12px !important; padding: 0 !important; justify-content: center !important;
+  height: 44px !important; border-bottom: 1px solid transparent !important; background-clip: padding-box !important; border-radius: 12px !important; padding: 0 !important; justify-content: center !important;
 }
 html[data-nav="side"][data-side-collapsed="1"] .tabs .tab .tab-ic { margin-left: 0; }
 html[data-nav="side"][data-side-collapsed="1"] .tabs .tab.active { background: var(--gold) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent); }
@@ -1039,7 +1039,7 @@ html[data-nav="side"][data-side-collapsed="1"] .tabs .tab:hover::after {
   font-size: 13px; font-weight: 400; letter-spacing: .02em; text-transform: none;
   box-shadow: 0 6px 20px rgba(0,0,0,.35);
 }
-html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn { height: 42px; justify-content: center; border-top: 1px solid var(--line); margin-top: 4px; }
+html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn { height: 44px; justify-content: center; border-bottom: 1px solid transparent; margin-top: 0; }
 html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn .side-col-ic { margin-left: 0; }
 
 /* ==========================================================================
