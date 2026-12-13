@@ -980,6 +980,68 @@ html[data-nav="side"][data-side-collapsed="1"] .tabs .tab .tabbadge {
   padding: 0 3px;
 }
 
+/* ---------- Side bar, line-icon style ----------
+   Expanded: LABEL on the left, line icon on the right, one divider per row.
+   Compact (data-side-collapsed=1): icons only, active = gold tile, name in a
+   tooltip on hover. One icon per row; status dots sit on the icon corner. */
+html[data-nav="side"] .tabs { gap: 0 !important; padding: 6px 12px 8px !important; }
+html[data-nav="side"] .tabs .tab {
+  height: 44px !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  padding: 0 4px !important;
+  font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--ink);
+}
+html[data-nav="side"] .tabs .tab > .tab-gear-svg, html[data-nav="side"] .tabs .tab > svg.gear-top { display: none !important; }
+html[data-nav="side"] .tabs .tab .tab-lbl { order: 1; text-transform: uppercase; letter-spacing: .07em; font-size: 12px; font-weight: 500; }
+.tabs .tab .lbl-pre { display: none; }
+html[data-nav="side"] .tabs .tab .lbl-pre { display: inline; }
+html[data-nav="side"] .tabs .tab::before { display: none !important; }
+html[data-nav="side"] .tabs .tab .tab-ic {
+  order: 3; margin-left: auto; width: 24px; height: 24px; display: inline-flex !important;
+  align-items: center; justify-content: center; color: var(--ink-soft); transition: color .15s, filter .15s;
+}
+html[data-nav="side"] .tabs .tab .tab-ic svg { width: 24px; height: 24px; }
+html[data-nav="side"] .tabs .tab:hover { background: transparent !important; color: var(--gold); }
+html[data-nav="side"] .tabs .tab:hover .tab-ic { color: var(--gold); }
+html[data-nav="side"] .tabs .tab.active {
+  background: color-mix(in srgb, var(--gold) 9%, transparent) !important;
+  color: var(--gold) !important;
+}
+html[data-nav="side"] .tabs .tab.active .tab-ic { color: var(--gold); filter: drop-shadow(0 0 5px color-mix(in srgb, var(--gold) 55%, transparent)); }
+html[data-nav="side"] .tabs .tab .tabbadge { order: 2; margin-left: 8px; }
+html[data-nav="side"] .tabs .tab .tabdot { position: absolute; right: 38px; top: 50%; transform: translateY(-50%); width: 8px; height: 8px; }
+html[data-nav="side"] .side-collapse-btn {
+  height: 44px; margin-top: 0; padding: 0 4px; border: 0; border-radius: 0; background: transparent;
+  justify-content: flex-start; font-size: 12px; font-weight: 500; letter-spacing: .07em; text-transform: uppercase;
+}
+html[data-nav="side"] .side-collapse-btn:hover { color: var(--gold); border: 0; }
+html[data-nav="side"] .side-collapse-btn .side-col-ic {
+  display: inline-flex !important; margin-left: auto; width: 24px; height: 24px; align-items: center; justify-content: center; width: 24px;
+}
+html[data-nav="side"] .side-collapse-btn .side-col-ic svg { width: 24px; height: 24px; }
+html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn .side-col-ic svg { transform: scaleX(-1); }
+html[data-nav="side"][data-side-collapsed="1"] .tabs { width: 64px !important; padding: 10px 8px !important; gap: 6px !important; border-radius: 18px; }
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab {
+  height: 42px !important; border-bottom: 0 !important; border-radius: 12px !important; padding: 0 !important; justify-content: center !important;
+}
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab .tab-ic { margin-left: 0; }
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab.active { background: var(--gold) !important; box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 40%, transparent); }
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab.active .tab-ic { color: var(--lx-accent-fg, #14110a); filter: none; }
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab:hover:not(.active) { background: var(--lx-surface) !important; }
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab .tabdot { right: 5px; top: 5px; transform: none; }
+html[data-nav="side"][data-side-collapsed="1"] .tabs .tab:hover::after {
+  content: "[ " attr(title) " ]";
+  position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+  padding: 7px 12px; border-radius: 9px; white-space: nowrap; z-index: 80; pointer-events: none;
+  background: var(--lx-panel, var(--paper-deep)); color: var(--ink); border: 1px solid var(--line);
+  font-size: 13px; font-weight: 400; letter-spacing: .02em; text-transform: none;
+  box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn { height: 42px; justify-content: center; border-top: 1px solid var(--line); margin-top: 4px; }
+html[data-nav="side"][data-side-collapsed="1"] .side-collapse-btn .side-col-ic { margin-left: 0; }
+
 /* ==========================================================================
    UNIVERSAL MODERN CONTROLS (Applies to ALL 9 Themes — Kills Legacy Ink Borders)
    ========================================================================== */

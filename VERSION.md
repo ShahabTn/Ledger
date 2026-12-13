@@ -499,3 +499,9 @@ come back to.
 - The header strip (logo, TODAY, OCR, sync, news, clocks) now stays at the top while scrolling (`.masthead` sticky, z-index 45, below modals).
 - Left tab bar sticks just under it (`--mast-h`, set from JS, follows window resizes).
 - Tested in the Playwright stub only (header at y=0 and tabs at y=63 after scrolling 600px); not tested in real Electron.
+
+## Side bar: line-icon style
+- Left tab bar redesigned from the user's pictures: uppercase label left, one line icon right, divider per row, gold glow on the active row.
+- Compact mode: icons only, active tab is a gold tile, name shown in a `[ Name ]` tooltip on hover. Compact toggle icon flips direction.
+- One icon per tab (the red-boxed extras in the mockup are not built). SnapShot Settings shows its full name in the side bar only. Top-tabs layout is unchanged.
+- Tested in the Playwright stub in dark and light, expanded and compact, not in real Electron.
