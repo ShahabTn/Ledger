@@ -510,3 +510,7 @@ come back to.
 - Icons 24px to 20px, labels 12px to 11px.
 - Expanded and compact bars now have identical top, height and row positions (measured: rows at y=70, 114, 158 ... 598 in both), so only the width changes when toggling.
 - Not tested in real Electron.
+
+## Side bar: tighter rows, icons 22px
+- Rows 44px to 36px (sidebar 632px to 516px tall), same in compact mode so nothing jumps. Icons 22px (half step below 24). Font stays 11px.
+- Stub-tested only.
