@@ -2747,7 +2747,18 @@ textarea:focus {
   max-height: 390px !important;
   overflow-y: auto;
 }
+#compSection .lx-sim-r2 { margin-top: 10px !important; }
+#compSection .lx-sim-r2 .lx-sim-means { grid-column: 3 / -1; }
+#compSection .lx-sim-meansbox {
+  height: 30px; display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: var(--ink);
+  white-space: nowrap; overflow: hidden;
+}
+#compSection .lx-sim-meansbox i { color: var(--ink-soft); font-style: normal; }
+#compSection .lx-sim-meansbox .gold { color: var(--gold); }
+#compSection .lx-sim-meansbox .dim { color: var(--ink-soft); }
+#compTable td.compriskcell { color: var(--ink-soft); }
 @media (max-width: 1020px) {
+  #compSection .lx-sim-r2 .lx-sim-means { grid-column: 1 / -1; }
   #compSection .urow.u5row.lx-sim-r1 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   #compSection #compKpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .lx-sim-split { grid-template-columns: 1fr; }
@@ -7031,3 +7042,7 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
 /* A narrow panel used to let the long "Stop ◂ entry ▸ target" header run
    over RESULT; it clips now instead of overlapping. */
 #modalContent .mdlegs .row.head > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* Compound table: the two risk headers stay on one line */
+#compTable th, #compTable td { padding-left: 7px !important; padding-right: 7px !important; }
+#compTable th { letter-spacing: .03em !important; font-size: 10px !important; }

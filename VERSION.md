@@ -514,3 +514,10 @@ come back to.
 ## Side bar: tighter rows, icons 22px
 - Rows 44px to 36px (sidebar 632px to 516px tall), same in compact mode so nothing jumps. Icons 22px (half step below 24). Font stays 11px.
 - Stub-tested only.
+
+## Compound Simulator: risk inputs and dollar columns
+- New inputs `Risk / trade (%)` (default 1) and `Daily max loss (%)` (default 2), saved with the other simulator settings.
+- New table columns `Risk` and `Max loss` in dollars = row starting balance x the percentage. A double Friday doubles the gain target only, not the risk.
+- Reading line next to the inputs: `Needs +N R / day` (daily gain / risk), `Stop after N losing trades` (max loss / risk), and how Risk $ is worked out. With per-month rates it shows a range.
+- en / de / fa texts added. Calendar & Plan is unchanged (it does not read these two fields yet).
+- Stub-tested only (values, language switch, table fit at 1500px; at 1280px the table scrolls sideways).

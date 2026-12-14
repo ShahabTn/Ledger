@@ -3779,6 +3779,21 @@
           </div>
         </div>
 
+        <div class="urow u5row lx-sim-r1 lx-sim-r2">
+          <div class="field">
+            <label data-i="compRisk">Risk / trade (%)</label>
+            <input type="number" step="0.25" min="0" data-stepbase="1" id="comp_risk" class="mono-keep" value="1">
+          </div>
+          <div class="field">
+            <label data-i="compMaxLoss">Daily max loss (%)</label>
+            <input type="number" step="0.5" min="0" data-stepbase="1" id="comp_maxloss" class="mono-keep" value="2">
+          </div>
+          <div class="field lx-sim-means">
+            <label data-i="compMeans">What it means</label>
+            <div class="lx-sim-meansbox" id="compRiskNote">—</div>
+          </div>
+        </div>
+
         <div class="urow u5row compmonths" id="compMonths" style="display:none;"></div>
 
         <div class="statgrid" id="compKpis"></div>
@@ -3803,6 +3818,8 @@
                   <th data-i="compColStart">Starting balance</th>
                   <th data-i="compColProfit">Profit</th>
                   <th data-i="compColEnd">Ending balance</th>
+                  <th data-i="compColRisk">Risk</th>
+                  <th data-i="compColMaxLoss">Max loss</th>
                 </tr>
               </thead>
               <tbody id="compBody"></tbody>
@@ -4584,6 +4601,8 @@ const I18N = {
     compMonthLen:"Days / month", compPerMonth:"A different rate for each month",
     compMonthN:"Month", compColDay:"Day", compColWeekday:"Weekday", compColRate:"Rate",
     compColStart:"Starting balance", compColProfit:"Profit", compColEnd:"Ending balance",
+    compRisk:"Risk / trade (%)", compMaxLoss:"Daily max loss (%)", compMeans:"What it means", compColRisk:"Risk", compColMaxLoss:"Max loss",
+    compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
     compKpiMultiple:"Multiple", compKpiEnds:"Ends on", compMonthEnd:"month end", compPerMonthShort:"Per month",
     compNote:"Trading days only, five to a week, so every fifth day is a Friday. Nothing here is saved to your journal — it is a what-if, not a record.",
@@ -4995,6 +5014,8 @@ const I18N = {
     compMonthLen:"Tage / Monat", compPerMonth:"Eigener Satz je Monat",
     compMonthN:"Monat", compColDay:"Tag", compColWeekday:"Wochentag", compColRate:"Satz",
     compColStart:"Startsaldo", compColProfit:"Gewinn", compColEnd:"Endsaldo",
+    compRisk:"Risiko / Trade (%)", compMaxLoss:"Max. Tagesverlust (%)", compMeans:"Was das heißt", compColRisk:"Risiko", compColMaxLoss:"Max. Verlust",
+    compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
     compKpiMultiple:"Vielfaches", compKpiEnds:"Endet am", compMonthEnd:"Monatsende", compPerMonthShort:"Pro Monat",
     compNote:"Nur Handelstage, fünf pro Woche — jeder fünfte Tag ist also ein Freitag. Nichts davon wird ins Journal geschrieben: ein Was-wäre-wenn, keine Aufzeichnung.",
@@ -5404,6 +5425,8 @@ const I18N = {
     compMonthLen:"روز / ماه", compPerMonth:"نرخ جداگانه برای هر ماه",
     compMonthN:"ماه", compColDay:"روز", compColWeekday:"روز هفته", compColRate:"نرخ",
     compColStart:"موجودی ابتدای روز", compColProfit:"سود", compColEnd:"موجودی پایان روز",
+    compRisk:"ریسک / معامله (%)", compMaxLoss:"حداکثر ضرر روزانه (%)", compMeans:"یعنی چه", compColRisk:"ریسک $", compColMaxLoss:"حداکثر ضرر $",
+    compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",
     compKpiMultiple:"ضریب", compKpiEnds:"پایان در", compMonthEnd:"پایان ماه", compPerMonthShort:"ماهانه",
     compNote:"فقط روزهای معاملاتی، پنج روز در هفته؛ پس هر روز پنجم جمعه است. هیچ‌چیز اینجا در دفترچه ذخیره نمی‌شود — یک «اگر» است، نه یک ثبت.",
@@ -17824,7 +17847,7 @@ initSectionFold('mtAnAccToggle', 'mtAnAccSection', 'mtAnAccCaret', 'ledger_xau_f
    called "every 5th day". Settings live in localStorage: this is a what-if,
    not a record, so it never touches the journal or the sync file. */
 const COMP_KEY = 'ledger_xau_compound_v1';
-const COMP_DEFAULTS = { capital:5000, days:60, rate:3, friday:'flat', monthLen:20, perMonth:false, monthRates:[] };
+const COMP_DEFAULTS = { capital:5000, days:60, rate:3, friday:'flat', monthLen:20, perMonth:false, monthRates:[], risk:1, maxLoss:2 };
 
 function compMonthCount(days, monthLen){
   return Math.max(1, Math.ceil(days / Math.max(1, monthLen)));
@@ -17847,7 +17870,10 @@ function compSimulate(cfg){
     const start = bal;
     const profit = start * rate / 100;
     bal = start + profit;
-    rows.push({ day:d, month:monthIdx + 1, friday:isFri, rate, start, profit, end:bal,
+    // Risk is a share of the balance at the open, so it grows and shrinks with it.
+    // A double Friday doubles the target only, never the risk.
+    const riskUsd = start * (cfg.risk || 0) / 100, maxLossUsd = start * (cfg.maxLoss || 0) / 100;
+    rows.push({ day:d, month:monthIdx + 1, friday:isFri, rate, start, profit, end:bal, riskUsd, maxLossUsd,
                 monthEnd: (d % monthLen === 0) || d === cfg.days });
   }
   return rows;
@@ -17867,6 +17893,8 @@ function compReadInputs(){
     days, rate: n('comp_rate', COMP_DEFAULTS.rate),
     friday: (document.getElementById('comp_friday') || {}).value === 'double' ? 'double' : 'flat',
     monthLen,
+    risk: Math.max(0, n('comp_risk', COMP_DEFAULTS.risk)),
+    maxLoss: Math.max(0, n('comp_maxloss', COMP_DEFAULTS.maxLoss)),
     perMonth: !!(sw && sw.classList.contains('on')),
     monthRates: [],
   };
@@ -18003,6 +18031,23 @@ function compRender(){
       escHtml(compEndDate() || '\u2014') + '</div>' +
       '<div class="l">' + escHtml(t('compKpiEnds')) + '</div></div>';
 
+  // The reading line: what the daily target asks of one trade size.
+  const noteEl = document.getElementById('compRiskNote');
+  if(noteEl){
+    if(!(cfg.risk > 0)){ noteEl.innerHTML = '<span>' + escHtml(t('compNoRisk')) + '</span>'; }
+    else{
+      const rates = rows.map(r => r.rate / 1).filter(isFinite);
+      const lo = rates.length ? Math.min.apply(null, rows.map(r => r.rate / (r.friday && cfg.friday === 'double' ? 2 : 1))) : cfg.rate;
+      const hi = rates.length ? Math.max.apply(null, rows.map(r => r.rate / (r.friday && cfg.friday === 'double' ? 2 : 1))) : cfg.rate;
+      const rTxt = Math.abs(hi - lo) < 0.005 ? fmt(lo / cfg.risk, 1) : fmt(lo / cfg.risk, 1) + '\u2013' + fmt(hi / cfg.risk, 1);
+      const nLoss = cfg.maxLoss > 0 ? fmt(cfg.maxLoss / cfg.risk, 1).replace(/\.0$/, '') : '\u2014';
+      noteEl.innerHTML =
+        '<b class="gold">' + escHtml(t('compNeedsR').replace('{r}', rTxt)) + '</b><i>\u00b7</i>' +
+        '<span>' + escHtml(t('compStopAfter').replace('{n}', nLoss)) + '</span><i>\u00b7</i>' +
+        '<span class="dim">' + escHtml(t('compRiskHow').replace('{p}', fmt(cfg.risk, 2).replace(/\.?0+$/, ''))) + '</span>';
+    }
+  }
+
   const monthLen = Math.max(1, cfg.monthLen);
   document.getElementById('compBody').innerHTML = rows.map(r => {
     const cls = [r.friday ? 'compfri' : '', (r.day % monthLen === 0) ? 'compmonthend' : ''].filter(Boolean).join(' ');
@@ -18014,7 +18059,9 @@ function compRender(){
       '<td>' + fmt(r.rate, 2) + '%</td>' +
       '<td>' + money(r.start) + '</td>' +
       '<td>' + money(r.profit) + '</td>' +
-      '<td>' + money(r.end) + '</td></tr>';
+      '<td>' + money(r.end) + '</td>' +
+      '<td class="compriskcell">' + money(r.riskUsd) + '</td>' +
+      '<td class="compriskcell">' + money(r.maxLossUsd) + '</td></tr>';
   }).join('');
 
   compDrawChart(rows, cfg);
@@ -18023,6 +18070,7 @@ function compRender(){
     const next = JSON.stringify({
       capital:cfg.capital, days:cfg.days, rate:cfg.rate, friday:cfg.friday,
       monthLen:cfg.monthLen, perMonth:cfg.perMonth, monthRates:cfg.monthRates,
+      risk:cfg.risk, maxLoss:cfg.maxLoss,
     });
     localStorage.setItem(COMP_KEY, next);
     // Only a real change counts, not every redraw -- otherwise the journal
@@ -18048,6 +18096,8 @@ function compRender(){
   document.getElementById('comp_rate').value     = cfg.rate;
   document.getElementById('comp_friday').value   = cfg.friday === 'double' ? 'double' : 'flat';
   document.getElementById('comp_monthlen').value = cfg.monthLen;
+  document.getElementById('comp_risk').value     = cfg.risk;
+  document.getElementById('comp_maxloss').value  = cfg.maxLoss;
   const sw = document.getElementById('comp_permonth_sw');
   sw.classList.toggle('on', !!cfg.perMonth);
   // The saved per-month rates have to be in place before the inputs are built.
@@ -18058,7 +18108,7 @@ function compRender(){
   // this, changing the rate left the calculated calendar showing the old one
   // until something else happened to refresh it.
   const drivesPlan = new Set(['comp_rate', 'comp_days', 'comp_capital']);
-  ['comp_capital','comp_days','comp_rate','comp_friday','comp_monthlen'].forEach(id=>{
+  ['comp_capital','comp_days','comp_rate','comp_friday','comp_monthlen','comp_risk','comp_maxloss'].forEach(id=>{
     const el = document.getElementById(id);
     const handler = ()=>{
       compRender();
