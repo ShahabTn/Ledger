@@ -521,3 +521,11 @@ come back to.
 - Reading line next to the inputs: `Needs +N R / day` (daily gain / risk), `Stop after N losing trades` (max loss / risk), and how Risk $ is worked out. With per-month rates it shows a range.
 - en / de / fa texts added. Calendar & Plan is unchanged (it does not read these two fields yet).
 - Stub-tested only (values, language switch, table fit at 1500px; at 1280px the table scrolls sideways).
+
+## Playbook tab and Review Notebook
+- New tab `Playbook` between Q&A and Review (both layouts, book icon in the side bar). Setups = name, description, linked Log tags, numbered rules (edit in place, move, remove, add with Enter), plus New / Edit / Duplicate / Delete.
+- A trade belongs to a setup when it carries all of the setup's tags (case-insensitive). Each card shows Trades, Win %, Net $, Profit factor, Expectancy ($ per trade) and Followed plan % (from the trade's existing Followed field). `View trades` opens the Trades tab filtered by those tags.
+- Not built: "rule most broken" cost line (needs per-rule tracking), R-based stats (R is still wrong until the EA captures the real stop).
+- New Review sub-tab `5. Notebook`: note list on the left, title and text on the right, saved as you type, dates dd.mm.yyyy.
+- Both store in localStorage keys `ledger_xau_playbook_v1` and `ledger_xau_notebook_v1`; the existing `ledger_` settings sync carries them (the sync itself is not tested here). en / de / fa texts.
+- Stub-tested only: create setup, rules, stats from sample trades, view trades, notes create / edit / list; not in real Electron.

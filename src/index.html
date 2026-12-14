@@ -2765,6 +2765,7 @@
       <div class="tab" data-tab="forecast" title="Forecast"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z"/><path d="M7.5 14l3-3 2 2 3.5-3.5"/><path d="M13.5 9.5H16V12"/></svg></span><span class="tab-lbl" data-i="tabForecast">Forecast</span></div>
       <div class="tab" data-tab="tutor" title="Tutor"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg></span><span class="tab-lbl" data-i="tabTutor">Tutor</span><i class="tabbadge" id="sentBadge" hidden></i></div>
       <div class="tab" data-tab="questions" title="Q&amp;A"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9.8 9.3a2.3 2.3 0 1 1 3.3 2c-.7.4-1.1.9-1.1 1.7"/><path d="M12 14.8v.01"/></svg></span><span class="tab-lbl" data-i="tabQuestions">Q&amp;A</span></div>
+      <div class="tab" data-tab="playbook" title="Playbook"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C2 4.7 2.7 4 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H3.5A1.5 1.5 0 0 1 2 16z"/><path d="M22 5.5c0-.8-.7-1.5-1.5-1.5H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span><span class="tab-lbl" data-i="tabPlaybook">Playbook</span></div>
       <div class="tab" data-tab="calendar" title="Review"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M9 15.2l2 2 4-4"/></svg></span><span class="tab-lbl" data-i="tabCalendar">Review</span></div>
     </div>
     <span class="tabspacer"></span>
@@ -3421,6 +3422,11 @@
   </div>
 
   <!-- ===================== REVIEW TAB ===================== -->
+  <!-- ===================== PLAYBOOK TAB ===================== -->
+  <div class="panel" id="panel-playbook">
+    <div id="pbRoot"></div>
+  </div>
+
   <div class="panel" id="panel-calendar">
     <div class="rev-subbar" id="revSubBar">
       <div class="rev-subpills">
@@ -3428,6 +3434,7 @@
         <button type="button" class="rev-subbtn" data-rev-pane="analytics">2. Analytics</button>
         <button type="button" class="rev-subbtn" data-rev-pane="edge">3. Edge &amp; Discipline</button>
         <button type="button" class="rev-subbtn" data-rev-pane="sim">4. Compound Sim</button>
+        <button type="button" class="rev-subbtn" data-rev-pane="notes" data-i="nbTab">5. Notebook</button>
       </div>
     </div>
 
@@ -3829,6 +3836,10 @@
       </div>
     </div>
     </div><!-- /revPaneSim -->
+
+    <div class="rev-pane" id="revPaneNotes" hidden>
+      <div class="card nb-card" id="nbRoot"></div>
+    </div><!-- /revPaneNotes -->
   </div>
 
   <!-- ===================== MT5 TAB ===================== -->
@@ -4602,6 +4613,9 @@ const I18N = {
     compMonthN:"Month", compColDay:"Day", compColWeekday:"Weekday", compColRate:"Rate",
     compColStart:"Starting balance", compColProfit:"Profit", compColEnd:"Ending balance",
     compRisk:"Risk / trade (%)", compMaxLoss:"Daily max loss (%)", compMeans:"What it means", compColRisk:"Risk", compColMaxLoss:"Max loss",
+
+    tabPlaybook:"Playbook", pbTitle:"Playbook & Rules", pbSub:"Your setups and the rules a trade must meet. Stats come from your journaled trades that carry the setup's tags.", pbNew:"+ New setup", pbEdit:"Edit", pbDup:"Duplicate", pbDel:"Delete", pbTrades:"Trades", pbWin:"Win %", pbNet:"Net $", pbPF:"Profit factor", pbExp:"Expectancy", pbFollowed:"Followed plan", pbPerTrade:"/trade", pbRules:"RULES", pbAddRule:"Add a rule and press Enter", pbView:"View trades", pbName:"Setup name", pbNamePh:"e.g. C2C + TF-Lines", pbTags:"Linked tags", pbTagsHint:"A trade that has all of these tags counts for this setup.", pbDesc:"Description", pbDescPh:"What is this setup and when does it apply?", pbCancel:"Cancel", pbCreate:"Create setup", pbSave:"Save", pbEmpty:"No setups yet. Create one for each pattern you trade, link its tags and write the rules a trade must meet.", pbDelAsk:"Delete this setup? Your trades are not touched.", pbNoTags:"Link at least one tag to see stats", pbNoTrades:"No trades with these tags yet", pbCopy:"(copy)", pbNeedName:"Give the setup a name", pbMoveUp:"Move up", pbMoveDown:"Move down", pbRemove:"Remove",
+    nbTab:"5. Notebook", nbNew:"+ New note", nbNote:"Note", nbWrite:"Write…", nbDelete:"Delete note", nbEmpty:"No notes yet", nbDelAsk:"Delete this note?",
     compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
     compKpiMultiple:"Multiple", compKpiEnds:"Ends on", compMonthEnd:"month end", compPerMonthShort:"Per month",
@@ -5015,6 +5029,9 @@ const I18N = {
     compMonthN:"Monat", compColDay:"Tag", compColWeekday:"Wochentag", compColRate:"Satz",
     compColStart:"Startsaldo", compColProfit:"Gewinn", compColEnd:"Endsaldo",
     compRisk:"Risiko / Trade (%)", compMaxLoss:"Max. Tagesverlust (%)", compMeans:"Was das heißt", compColRisk:"Risiko", compColMaxLoss:"Max. Verlust",
+
+    tabPlaybook:"Playbook", pbTitle:"Playbook & Regeln", pbSub:"Deine Setups und die Regeln, die ein Trade erfüllen muss. Die Zahlen stammen aus deinen Trades mit den Tags des Setups.", pbNew:"+ Neues Setup", pbEdit:"Bearbeiten", pbDup:"Duplizieren", pbDel:"Löschen", pbTrades:"Trades", pbWin:"Gewinn %", pbNet:"Netto $", pbPF:"Profitfaktor", pbExp:"Erwartung", pbFollowed:"Plan befolgt", pbPerTrade:"/Trade", pbRules:"REGELN", pbAddRule:"Regel eingeben und Enter drücken", pbView:"Trades anzeigen", pbName:"Name des Setups", pbNamePh:"z. B. C2C + TF-Lines", pbTags:"Verknüpfte Tags", pbTagsHint:"Ein Trade mit allen diesen Tags zählt für dieses Setup.", pbDesc:"Beschreibung", pbDescPh:"Was ist dieses Setup und wann gilt es?", pbCancel:"Abbrechen", pbCreate:"Setup anlegen", pbSave:"Speichern", pbEmpty:"Noch keine Setups. Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln.", pbDelAsk:"Dieses Setup löschen? Deine Trades bleiben unberührt.", pbNoTags:"Mindestens einen Tag verknüpfen, um Zahlen zu sehen", pbNoTrades:"Noch keine Trades mit diesen Tags", pbCopy:"(Kopie)", pbNeedName:"Gib dem Setup einen Namen", pbMoveUp:"Nach oben", pbMoveDown:"Nach unten", pbRemove:"Entfernen",
+    nbTab:"5. Notizbuch", nbNew:"+ Neue Notiz", nbNote:"Notiz", nbWrite:"Schreiben…", nbDelete:"Notiz löschen", nbEmpty:"Noch keine Notizen", nbDelAsk:"Diese Notiz löschen?",
     compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
     compKpiMultiple:"Vielfaches", compKpiEnds:"Endet am", compMonthEnd:"Monatsende", compPerMonthShort:"Pro Monat",
@@ -5426,6 +5443,9 @@ const I18N = {
     compMonthN:"ماه", compColDay:"روز", compColWeekday:"روز هفته", compColRate:"نرخ",
     compColStart:"موجودی ابتدای روز", compColProfit:"سود", compColEnd:"موجودی پایان روز",
     compRisk:"ریسک / معامله (%)", compMaxLoss:"حداکثر ضرر روزانه (%)", compMeans:"یعنی چه", compColRisk:"ریسک $", compColMaxLoss:"حداکثر ضرر $",
+
+    tabPlaybook:"پلی‌بوک", pbTitle:"پلی‌بوک و قوانین", pbSub:"ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. آمار از معاملات دارای تگ‌های ستاپ می‌آید.", pbNew:"+ ستاپ جدید", pbEdit:"ویرایش", pbDup:"کپی", pbDel:"حذف", pbTrades:"معاملات", pbWin:"برد %", pbNet:"خالص $", pbPF:"ضریب سود", pbExp:"امید ریاضی", pbFollowed:"رعایت پلن", pbPerTrade:"/معامله", pbRules:"قوانین", pbAddRule:"قانون را بنویسید و Enter بزنید", pbView:"نمایش معاملات", pbName:"نام ستاپ", pbNamePh:"مثلاً C2C + TF-Lines", pbTags:"تگ‌های مرتبط", pbTagsHint:"معامله‌ای که همهٔ این تگ‌ها را دارد برای این ستاپ حساب می‌شود.", pbDesc:"توضیح", pbDescPh:"این ستاپ چیست و کی کاربرد دارد؟", pbCancel:"انصراف", pbCreate:"ساخت ستاپ", pbSave:"ذخیره", pbEmpty:"هنوز ستاپی نیست. برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانین را بنویسید.", pbDelAsk:"این ستاپ حذف شود؟ معاملات دست نمی‌خورند.", pbNoTags:"برای دیدن آمار حداقل یک تگ وصل کنید", pbNoTrades:"هنوز معامله‌ای با این تگ‌ها نیست", pbCopy:"(کپی)", pbNeedName:"برای ستاپ نام بگذارید", pbMoveUp:"بالا", pbMoveDown:"پایین", pbRemove:"حذف",
+    nbTab:"۵. دفترچه", nbNew:"+ یادداشت جدید", nbNote:"یادداشت", nbWrite:"بنویسید…", nbDelete:"حذف یادداشت", nbEmpty:"هنوز یادداشتی نیست", nbDelAsk:"این یادداشت حذف شود؟",
     compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",
     compKpiMultiple:"ضریب", compKpiEnds:"پایان در", compMonthEnd:"پایان ماه", compPerMonthShort:"ماهانه",
@@ -8322,6 +8342,7 @@ window.activateTab = function(tabKey){
   if(panelKey==='tutor') renderSent();
   if(panelKey==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
   if(panelKey==='calendar') renderCalendar();
+  if(panelKey==='playbook') renderPlaybook();
   if(panelKey==='stats') renderStats();
   if(panelKey==='snapshot' && typeof snapHostView === 'function') snapHostView(tabKey === 'snapset' ? 'settings' : 'main');
   if(panelKey==='data'){ updateFolderPreview(); updateSyncUI(); if(typeof window.renderLxSettingsUI === 'function') window.renderLxSettingsUI(); }
@@ -18125,6 +18146,250 @@ function compRender(){
   compRender();
   calSetCapital(parseFloat(document.getElementById('comp_capital').value), false);
 })();
+
+/* ===================== PLAYBOOK & RULES =====================
+   A setup is a name, a description, a few of your own Log tags and a numbered
+   list of rules. A trade belongs to a setup when it carries ALL of the setup's
+   tags, so nothing extra has to be filled in per trade. Stored in localStorage
+   under a ledger_ key, which the settings sync already carries between
+   machines. */
+const PB_KEY = 'ledger_xau_playbook_v1';
+let pbSetups = [];
+try{ const _p = JSON.parse(localStorage.getItem(PB_KEY) || '{}'); pbSetups = Array.isArray(_p.setups) ? _p.setups : []; }catch(e){ pbSetups = []; }
+function pbSave(){ try{ localStorage.setItem(PB_KEY, JSON.stringify({ setups: pbSetups })); }catch(e){} }
+function pbUid(){ return 'pb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function pbTradesFor(setup){
+  const want = (setup.tags || []).map(x => String(x).toUpperCase());
+  if(!want.length) return null;
+  return (trades || []).filter(tr => {
+    const have = new Set((tr.tags || []).map(x => String(x).toUpperCase()));
+    return want.every(x => have.has(x));
+  });
+}
+function pbStats(list){
+  let n = 0, wins = 0, sumW = 0, sumL = 0, net = 0, fol = 0, folN = 0;
+  list.forEach(tr => {
+    if(tr.followed === 'yes' || tr.followed === 'no' || tr.followed === 'partial'){ folN++; if(tr.followed === 'yes') fol++; }
+    const pl = histTradePl(tr);
+    if(pl === null) return;
+    n++; net += pl;
+    if(pl > 0.005){ wins++; sumW += pl; } else if(pl < -0.005){ sumL += -pl; }
+  });
+  return { count: list.length, n, wins, net, winPct: n ? wins / n * 100 : null,
+           pf: sumL > 0 ? sumW / sumL : (sumW > 0 ? Infinity : null), exp: n ? net / n : null,
+           followed: folN ? fol / folN * 100 : null };
+}
+function pbMoney(v){
+  if(v === null || v === undefined || !isFinite(v)) return '—';
+  return (v < 0 ? '−$' : '+$') + Math.abs(v).toLocaleString(undefined, {maximumFractionDigits: 0});
+}
+function renderPlaybook(){
+  const root = document.getElementById('pbRoot');
+  if(!root) return;
+  const E = escHtml;
+  const cards = pbSetups.map(su => {
+    const list = pbTradesFor(su);
+    const st = list ? pbStats(list) : null;
+    const cls = v => v === null ? '' : (v > 0 ? 'pos' : (v < 0 ? 'neg' : ''));
+    const box = (lbl, val, c) => '<div class="pb-k"><div class="pb-kl">' + E(t(lbl)) + '</div><div class="pb-kv ' + (c || '') + '">' + val + '</div></div>';
+    const kpis = st ? [
+      box('pbTrades', String(st.count)),
+      box('pbWin', st.winPct === null ? '—' : Math.round(st.winPct) + '%'),
+      box('pbNet', pbMoney(st.net), cls(st.net)),
+      box('pbPF', st.pf === null ? '—' : (st.pf === Infinity ? '∞' : fmt(st.pf, 1))),
+      box('pbExp', st.exp === null ? '—' : pbMoney(st.exp) + '<small>' + E(t('pbPerTrade')) + '</small>', cls(st.exp)),
+      box('pbFollowed', st.followed === null ? '—' : Math.round(st.followed) + '%'),
+    ].join('') : '';
+    const rules = (su.rules || []).map((r, i) =>
+      '<div class="pb-rr"><span class="pb-rn">' + (i + 1) + '.</span>' +
+      '<input class="pb-ri" data-pb-rule="' + su.id + '|' + r.id + '" value="' + E(r.text) + '">' +
+      '<button type="button" class="pb-rb" data-pb-mv="' + su.id + '|' + r.id + '|-1" title="' + E(t('pbMoveUp')) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button type="button" class="pb-rb" data-pb-mv="' + su.id + '|' + r.id + '|1" title="' + E(t('pbMoveDown')) + '"' + (i === su.rules.length - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button type="button" class="pb-rb" data-pb-rmrule="' + su.id + '|' + r.id + '" title="' + E(t('pbRemove')) + '">×</button></div>').join('');
+    return '<div class="card pb-card" data-pb="' + su.id + '">' +
+      '<div class="lx-rev-cardhd"><h3>' + E(su.name) + '</h3><span class="pb-acts">' +
+      '<button type="button" class="pb-ghost" data-pb-edit="' + su.id + '">' + E(t('pbEdit')) + '</button>' +
+      '<button type="button" class="pb-ghost" data-pb-dup="' + su.id + '">' + E(t('pbDup')) + '</button>' +
+      '<button type="button" class="pb-ghost pb-danger" data-pb-del="' + su.id + '">' + E(t('pbDel')) + '</button></span></div>' +
+      '<div class="pb-body">' +
+      (su.desc ? '<p class="note pb-desc">' + E(su.desc) + '</p>' : '') +
+      (st ? '<div class="pb-kgrid">' + kpis + '</div>' : '<p class="note">' + E(t('pbNoTags')) + '</p>') +
+      '<div class="pb-rl">' + E(t('pbRules')) + '</div>' + rules +
+      '<div class="pb-rr pb-add"><span class="pb-rn">+</span><input class="pb-ri" data-pb-addrule="' + su.id + '" placeholder="' + E(t('pbAddRule')) + '"></div>' +
+      '<div class="pb-foot"><span class="pb-tags">' + (su.tags || []).map(x => '<i>' + E(x) + '</i>').join('') + '</span>' +
+      (list && list.length ? '<a href="#" data-pb-view="' + su.id + '">' + E(t('pbView')) + '</a>' : '<span>' + E(st ? t('pbNoTrades') : '') + '</span>') +
+      '</div></div></div>';
+  }).join('');
+  root.innerHTML =
+    '<div class="pb-head"><h2>' + E(t('pbTitle')) + '</h2><span class="note pb-sub">' + E(t('pbSub')) + '</span><span class="pb-sp"></span>' +
+    '<button type="button" class="pb-gold" id="pbNewBtn">' + E(t('pbNew')) + '</button></div>' +
+    (pbSetups.length ? '<div class="pb-grid">' + cards + '</div>' : '<div class="card pb-empty">' + E(t('pbEmpty')) + '</div>');
+}
+function pbFind(id){ return pbSetups.find(x => x.id === id); }
+function pbOpenEditor(id){
+  const E = escHtml;
+  const src = id ? pbFind(id) : null;
+  const work = { name: src ? src.name : '', desc: src ? src.desc || '' : '', tags: new Set(src ? src.tags || [] : []), rules: (src ? src.rules : []).map(r => ({ id: r.id, text: r.text })) };
+  const bd = document.createElement('div');
+  bd.className = 'pb-modalbd';
+  const draw = () => {
+    bd.innerHTML = '<div class="pb-modal" role="dialog">' +
+      '<div class="pb-mh"><h3>' + E(src ? t('pbEdit') + ': ' + src.name : t('pbNew').replace(/^\+\s*/, '')) + '</h3><button type="button" class="pb-x" data-x="1">×</button></div>' +
+      '<label class="pb-lbl">' + E(t('pbName')) + '</label><input class="pb-in" id="pbmName" placeholder="' + E(t('pbNamePh')) + '" value="' + E(work.name) + '">' +
+      '<label class="pb-lbl">' + E(t('pbTags')) + ' <span>' + E(t('pbTagsHint')) + '</span></label>' +
+      '<div class="pb-chips">' + getAllTags().map(x => '<span class="pb-chip' + (work.tags.has(x) ? ' on' : '') + '" data-tag="' + E(x) + '">' + E(x) + '</span>').join('') + '</div>' +
+      '<label class="pb-lbl">' + E(t('pbDesc')) + '</label><textarea class="pb-in" id="pbmDesc" rows="2" placeholder="' + E(t('pbDescPh')) + '">' + E(work.desc) + '</textarea>' +
+      '<label class="pb-lbl">' + E(t('pbRules').charAt(0) + t('pbRules').slice(1).toLowerCase()) + '</label>' +
+      work.rules.map((r, i) => '<div class="pb-rr"><span class="pb-rn">' + (i + 1) + '.</span><span class="pb-ri pb-static">' + E(r.text) + '</span><button type="button" class="pb-rb" data-rm="' + i + '">×</button></div>').join('') +
+      '<div class="pb-rr pb-add"><span class="pb-rn">+</span><input class="pb-ri" id="pbmRule" placeholder="' + E(t('pbAddRule')) + '"></div>' +
+      '<div class="pb-mf"><button type="button" class="pb-ghost pb-outline" data-x="1">' + E(t('pbCancel')) + '</button>' +
+      '<button type="button" class="pb-gold" id="pbmSave">' + E(src ? t('pbSave') : t('pbCreate')) + '</button></div></div>';
+  };
+  const keep = () => {
+    const n = bd.querySelector('#pbmName'), d = bd.querySelector('#pbmDesc');
+    if(n) work.name = n.value; if(d) work.desc = d.value;
+  };
+  const close = () => bd.remove();
+  draw();
+  bd.addEventListener('click', e => {
+    if(e.target === bd || e.target.closest('[data-x]')){ close(); return; }
+    const chip = e.target.closest('[data-tag]');
+    if(chip){ keep(); const k = chip.getAttribute('data-tag'); work.tags.has(k) ? work.tags.delete(k) : work.tags.add(k); draw(); return; }
+    const rm = e.target.closest('[data-rm]');
+    if(rm){ keep(); work.rules.splice(+rm.getAttribute('data-rm'), 1); draw(); return; }
+    if(e.target.closest('#pbmSave')){
+      keep();
+      const pending = (bd.querySelector('#pbmRule') || {}).value;
+      if(pending && pending.trim()) work.rules.push({ id: pbUid(), text: pending.trim() });
+      if(!work.name.trim()){ bd.querySelector('#pbmName').focus(); bd.querySelector('#pbmName').placeholder = t('pbNeedName'); return; }
+      const rec = { id: src ? src.id : pbUid(), name: work.name.trim(), desc: work.desc.trim(), tags: [...work.tags], rules: work.rules };
+      if(src) pbSetups = pbSetups.map(x => x.id === src.id ? rec : x); else pbSetups.push(rec);
+      pbSave(); close(); renderPlaybook();
+    }
+  });
+  bd.addEventListener('keydown', e => {
+    if(e.key === 'Escape'){ close(); return; }
+    if(e.key === 'Enter' && e.target.id === 'pbmRule'){
+      e.preventDefault();
+      const v = e.target.value.trim();
+      if(v){ keep(); work.rules.push({ id: pbUid(), text: v }); draw(); const i = bd.querySelector('#pbmRule'); if(i) i.focus(); }
+    }
+  });
+  document.body.appendChild(bd);
+  const nm = bd.querySelector('#pbmName'); if(nm) nm.focus();
+}
+(function initPlaybook(){
+  const root = document.getElementById('pbRoot');
+  if(!root) return;
+  root.addEventListener('click', e => {
+    if(e.target.closest('#pbNewBtn')){ pbOpenEditor(null); return; }
+    const g = a => { const el = e.target.closest('[' + a + ']'); return el ? el.getAttribute(a) : null; };
+    let v;
+    if((v = g('data-pb-edit'))){ pbOpenEditor(v); return; }
+    if((v = g('data-pb-dup'))){
+      const s = pbFind(v); if(!s) return;
+      const copy = { id: pbUid(), name: s.name + ' ' + t('pbCopy'), desc: s.desc, tags: [...(s.tags || [])], rules: (s.rules || []).map(r => ({ id: pbUid(), text: r.text })) };
+      const i = pbSetups.findIndex(x => x.id === s.id);
+      pbSetups.splice(i + 1, 0, copy); pbSave(); renderPlaybook(); return;
+    }
+    if((v = g('data-pb-del'))){
+      if(confirm(t('pbDelAsk'))){ pbSetups = pbSetups.filter(x => x.id !== v); pbSave(); renderPlaybook(); }
+      return;
+    }
+    if((v = g('data-pb-mv'))){
+      const [sid, rid, dir] = v.split('|'); const s = pbFind(sid); if(!s) return;
+      const i = s.rules.findIndex(r => r.id === rid), j = i + (+dir);
+      if(i < 0 || j < 0 || j >= s.rules.length) return;
+      [s.rules[i], s.rules[j]] = [s.rules[j], s.rules[i]]; pbSave(); renderPlaybook(); return;
+    }
+    if((v = g('data-pb-rmrule'))){
+      const [sid, rid] = v.split('|'); const s = pbFind(sid); if(!s) return;
+      s.rules = s.rules.filter(r => r.id !== rid); pbSave(); renderPlaybook(); return;
+    }
+    if((v = g('data-pb-view'))){
+      e.preventDefault();
+      const s = pbFind(v); if(!s) return;
+      const ft = document.getElementById('filt_tags'), fs = document.getElementById('filt_search');
+      if(ft) ft.value = (s.tags || []).join(','); if(fs) fs.value = '';
+      window.activateTab('history');
+    }
+  });
+  root.addEventListener('change', e => {
+    const inp = e.target.closest('[data-pb-rule]');
+    if(inp){
+      const [sid, rid] = inp.getAttribute('data-pb-rule').split('|'); const s = pbFind(sid); if(!s) return;
+      const r = s.rules.find(x => x.id === rid); if(!r) return;
+      const val = inp.value.trim();
+      if(!val){ s.rules = s.rules.filter(x => x.id !== rid); } else r.text = val;
+      pbSave(); renderPlaybook();
+    }
+  });
+  root.addEventListener('keydown', e => {
+    const add = e.target.closest('[data-pb-addrule]');
+    if(add && e.key === 'Enter'){
+      e.preventDefault();
+      const s = pbFind(add.getAttribute('data-pb-addrule')); const v = add.value.trim();
+      if(!s || !v) return;
+      s.rules.push({ id: pbUid(), text: v }); pbSave(); renderPlaybook();
+      const again = root.querySelector('[data-pb-addrule="' + s.id + '"]'); if(again) again.focus();
+    }
+  });
+})();
+
+/* ===================== NOTEBOOK (Review sub-tab 5) =====================
+   Plain notes: a list on the left, title and text on the right. Saved as you
+   type. Same sync route as the playbook. */
+const NB_KEY = 'ledger_xau_notebook_v1';
+let nbNotes = [], nbSel = null, nbTimer = null;
+try{ const _n = JSON.parse(localStorage.getItem(NB_KEY) || '[]'); nbNotes = Array.isArray(_n) ? _n : []; }catch(e){ nbNotes = []; }
+function nbSave(){ try{ localStorage.setItem(NB_KEY, JSON.stringify(nbNotes)); }catch(e){} }
+function nbDate(ms){
+  const d = new Date(ms);
+  return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+}
+function nbDrawList(){
+  const box = document.getElementById('nbList'); if(!box) return;
+  const E = escHtml;
+  box.innerHTML = nbNotes.length ? nbNotes.map(n =>
+    '<div class="nb-item' + (n.id === nbSel ? ' on' : '') + '" data-nb="' + n.id + '"><b>' + E(n.title || t('nbNote')) + '</b><span>' + nbDate(n.at) + '</span></div>').join('')
+    : '<p class="note" style="padding:6px 4px">' + E(t('nbEmpty')) + '</p>';
+}
+function renderNotebook(){
+  const root = document.getElementById('nbRoot'); if(!root) return;
+  const E = escHtml;
+  if(nbSel && !nbNotes.some(n => n.id === nbSel)) nbSel = null;
+  if(!nbSel && nbNotes.length) nbSel = nbNotes[0].id;
+  const cur = nbNotes.find(n => n.id === nbSel);
+  root.innerHTML = '<div class="nb-wrap"><div class="nb-side"><button type="button" class="pb-gold nb-new" id="nbNewBtn">' + E(t('nbNew')) + '</button><div id="nbList"></div></div>' +
+    '<div class="nb-main">' + (cur
+      ? '<input class="pb-in nb-title" id="nbTitle" value="' + E(cur.title) + '"><textarea class="pb-in nb-body" id="nbBody" placeholder="' + E(t('nbWrite')) + '">' + E(cur.body) + '</textarea>' +
+        '<div class="nb-foot"><button type="button" class="pb-ghost pb-outline pb-danger" id="nbDelBtn">' + E(t('nbDelete')) + '</button></div>'
+      : '<p class="note">' + E(t('nbEmpty')) + '</p>') + '</div></div>';
+  nbDrawList();
+}
+(function initNotebook(){
+  const root = document.getElementById('nbRoot'); if(!root) return;
+  root.addEventListener('click', e => {
+    if(e.target.closest('#nbNewBtn')){
+      const now = Date.now();
+      const n = { id: 'nb_' + now.toString(36), title: t('nbNote') + ' — ' + nbDate(now), body: '', at: now };
+      nbNotes.unshift(n); nbSel = n.id; nbSave(); renderNotebook();
+      const b = document.getElementById('nbBody'); if(b) b.focus(); return;
+    }
+    const it = e.target.closest('[data-nb]');
+    if(it){ nbSel = it.getAttribute('data-nb'); renderNotebook(); return; }
+    if(e.target.closest('#nbDelBtn')){
+      if(confirm(t('nbDelAsk'))){ nbNotes = nbNotes.filter(n => n.id !== nbSel); nbSel = null; nbSave(); renderNotebook(); }
+    }
+  });
+  root.addEventListener('input', e => {
+    const cur = nbNotes.find(n => n.id === nbSel); if(!cur) return;
+    if(e.target.id === 'nbTitle'){ cur.title = e.target.value; nbDrawList(); }
+    else if(e.target.id === 'nbBody'){ cur.body = e.target.value; }
+    else return;
+    clearTimeout(nbTimer); nbTimer = setTimeout(nbSave, 300);
+  });
+})();
 // ---------- Shared leg filters (Child Legs table + Price Range chart) ----------
 // One setting drives both cards so the table and the chart always show the
 // same legs. Hidden legs are never dropped silently: they fold into one grey
@@ -21717,9 +21982,10 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       analytics: ['revPaneAnalytics', 'revPaneScatWrap'],
       edge: ['revPaneEdge'],
       sim: ['revPaneSim'],
+      notes: ['revPaneNotes'],
     };
     const showIds = new Set(map[pane] || ['revPaneCal']);
-    ['revPaneCal', 'revPaneAnalytics', 'revPaneScatWrap', 'revPaneEdge', 'revPaneSim'].forEach(id => {
+    ['revPaneCal', 'revPaneAnalytics', 'revPaneScatWrap', 'revPaneEdge', 'revPaneSim', 'revPaneNotes'].forEach(id => {
       const el = document.getElementById(id);
       if(el) el.hidden = !showIds.has(id);
     });
@@ -21743,6 +22009,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     try{ if(typeof renderCalendar === 'function') renderCalendar(); }catch(e){}
     try{ if(pane === 'analytics' && typeof renderNyHeatmap === 'function') renderNyHeatmap(); }catch(e){}
     try{ if(pane === 'sim' && typeof compRender === 'function') compRender(); }catch(e){}
+    try{ if(pane === 'notes' && typeof renderNotebook === 'function') renderNotebook(); }catch(e){}
   }
   document.querySelectorAll('#revSubBar [data-rev-pane]').forEach(btn => {
     btn.addEventListener('click', () => showReviewPane(btn.getAttribute('data-rev-pane')));
