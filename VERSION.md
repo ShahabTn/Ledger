@@ -1,5 +1,11 @@
 # Ledger XAU — version marker
 
+## Compound Simulator, new layout (branch Ledger&SS)
+- Results strip (final balance, profit, growth, multiple, ends on) on top; below it three cards:
+  Capital and time, Risk and size, Targets (daily gain, per-month switch, month rates); the
+  "What it means" line under them. Same fields, same ids, same saved data and same maths.
+- New texts in en, de, fa. Browser stub only (changing risk recalculates; per-month switch works).
+
 ## Bottom row: equal titles, centred content (branch Ledger&SS)
 - The three titles (Session Performance, Streak & Discipline, Trade Setup Efficiency) have the
   same size. Content of Session Performance and Trade Setup Efficiency sits in the middle of its

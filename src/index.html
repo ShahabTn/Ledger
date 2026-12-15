@@ -3753,68 +3753,77 @@
           </div>
           <span class="lx-sim-badge">Feeds Plan Targets to 1. Calendar &amp; Plan</span>
         </div>
-        <div class="urow u5row lx-sim-r1">
-          <div class="field">
-            <label data-i="compCapital">Starting capital ($)</label>
-            <input type="number" step="500" min="0" data-floor="0" data-stepbase="1" id="comp_capital" class="mono-keep" value="5000">
-          </div>
-          <div class="field">
-            <label data-i="compDays">Trading days</label>
-            <input type="number" step="1" min="1" max="500" id="comp_days" class="mono-keep" value="60">
-          </div>
-          <div class="field">
-            <label data-i="compRate">Daily gain (%)</label>
-            <input type="number" step="0.5" data-stepbase="1" id="comp_rate" class="mono-keep" value="3">
-          </div>
-          <div class="field">
-            <label data-i="compFriday">Friday</label>
-            <select id="comp_friday">
-              <option value="flat" data-i="compFridayFlat">Same as other days</option>
-              <option value="double" data-i="compFridayDouble">Double</option>
-            </select>
-          </div>
-          <div class="field">
-            <label data-i="compMonthLen">Days / month</label>
-            <input type="number" step="1" min="1" max="60" id="comp_monthlen" class="mono-keep" value="20">
-          </div>
-          <div class="field">
-            <label data-i="compPerMonthShort">Per month</label>
-            <div class="swbox">
-              <span id="compPmState" style="font-size:11px;font-weight:600;color:var(--ink);">Off</span>
-              <div class="toggle-track" id="comp_permonth_sw" role="button" tabindex="0" data-i-title="compPerMonth" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
+        <div class="statgrid" id="compKpis"></div>
+
+        <div class="lx-sim-cards">
+          <div class="lx-sim-grp">
+            <div class="lx-sim-grp-hd"><span data-i="compGrpCapital">Capital and time</span></div>
+            <div class="lx-sim-grp-body">
+              <div class="field">
+                <label data-i="compCapital">Starting capital ($)</label>
+                <input type="number" step="500" min="0" data-floor="0" data-stepbase="1" id="comp_capital" class="mono-keep" value="5000">
+              </div>
+              <div class="field">
+                <label data-i="compDays">Trading days</label>
+                <input type="number" step="1" min="1" max="500" id="comp_days" class="mono-keep" value="60">
+              </div>
+              <div class="field">
+                <label data-i="compMonthLen">Days / month</label>
+                <input type="number" step="1" min="1" max="60" id="comp_monthlen" class="mono-keep" value="20">
+              </div>
+              <div class="field">
+                <label data-i="compFriday">Friday</label>
+                <select id="comp_friday">
+                  <option value="flat" data-i="compFridayFlat">Same as other days</option>
+                  <option value="double" data-i="compFridayDouble">Double</option>
+                </select>
+              </div>
             </div>
           </div>
+
+          <div class="lx-sim-grp">
+            <div class="lx-sim-grp-hd"><span data-i="compGrpRisk">Risk and size</span></div>
+            <div class="lx-sim-grp-body">
+              <div class="field">
+                <label data-i="compRisk">Risk / trade (%)</label>
+                <input type="number" step="0.25" min="0" data-stepbase="1" id="comp_risk" class="mono-keep" value="1">
+              </div>
+              <div class="field">
+                <label data-i="compMaxLoss">Daily max loss (%)</label>
+                <input type="number" step="0.5" min="0" data-stepbase="1" id="comp_maxloss" class="mono-keep" value="2">
+              </div>
+              <div class="field">
+                <label data-i="compUnit">Entry size, 1 unit (lot)</label>
+                <input type="number" step="0.01" min="0" data-stepbase="0.03" id="comp_unit" class="mono-keep" value="0.03">
+              </div>
+              <div class="field">
+                <label data-i="compStop">Usual stop ($ of gold price)</label>
+                <input type="number" step="0.5" min="0" id="comp_stop" class="mono-keep" value="" placeholder="auto">
+              </div>
+            </div>
+          </div>
+
+          <div class="lx-sim-grp">
+            <div class="lx-sim-grp-hd"><span data-i="compGrpTargets">Targets</span>
+              <span class="swbox lx-sim-pm">
+                <span id="compPmState">Off</span>
+                <div class="toggle-track" id="comp_permonth_sw" role="button" tabindex="0" data-i-title="compPerMonth" style="cursor:pointer; flex-shrink:0;"><div class="toggle-thumb"></div></div>
+              </span>
+            </div>
+            <div class="lx-sim-grp-body one">
+              <div class="field">
+                <label data-i="compRate">Daily gain (%)</label>
+                <input type="number" step="0.5" data-stepbase="1" id="comp_rate" class="mono-keep" value="3">
+              </div>
+            </div>
+            <div class="compmonths" id="compMonths" style="display:none;"></div>
+          </div>
         </div>
 
-        <div class="urow u5row lx-sim-r1 lx-sim-r2">
-          <div class="field">
-            <label data-i="compRisk">Risk / trade (%)</label>
-            <input type="number" step="0.25" min="0" data-stepbase="1" id="comp_risk" class="mono-keep" value="1">
-          </div>
-          <div class="field">
-            <label data-i="compMaxLoss">Daily max loss (%)</label>
-            <input type="number" step="0.5" min="0" data-stepbase="1" id="comp_maxloss" class="mono-keep" value="2">
-          </div>
-          <div class="field">
-            <label data-i="compUnit">Entry size, 1 unit (lot)</label>
-            <input type="number" step="0.01" min="0" data-stepbase="0.03" id="comp_unit" class="mono-keep" value="0.03">
-          </div>
-          <div class="field">
-            <label data-i="compStop">Usual stop ($ of gold price)</label>
-            <input type="number" step="0.5" min="0" id="comp_stop" class="mono-keep" value="" placeholder="auto">
-          </div>
+        <div class="lx-sim-meansrow">
+          <span class="lx-sim-meanslbl" data-i="compMeans">What it means</span>
+          <div class="lx-sim-meansbox" id="compRiskNote">—</div>
         </div>
-
-        <div class="urow u5row lx-sim-r1 lx-sim-r3">
-          <div class="field lx-sim-means">
-            <label data-i="compMeans">What it means</label>
-            <div class="lx-sim-meansbox" id="compRiskNote">—</div>
-          </div>
-        </div>
-
-        <div class="urow u5row compmonths" id="compMonths" style="display:none;"></div>
-
-        <div class="statgrid" id="compKpis"></div>
       </div>
 
       <div class="lx-sim-split">
@@ -4627,7 +4636,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Rules", pbSub:"Your setups and the rules a trade must meet. Stats come from your journaled trades that carry the setup's tags.", pbNew:"+ New setup", pbEdit:"Edit", pbDup:"Duplicate", pbDel:"Delete", pbTrades:"Trades", pbWin:"Win %", pbNet:"Net $", pbPF:"Profit factor", pbExp:"Expectancy", pbFollowed:"Followed plan", pbPerTrade:"/trade", pbRules:"RULES", pbAddRule:"Add a rule and press Enter", pbView:"View trades", pbName:"Setup name", pbNamePh:"e.g. C2C + TF-Lines", pbTags:"Linked tags", pbTagsHint:"A trade that has all of these tags counts for this setup.", pbDesc:"Description", pbDescPh:"What is this setup and when does it apply?", pbCancel:"Cancel", pbCreate:"Create setup", pbSave:"Save", pbEmpty:"No setups yet. Create one for each pattern you trade, link its tags and write the rules a trade must meet.", pbDelAsk:"Delete this setup? Your trades are not touched.", pbNoTags:"Link at least one tag to see stats", pbNoTrades:"No trades with these tags yet", pbCopy:"(copy)", pbNeedName:"Give the setup a name", pbMoveUp:"Move up", pbMoveDown:"Move down", pbRemove:"Remove",
     nbTab:"5. Notebook", nbNew:"+ New note", nbNote:"Note", nbWrite:"Write…", nbDelete:"Delete note", nbEmpty:"No notes yet", nbDelAsk:"Delete this note?",
-    compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
+    compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
     dashToday:"TODAY", dashSizeTitle:"Size vs your unit", dashSizeNone:"No MT5 position yet.", dashLastPos:"last position", dashTarget:"Target", dashStopOut:"Stop out", dashSize1R:"Size for 1R", dashLot:"lot", dashYourUnit:"your unit", dashLast13:"LAST 13 WEEKS", dashFollowed:"followed", dashMostly:"mostly", dashBroke:"broke",
     compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
@@ -5045,7 +5054,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Regeln", pbSub:"Deine Setups und die Regeln, die ein Trade erfüllen muss. Die Zahlen stammen aus deinen Trades mit den Tags des Setups.", pbNew:"+ Neues Setup", pbEdit:"Bearbeiten", pbDup:"Duplizieren", pbDel:"Löschen", pbTrades:"Trades", pbWin:"Gewinn %", pbNet:"Netto $", pbPF:"Profitfaktor", pbExp:"Erwartung", pbFollowed:"Plan befolgt", pbPerTrade:"/Trade", pbRules:"REGELN", pbAddRule:"Regel eingeben und Enter drücken", pbView:"Trades anzeigen", pbName:"Name des Setups", pbNamePh:"z. B. C2C + TF-Lines", pbTags:"Verknüpfte Tags", pbTagsHint:"Ein Trade mit allen diesen Tags zählt für dieses Setup.", pbDesc:"Beschreibung", pbDescPh:"Was ist dieses Setup und wann gilt es?", pbCancel:"Abbrechen", pbCreate:"Setup anlegen", pbSave:"Speichern", pbEmpty:"Noch keine Setups. Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln.", pbDelAsk:"Dieses Setup löschen? Deine Trades bleiben unberührt.", pbNoTags:"Mindestens einen Tag verknüpfen, um Zahlen zu sehen", pbNoTrades:"Noch keine Trades mit diesen Tags", pbCopy:"(Kopie)", pbNeedName:"Gib dem Setup einen Namen", pbMoveUp:"Nach oben", pbMoveDown:"Nach unten", pbRemove:"Entfernen",
     nbTab:"5. Notizbuch", nbNew:"+ Neue Notiz", nbNote:"Notiz", nbWrite:"Schreiben…", nbDelete:"Notiz löschen", nbEmpty:"Noch keine Notizen", nbDelAsk:"Diese Notiz löschen?",
-    compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
+    compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
     dashToday:"HEUTE", dashSizeTitle:"Größe vs. deine Einheit", dashSizeNone:"Noch keine MT5-Position.", dashLastPos:"letzte Position", dashTarget:"Ziel", dashStopOut:"Stopp-Out", dashSize1R:"Größe für 1R", dashLot:"Lot", dashYourUnit:"deine Einheit", dashLast13:"LETZTE 13 WOCHEN", dashFollowed:"befolgt", dashMostly:"meist", dashBroke:"gebrochen",
     compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
@@ -5461,7 +5470,7 @@ const I18N = {
 
     tabPlaybook:"پلی‌بوک", pbTitle:"پلی‌بوک و قوانین", pbSub:"ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. آمار از معاملات دارای تگ‌های ستاپ می‌آید.", pbNew:"+ ستاپ جدید", pbEdit:"ویرایش", pbDup:"کپی", pbDel:"حذف", pbTrades:"معاملات", pbWin:"برد %", pbNet:"خالص $", pbPF:"ضریب سود", pbExp:"امید ریاضی", pbFollowed:"رعایت پلن", pbPerTrade:"/معامله", pbRules:"قوانین", pbAddRule:"قانون را بنویسید و Enter بزنید", pbView:"نمایش معاملات", pbName:"نام ستاپ", pbNamePh:"مثلاً C2C + TF-Lines", pbTags:"تگ‌های مرتبط", pbTagsHint:"معامله‌ای که همهٔ این تگ‌ها را دارد برای این ستاپ حساب می‌شود.", pbDesc:"توضیح", pbDescPh:"این ستاپ چیست و کی کاربرد دارد؟", pbCancel:"انصراف", pbCreate:"ساخت ستاپ", pbSave:"ذخیره", pbEmpty:"هنوز ستاپی نیست. برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانین را بنویسید.", pbDelAsk:"این ستاپ حذف شود؟ معاملات دست نمی‌خورند.", pbNoTags:"برای دیدن آمار حداقل یک تگ وصل کنید", pbNoTrades:"هنوز معامله‌ای با این تگ‌ها نیست", pbCopy:"(کپی)", pbNeedName:"برای ستاپ نام بگذارید", pbMoveUp:"بالا", pbMoveDown:"پایین", pbRemove:"حذف",
     nbTab:"۵. دفترچه", nbNew:"+ یادداشت جدید", nbNote:"یادداشت", nbWrite:"بنویسید…", nbDelete:"حذف یادداشت", nbEmpty:"هنوز یادداشتی نیست", nbDelAsk:"این یادداشت حذف شود؟",
-    compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
+    compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
     dashToday:"امروز", dashSizeTitle:"اندازه نسبت به واحد شما", dashSizeNone:"هنوز موقعیت MT5 نیست.", dashLastPos:"آخرین موقعیت", dashTarget:"هدف", dashStopOut:"توقف روز", dashSize1R:"حجم برای ۱R", dashLot:"لات", dashYourUnit:"واحد شما", dashLast13:"۱۳ هفته اخیر", dashFollowed:"طبق برنامه", dashMostly:"اغلب", dashBroke:"نقض",
     compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",

@@ -7117,3 +7117,28 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
 
 #compSection .lx-sim-r3 { margin-top: 6px !important; }
 #compSection .lx-sim-r3 .lx-sim-means { grid-column: 1 / -1; }
+
+/* Compound Simulator, three-card layout: results on top, then Capital and time / Risk and size / Targets */
+#compSection #compKpis { margin: 0 0 12px !important; gap: 8px !important; border: 0 !important; background: transparent !important; overflow: visible !important; }
+#compSection #compKpis .stat {
+  flex-direction: column-reverse !important; align-items: flex-start !important; justify-content: center !important; gap: 2px !important;
+  border: 1px solid var(--line) !important; border-radius: 9px !important; background: var(--paper) !important; padding: 9px 12px !important; text-align: left !important;
+}
+#compSection #compKpis .stat:last-child { border-right: 1px solid var(--line) !important; }
+#compSection #compKpis .stat .v { font-size: 17px !important; }
+.lx-sim-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.lx-sim-grp { border: 1px solid var(--line); border-radius: 10px; background: var(--paper); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lx-sim-grp-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; font-size: 10.5px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+.lx-sim-grp-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.lx-sim-grp-body.one { grid-template-columns: minmax(0, 1fr); }
+.lx-sim-grp .field { margin: 0 !important; min-width: 0; }
+.lx-sim-grp .field > label { font-size: 9.5px !important; margin-bottom: 3px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.lx-sim-grp input, .lx-sim-grp select { height: 30px !important; min-height: 30px !important; font-size: 11.5px !important; padding: 0 9px !important; box-sizing: border-box !important; width: 100%; }
+.lx-sim-pm { display: inline-flex; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 11px; color: var(--ink); }
+#compSection .compmonths { margin: 0; padding: 0; background: transparent; border: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+#compSection .compmonths .field > label { color: var(--ink-soft); font-size: 9.5px !important; font-weight: 600; }
+#compSection .compmonths input { height: 30px !important; min-height: 30px !important; }
+.lx-sim-meansrow { margin-top: 10px; border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lx-sim-meanslbl { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); }
+.lx-sim-meansrow .lx-sim-meansbox { height: auto; white-space: normal; flex-wrap: wrap; }
+@media (max-width: 1020px) { .lx-sim-cards { grid-template-columns: 1fr; } #compSection #compKpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
