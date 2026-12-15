@@ -13895,9 +13895,17 @@ try{
   if(savedPerStyle === 'bars' || savedPerStyle === 'curve') perChartStyle = savedPerStyle;
 }catch(e){}
 
+let perCurveLast = null;
+(function(){ let tm = null; window.addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(() => {
+  try{ const b = document.getElementById('perCurve'); if(b && perCurveLast && b.clientWidth && Math.abs(b.clientWidth - perCurveLast.w) > 20) renderPerCurve(perCurveLast.view); }catch(e){}
+}, 180); }); })();
 function renderPerCurve(view){
   const box = document.getElementById('perCurve');
   if(!box) return;
+  // Draw at the box's real pixel width so the SVG is never stretched (stretching squeezed the
+  // figures and month names). Remembered so a window resize can redraw it.
+  const PW = Math.max(360, Math.round(box.clientWidth || 1000));
+  perCurveLast = { view, w: PW };
   const hdrSeg = document.getElementById('perStyleHdr');
   if(hdrSeg){
     hdrSeg.querySelectorAll('[data-perstyle]').forEach(b =>
@@ -13940,7 +13948,7 @@ function renderPerCurve(view){
     }
     const useMonthly = isMonthMode && barItems.length > 0 && barItems.length <= 12;
     if(barItems.length){
-      const W = 1000, H = 220, PADL = 66, PADR = 26, PADT = 26, PADB = 34;
+      const W = PW, H = 230, PADL = 66, PADR = 26, PADT = 26, PADB = 34;
       const cw = W - PADL - PADR, ch = H - PADT - PADB;
       const pnls = barItems.map(b => b.pnl);
       let run = 0;
@@ -13991,7 +13999,7 @@ function renderPerCurve(view){
   }
 
   if(perChartStyle === 'curve' && daysArr.length){
-    const W = 1000, H = 220, PADL = 66, PADR = 26, PADT = 26, PADB = 28;
+    const W = PW, H = 230, PADL = 66, PADR = 26, PADT = 26, PADB = 28;
     const cw = W - PADL - PADR, ch = H - PADT - PADB;
     const pnls = daysArr.map(d => Number(d.pnl) || 0);
     let run = 0;
@@ -14048,7 +14056,7 @@ function renderPerCurve(view){
     return;
   }
 
-  const W = 1000, H = 230, PAD = 18, AXIS = 28;
+  const W = PW, H = 230, PAD = 18, AXIS = 28;
   const vals = live.vals;
   const lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
   const span = (hi - lo) || 1;

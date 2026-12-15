@@ -1,5 +1,12 @@
 # Ledger XAU — version marker
 
+## Review chart text no longer squeezed (branch Ledger&SS)
+- The profit chart ("2026 · +$1,156 over 52 trades", Review > Analytics) was drawn on a fixed
+  1000-wide canvas and stretched to the box, so figures and month names were squeezed whenever
+  the box was not 1000 px wide. It now draws at the box's real width (1:1) and redraws on window
+  resize. Checked in the browser stub at two window widths (scale 1.00). Same fix covers the
+  bar, line and window variants of that chart.
+
 ## Dashboard spacing (branch Ledger&SS)
 - Space above the "Today / Week / Month" row now equals the space below it (14 px both).
 - All six KPI labels sit on one line (Win Rate's label was lower; Net P&L's switch made its row
