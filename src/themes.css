@@ -2741,7 +2741,7 @@ textarea:focus {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 12px;
-  align-items: start;
+  align-items: stretch;
 }
 .lx-sim-tblwrap {
   max-height: 390px !important;
@@ -7155,3 +7155,8 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
 .pb-etags { font-size: 12px; margin: 0 0 18px; color: var(--ink-soft); }
 .pb-etags span { border: 1px solid var(--line); border-radius: 7px; padding: 2px 8px; margin: 0 3px; color: var(--ink); display: inline-block; }
 @media (max-width: 760px) { .pb-steps { grid-template-columns: 1fr; } }
+
+/* Growth curve and table cards: same height; the chart takes the spare room */
+.lx-sim-split > .card { display: flex; flex-direction: column; margin-bottom: 0; }
+.lx-sim-split > .card:first-child .compchart { flex: 1 1 auto; display: flex; min-height: 200px; margin-bottom: 10px; }
+.lx-sim-split > .card:first-child .compchart svg { height: 100% !important; flex: 1 1 auto; min-height: 200px; }

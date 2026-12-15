@@ -1,5 +1,8 @@
 # Ledger XAU — version marker
 
+## Compound Sim: growth curve and table boxes same height (branch Ledger&SS)
+- The two boxes now stretch to the same height; the chart uses the spare room. Browser stub only.
+
 ## Playbook tab, nicer header and empty state (branch Ledger&SS)
 - Header: title with the description under it, "+ New setup" on the right.
 - Empty state: icon, "Start your first setup", three steps (name it, link tags, write rules),
