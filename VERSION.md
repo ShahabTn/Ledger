@@ -1,5 +1,10 @@
 # Ledger XAU — version marker
 
+## Playbook tab, nicer header and empty state (branch Ledger&SS)
+- Header: title with the description under it, "+ New setup" on the right.
+- Empty state: icon, "Start your first setup", three steps (name it, link tags, write rules),
+  your own tags as chips, and a New setup button. en, de, fa. Browser stub only.
+
 ## Compound Simulator, new layout (branch Ledger&SS)
 - Results strip (final balance, profit, growth, multiple, ends on) on top; below it three cards:
   Capital and time, Risk and size, Targets (daily gain, per-month switch, month rates); the
