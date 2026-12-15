@@ -1,5 +1,12 @@
 # Ledger XAU — version marker
 
+## Size gauge in its own box (branch Ledger&SS)
+- "Size vs your unit" gauge is now its own card under Missed Opportunities (the Positions Inbox
+  spans both). Shows your latest MT5 position in entry units, 0 to 3u. The five KPI boxes are
+  unchanged and the TODAY info is back to text only in the toolbar row.
+- The card takes part in the dashboard drag-and-drop layout (key `sizegauge`).
+- Not tested in real Electron; browser stub only.
+
 ## TODAY info moved into the toolbar row + size gauge + guide update (branch Ledger&SS)
 - The TODAY info (1R, target, stop-out, size for 1R) now sits on the right of the
   "Today / This Week / This Month" row, in line with it; it wraps under it on narrow windows.

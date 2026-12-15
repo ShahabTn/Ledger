@@ -795,5 +795,11 @@
 
 /* TODAY info now sits in the toolbar row, right side */
 .dash-toolbar .dash-today { margin: 0 0 0 auto; padding: 0; border: 0; gap: 18px; flex-wrap: nowrap; white-space: nowrap; min-height: 40px; }
-.dash-sgauge { display: inline-flex; align-items: center; line-height: 0; }
 @media (max-width: 1200px) { .dash-toolbar .dash-today { flex-wrap: wrap; white-space: normal; gap: 10px 14px; } }
+
+/* Row 2: inbox spans two rows on the left; Missed Opportunities and the size gauge stack on the right */
+.dash-row2 > [data-dash-card="inbox"] { grid-row: span 2; justify-content: flex-start; gap: 10px; }
+.dash-gauge-card { align-items: stretch; text-align: center; justify-content: flex-start; gap: 6px; }
+.dash-gauge-svg { width: 100%; max-width: 230px; align-self: center; height: auto; margin: 4px 0 0; }
+.dash-gauge-foot { font-size: 11px; color: var(--ink-soft); }
+@media (max-width: 1020px) { .dash-row2 > [data-dash-card="inbox"] { grid-row: auto; } }

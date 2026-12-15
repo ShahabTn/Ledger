@@ -69,7 +69,7 @@
   const DEFAULT_DASH_LAYOUT = {
     rows: ['kpis', 'row2', 'row3', 'row4'],
     kpis: ['net', 'wr', 'pf', 'dd', 'hold'],
-    row2: ['inbox', 'opps'],
+    row2: ['inbox', 'opps', 'sizegauge'],
     row3: ['equity', 'minical'],
     row4: ['sessions', 'streak', 'setups']
   };
@@ -794,13 +794,13 @@
       <span>${escHtml(tt('dashTarget', 'Target'))} <b>${m0(t.target)}</b> <i>(${t.targetR.toFixed(1)}R)</i></span>
       <span>${escHtml(tt('dashStopOut', 'Stop out'))} <b class="dash-loss">-${m0(t.cap)}</b> <i>(${t.capR.toFixed(1)}R)</i></span>
       <span>${escHtml(tt('dashSize1R', 'Size for 1R'))} <b>${t.lot1R.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))}</b></span>
-      ${buildSizeGaugeHtml(t)}
     </div>`;
   }
 
-  // Half-circle gauge: size of your latest position in entry units (0 to 3u).
-  function buildSizeGaugeHtml(t) {
-    let last = null;
+  // Own box: size of your latest MT5 position in entry units (0 to 3u).
+  function buildSizeGaugeCardHtml() {
+    let t = null, last = null;
+    try { t = typeof lxToday === 'function' ? lxToday() : null; } catch (_) { t = null; }
     try {
       const list = (typeof mtAnVisibleCampaigns === 'function' ? mtAnVisibleCampaigns() : []) || [];
       list.forEach(c => {
@@ -808,24 +808,32 @@
         if (Number(c.volume) > 0 && (!last || ts >= last.ts)) last = { ts, vol: Number(c.volume) };
       });
     } catch (_) {}
-    if (!last || !(t.unit > 0)) return '';
+    const title = escHtml(tt('dashSizeTitle', 'Size vs your unit'));
+    if (!t || !last || !(t.unit > 0)) {
+      return `<div class="dash-card dash-gauge-card" data-dash-card="sizegauge" data-dash-group="row2" draggable="true">
+        <div class="dash-card-hd"><h3>${title}</h3></div><div class="dash-empty">${escHtml(tt('dashSizeNone', 'No MT5 position yet.'))}</div></div>`;
+    }
     const u = last.vol / t.unit, max = 3, v = Math.max(0, Math.min(1, u / max));
-    const pt = (a, r) => `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 - r * Math.sin(a)).toFixed(1)}`;
+    const pt = (a, r) => `${(100 + r * Math.cos(a)).toFixed(1)} ${(100 - r * Math.sin(a)).toFixed(1)}`;
     const cols = ['#378ADD', '#639922', '#639922', '#EF9F27', '#E24B4A'];
     let seg = '';
     cols.forEach((c, i) => {
-      const g = 0.05, a0 = Math.PI - i * Math.PI / 5 - g, a1 = Math.PI - (i + 1) * Math.PI / 5 + g;
-      seg += `<path d="M ${pt(a0, 44)} A 44 44 0 0 1 ${pt(a1, 44)} L ${pt(a1, 29)} A 29 29 0 0 0 ${pt(a0, 29)} Z" fill="${c}"/>`;
+      const g = 0.035, a0 = Math.PI - i * Math.PI / 5 - g, a1 = Math.PI - (i + 1) * Math.PI / 5 + g;
+      seg += `<path d="M ${pt(a0, 80)} A 80 80 0 0 1 ${pt(a1, 80)} L ${pt(a1, 50)} A 50 50 0 0 0 ${pt(a0, 50)} Z" fill="${c}"/>`;
     });
     const ang = Math.PI - v * Math.PI;
     const r1 = Math.round(u * 10) / 10;
     const txt = `${Number.isInteger(r1) ? r1 : r1.toFixed(1)}u`;
-    return `<span class="dash-sgauge" title="${escHtml(tt('dashSizeTip', 'Size of your last position in entry units'))}: ${escHtml(txt)}">
-      <svg viewBox="0 0 100 58" width="84" height="49" aria-hidden="true">${seg}
-        <line x1="50" y1="50" x2="${(50 + 38 * Math.cos(ang)).toFixed(1)}" y2="${(50 - 38 * Math.sin(ang)).toFixed(1)}" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>
-        <circle cx="50" cy="50" r="13" fill="var(--paper)" stroke="var(--gold)" stroke-width="2"/>
-        <text x="50" y="55" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${escHtml(txt)}</text></svg>
-    </span>`;
+    return `<div class="dash-card dash-gauge-card" data-dash-card="sizegauge" data-dash-group="row2" draggable="true">
+      <div class="dash-card-hd"><h3>${title}</h3></div>
+      <svg viewBox="0 0 200 126" class="dash-gauge-svg" role="img" aria-label="${title}: ${escHtml(txt)}">${seg}
+        <text x="22" y="120" text-anchor="middle" font-size="11" fill="var(--ink-soft)">0</text>
+        <text x="178" y="120" text-anchor="middle" font-size="11" fill="var(--ink-soft)">3u</text>
+        <line x1="100" y1="100" x2="${(100 + 66 * Math.cos(ang)).toFixed(1)}" y2="${(100 - 66 * Math.sin(ang)).toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="100" cy="100" r="20" fill="var(--paper)" stroke="var(--gold)" stroke-width="3"/>
+        <text x="100" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${escHtml(txt)}</text></svg>
+      <div class="dash-gauge-foot">${escHtml(t.unit.toFixed(2))} ${escHtml(tt('dashLot', 'lot'))} = 1u · ${escHtml(tt('dashLastPos', 'last position'))} ${last.vol.toFixed(2)}</div>
+    </div>`;
   }
 
   // Small discipline heatmap: last 13 weeks, Mon-Fri, one cell a day, coloured
@@ -1296,6 +1304,7 @@
             </div>
             <button type="button" class="dash-dashed-btn" data-dash-action="log-opp">+ Quick-Log Missed Setup (Ctrl+V)</button>
           </div>
+          ${buildSizeGaugeCardHtml()}
         </div>
         </div>
 
