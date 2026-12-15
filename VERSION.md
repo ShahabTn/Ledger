@@ -1,5 +1,14 @@
 # Ledger XAU — version marker
 
+## Cockpit tab: set TP / SL on open positions (branch Ledger&SS)
+- TP Manager box: "Set for all open positions" bar (unit pts-from-entry or Price, TP, SL, Apply),
+  TP / SL fields and a Set button on every position row, and "Clear all TP/SL" at the bottom.
+- Uses the same engine commands as the TP Manager window (preview_tp, then apply_tp). A preview
+  summary and a confirm dialog come before anything is sent. Empty field = leave as is.
+- Typing is not wiped by the 2-second refresh (the list is not redrawn while a field is focused).
+- Tested ONLY against a mock engine in the browser stub. Never run against real MT5.
+- No $ unit: the engine has points, pips, price and clear only.
+
 ## Review chart text no longer squeezed (branch Ledger&SS)
 - The profit chart ("2026 · +$1,156 over 52 trades", Review > Analytics) was drawn on a fixed
   1000-wide canvas and stretched to the box, so figures and month names were squeezed whenever

@@ -4118,12 +4118,22 @@
           <span>LOCK PROFIT</span>
           <small id="ckTabLockSub">0 in profit +$0.00 · SL 2 pts · trail · F20</small>
         </button>
+        <div class="lx-ck-all" id="ckTabAll">
+          <div class="lx-ck-all-hd"><span data-i="ckSetAll">Set for all open positions</span>
+            <span class="lx-ck-unit" id="ckTpUnit" role="group" aria-label="Unit"><button type="button" data-tpunit="points" class="on">pts</button><button type="button" data-tpunit="price">Price</button></span></div>
+          <div class="lx-ck-all-row">
+            <div class="field"><label data-i="ckTp">Take profit</label><input type="number" step="any" min="0" id="ckAllTp" class="mono-keep" placeholder="—"></div>
+            <div class="field"><label data-i="ckSl">Stop loss</label><input type="number" step="any" min="0" id="ckAllSl" class="mono-keep" placeholder="—"></div>
+            <button type="button" class="btn lx-ck-apply" id="ckAllApply" data-i="ckApply">Apply</button>
+          </div>
+        </div>
         <div class="lx-ck-pos" id="ckTabPosList">
           <div class="lx-ck-empty">Connect MT5 or open a position to manage live trades here.</div>
         </div>
         <div class="lx-ck-tp-foot">
           <span class="hint" id="ckTabTpFoot" style="margin:0;">Waiting for MT5 engine…</span>
           <button type="button" class="btn secondary" id="ckTabTrailStop" hidden>Stop Trail</button>
+          <button type="button" class="lx-ck-clear" id="ckClearAll" data-i="ckClearAll">Clear all TP/SL</button>
         </div>
       </div>
 
@@ -4636,7 +4646,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Rules", pbSub:"Your setups and the rules a trade must meet. Stats come from your journaled trades that carry the setup's tags.", pbEmptyH:"Start your first setup", pbEmptySub:"Create one for each pattern you trade, link its tags, and write the rules a trade must meet.", pbStep1H:"Name it", pbStep1T:"For example C2C + TF-Lines", pbStep2H:"Link tags", pbStep2T:"Trades with all of them count", pbStep3H:"Write rules", pbStep3T:"Check them before each entry", pbYourTags:"Your tags:", pbNew:"+ New setup", pbEdit:"Edit", pbDup:"Duplicate", pbDel:"Delete", pbTrades:"Trades", pbWin:"Win %", pbNet:"Net $", pbPF:"Profit factor", pbExp:"Expectancy", pbFollowed:"Followed plan", pbPerTrade:"/trade", pbRules:"RULES", pbAddRule:"Add a rule and press Enter", pbView:"View trades", pbName:"Setup name", pbNamePh:"e.g. C2C + TF-Lines", pbTags:"Linked tags", pbTagsHint:"A trade that has all of these tags counts for this setup.", pbDesc:"Description", pbDescPh:"What is this setup and when does it apply?", pbCancel:"Cancel", pbCreate:"Create setup", pbSave:"Save", pbEmpty:"No setups yet. Create one for each pattern you trade, link its tags and write the rules a trade must meet.", pbDelAsk:"Delete this setup? Your trades are not touched.", pbNoTags:"Link at least one tag to see stats", pbNoTrades:"No trades with these tags yet", pbCopy:"(copy)", pbNeedName:"Give the setup a name", pbMoveUp:"Move up", pbMoveDown:"Move down", pbRemove:"Remove",
     nbTab:"5. Notebook", nbNew:"+ New note", nbNote:"Note", nbWrite:"Write…", nbDelete:"Delete note", nbEmpty:"No notes yet", nbDelAsk:"Delete this note?",
-    compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
+    ckSetAll:"Set for all open positions", ckTp:"Take profit", ckSl:"Stop loss", ckApply:"Apply", ckSet:"Set", ckClearAll:"Clear all TP/SL", ckUnitPts:"pts", ckUnitPrice:"price", compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
     dashSetupsLbl:"setups", dashToday:"TODAY", dashSizeTitle:"Size vs your unit", dashSizeNone:"No MT5 position yet.", dashLastPos:"last position", dashTarget:"Target", dashStopOut:"Stop out", dashSize1R:"Size for 1R", dashLot:"lot", dashYourUnit:"your unit", dashLast13:"LAST 13 WEEKS", dashFollowed:"followed", dashMostly:"mostly", dashBroke:"broke",
     compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
@@ -5054,7 +5064,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Regeln", pbSub:"Deine Setups und die Regeln, die ein Trade erfüllen muss. Die Zahlen stammen aus deinen Trades mit den Tags des Setups.", pbEmptyH:"Lege dein erstes Setup an", pbEmptySub:"Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln, die ein Trade erfüllen muss.", pbStep1H:"Benennen", pbStep1T:"Zum Beispiel C2C + TF-Lines", pbStep2H:"Tags verknüpfen", pbStep2T:"Trades mit allen Tags zählen", pbStep3H:"Regeln schreiben", pbStep3T:"Vor jedem Einstieg prüfen", pbYourTags:"Deine Tags:", pbNew:"+ Neues Setup", pbEdit:"Bearbeiten", pbDup:"Duplizieren", pbDel:"Löschen", pbTrades:"Trades", pbWin:"Gewinn %", pbNet:"Netto $", pbPF:"Profitfaktor", pbExp:"Erwartung", pbFollowed:"Plan befolgt", pbPerTrade:"/Trade", pbRules:"REGELN", pbAddRule:"Regel eingeben und Enter drücken", pbView:"Trades anzeigen", pbName:"Name des Setups", pbNamePh:"z. B. C2C + TF-Lines", pbTags:"Verknüpfte Tags", pbTagsHint:"Ein Trade mit allen diesen Tags zählt für dieses Setup.", pbDesc:"Beschreibung", pbDescPh:"Was ist dieses Setup und wann gilt es?", pbCancel:"Abbrechen", pbCreate:"Setup anlegen", pbSave:"Speichern", pbEmpty:"Noch keine Setups. Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln.", pbDelAsk:"Dieses Setup löschen? Deine Trades bleiben unberührt.", pbNoTags:"Mindestens einen Tag verknüpfen, um Zahlen zu sehen", pbNoTrades:"Noch keine Trades mit diesen Tags", pbCopy:"(Kopie)", pbNeedName:"Gib dem Setup einen Namen", pbMoveUp:"Nach oben", pbMoveDown:"Nach unten", pbRemove:"Entfernen",
     nbTab:"5. Notizbuch", nbNew:"+ Neue Notiz", nbNote:"Notiz", nbWrite:"Schreiben…", nbDelete:"Notiz löschen", nbEmpty:"Noch keine Notizen", nbDelAsk:"Diese Notiz löschen?",
-    compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
+    ckSetAll:"Für alle offenen Positionen setzen", ckTp:"Take Profit", ckSl:"Stop Loss", ckApply:"Anwenden", ckSet:"Setzen", ckClearAll:"Alle TP/SL löschen", ckUnitPts:"Pkt", ckUnitPrice:"Preis", compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
     dashSetupsLbl:"Setups", dashToday:"HEUTE", dashSizeTitle:"Größe vs. deine Einheit", dashSizeNone:"Noch keine MT5-Position.", dashLastPos:"letzte Position", dashTarget:"Ziel", dashStopOut:"Stopp-Out", dashSize1R:"Größe für 1R", dashLot:"Lot", dashYourUnit:"deine Einheit", dashLast13:"LETZTE 13 WOCHEN", dashFollowed:"befolgt", dashMostly:"meist", dashBroke:"gebrochen",
     compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
@@ -5470,7 +5480,7 @@ const I18N = {
 
     tabPlaybook:"پلی‌بوک", pbTitle:"پلی‌بوک و قوانین", pbSub:"ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. آمار از معاملات دارای تگ‌های ستاپ می‌آید.", pbEmptyH:"اولین ستاپ خود را بسازید", pbEmptySub:"برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانینی را که معامله باید رعایت کند بنویسید.", pbStep1H:"نام بگذارید", pbStep1T:"مثلاً C2C + TF-Lines", pbStep2H:"تگ وصل کنید", pbStep2T:"معاملاتی که همهٔ آن‌ها را دارند حساب می‌شوند", pbStep3H:"قوانین را بنویسید", pbStep3T:"پیش از هر ورود بررسی کنید", pbYourTags:"تگ‌های شما:", pbNew:"+ ستاپ جدید", pbEdit:"ویرایش", pbDup:"کپی", pbDel:"حذف", pbTrades:"معاملات", pbWin:"برد %", pbNet:"خالص $", pbPF:"ضریب سود", pbExp:"امید ریاضی", pbFollowed:"رعایت پلن", pbPerTrade:"/معامله", pbRules:"قوانین", pbAddRule:"قانون را بنویسید و Enter بزنید", pbView:"نمایش معاملات", pbName:"نام ستاپ", pbNamePh:"مثلاً C2C + TF-Lines", pbTags:"تگ‌های مرتبط", pbTagsHint:"معامله‌ای که همهٔ این تگ‌ها را دارد برای این ستاپ حساب می‌شود.", pbDesc:"توضیح", pbDescPh:"این ستاپ چیست و کی کاربرد دارد؟", pbCancel:"انصراف", pbCreate:"ساخت ستاپ", pbSave:"ذخیره", pbEmpty:"هنوز ستاپی نیست. برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانین را بنویسید.", pbDelAsk:"این ستاپ حذف شود؟ معاملات دست نمی‌خورند.", pbNoTags:"برای دیدن آمار حداقل یک تگ وصل کنید", pbNoTrades:"هنوز معامله‌ای با این تگ‌ها نیست", pbCopy:"(کپی)", pbNeedName:"برای ستاپ نام بگذارید", pbMoveUp:"بالا", pbMoveDown:"پایین", pbRemove:"حذف",
     nbTab:"۵. دفترچه", nbNew:"+ یادداشت جدید", nbNote:"یادداشت", nbWrite:"بنویسید…", nbDelete:"حذف یادداشت", nbEmpty:"هنوز یادداشتی نیست", nbDelAsk:"این یادداشت حذف شود؟",
-    compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
+    ckSetAll:"تنظیم برای همهٔ موقعیت‌های باز", ckTp:"حد سود", ckSl:"حد ضرر", ckApply:"اعمال", ckSet:"ثبت", ckClearAll:"پاک‌کردن همهٔ TP/SL", ckUnitPts:"پوینت", ckUnitPrice:"قیمت", compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
     dashSetupsLbl:"ستاپ", dashToday:"امروز", dashSizeTitle:"اندازه نسبت به واحد شما", dashSizeNone:"هنوز موقعیت MT5 نیست.", dashLastPos:"آخرین موقعیت", dashTarget:"هدف", dashStopOut:"توقف روز", dashSize1R:"حجم برای ۱R", dashLot:"لات", dashYourUnit:"واحد شما", dashLast13:"۱۳ هفته اخیر", dashFollowed:"طبق برنامه", dashMostly:"اغلب", dashBroke:"نقض",
     compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",
@@ -22393,13 +22403,18 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
         if($('ckTabLockSub')) $('ckTabLockSub').textContent = `${winners.length} in profit ${winSum >= 0 ? '+' : ''}$${winSum.toFixed(2)} · SL ${tpCfg.buffer_points ?? 2} pts · ${tpCfg.trail !== false ? 'trail' : 'fixed'} · F20`;
         if($('ckTabTpFoot')) $('ckTabTpFoot').textContent = `Connected · ${pos.length} open position${pos.length === 1 ? '' : 's'}`;
         const listEl = $('ckTabPosList');
-        if(listEl){
+        if(listEl && !(document.activeElement && listEl.contains(document.activeElement) && pos.length)){
           listEl.innerHTML = pos.length ? pos.map(p => {
             const pl = Number(p.profit) || 0;
             const side = String(p.type || '').toUpperCase();
             return `<div class="lx-ck-pos-row">
               <div class="lx-ck-pos-top"><span>${mtAnEscapeHtml(p.symbol || 'XAUUSD')} <b class="${side === 'BUY' ? 'pos' : 'neg'}">${side}</b> ×${Number(p.volume || 0).toFixed(2)}</span><b class="mono-keep ${pl >= 0 ? 'pos' : 'neg'}">${pl >= 0 ? '+' : '−'}$${Math.abs(pl).toFixed(2)}</b></div>
               <div class="lx-ck-pos-sub"><span>${p.tp ? 'TP ' + p.tp : 'No TP'} · ${p.sl ? 'SL ' + p.sl : 'No SL'}</span><span class="mono-keep">#${p.ticket || ''}</span></div>
+              <div class="lx-ck-pos-set" data-ticket="${p.ticket}">
+                <input type="number" step="any" min="0" class="mono-keep" data-tpf="tp" placeholder="TP ${tpUnitLbl()}" value="${mtAnEscapeHtml(String((tpDraft[p.ticket] || {}).tp ?? ''))}">
+                <input type="number" step="any" min="0" class="mono-keep" data-tpf="sl" placeholder="SL ${tpUnitLbl()}" value="${mtAnEscapeHtml(String((tpDraft[p.ticket] || {}).sl ?? ''))}">
+                <button type="button" class="btn secondary" data-tpset="${p.ticket}">${escHtml(t('ckSet'))}</button>
+              </div>
             </div>`;
           }).join('') : `<div class="lx-ck-empty">No open positions right now.</div>`;
         }
@@ -22408,6 +22423,59 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       }
     }catch(_){}
   }
+
+  // ---- Set TP / SL on open positions (same engine as the TP Manager window) ----
+  let tpUnit = 'points';
+  const tpDraft = {};
+  const tpUnitLbl = () => tpUnit === 'price' ? t('ckUnitPrice') : t('ckUnitPts');
+  document.querySelectorAll('#ckTpUnit [data-tpunit]').forEach(b => b.addEventListener('click', () => {
+    tpUnit = b.getAttribute('data-tpunit');
+    document.querySelectorAll('#ckTpUnit [data-tpunit]').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#ckTabPosList [data-tpf]').forEach(i => { i.placeholder = (i.getAttribute('data-tpf') === 'tp' ? 'TP ' : 'SL ') + tpUnitLbl(); });
+  }));
+  $('ckTabPosList')?.addEventListener('input', e => {
+    const i = e.target.closest('[data-tpf]'); if(!i) return;
+    const tk = i.closest('[data-ticket]').getAttribute('data-ticket');
+    (tpDraft[tk] = tpDraft[tk] || {})[i.getAttribute('data-tpf')] = i.value;
+  });
+  async function tpRun(tickets, tpVal, slVal, clear){
+    if(!ckApi || !ckApi.engine){ addLog('Set TP/SL: Electron required'); return; }
+    if(!tickets.length){ addLog('Set TP/SL: no open positions'); return; }
+    const jobs = [];
+    if(clear){ jobs.push({ target: 'tp', mode: 'clear' }, { target: 'sl', mode: 'clear' }); }
+    else {
+      const ok = v => v !== '' && v != null && Number(v) > 0;
+      if(ok(tpVal)) jobs.push({ target: 'tp', mode: tpUnit, value: Number(tpVal) });
+      if(ok(slVal)) jobs.push({ target: 'sl', mode: tpUnit, value: Number(slVal) });
+    }
+    if(!jobs.length){ addLog('Set TP/SL: enter a value first'); return; }
+    // Preview first, so nothing is sent blind.
+    const lines = [];
+    for(const j of jobs){
+      const pr = await ckApi.engine('preview_tp', { tickets, mode: j.mode, value: j.value, target: j.target });
+      if(!pr || !pr.ok){ addLog('Preview failed: ' + ((pr && pr.error) || 'error')); return; }
+      const sm = (pr.data && pr.data.summary) || {};
+      const bad = (pr.data.items || []).filter(i => !i.ok).map(i => '#' + i.ticket + ': ' + i.reason);
+      lines.push(j.target.toUpperCase() + ' ' + (j.mode === 'clear' ? 'clear' : j.value + ' ' + (j.mode === 'price' ? '(price)' : 'pts from entry')) +
+        ' → ready ' + (sm.ready || 0) + ', unchanged ' + (sm.unchanged || 0) + ', cannot ' + (sm.invalid || 0) + (bad.length ? '\n   ' + bad.join('\n   ') : ''));
+    }
+    if(!window.confirm('Apply to ' + tickets.length + ' position' + (tickets.length === 1 ? '' : 's') + '?\n\n' + lines.join('\n'))) return;
+    for(const j of jobs){
+      const r = await ckApi.engine('apply_tp', { tickets, mode: j.mode, value: j.value, target: j.target });
+      const sm = r && r.data && r.data.summary;
+      addLog(r && r.ok && sm ? (j.target.toUpperCase() + ': ' + sm.ok + ' set, ' + sm.failed + ' failed, ' + sm.skipped + ' skipped') : (j.target.toUpperCase() + ' failed: ' + ((r && r.error) || 'error')));
+    }
+    tickets.forEach(tk => { delete tpDraft[tk]; });
+    setTimeout(refreshLive, 400);
+  }
+  const allTickets = () => [...document.querySelectorAll('#ckTabPosList [data-ticket]')].map(e => Number(e.getAttribute('data-ticket'))).filter(Boolean);
+  $('ckAllApply')?.addEventListener('click', () => tpRun(allTickets(), $('ckAllTp').value, $('ckAllSl').value, false));
+  $('ckClearAll')?.addEventListener('click', () => tpRun(allTickets(), '', '', true));
+  $('ckTabPosList')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-tpset]'); if(!b) return;
+    const row = b.closest('[data-ticket]');
+    tpRun([Number(b.getAttribute('data-tpset'))], row.querySelector('[data-tpf=tp]').value, row.querySelector('[data-tpf=sl]').value, false);
+  });
 
   async function initData(){
     if(ckApi && ckApi.getState){
