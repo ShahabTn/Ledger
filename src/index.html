@@ -3795,6 +3795,17 @@
             <label data-i="compMaxLoss">Daily max loss (%)</label>
             <input type="number" step="0.5" min="0" data-stepbase="1" id="comp_maxloss" class="mono-keep" value="2">
           </div>
+          <div class="field">
+            <label data-i="compUnit">Entry size, 1 unit (lot)</label>
+            <input type="number" step="0.01" min="0" data-stepbase="0.03" id="comp_unit" class="mono-keep" value="0.03">
+          </div>
+          <div class="field">
+            <label data-i="compStop">Usual stop ($ of gold price)</label>
+            <input type="number" step="0.5" min="0" id="comp_stop" class="mono-keep" value="" placeholder="auto">
+          </div>
+        </div>
+
+        <div class="urow u5row lx-sim-r1 lx-sim-r3">
           <div class="field lx-sim-means">
             <label data-i="compMeans">What it means</label>
             <div class="lx-sim-meansbox" id="compRiskNote">—</div>
@@ -4616,6 +4627,8 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Rules", pbSub:"Your setups and the rules a trade must meet. Stats come from your journaled trades that carry the setup's tags.", pbNew:"+ New setup", pbEdit:"Edit", pbDup:"Duplicate", pbDel:"Delete", pbTrades:"Trades", pbWin:"Win %", pbNet:"Net $", pbPF:"Profit factor", pbExp:"Expectancy", pbFollowed:"Followed plan", pbPerTrade:"/trade", pbRules:"RULES", pbAddRule:"Add a rule and press Enter", pbView:"View trades", pbName:"Setup name", pbNamePh:"e.g. C2C + TF-Lines", pbTags:"Linked tags", pbTagsHint:"A trade that has all of these tags counts for this setup.", pbDesc:"Description", pbDescPh:"What is this setup and when does it apply?", pbCancel:"Cancel", pbCreate:"Create setup", pbSave:"Save", pbEmpty:"No setups yet. Create one for each pattern you trade, link its tags and write the rules a trade must meet.", pbDelAsk:"Delete this setup? Your trades are not touched.", pbNoTags:"Link at least one tag to see stats", pbNoTrades:"No trades with these tags yet", pbCopy:"(copy)", pbNeedName:"Give the setup a name", pbMoveUp:"Move up", pbMoveDown:"Move down", pbRemove:"Remove",
     nbTab:"5. Notebook", nbNew:"+ New note", nbNote:"Note", nbWrite:"Write…", nbDelete:"Delete note", nbEmpty:"No notes yet", nbDelAsk:"Delete this note?",
+    compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
+    dashToday:"TODAY", dashTarget:"Target", dashStopOut:"Stop out", dashSize1R:"Size for 1R", dashLot:"lot", dashYourUnit:"your unit", dashLast13:"LAST 13 WEEKS", dashFollowed:"followed", dashMostly:"mostly", dashBroke:"broke",
     compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
     compKpiMultiple:"Multiple", compKpiEnds:"Ends on", compMonthEnd:"month end", compPerMonthShort:"Per month",
@@ -5032,6 +5045,8 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Regeln", pbSub:"Deine Setups und die Regeln, die ein Trade erfüllen muss. Die Zahlen stammen aus deinen Trades mit den Tags des Setups.", pbNew:"+ Neues Setup", pbEdit:"Bearbeiten", pbDup:"Duplizieren", pbDel:"Löschen", pbTrades:"Trades", pbWin:"Gewinn %", pbNet:"Netto $", pbPF:"Profitfaktor", pbExp:"Erwartung", pbFollowed:"Plan befolgt", pbPerTrade:"/Trade", pbRules:"REGELN", pbAddRule:"Regel eingeben und Enter drücken", pbView:"Trades anzeigen", pbName:"Name des Setups", pbNamePh:"z. B. C2C + TF-Lines", pbTags:"Verknüpfte Tags", pbTagsHint:"Ein Trade mit allen diesen Tags zählt für dieses Setup.", pbDesc:"Beschreibung", pbDescPh:"Was ist dieses Setup und wann gilt es?", pbCancel:"Abbrechen", pbCreate:"Setup anlegen", pbSave:"Speichern", pbEmpty:"Noch keine Setups. Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln.", pbDelAsk:"Dieses Setup löschen? Deine Trades bleiben unberührt.", pbNoTags:"Mindestens einen Tag verknüpfen, um Zahlen zu sehen", pbNoTrades:"Noch keine Trades mit diesen Tags", pbCopy:"(Kopie)", pbNeedName:"Gib dem Setup einen Namen", pbMoveUp:"Nach oben", pbMoveDown:"Nach unten", pbRemove:"Entfernen",
     nbTab:"5. Notizbuch", nbNew:"+ Neue Notiz", nbNote:"Notiz", nbWrite:"Schreiben…", nbDelete:"Notiz löschen", nbEmpty:"Noch keine Notizen", nbDelAsk:"Diese Notiz löschen?",
+    compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
+    dashToday:"HEUTE", dashTarget:"Ziel", dashStopOut:"Stopp-Out", dashSize1R:"Größe für 1R", dashLot:"Lot", dashYourUnit:"deine Einheit", dashLast13:"LETZTE 13 WOCHEN", dashFollowed:"befolgt", dashMostly:"meist", dashBroke:"gebrochen",
     compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
     compKpiMultiple:"Vielfaches", compKpiEnds:"Endet am", compMonthEnd:"Monatsende", compPerMonthShort:"Pro Monat",
@@ -5446,6 +5461,8 @@ const I18N = {
 
     tabPlaybook:"پلی‌بوک", pbTitle:"پلی‌بوک و قوانین", pbSub:"ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. آمار از معاملات دارای تگ‌های ستاپ می‌آید.", pbNew:"+ ستاپ جدید", pbEdit:"ویرایش", pbDup:"کپی", pbDel:"حذف", pbTrades:"معاملات", pbWin:"برد %", pbNet:"خالص $", pbPF:"ضریب سود", pbExp:"امید ریاضی", pbFollowed:"رعایت پلن", pbPerTrade:"/معامله", pbRules:"قوانین", pbAddRule:"قانون را بنویسید و Enter بزنید", pbView:"نمایش معاملات", pbName:"نام ستاپ", pbNamePh:"مثلاً C2C + TF-Lines", pbTags:"تگ‌های مرتبط", pbTagsHint:"معامله‌ای که همهٔ این تگ‌ها را دارد برای این ستاپ حساب می‌شود.", pbDesc:"توضیح", pbDescPh:"این ستاپ چیست و کی کاربرد دارد؟", pbCancel:"انصراف", pbCreate:"ساخت ستاپ", pbSave:"ذخیره", pbEmpty:"هنوز ستاپی نیست. برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانین را بنویسید.", pbDelAsk:"این ستاپ حذف شود؟ معاملات دست نمی‌خورند.", pbNoTags:"برای دیدن آمار حداقل یک تگ وصل کنید", pbNoTrades:"هنوز معامله‌ای با این تگ‌ها نیست", pbCopy:"(کپی)", pbNeedName:"برای ستاپ نام بگذارید", pbMoveUp:"بالا", pbMoveDown:"پایین", pbRemove:"حذف",
     nbTab:"۵. دفترچه", nbNew:"+ یادداشت جدید", nbNote:"یادداشت", nbWrite:"بنویسید…", nbDelete:"حذف یادداشت", nbEmpty:"هنوز یادداشتی نیست", nbDelAsk:"این یادداشت حذف شود؟",
+    compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
+    dashToday:"امروز", dashTarget:"هدف", dashStopOut:"توقف روز", dashSize1R:"حجم برای ۱R", dashLot:"لات", dashYourUnit:"واحد شما", dashLast13:"۱۳ هفته اخیر", dashFollowed:"طبق برنامه", dashMostly:"اغلب", dashBroke:"نقض",
     compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",
     compKpiMultiple:"ضریب", compKpiEnds:"پایان در", compMonthEnd:"پایان ماه", compPerMonthShort:"ماهانه",
@@ -17868,7 +17885,7 @@ initSectionFold('mtAnAccToggle', 'mtAnAccSection', 'mtAnAccCaret', 'ledger_xau_f
    called "every 5th day". Settings live in localStorage: this is a what-if,
    not a record, so it never touches the journal or the sync file. */
 const COMP_KEY = 'ledger_xau_compound_v1';
-const COMP_DEFAULTS = { capital:5000, days:60, rate:3, friday:'flat', monthLen:20, perMonth:false, monthRates:[], risk:1, maxLoss:2 };
+const COMP_DEFAULTS = { capital:5000, days:60, rate:3, friday:'flat', monthLen:20, perMonth:false, monthRates:[], risk:1, maxLoss:2, unit:0.03, stop:0 };
 
 function compMonthCount(days, monthLen){
   return Math.max(1, Math.ceil(days / Math.max(1, monthLen)));
@@ -17916,6 +17933,8 @@ function compReadInputs(){
     monthLen,
     risk: Math.max(0, n('comp_risk', COMP_DEFAULTS.risk)),
     maxLoss: Math.max(0, n('comp_maxloss', COMP_DEFAULTS.maxLoss)),
+    unit: Math.max(0, n('comp_unit', COMP_DEFAULTS.unit)),
+    stop: Math.max(0, n('comp_stop', 0)),
     perMonth: !!(sw && sw.classList.contains('on')),
     monthRates: [],
   };
@@ -18062,10 +18081,17 @@ function compRender(){
       const hi = rates.length ? Math.max.apply(null, rows.map(r => r.rate / (r.friday && cfg.friday === 'double' ? 2 : 1))) : cfg.rate;
       const rTxt = Math.abs(hi - lo) < 0.005 ? fmt(lo / cfg.risk, 1) : fmt(lo / cfg.risk, 1) + '\u2013' + fmt(hi / cfg.risk, 1);
       const nLoss = cfg.maxLoss > 0 ? fmt(cfg.maxLoss / cfg.risk, 1).replace(/\.0$/, '') : '\u2014';
+      const r1 = cfg.capital * cfg.risk / 100;
+      const stopAuto = cfg.unit > 0 ? r1 / (cfg.unit * 100) : 0;
+      const stop = cfg.stop > 0 ? cfg.stop : stopAuto;
+      const unitText = (cfg.unit > 0 && stop > 0)
+        ? t('compUnitNote').replace('{u}', fmt(cfg.unit, 2)).replace('{s}', fmt(stop, 2)).replace('{x}', fmt(cfg.unit * 100 * stop / r1, 2))
+        : '';
       noteEl.innerHTML =
         '<b class="gold">' + escHtml(t('compNeedsR').replace('{r}', rTxt)) + '</b><i>\u00b7</i>' +
         '<span>' + escHtml(t('compStopAfter').replace('{n}', nLoss)) + '</span><i>\u00b7</i>' +
-        '<span class="dim">' + escHtml(t('compRiskHow').replace('{p}', fmt(cfg.risk, 2).replace(/\.?0+$/, ''))) + '</span>';
+        '<span>' + escHtml(t('compOneR').replace('{r}', '$' + fmt(r1, 2))) + '</span>' +
+        (unitText ? '<i>\u00b7</i><span class="dim">' + escHtml(unitText) + '</span>' : '');
     }
   }
 
@@ -18091,7 +18117,7 @@ function compRender(){
     const next = JSON.stringify({
       capital:cfg.capital, days:cfg.days, rate:cfg.rate, friday:cfg.friday,
       monthLen:cfg.monthLen, perMonth:cfg.perMonth, monthRates:cfg.monthRates,
-      risk:cfg.risk, maxLoss:cfg.maxLoss,
+      risk:cfg.risk, maxLoss:cfg.maxLoss, unit:cfg.unit, stop:cfg.stop,
     });
     localStorage.setItem(COMP_KEY, next);
     // Only a real change counts, not every redraw -- otherwise the journal
@@ -18119,6 +18145,8 @@ function compRender(){
   document.getElementById('comp_monthlen').value = cfg.monthLen;
   document.getElementById('comp_risk').value     = cfg.risk;
   document.getElementById('comp_maxloss').value  = cfg.maxLoss;
+  document.getElementById('comp_unit').value     = cfg.unit;
+  document.getElementById('comp_stop').value     = cfg.stop > 0 ? cfg.stop : '';
   const sw = document.getElementById('comp_permonth_sw');
   sw.classList.toggle('on', !!cfg.perMonth);
   // The saved per-month rates have to be in place before the inputs are built.
@@ -18129,10 +18157,11 @@ function compRender(){
   // this, changing the rate left the calculated calendar showing the old one
   // until something else happened to refresh it.
   const drivesPlan = new Set(['comp_rate', 'comp_days', 'comp_capital']);
-  ['comp_capital','comp_days','comp_rate','comp_friday','comp_monthlen','comp_risk','comp_maxloss'].forEach(id=>{
+  ['comp_capital','comp_days','comp_rate','comp_friday','comp_monthlen','comp_risk','comp_maxloss','comp_unit','comp_stop'].forEach(id=>{
     const el = document.getElementById(id);
     const handler = ()=>{
       compRender();
+      try{ lxApplyDayR(mtAnCampaigns); if(document.getElementById('panel-dashboard')?.classList.contains('active') && window.LedgerDashboard) window.LedgerDashboard.renderDashboard('dashboardRoot'); }catch(_){}
       if(id === 'comp_capital'){
         // One capital for the plan and the simulator alike.
         calSetCapital(parseFloat(el.value), true);
@@ -18146,6 +18175,94 @@ function compRender(){
   compRender();
   calSetCapital(parseFloat(document.getElementById('comp_capital').value), false);
 })();
+
+/* ===================== R = YOUR RISK FOR THE DAY =====================
+   1R is the money one standard trade risks that day: the risk % from the
+   Compound Simulator times the account balance at the open of the day. It is
+   read from the balance the EA records when each position opens, so it grows
+   and shrinks with the account (day 1 on $4,000 at 1% is $40, day 20 on
+   $7,014 is $70.14). Days with no balance on record take the nearest known
+   day; with nothing at all the EA's own planned-risk figure stays. */
+function lxCompCfg(){
+  let c = {};
+  try{ c = JSON.parse(localStorage.getItem(COMP_KEY) || '{}') || {}; }catch(e){ c = {}; }
+  return Object.assign({}, COMP_DEFAULTS, c);
+}
+function lxRiskPct(){ const r = Number(lxCompCfg().risk); return r > 0 ? r : COMP_DEFAULTS.risk; }
+function lxUnitLot(){ const u = Number(lxCompCfg().unit); return u > 0 ? u : COMP_DEFAULTS.unit; }
+let lxDayBalCache = null;
+function lxDayBalances(src){
+  const list = Array.isArray(src) ? src : ((typeof mtAnCampaigns !== 'undefined' && Array.isArray(mtAnCampaigns)) ? mtAnCampaigns : []);
+  if(!Array.isArray(src) && lxDayBalCache && !list.length) return lxDayBalCache.map;   // during apply, before mtAnCampaigns is assigned
+  const sig = list.length + '|' + (list[0] ? list[0].key : '') + '|' + (list[list.length - 1] ? list[list.length - 1].key : '');
+  if(lxDayBalCache && lxDayBalCache.sig === sig) return lxDayBalCache.map;
+  const map = {};   // accountKey -> { day: {t, bal} }
+  list.forEach(c => {
+    const bal = Number(c.startingBalance);
+    if(!(bal > 0)) return;
+    const day = mtAnDayKey(c); if(!day) return;
+    const t = new Date(c.openTime || c.closeTime).getTime() || 0;
+    const m = map[c.accountKey] || (map[c.accountKey] = {});
+    if(!m[day] || t < m[day].t) m[day] = { t, bal };
+  });
+  Object.keys(map).forEach(k => { map[k]._days = Object.keys(map[k]).filter(x => x !== '_days').sort(); });
+  lxDayBalCache = { sig, map };
+  return map;
+}
+function lxDayBalance(day, accountKey){
+  const all = lxDayBalances();
+  const keys = accountKey && all[accountKey] ? [accountKey] : Object.keys(all);
+  for(const k of keys){
+    const m = all[k], days = m._days; if(!days.length) continue;
+    if(m[day]) return m[day].bal;
+    let prev = null;
+    for(const d of days){ if(d <= day) prev = d; else break; }
+    return m[prev || days[0]].bal;
+  }
+  return null;
+}
+// 1R in dollars for a day ('YYYY-MM-DD'); null when no balance is known.
+function lxDayR(day, accountKey){
+  const bal = lxDayBalance(day, accountKey);
+  return bal > 0 ? bal * lxRiskPct() / 100 : null;
+}
+function lxApplyDayR(list){
+  lxDayBalCache = null;
+  lxDayBalances(list || []);   // build from the incoming list; mtAnCampaigns is not assigned yet at the call site
+  (list || []).forEach(c => {
+    if(c._rEa === undefined) c._rEa = c.plannedRiskR;
+    const r = lxDayR(mtAnDayKey(c), c.accountKey);
+    c.plannedRiskR = r > 0 ? r : c._rEa;
+    c.rSource = r > 0 ? 'balance' : 'ea';
+    if(c.plannedRiskR > 0){
+      if(c.maeUsd !== undefined) c.maeR = c.maeUsd / c.plannedRiskR;
+      if(c.mfeUsd !== undefined) c.mfeR = c.mfeUsd / c.plannedRiskR;
+    }
+  });
+}
+// What today looks like: balance now, 1R, target, stop-out, and what a unit is worth.
+function lxToday(){
+  const cfg = lxCompCfg(), riskP = lxRiskPct(), unit = lxUnitLot();
+  let bal = null;
+  try{
+    const infos = Object.values(mtAnAccountInfo || {}).filter(i => i && Number(i.balance) > 0);
+    if(infos.length) bal = Number(infos[0].balance);
+  }catch(e){}
+  if(!(bal > 0)){
+    const last = (mtAnCampaigns || []).filter(c => Number(c.startingBalance) > 0)
+      .sort((a, b) => new Date(b.openTime || 0) - new Date(a.openTime || 0))[0];
+    if(last) bal = Number(last.startingBalance) + (Number(last.realizedPl) || 0);
+  }
+  if(!(bal > 0)) bal = Number(accountSize) > 0 ? Number(accountSize) : Number(cfg.capital);
+  if(!(bal > 0)) return null;
+  const r1 = bal * riskP / 100;
+  const stop = cfg.stop > 0 ? cfg.stop : ((Number(cfg.capital) || bal) * riskP / 100) / (unit * 100);
+  return { bal, r1, riskP,
+    target: bal * cfg.rate / 100, targetR: cfg.rate / riskP,
+    cap: bal * cfg.maxLoss / 100, capR: cfg.maxLoss / riskP,
+    unit, stop, unitR: (unit * 100 * stop) / r1,
+    lot1R: Math.floor(r1 / (100 * stop) * 100) / 100 };
+}
 
 /* ===================== PLAYBOOK & RULES =====================
    A setup is a name, a description, a few of your own Log tags and a numbered
@@ -20965,6 +21082,7 @@ async function mtAnDoSyncAll(){
   // laptop, or an EA that only rebuilds a few days back.
   allCampaigns = await mtAnMergeArchive(allCampaigns, liveByAccount);
 
+  try{ lxApplyDayR(allCampaigns); }catch(e){}
   mtAnCampaigns = allCampaigns;
   mtAnMigrateHidden(mtAnCampaigns);
   if(!mtAnCampaigns.some(c=>c.key === mtAnSelectedKey)) mtAnSelectedKey = null;

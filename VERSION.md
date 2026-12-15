@@ -1,5 +1,18 @@
 # Ledger XAU — version marker
 
+## R from your real balance + Today line + $/R switches + discipline heatmap (branch Ledger&SS)
+- **1R is no longer a fixed $100.** 1R of a day = Risk % (Compound Simulator) x the balance at
+  that day's first MT5 campaign. Days without a balance use the nearest earlier known day, then
+  the EA value. R of a trade = P&L / 1R of its day. MAE/MFE R, session R and totals follow.
+- Compound Simulator: new fields **Entry size (1 unit, lot)** and **Usual stop ($)**; shows
+  "0.03 lot at a $13.33 stop = 1R".
+- Dashboard: slim **TODAY** line (1R, target, stop-out, size for 1R); **1.3u** size chips in the
+  Positions Inbox; small **$ | R** switch on the Net P&L tile and the Mini Calendar (key
+  `ledger_xau_dash_unit_v1`); small 13-week **Discipline heatmap** in Streak & Discipline
+  (journal "followed plan" per day; grey = traded, not reviewed).
+- Not tested in real Electron or live MT5, only the browser stub with the real export file.
+- Unchanged: Followed default stays "yes"; no Edge Score card; no per-day lot override yet.
+
 ## MT5 account picker (branch Ledger&SS)
 - A small picker beside **Day** in the MT5 tab: **All active MT5** (default),
   each connected account, **Removed MT5**, each removed account, and

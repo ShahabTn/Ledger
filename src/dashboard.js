@@ -16,6 +16,41 @@
   const DASH_DND_KEY = 'ledger_xau_dash_dnd_v1';
   const SETUP_MODE_KEY = 'ledger_xau_setup_mode_v1';
 
+  // $ or R. R = profit divided by 1R of that day (see lxDayR in index.html).
+  const DASH_UNIT_KEY = 'ledger_xau_dash_unit_v1';
+  function getDashUnit() {
+    try { return localStorage.getItem(DASH_UNIT_KEY) === 'R' ? 'R' : '$'; } catch (_) { return '$'; }
+  }
+  function setDashUnit(u) {
+    try { localStorage.setItem(DASH_UNIT_KEY, u === 'R' ? 'R' : '$'); } catch (_) {}
+  }
+  function fmtR(v, d) {
+    if (v == null || !Number.isFinite(v)) return '—';
+    const dd = d != null ? d : 1;
+    return `${v > 0 ? '+' : v < 0 ? '-' : ''}${Math.abs(v).toFixed(dd)}R`;
+  }
+  function unitSwitchHtml() {
+    const u = getDashUnit();
+    return `<span class="dash-unit-seg" role="group" aria-label="Show in dollars or R">
+      <button type="button" data-dash-unit="$" class="${u === '$' ? 'active' : ''}" title="Dollars">$</button>
+      <button type="button" data-dash-unit="R" class="${u === 'R' ? 'active' : ''}" title="R = profit divided by your risk of that day">R</button></span>`;
+  }
+  function tt(key, fb) {
+    try { if (typeof t === 'function') { const v = t(key); if (v && v !== key) return v; } } catch (_) {}
+    return fb;
+  }
+  function dayROf(key) {
+    try { return typeof lxDayR === 'function' ? lxDayR(key) : null; } catch (_) { return null; }
+  }
+  function unitCount(vol) {
+    let u = 0;
+    try { u = typeof lxUnitLot === 'function' ? lxUnitLot() : 0; } catch (_) {}
+    if (!(u > 0) || !(Number(vol) > 0)) return '';
+    const n = Number(vol) / u;
+    const r = Math.round(n * 10) / 10;
+    return `${Number.isInteger(r) ? r : r.toFixed(1)}u`;
+  }
+
   function getSetupMode() {
     try { return localStorage.getItem(SETUP_MODE_KEY) === 'single' ? 'single' : 'combo'; } catch (_) { return 'combo'; }
   }
@@ -746,6 +781,66 @@
     `;
   }
 
+  // One slim line: what 1R, the target and the stop-out are today, and what your
+  // usual entry size is worth. Everything comes from lxToday() in index.html.
+  function buildTodayLineHtml() {
+    let t = null;
+    try { t = typeof lxToday === 'function' ? lxToday() : null; } catch (_) { t = null; }
+    if (!t) return '';
+    const m0 = v => `$${Math.round(v).toLocaleString('en-US')}`;
+    return `<div class="dash-today" title="Balance ${escHtml(fmtMoney(t.bal, 0))} · risk ${t.riskP}% per trade">
+      <b class="dash-today-lbl">${escHtml(tt('dashToday', 'TODAY'))}</b>
+      <span>1R <b class="dash-amber">${fmtMoney(t.r1, 2).replace('+', '')}</b></span>
+      <span>${escHtml(tt('dashTarget', 'Target'))} <b>${m0(t.target)}</b> <i>(${t.targetR.toFixed(1)}R)</i></span>
+      <span>${escHtml(tt('dashStopOut', 'Stop out'))} <b class="dash-loss">-${m0(t.cap)}</b> <i>(${t.capR.toFixed(1)}R)</i></span>
+      <span class="dash-today-sep">·</span>
+      <span>${escHtml(tt('dashSize1R', 'Size for 1R'))} <b>${t.lot1R.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))}</b> <i>(${escHtml(tt('dashYourUnit', 'your unit'))} ${t.unit.toFixed(2)} = ${t.unitR.toFixed(2)}R)</i></span>
+    </div>`;
+  }
+
+  // Small discipline heatmap: last 13 weeks, Mon-Fri, one cell a day, coloured
+  // by how many of that day's journaled trades followed the plan.
+  function buildDisciplineHeatmapHtml(tradesArr, allDayPl, now) {
+    const WEEKS = 13;
+    const todayD = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = (todayD.getDay() + 6) % 7;                    // Monday = 0
+    const monday = new Date(todayD); monday.setDate(todayD.getDate() - dow - (WEEKS - 1) * 7);
+    const byDay = {};
+    (Array.isArray(tradesArr) ? tradesArr : []).forEach(tr => {
+      const k = tr && tr.date ? String(tr.date).slice(0, 10) : '';
+      if (!k) return;
+      const o = byDay[k] || (byDay[k] = { n: 0, yes: 0, part: 0, no: 0 });
+      o.n++;
+      if (tr.followed === 'yes') o.yes++; else if (tr.followed === 'partial') o.part++; else if (tr.followed === 'no') o.no++;
+    });
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    let cells = '';
+    for (let d = 0; d < 5; d++) {
+      for (let w = 0; w < WEEKS; w++) {
+        const dt = new Date(monday); dt.setDate(monday.getDate() + w * 7 + d);
+        const key = localDayKey(dt);
+        const future = dt > todayD;
+        const o = byDay[key];
+        const pl = allDayPl && typeof allDayPl[key] === 'number' ? allDayPl[key] : null;
+        let cls = 'n', tip = `${key}: no trades`;
+        if (!future && o) {
+          const rev = o.yes + o.part + o.no;
+          if (!rev) { cls = 'u'; tip = `${key}: ${o.n} trade${o.n > 1 ? 's' : ''}, not reviewed`; }
+          else {
+            cls = (o.yes === o.n) ? 'g' : (o.yes / rev >= 0.5 ? 'y' : 'r');
+            tip = `${key}: ${o.n} trade${o.n > 1 ? 's' : ''} · ${o.yes} followed${o.part ? `, ${o.part} partly` : ''}${o.no ? `, ${o.no} broke the plan` : ''}`;
+          }
+        } else if (!future && pl !== null) { cls = 'u'; tip = `${key}: MT5 trades, not journaled`; }
+        if (pl !== null && !future) tip += ` · ${fmtMoney(pl, 0)}`;
+        cells += `<i class="dh-${future ? 'f' : cls}" title="${escHtml(tip)}"></i>`;
+      }
+    }
+    return `<div class="dash-disc">
+      <div class="dash-disc-hd"><span>${escHtml(tt('dashLast13', 'LAST 13 WEEKS'))}</span><span><i class="dh-g"></i> ${escHtml(tt('dashFollowed', 'followed'))} <i class="dh-y"></i> ${escHtml(tt('dashMostly', 'mostly'))} <i class="dh-r"></i> ${escHtml(tt('dashBroke', 'broke'))}</span></div>
+      <div class="dash-disc-grid" style="grid-template-columns:repeat(${WEEKS},1fr)">${cells}</div>
+    </div>`;
+  }
+
   function buildMiniCalendarHtml(allDayPl, viewDate, now, chain, resolveDayFn) {
     const refNow = now || viewDate || new Date();
     const vd = viewDate || refNow;
@@ -787,11 +882,14 @@
 
       let cls = key === todayKey ? 'today' : '';
       let txt = '—';
+      const rMode = getDashUnit() === 'R';
+      const dayR = rMode ? dayROf(key) : null;
       if (typeof pl === 'number') {
         if (pl >= 250) { cls += ' win-hi'; greenDays++; txt = `+$${Math.round(pl)}`; }
         else if (pl > 0) { cls += ' win'; greenDays++; txt = `+$${Math.round(pl)}`; }
         else if (pl < 0) { cls += ' loss'; redDays++; txt = `-$${Math.abs(Math.round(pl))}`; }
         else txt = '$0';
+        if (rMode) txt = (dayR > 0) ? (pl === 0 ? '0R' : fmtR(pl / dayR, 1)) : txt;
       }
       if (targetHit) cls += ' target-hit';
       const tip = targetVal !== null
@@ -803,9 +901,11 @@
       if (typeof pl === 'number') {
         const plSign = pl > 0 ? '+' : pl < 0 ? '-' : '';
         const plNum = Math.abs(Math.round(pl));
-        valHtml = targetVal !== null
-          ? `${plSign}${plNum}<span class="dtgt">/${Math.round(targetVal)}</span>`
-          : txt;
+        valHtml = (rMode && dayR > 0)
+          ? (targetVal !== null ? `${txt}<span class="dtgt">/${(targetVal / dayR).toFixed(1)}</span>` : txt)
+          : (targetVal !== null
+            ? `${plSign}${plNum}<span class="dtgt">/${Math.round(targetVal)}</span>`
+            : txt);
         const pct = (pl >= 0 && targetVal) ? Math.min(100, Math.round((pl / targetVal) * 100)) : 100;
         const barCol = targetHit ? 'var(--gold)' : (pl >= 0 ? 'var(--win)' : 'var(--loss)');
         barHtml = `<span class="dash-cal-bar"><i style="width:${pct}%;background:${barCol};"></i></span>`;
@@ -1008,6 +1108,8 @@
       }
     } catch (e) {}
 
+    const unitMode = getDashUnit();
+    const todayHtml = buildTodayLineHtml();
     const layout = getDashLayout();
     const layoutCustom = isDashLayoutCustom(layout);
     const dndOn = isDashDndEnabled();
@@ -1030,20 +1132,25 @@
           </div>` : ''}
         </div>
 
+        ${todayHtml}
+
         <!-- ROW 1: Exact 5-Card KPI Strip -->
         <div class="dash-row-slot" data-dash-row="kpis">
         <button type="button" class="dash-row-grip" draggable="true" data-dash-row-drag="kpis" title="Drag row up or down">⋮⋮</button>
         <div class="dash-kpis">
           <div class="dash-kpi hero" data-dash-card="net" data-dash-group="kpis" draggable="true">
-            <div class="dash-kpi-lbl">XAUUSD Net P&amp;L</div>
+            <div class="dash-kpi-lbl dash-kpi-lbl-sw"><span>XAUUSD Net P&amp;L</span>${unitSwitchHtml()}</div>
             <div class="dash-kpi-mid">
-              <span class="dash-kpi-num ${s.netPl >= 0 ? 'dash-amber' : 'dash-loss'}">${fmtMoney(s.netPl)}</span>
+              <span class="dash-kpi-num ${s.netPl >= 0 ? 'dash-amber' : 'dash-loss'}">${unitMode === 'R' ? (s.totalR != null ? fmtR(s.totalR, 2) : '—') : fmtMoney(s.netPl)}</span>
               ${buildSparklineSvg(s.eqPoints)}
             </div>
-            <div class="dash-kpi-foot">
+            ${unitMode === 'R' ? `<div class="dash-kpi-foot">
+              <span class="${s.netPl >= 0 ? 'dash-win' : 'dash-loss'}" style="font-weight:700;">${s.totalR != null && s.totalCamps ? `Avg ${fmtR(s.totalR / s.totalCamps, 2)} / camp` : 'no R yet'}</span>
+              <span>${fmtMoney(s.netPl)} · ${s.totalCamps} camps</span>
+            </div>` : `<div class="dash-kpi-foot">
               <span class="${s.netPl >= 0 ? 'dash-win' : 'dash-loss'}" style="font-weight:700;">${s.totalR != null ? `${s.totalR >= 0 ? '+' : ''}${s.totalR.toFixed(1)}R` : `${s.totalCamps} camps`}</span>
               <span>${s.netPerLot != null ? `${fmtMoney(s.netPerLot, 0)}/lot · ` : ''}${s.totalLots.toFixed(2)}L</span>
-            </div>
+            </div>`}
           </div>
 
           <div class="dash-kpi row-flex" data-dash-card="wr" data-dash-group="kpis" draggable="true">
@@ -1114,8 +1221,10 @@
                       : '<span class="dash-amber" style="font-weight:600;">● Unjournaled</span>';
                     return `<tr>
                       <td><strong>${escHtml(c.id)}</strong> <span class="dash-muted">${escHtml(fmtShortTime(c.openTime || c.closeTime))}</span></td>
-                      <td><span class="dash-dir-tag ${isLong ? 'long' : 'short'}">${isLong ? 'LONG' : 'SHORT'}</span> <span class="dash-muted">${Number(c.volume || 0).toFixed(2)}</span></td>
-                      <td><strong class="${pl >= 0 ? 'dash-win' : 'dash-loss'}">${fmtMoney(pl)}</strong> ${left ? `<span class="dash-muted">${left}</span>` : ''}</td>
+                      <td><span class="dash-dir-tag ${isLong ? 'long' : 'short'}">${isLong ? 'LONG' : 'SHORT'}</span> <span class="dash-muted">${Number(c.volume || 0).toFixed(2)}</span>${unitCount(c.volume) ? ` <span class="dash-unit-chip" title="Size in your entry units">${unitCount(c.volume)}</span>` : ''}</td>
+                      <td>${(unitMode === 'R' && c.plannedRiskR > 0)
+                        ? `<strong class="${pl >= 0 ? 'dash-win' : 'dash-loss'}">${fmtR(pl / c.plannedRiskR, 2)}</strong> <span class="dash-muted">${fmtMoney(pl)}</span>`
+                        : `<strong class="${pl >= 0 ? 'dash-win' : 'dash-loss'}">${fmtMoney(pl)}</strong> ${left ? `<span class="dash-muted">${left}</span>` : ''}`}</td>
                       <td><span class="dash-loss">${maeTxt}</span> / <span class="dash-win">${mfeTxt}</span></td>
                       <td>${statusHtml}</td>
                       <td>
@@ -1187,6 +1296,7 @@
               <div class="dash-card-hd">
                 <h3>Mini Calendar Heatmap (Mon–Fri)</h3>
                 <div class="dash-cal-nav">
+                  ${unitSwitchHtml()}
                   <button type="button" class="dash-cal-tri" id="dashCalPrev" title="Previous month" aria-label="Previous month">◀</button>
                   <button type="button" class="dash-cal-mo" id="dashCalNow" title="Jump to current month">${escHtml(cal.monthLbl)}</button>
                   <button type="button" class="dash-cal-tri" id="dashCalNext" title="Next month" aria-label="Next month">▶</button>
@@ -1239,6 +1349,7 @@
                   ${idx < chainSlots.length - 1 ? '<span class="dash-chain-line"></span>' : ''}
                 `).join('')}
               </div>
+              ${buildDisciplineHeatmapHtml(tradesArr, s.allDayPl, now)}
             </div>
             <div class="dash-gauge-foot">
               <div style="display:flex;flex-direction:column;gap:4px;">
@@ -1458,6 +1569,13 @@
     host.querySelectorAll('#dashSetupModeSeg [data-setup-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
         setSetupMode(btn.getAttribute('data-setup-mode'));
+        renderDashboard(containerId);
+      });
+    });
+    host.querySelectorAll('[data-dash-unit]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        setDashUnit(btn.getAttribute('data-dash-unit'));
         renderDashboard(containerId);
       });
     });

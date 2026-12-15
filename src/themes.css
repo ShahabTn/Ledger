@@ -2748,7 +2748,6 @@ textarea:focus {
   overflow-y: auto;
 }
 #compSection .lx-sim-r2 { margin-top: 10px !important; }
-#compSection .lx-sim-r2 .lx-sim-means { grid-column: 3 / -1; }
 #compSection .lx-sim-meansbox {
   height: 30px; display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: var(--ink);
   white-space: nowrap; overflow: hidden;
@@ -7115,3 +7114,6 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
 .nb-body { flex: 1; min-height: 380px; resize: vertical; line-height: 1.55; }
 .nb-foot { display: flex; justify-content: flex-end; }
 @media (max-width: 1020px) { .pb-grid { grid-template-columns: 1fr; } .nb-wrap { grid-template-columns: 1fr; } .nb-side { border-right: 0; border-bottom: 1px solid var(--line); } }
+
+#compSection .lx-sim-r3 { margin-top: 6px !important; }
+#compSection .lx-sim-r3 .lx-sim-means { grid-column: 1 / -1; }
