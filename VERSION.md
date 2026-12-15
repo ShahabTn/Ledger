@@ -1,5 +1,10 @@
 # Ledger XAU — version marker
 
+## Dashboard spacing (branch Ledger&SS)
+- Space above the "Today / Week / Month" row now equals the space below it (14 px both).
+- All six KPI labels sit on one line (Win Rate's label was lower; Net P&L's switch made its row
+  taller). The $ | R switch is a little slimmer. KPI row 3 px taller. Browser stub only.
+
 ## Trade Setup Efficiency: bigger donut (branch Ledger&SS)
 - Donut is 150 px (was 96), centred on top with the number of setups inside; the legend sits
   below it, one line each, long names cut with a tooltip. en, de, fa. Browser stub only.

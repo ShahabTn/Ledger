@@ -819,3 +819,11 @@
 .dash-donut-c b { font-size: 24px; font-weight: 700; color: var(--ink); }
 .dash-donut-c span { font-size: 10.5px; color: var(--ink-soft); }
 .dash-setup-row > span:first-child { min-width: 0; }
+
+/* Even spacing: same top and bottom space around the toolbar, and every KPI label on the same line */
+#panel-dashboard { padding-top: 0; }
+.dash-kpi .dash-kpi-lbl { min-height: 20px; display: flex; align-items: center; }
+.dash-kpi.row-flex { align-items: stretch; }
+.dash-kpi.row-flex > div:first-child { justify-content: space-between; align-self: stretch; }
+.dash-kpi.row-flex > svg, .dash-kpi.row-flex > .dash-donut { align-self: center; }
+.dash-kpi .dash-unit-seg button { padding-top: 1px; padding-bottom: 1px; line-height: 16px; }
