@@ -339,6 +339,8 @@ function currentHotkey() {
 // Only ever touches its OWN key. The original called unregisterAll(), which
 // inside Ledger would have torn down Ledger's Ctrl+Shift+S and Ctrl+Shift+L too.
 let registeredHotkey = '';
+let lockFallback = null;
+function setLockFallback(fn) { lockFallback = typeof fn === 'function' ? fn : null; }
 
 function registerHotkey(acc) {
   if (registeredHotkey) {
@@ -347,7 +349,12 @@ function registerHotkey(acc) {
   }
   if (!acc) return { ok: true, hotkey: '' };
   try {
-    const ok = globalShortcut.register(acc, () => sendToUI('hotkey', 'lock'));
+    const ok = globalShortcut.register(acc, () => {
+      // TP window open: it decides (second-press option etc.). Closed: the cockpit may
+      // handle it, but only while its hotkeys are On.
+      if (win && !win.isDestroyed()) sendToUI('hotkey', 'lock');
+      else if (lockFallback) { try { lockFallback(); } catch (_) {} }
+    });
     if (ok) registeredHotkey = acc;
     return ok ? { ok: true, hotkey: acc } : { ok: false, error: `"${acc}" is used by another app or not allowed` };
   } catch (e) {
@@ -506,4 +513,12 @@ module.exports = {
   activeAccount,
   engineIsMock: isMock,
   setTpTheme: setTheme,
+  setLockFallback,
+  lockHotkeyGet: currentHotkey,
+  lockHotkeySet: (acc) => {
+    const res = registerHotkey(acc);
+    if (res.ok) writeStore({ ...readStore(), hotkey: acc });
+    else registerHotkey(currentHotkey());
+    return res;
+  },
 };

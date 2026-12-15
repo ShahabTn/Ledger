@@ -735,7 +735,7 @@ window.addEventListener('pointerup', () => {
 
 $('btnLock').addEventListener('click', () => pressLock(true));
 window.api.onHotkey(() => pressLock(state.lock.hotkeyConfirm));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') disarm(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !keyCapturing) disarm(); });
 document.addEventListener('pointerdown', (e) => { if (state.armed && !e.target.closest('#btnLock')) disarm(); });
 $('setHotkeyConfirm').addEventListener('change', (e) => { state.lock.hotkeyConfirm = e.target.checked; saveLock(); });
 $('btnTrailStop').addEventListener('click', async () => {
@@ -760,6 +760,63 @@ $('btnHotkey').addEventListener('click', async () => {
   if (r.ok) { state.lock.hotkey = acc; log(acc ? `Shortcut set: ${acc}` : 'Shortcut removed', 'ok'); renderLock(); }
   else { log(r.error, 'error'); $('setHotkey').value = state.lock.hotkey; }
 });
+
+
+// ---------- key assignment (same list as the Cockpit tab; one setting in the main process) ----------
+const KEY_ACTS = [
+  ['buy', 'Buy'], ['sell', 'Sell'], ['close_wins', 'Close all winners'], ['close_half_wins', 'Close 50% and trail the rest'],
+  ['lock_profit', 'Lock profit'], ['apply_tp_all', 'Apply my TP and SL to all'], ['clear_tp_all', 'Clear all TP/SL'], ['stop_trail', 'Stop trailing'],
+];
+let keyMap = {}, keyCapturing = null;
+const keyLbl = (a) => (keyMap[a] || '').replace('CommandOrControl', 'Ctrl').replace('Control', 'Ctrl');
+function renderKeys() {
+  const el = $('keysList'); if (!el) return;
+  el.innerHTML = KEY_ACTS.map(([a, name]) => {
+    const cap = keyCapturing === a, k = keyLbl(a);
+    return `<div class="keyrow"><span class="nm">${name}</span><span class="k ${cap ? 'rec' : (k ? '' : 'none')}">${cap ? 'press a key…' : (k || 'not set')}</span>` +
+      `<button type="button" class="ghost" data-keyact="${a}">${cap ? 'Cancel' : (k ? 'Change' : 'Assign')}</button>` +
+      `<button type="button" class="x" data-keyclr="${a}" ${k ? '' : 'hidden'} aria-label="clear">×</button></div>`;
+  }).join('');
+}
+async function loadKeys() {
+  try { const k = await window.api.keysGet(); if (k && typeof k === 'object') keyMap = k; } catch (_) {}
+  renderKeys();
+}
+async function saveKey(a, acc) {
+  let r; try { r = await window.api.keysSet(a, acc); } catch (e) { r = { ok: false, error: e.message }; }
+  keyCapturing = null;
+  if (r && r.ok) {
+    if (r.keys) keyMap = r.keys;
+    if (a === 'lock_profit') { state.lock.hotkey = acc; $('setHotkey').value = acc; renderLock(); }
+    log(acc ? `Key set: ${acc} → ${KEY_ACTS.find((x) => x[0] === a)[1]}` : 'Key cleared', 'ok');
+  } else log((r && r.error) || 'Key refused', 'error');
+  renderKeys();
+}
+function accelFromEvent(e) {
+  const k = e.key;
+  if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(k)) return '';
+  let main = '';
+  if (/^F\d{1,2}$/.test(k)) main = k;
+  else if (/^Key[A-Z]$/.test(e.code)) main = e.code.slice(3);
+  else if (/^Digit\d$/.test(e.code)) main = e.code.slice(5);
+  else main = ({ ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space', Enter: 'Return', Tab: 'Tab', Home: 'Home', End: 'End', PageUp: 'PageUp', PageDown: 'PageDown', Insert: 'Insert', Delete: 'Delete', Backspace: 'Backspace' })[k] || '';
+  if (!main) return '';
+  const mods = [];
+  if (e.ctrlKey) mods.push('Control'); if (e.metaKey) mods.push('Super'); if (e.altKey) mods.push('Alt'); if (e.shiftKey) mods.push('Shift');
+  return mods.concat(main).join('+');
+}
+$('keysList').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-keyact]'), c = e.target.closest('[data-keyclr]');
+  if (a) { const act = a.dataset.keyact; keyCapturing = keyCapturing === act ? null : act; renderKeys(); }
+  else if (c) saveKey(c.dataset.keyclr, '');
+});
+document.addEventListener('keydown', (e) => {
+  if (!keyCapturing) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.key === 'Escape') { keyCapturing = null; renderKeys(); return; }
+  const acc = accelFromEvent(e); if (!acc) return;
+  saveKey(keyCapturing, acc);
+}, true);
 
 $('btnConnect').addEventListener('click', () => connectToggle(false));
 $('btnEmptyConnect').addEventListener('click', () => connectToggle(false));
@@ -881,6 +938,7 @@ async function checkEngine() {
   $('setTrail').checked = L.trail;
   $('setTooClose').value = L.tooClose;
   $('setHotkey').value = L.hotkey;
+  loadKeys();
   $('mockToggle').checked = !!store.mock;
   $('mockToggle').disabled = !!store.forceMock;
   render();

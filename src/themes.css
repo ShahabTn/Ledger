@@ -7176,3 +7176,21 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
 .lx-ck-pos-set .btn { height: 28px; padding: 0 12px; font-size: 11.5px; }
 .lx-ck-clear { background: none; border: 0; color: var(--ink-soft); font: 600 11px var(--grot); cursor: pointer; padding: 2px 4px; }
 .lx-ck-clear:hover { color: var(--loss); }
+
+/* Cockpit: key assignment list */
+.lx-ck-keysum{font-size:11px;color:var(--ink-soft);margin:6px 2px 8px;line-height:1.5}
+.lx-ck-keys{padding:10px 14px;margin:0 0 12px}
+.lx-ck-keys[hidden]{display:none}
+.lx-ck-keys-hd{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+.lx-ck-keyrow{display:grid;grid-template-columns:minmax(0,1fr) 110px 76px 22px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.lx-ck-keyrow:first-child{border-top:0}
+.lx-ck-keyrow .nm{font-size:13px;color:var(--ink)}
+.lx-ck-keyrow .nm small{display:block;font-size:11px;color:var(--ink-soft)}
+.lx-ck-keyrow .k{height:28px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:7px;background:var(--paper-deep);color:var(--ink);font-size:12px;font-weight:600}
+.lx-ck-keyrow .k.none{color:var(--ink-soft);font-weight:400}
+.lx-ck-keyrow .k.rec{border-color:var(--gold);color:var(--gold)}
+.lx-ck-keyrow .btn{height:28px;padding:0;font-size:11px}
+.lx-ck-keyrow .x{background:none;border:0;color:var(--ink-soft);cursor:pointer;font-size:15px;padding:0}
+.lx-ck-keyrow .x[hidden]{display:block;visibility:hidden}
+.lx-ck-keys-note{font-size:11px;color:var(--ink-soft);margin-top:8px}
+.lx-ck-keyerr{font-size:11px;color:var(--loss);min-height:0;margin-top:4px}

@@ -182,7 +182,9 @@ function createWindow() {
     tpManager.setAccountChangeHook((info) => cockpit.disarmForAccountChange(info));
   }
   cockpit.registerCockpit((state) => {
-    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send('ck-window-state', state);
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (state && state.keyAction) mainWindow.webContents.send('ck-key-action', state.keyAction);
+    else mainWindow.webContents.send('ck-window-state', state);
   });
 
   mainWindow.loadFile(path.join(__dirname, 'src', 'index.html'));
@@ -563,7 +565,7 @@ app.on('before-quit', (e) => {
       const r = dialog.showMessageBoxSync({
         type: 'warning', buttons: ['Quit anyway', 'Cancel'], defaultId: 1, cancelId: 1,
         title: 'Cockpit hotkeys are on',
-        message: 'F13, F14 and F15 are live right now.',
+        message: 'Your cockpit hotkeys are live right now.',
         detail: 'Quitting Ledger XAU turns them off. Open positions are not touched.',
       });
       if (r === 1) { e.preventDefault(); return; }

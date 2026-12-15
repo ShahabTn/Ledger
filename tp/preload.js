@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld('api', {
   getHotkey: () => ipcRenderer.invoke('hotkey:get'),
   setHotkey: (acc) => ipcRenderer.invoke('hotkey:set', acc),
   onHotkey: (cb) => ipcRenderer.on('hotkey', () => cb()),
+  keysGet: () => ipcRenderer.invoke('keys:get'),
+  keysSet: (action, acc) => ipcRenderer.invoke('keys:set', action, acc),
   getTheme: () => ipcRenderer.invoke('theme:get'),
   onTheme: (cb) => ipcRenderer.on('theme', (_e, t) => cb(t)),
 });

@@ -1,5 +1,22 @@
 # Ledger XAU — version marker
 
+## Hotkey assignment: a key for each action (branch Ledger&SS)
+- Cockpit tab: "Keys" button in the HOTKEYS group opens a list (Buy, Sell, Close all winners,
+  Close 50% + trail, Lock profit, Apply my TP/SL to all, Clear all TP/SL, Stop trailing).
+  Assign / Change / x clears. The same list is in the TP Manager window's settings.
+- One setting in the main process (cockpit-settings.json, "keys"); the Lock profit key is the
+  TP Manager's existing shortcut, so changing it in either place changes both.
+- Defaults unchanged: F13 buy, F14 sell, F15 close wins, F20 lock profit. New actions start empty.
+- Rules: an F-key, or Ctrl/Alt/Cmd plus a key (bare letters would hijack typing everywhere);
+  the same key twice is refused; a key another app holds is refused and the old key stays.
+- Keys act only while Hotkeys is On. Exception, as before: the Lock profit key. If the TP Manager
+  window is closed it now still works while Hotkeys is On.
+- "Apply my TP/SL to all" key uses the values in the Set-for-all bar and skips the confirm dialog
+  (preview result goes to the log). "Clear all" the same.
+- Tested ONLY with a fake Electron (registration logic) and browser mocks. Never with real global
+  keys, real MT5, or real Electron. Cockpit's small separate window still says F13/F14/F15 in its
+  own text.
+
 ## Cockpit tab: set TP / SL on open positions (branch Ledger&SS)
 - TP Manager box: "Set for all open positions" bar (unit pts-from-entry or Price, TP, SL, Apply),
   TP / SL fields and a Set button on every position row, and "Clear all TP/SL" at the bottom.

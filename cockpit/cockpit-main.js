@@ -18,7 +18,12 @@ const fs = require('fs');
 const tp = require('../tp/tp-main.js');
 
 const IS_MAC = process.platform === 'darwin';
-const HOTKEYS = { F13: 'buy', F14: 'sell', F15: 'close_wins' };
+// One key per action, editable from the Keys list. lock_profit's key is the TP
+// Manager's own shortcut (one setting, two places to edit it).
+const ACTIONS = ['buy', 'sell', 'close_wins', 'close_half_wins', 'lock_profit', 'apply_tp_all', 'clear_tp_all', 'stop_trail'];
+const DEFAULT_KEYS = { buy: 'F13', sell: 'F14', close_wins: 'F15', close_half_wins: '', lock_profit: 'F20', apply_tp_all: '', clear_tp_all: '', stop_trail: '' };
+// Actions that are cockpit's to register (lock_profit is registered by the TP Manager).
+const OWN = ['buy', 'sell', 'close_wins', 'close_half_wins', 'apply_tp_all', 'clear_tp_all', 'stop_trail'];
 
 let win = null;
 let armed = false;
@@ -84,6 +89,115 @@ function publish() {
   try { notifyLedger(st); } catch (_) {}
 }
 
+// ---------- key assignment ----------
+function keysGet() {
+  const saved = readStore().keys || {};
+  const out = {};
+  for (const a of ACTIONS) out[a] = typeof saved[a] === 'string' ? saved[a] : DEFAULT_KEYS[a];
+  try { out.lock_profit = tp.lockHotkeyGet(); } catch (_) {}
+  return out;
+}
+
+// A global key that is a bare letter would hijack typing in every app, so
+// anything that is not an F-key needs Ctrl, Alt or Cmd.
+function keyProblem(acc) {
+  if (!acc) return '';
+  const parts = String(acc).split('+');
+  const main = parts[parts.length - 1];
+  const mods = parts.slice(0, -1);
+  if (!main) return 'not a valid key';
+  if (/^F([1-9]|1\d|2[0-4])$/.test(main)) return '';
+  if (!mods.some((m) => /^(Control|Ctrl|CommandOrControl|Alt|Option|Command|Cmd|Super)$/.test(m))) {
+    return 'needs Ctrl, Alt or Cmd with it (or use an F-key)';
+  }
+  return '';
+}
+
+function keysSet(action, acc) {
+  if (!ACTIONS.includes(action)) return { ok: false, error: 'unknown action' };
+  acc = String(acc || '').trim();
+  if (acc) {
+    const bad = keyProblem(acc);
+    if (bad) return { ok: false, error: `"${acc}" ${bad}` };
+    const cur = keysGet();
+    const clash = ACTIONS.find((a) => a !== action && cur[a] && cur[a].toLowerCase() === acc.toLowerCase());
+    if (clash) return { ok: false, error: `"${acc}" is already used for ${clash.replace(/_/g, ' ')}` };
+  }
+  if (action === 'lock_profit') {
+    const r = tp.lockHotkeySet(acc);
+    return r.ok ? { ok: true, keys: keysGet() } : r;
+  }
+  // Is the key free? Try to take it. Only needed when we are not holding keys ourselves.
+  if (acc && !armed) {
+    try {
+      const ok = globalShortcut.register(acc, () => {});
+      if (!ok) return { ok: false, error: `"${acc}" is used by another app or not allowed` };
+      globalShortcut.unregister(acc);
+    } catch (e) { return { ok: false, error: `"${acc}" is not a valid key` }; }
+  }
+  const store = readStore();
+  const prev = keysGet()[action];
+  writeStore({ ...store, keys: { ...(store.keys || {}), [action]: acc } });
+  if (armed) {
+    unregisterKeys();
+    const failed = registerKeys();
+    if (failed.includes(acc)) {                      // taken: put the old key back
+      writeStore({ ...readStore(), keys: { ...(readStore().keys || {}), [action]: prev } });
+      unregisterKeys(); registerKeys();
+      return { ok: false, error: `"${acc}" is used by another app or not allowed` };
+    }
+  }
+  return { ok: true, keys: keysGet() };
+}
+
+function runKey(action) {
+  if (!armed) return;
+  if (action === 'buy' || action === 'sell' || action === 'close_wins' || action === 'close_half_wins') { fire(action, 'hotkey'); return; }
+  if (action === 'stop_trail') {
+    chain = chain.then(async () => {
+      const r = await tp.engineRequest('trail_stop', {});
+      toWin('cockpit-log', { level: r && r.ok ? 'ok' : 'warn', text: r && r.ok ? 'Trailing stopped (hotkey)' : `Stop trailing failed: ${(r && r.error) || 'error'}` });
+    });
+    return;
+  }
+  // TP/SL for all positions needs the values typed in the Ledger tab.
+  try { notifyLedger({ keyAction: action }); } catch (_) {}
+}
+
+function registerKeys() {
+  const keys = keysGet();
+  const failed = [];
+  for (const a of OWN) {
+    const acc = keys[a];
+    if (!acc) continue;
+    try {
+      const ok = globalShortcut.register(acc, () => runKey(a));
+      if (ok) registered.push(acc); else failed.push(acc);
+    } catch (_) { failed.push(acc); }
+  }
+  return failed;
+}
+
+function keysText() {
+  const k = keysGet();
+  return ['buy', 'sell', 'close_wins'].map((a) => k[a]).filter(Boolean).join(', ') || 'your keys';
+}
+
+// Used by the TP Manager's shortcut when its window is closed.
+tp.setLockFallback(() => {
+  if (!armed) return;
+  const st = tp.readTpSettings ? tp.readTpSettings() : {};
+  chain = chain.then(async () => {
+    const r = await tp.engineRequest('lock_profit', {
+      distance_points: Number(st.lockDistPts) > 0 ? Number(st.lockDistPts) : 2,
+      trail_step_points: Number(st.lockStepPts) >= 0 ? Number(st.lockStepPts) : 5,
+      too_close: st.lockTooClose || 'minimum',
+      trail: st.lockTrail !== false,
+    }, 600000);
+    toWin('cockpit-log', { level: r && r.ok ? 'ok' : 'warn', text: r && r.ok ? 'Lock profit applied (hotkey)' : `Lock profit failed: ${(r && r.error) || 'error'}` });
+  });
+});
+
 // ---------- arming ----------
 // Disarming can never fail: every key we hold is released, whatever happens.
 function unregisterKeys() {
@@ -102,14 +216,7 @@ function setArmed(on) {
     publish();
     return state();
   }
-  const failed = [];
-  for (const [acc, side] of Object.entries(HOTKEYS)) {
-    try {
-      const ok = globalShortcut.register(acc, () => fire(side, 'hotkey'));
-      if (ok) registered.push(acc);
-      else failed.push(acc);
-    } catch (_) { failed.push(acc); }
-  }
+  const failed = registerKeys();
   armed = true;
   if (failed.length) {
     toWin('cockpit-log', {
@@ -203,6 +310,8 @@ ipcMain.handle('cockpit:setParams', (_e, patch) => {
   params = { ...params, ...(patch || {}) };
   return params;
 });
+ipcMain.handle('keys:get', () => keysGet());
+ipcMain.handle('keys:set', (_e, action, acc) => keysSet(action, acc));
 ipcMain.handle('cockpit:setArmed', (_e, on) => setArmed(on));
 ipcMain.handle('cockpit:fire', (_e, side) => fire(side, 'button'));
 ipcMain.handle('cockpit:engine', (_e, cmd, p) => tp.engineRequest(cmd, p || {}));
@@ -225,7 +334,7 @@ ipcMain.handle('ck-close', async () => {
       defaultId: 0,
       cancelId: 1,
       title: 'Cockpit hotkeys are on',
-      message: 'F13, F14 and F15 are live right now.',
+      message: `${keysText()} ${keysText().includes(',') ? 'are' : 'is'} live right now.`,
       detail: 'Closing the window turns them off. Nothing already open on the account is touched.',
     });
     if (r.response === 1) return { ...state(), cancelled: true };

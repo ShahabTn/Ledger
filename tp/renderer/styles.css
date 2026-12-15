@@ -264,3 +264,14 @@ body.light .empty-icon rect { fill: #C9C0AA; }
 body.light .empty-icon line { stroke: #2F9E52; }
 body.light .badge.mock { color: #231600; }
 body.light .badge.live { color: #04230f; }
+
+.keys { display: flex; flex-direction: column; }
+.keyrow { display: grid; grid-template-columns: minmax(0,1fr) 92px 64px 18px; gap: 6px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); }
+.keyrow:first-child { border-top: 0; }
+.keyrow .nm { color: var(--text); font-size: 12px; }
+.keyrow .k { height: 26px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; font-size: 11.5px; font-weight: 600; color: var(--text); }
+.keyrow .k.none { color: var(--muted); font-weight: 400; }
+.keyrow .k.rec { border-color: var(--amber); color: var(--amber); }
+.keyrow button.ghost { height: 26px; padding: 0; font-size: 11px; }
+.keyrow .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0; }
+.keyrow .x[hidden] { display: block; visibility: hidden; }

@@ -35,6 +35,9 @@ contextBridge.exposeInMainWorld('ledgerFS', {
     setArmed: (on) => ipcRenderer.invoke('cockpit:setArmed', on),
     fire: (side) => ipcRenderer.invoke('cockpit:fire', side),
     engine: (cmd, params) => ipcRenderer.invoke('cockpit:engine', cmd, params),
+    keysGet: () => ipcRenderer.invoke('keys:get'),
+    keysSet: (action, acc) => ipcRenderer.invoke('keys:set', action, acc),
+    onKeyAction: (cb) => ipcRenderer.on('ck-key-action', (_e, a) => cb(a)),
   },
 
   // Ledger's dark-mode switch, passed on to the two tool windows so they

@@ -4071,10 +4071,18 @@
         </div>
         <div class="lx-ck-seg" id="ckTabHkSeg" role="group" aria-label="Hotkeys">
           <span class="lx-ck-seg-tag">HOTKEYS</span>
+          <button type="button" class="lx-ck-seg-btn" id="ckKeysBtn" data-i="ckKeys">Keys</button>
           <button type="button" class="lx-ck-seg-btn on-off" id="ckTabHkOffBtn" data-hk-act="0">Off</button>
           <button type="button" class="lx-ck-seg-btn" id="ckTabHkOnBtn" data-hk-act="1">On</button>
         </div>
       </div>
+    </div>
+
+    <div class="lx-ck-keysum" id="ckKeySum"></div>
+    <div class="card lx-ck-keys" id="ckKeysPanel" hidden>
+      <div class="lx-ck-keys-hd" data-i="ckKeysHd">Assign a key to each action</div>
+      <div id="ckKeysList"></div>
+      <div class="lx-ck-keys-note" data-i="ckKeysNote">Keys only act while Hotkeys is On. A key another app uses is refused. Use an F-key, or Ctrl/Alt/Cmd plus a key.</div>
     </div>
 
     <div class="lx-ck-grid">
@@ -4646,7 +4654,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Rules", pbSub:"Your setups and the rules a trade must meet. Stats come from your journaled trades that carry the setup's tags.", pbEmptyH:"Start your first setup", pbEmptySub:"Create one for each pattern you trade, link its tags, and write the rules a trade must meet.", pbStep1H:"Name it", pbStep1T:"For example C2C + TF-Lines", pbStep2H:"Link tags", pbStep2T:"Trades with all of them count", pbStep3H:"Write rules", pbStep3T:"Check them before each entry", pbYourTags:"Your tags:", pbNew:"+ New setup", pbEdit:"Edit", pbDup:"Duplicate", pbDel:"Delete", pbTrades:"Trades", pbWin:"Win %", pbNet:"Net $", pbPF:"Profit factor", pbExp:"Expectancy", pbFollowed:"Followed plan", pbPerTrade:"/trade", pbRules:"RULES", pbAddRule:"Add a rule and press Enter", pbView:"View trades", pbName:"Setup name", pbNamePh:"e.g. C2C + TF-Lines", pbTags:"Linked tags", pbTagsHint:"A trade that has all of these tags counts for this setup.", pbDesc:"Description", pbDescPh:"What is this setup and when does it apply?", pbCancel:"Cancel", pbCreate:"Create setup", pbSave:"Save", pbEmpty:"No setups yet. Create one for each pattern you trade, link its tags and write the rules a trade must meet.", pbDelAsk:"Delete this setup? Your trades are not touched.", pbNoTags:"Link at least one tag to see stats", pbNoTrades:"No trades with these tags yet", pbCopy:"(copy)", pbNeedName:"Give the setup a name", pbMoveUp:"Move up", pbMoveDown:"Move down", pbRemove:"Remove",
     nbTab:"5. Notebook", nbNew:"+ New note", nbNote:"Note", nbWrite:"Write…", nbDelete:"Delete note", nbEmpty:"No notes yet", nbDelAsk:"Delete this note?",
-    ckSetAll:"Set for all open positions", ckTp:"Take profit", ckSl:"Stop loss", ckApply:"Apply", ckSet:"Set", ckClearAll:"Clear all TP/SL", ckUnitPts:"pts", ckUnitPrice:"price", compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
+    ckKeys:"Keys", ckKeysHd:"Assign a key to each action", ckKeysNote:"Keys only act while Hotkeys is On. A key another app uses is refused. Use an F-key, or Ctrl/Alt/Cmd plus a key.", ckAssign:"Assign", ckChange:"Change", ckCancel:"Cancel", ckPress:"press a key…", ckNotSet:"not set", ckAct_buy:"Buy", ckAct_sell:"Sell", ckAct_close_wins:"Close all winners", ckAct_close_half_wins:"Close 50% and trail the rest", ckAct_lock_profit:"Lock profit", ckAct_apply_tp_all:"Apply my TP and SL to all", ckAct_clear_tp_all:"Clear all TP/SL", ckAct_stop_trail:"Stop trailing", ckActSub_apply_tp_all:"values in the Set for all bar", ckSetAll:"Set for all open positions", ckTp:"Take profit", ckSl:"Stop loss", ckApply:"Apply", ckSet:"Set", ckClearAll:"Clear all TP/SL", ckUnitPts:"pts", ckUnitPrice:"price", compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
     dashSetupsLbl:"setups", dashToday:"TODAY", dashSizeTitle:"Size vs your unit", dashSizeNone:"No MT5 position yet.", dashLastPos:"last position", dashTarget:"Target", dashStopOut:"Stop out", dashSize1R:"Size for 1R", dashLot:"lot", dashYourUnit:"your unit", dashLast13:"LAST 13 WEEKS", dashFollowed:"followed", dashMostly:"mostly", dashBroke:"broke",
     compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
@@ -5064,7 +5072,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Regeln", pbSub:"Deine Setups und die Regeln, die ein Trade erfüllen muss. Die Zahlen stammen aus deinen Trades mit den Tags des Setups.", pbEmptyH:"Lege dein erstes Setup an", pbEmptySub:"Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln, die ein Trade erfüllen muss.", pbStep1H:"Benennen", pbStep1T:"Zum Beispiel C2C + TF-Lines", pbStep2H:"Tags verknüpfen", pbStep2T:"Trades mit allen Tags zählen", pbStep3H:"Regeln schreiben", pbStep3T:"Vor jedem Einstieg prüfen", pbYourTags:"Deine Tags:", pbNew:"+ Neues Setup", pbEdit:"Bearbeiten", pbDup:"Duplizieren", pbDel:"Löschen", pbTrades:"Trades", pbWin:"Gewinn %", pbNet:"Netto $", pbPF:"Profitfaktor", pbExp:"Erwartung", pbFollowed:"Plan befolgt", pbPerTrade:"/Trade", pbRules:"REGELN", pbAddRule:"Regel eingeben und Enter drücken", pbView:"Trades anzeigen", pbName:"Name des Setups", pbNamePh:"z. B. C2C + TF-Lines", pbTags:"Verknüpfte Tags", pbTagsHint:"Ein Trade mit allen diesen Tags zählt für dieses Setup.", pbDesc:"Beschreibung", pbDescPh:"Was ist dieses Setup und wann gilt es?", pbCancel:"Abbrechen", pbCreate:"Setup anlegen", pbSave:"Speichern", pbEmpty:"Noch keine Setups. Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln.", pbDelAsk:"Dieses Setup löschen? Deine Trades bleiben unberührt.", pbNoTags:"Mindestens einen Tag verknüpfen, um Zahlen zu sehen", pbNoTrades:"Noch keine Trades mit diesen Tags", pbCopy:"(Kopie)", pbNeedName:"Gib dem Setup einen Namen", pbMoveUp:"Nach oben", pbMoveDown:"Nach unten", pbRemove:"Entfernen",
     nbTab:"5. Notizbuch", nbNew:"+ Neue Notiz", nbNote:"Notiz", nbWrite:"Schreiben…", nbDelete:"Notiz löschen", nbEmpty:"Noch keine Notizen", nbDelAsk:"Diese Notiz löschen?",
-    ckSetAll:"Für alle offenen Positionen setzen", ckTp:"Take Profit", ckSl:"Stop Loss", ckApply:"Anwenden", ckSet:"Setzen", ckClearAll:"Alle TP/SL löschen", ckUnitPts:"Pkt", ckUnitPrice:"Preis", compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
+    ckKeys:"Tasten", ckKeysHd:"Jeder Aktion eine Taste zuweisen", ckKeysNote:"Tasten wirken nur, wenn Hotkeys auf An steht. Eine Taste, die eine andere App nutzt, wird abgelehnt. F-Taste oder Strg/Alt/Cmd plus Taste.", ckAssign:"Zuweisen", ckChange:"Ändern", ckCancel:"Abbrechen", ckPress:"Taste drücken…", ckNotSet:"nicht gesetzt", ckAct_buy:"Kaufen", ckAct_sell:"Verkaufen", ckAct_close_wins:"Alle Gewinner schließen", ckAct_close_half_wins:"50% schließen, Rest nachziehen", ckAct_lock_profit:"Gewinn sichern", ckAct_apply_tp_all:"Mein TP und SL auf alle", ckAct_clear_tp_all:"Alle TP/SL löschen", ckAct_stop_trail:"Nachziehen stoppen", ckActSub_apply_tp_all:"Werte aus der Leiste Für alle setzen", ckSetAll:"Für alle offenen Positionen setzen", ckTp:"Take Profit", ckSl:"Stop Loss", ckApply:"Anwenden", ckSet:"Setzen", ckClearAll:"Alle TP/SL löschen", ckUnitPts:"Pkt", ckUnitPrice:"Preis", compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
     dashSetupsLbl:"Setups", dashToday:"HEUTE", dashSizeTitle:"Größe vs. deine Einheit", dashSizeNone:"Noch keine MT5-Position.", dashLastPos:"letzte Position", dashTarget:"Ziel", dashStopOut:"Stopp-Out", dashSize1R:"Größe für 1R", dashLot:"Lot", dashYourUnit:"deine Einheit", dashLast13:"LETZTE 13 WOCHEN", dashFollowed:"befolgt", dashMostly:"meist", dashBroke:"gebrochen",
     compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
@@ -5480,7 +5488,7 @@ const I18N = {
 
     tabPlaybook:"پلی‌بوک", pbTitle:"پلی‌بوک و قوانین", pbSub:"ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. آمار از معاملات دارای تگ‌های ستاپ می‌آید.", pbEmptyH:"اولین ستاپ خود را بسازید", pbEmptySub:"برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانینی را که معامله باید رعایت کند بنویسید.", pbStep1H:"نام بگذارید", pbStep1T:"مثلاً C2C + TF-Lines", pbStep2H:"تگ وصل کنید", pbStep2T:"معاملاتی که همهٔ آن‌ها را دارند حساب می‌شوند", pbStep3H:"قوانین را بنویسید", pbStep3T:"پیش از هر ورود بررسی کنید", pbYourTags:"تگ‌های شما:", pbNew:"+ ستاپ جدید", pbEdit:"ویرایش", pbDup:"کپی", pbDel:"حذف", pbTrades:"معاملات", pbWin:"برد %", pbNet:"خالص $", pbPF:"ضریب سود", pbExp:"امید ریاضی", pbFollowed:"رعایت پلن", pbPerTrade:"/معامله", pbRules:"قوانین", pbAddRule:"قانون را بنویسید و Enter بزنید", pbView:"نمایش معاملات", pbName:"نام ستاپ", pbNamePh:"مثلاً C2C + TF-Lines", pbTags:"تگ‌های مرتبط", pbTagsHint:"معامله‌ای که همهٔ این تگ‌ها را دارد برای این ستاپ حساب می‌شود.", pbDesc:"توضیح", pbDescPh:"این ستاپ چیست و کی کاربرد دارد؟", pbCancel:"انصراف", pbCreate:"ساخت ستاپ", pbSave:"ذخیره", pbEmpty:"هنوز ستاپی نیست. برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانین را بنویسید.", pbDelAsk:"این ستاپ حذف شود؟ معاملات دست نمی‌خورند.", pbNoTags:"برای دیدن آمار حداقل یک تگ وصل کنید", pbNoTrades:"هنوز معامله‌ای با این تگ‌ها نیست", pbCopy:"(کپی)", pbNeedName:"برای ستاپ نام بگذارید", pbMoveUp:"بالا", pbMoveDown:"پایین", pbRemove:"حذف",
     nbTab:"۵. دفترچه", nbNew:"+ یادداشت جدید", nbNote:"یادداشت", nbWrite:"بنویسید…", nbDelete:"حذف یادداشت", nbEmpty:"هنوز یادداشتی نیست", nbDelAsk:"این یادداشت حذف شود؟",
-    ckSetAll:"تنظیم برای همهٔ موقعیت‌های باز", ckTp:"حد سود", ckSl:"حد ضرر", ckApply:"اعمال", ckSet:"ثبت", ckClearAll:"پاک‌کردن همهٔ TP/SL", ckUnitPts:"پوینت", ckUnitPrice:"قیمت", compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
+    ckKeys:"کلیدها", ckKeysHd:"به هر عملیات یک کلید بدهید", ckKeysNote:"کلیدها فقط وقتی کار می‌کنند که میانبرها روشن باشد. کلیدی که برنامهٔ دیگری دارد رد می‌شود. کلید F یا Ctrl/Alt/Cmd به‌همراه یک کلید.", ckAssign:"تعیین", ckChange:"تغییر", ckCancel:"لغو", ckPress:"یک کلید بزنید…", ckNotSet:"تعیین نشده", ckAct_buy:"خرید", ckAct_sell:"فروش", ckAct_close_wins:"بستن همهٔ سودی‌ها", ckAct_close_half_wins:"بستن ۵۰٪ و دنبال‌کردن باقی", ckAct_lock_profit:"قفل سود", ckAct_apply_tp_all:"اعمال TP و SL من روی همه", ckAct_clear_tp_all:"پاک‌کردن همهٔ TP/SL", ckAct_stop_trail:"توقف دنبال‌کردن", ckActSub_apply_tp_all:"مقادیر نوار «تنظیم برای همه»", ckSetAll:"تنظیم برای همهٔ موقعیت‌های باز", ckTp:"حد سود", ckSl:"حد ضرر", ckApply:"اعمال", ckSet:"ثبت", ckClearAll:"پاک‌کردن همهٔ TP/SL", ckUnitPts:"پوینت", ckUnitPrice:"قیمت", compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
     dashSetupsLbl:"ستاپ", dashToday:"امروز", dashSizeTitle:"اندازه نسبت به واحد شما", dashSizeNone:"هنوز موقعیت MT5 نیست.", dashLastPos:"آخرین موقعیت", dashTarget:"هدف", dashStopOut:"توقف روز", dashSize1R:"حجم برای ۱R", dashLot:"لات", dashYourUnit:"واحد شما", dashLast13:"۱۳ هفته اخیر", dashFollowed:"طبق برنامه", dashMostly:"اغلب", dashBroke:"نقض",
     compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",
@@ -22369,7 +22377,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     if($('ckTabAcct')) $('ckTabAcct').textContent = 'MT5 Disconnected';
     if($('ckTabPl')){ $('ckTabPl').textContent = '$0.00'; $('ckTabPl').className = 'lx-ck-pl mono-keep'; }
     if($('ckTabTrailLbl')) $('ckTabTrailLbl').textContent = '0 open';
-    if($('ckTabLockSub')) $('ckTabLockSub').textContent = `0 in profit +$0.00 · SL ${tpCfg.buffer_points ?? 2} pts · ${tpCfg.trail !== false ? 'trail' : 'fixed'} · F20`;
+    if($('ckTabLockSub')) $('ckTabLockSub').textContent = `0 in profit +$0.00 · SL ${tpCfg.buffer_points ?? 2} pts · ${tpCfg.trail !== false ? 'trail' : 'fixed'}${kl('lock_profit') ? ' · ' + kl('lock_profit') : ''}`;
     if($('ckTabPosList')) $('ckTabPosList').innerHTML = `<div class="lx-ck-empty">MT5 is disconnected — click Connect to manage live trades.</div>`;
     if($('ckTabTpFoot')) $('ckTabTpFoot').textContent = 'Disconnected — click Connect to attach MT5.';
   }
@@ -22400,7 +22408,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
           $('ckTabPl').className = 'lx-ck-pl mono-keep ' + (totalPl >= 0 ? 'pos' : 'neg');
         }
         if($('ckTabTrailLbl')) $('ckTabTrailLbl').textContent = `${pos.length} open`;
-        if($('ckTabLockSub')) $('ckTabLockSub').textContent = `${winners.length} in profit ${winSum >= 0 ? '+' : ''}$${winSum.toFixed(2)} · SL ${tpCfg.buffer_points ?? 2} pts · ${tpCfg.trail !== false ? 'trail' : 'fixed'} · F20`;
+        if($('ckTabLockSub')) $('ckTabLockSub').textContent = `${winners.length} in profit ${winSum >= 0 ? '+' : ''}$${winSum.toFixed(2)} · SL ${tpCfg.buffer_points ?? 2} pts · ${tpCfg.trail !== false ? 'trail' : 'fixed'}${kl('lock_profit') ? ' · ' + kl('lock_profit') : ''}`;
         if($('ckTabTpFoot')) $('ckTabTpFoot').textContent = `Connected · ${pos.length} open position${pos.length === 1 ? '' : 's'}`;
         const listEl = $('ckTabPosList');
         if(listEl && !(document.activeElement && listEl.contains(document.activeElement) && pos.length)){
@@ -22438,7 +22446,8 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     const tk = i.closest('[data-ticket]').getAttribute('data-ticket');
     (tpDraft[tk] = tpDraft[tk] || {})[i.getAttribute('data-tpf')] = i.value;
   });
-  async function tpRun(tickets, tpVal, slVal, clear){
+  async function tpRun(tickets, tpVal, slVal, clear, opts){
+    opts = opts || {};
     if(!ckApi || !ckApi.engine){ addLog('Set TP/SL: Electron required'); return; }
     if(!tickets.length){ addLog('Set TP/SL: no open positions'); return; }
     const jobs = [];
@@ -22459,7 +22468,8 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       lines.push(j.target.toUpperCase() + ' ' + (j.mode === 'clear' ? 'clear' : j.value + ' ' + (j.mode === 'price' ? '(price)' : 'pts from entry')) +
         ' → ready ' + (sm.ready || 0) + ', unchanged ' + (sm.unchanged || 0) + ', cannot ' + (sm.invalid || 0) + (bad.length ? '\n   ' + bad.join('\n   ') : ''));
     }
-    if(!window.confirm('Apply to ' + tickets.length + ' position' + (tickets.length === 1 ? '' : 's') + '?\n\n' + lines.join('\n'))) return;
+    if(opts.silent) addLog('Hotkey preview: ' + lines.join(' | ').replace(/\n\s*/g, ' '));
+    if(!opts.silent && !window.confirm('Apply to ' + tickets.length + ' position' + (tickets.length === 1 ? '' : 's') + '?\n\n' + lines.join('\n'))) return;
     for(const j of jobs){
       const r = await ckApi.engine('apply_tp', { tickets, mode: j.mode, value: j.value, target: j.target });
       const sm = r && r.data && r.data.summary;
@@ -22468,6 +22478,88 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     tickets.forEach(tk => { delete tpDraft[tk]; });
     setTimeout(refreshLive, 400);
   }
+  // ---- key assignment ----
+  const ACT = ['buy','sell','close_wins','close_half_wins','lock_profit','apply_tp_all','clear_tp_all','stop_trail'];
+  let keyMap = {}, capturing = null;
+  const kl = a => keyMap[a] ? String(keyMap[a]).replace('CommandOrControl','Ctrl').replace('Control','Ctrl') : '';
+  function drawKeyLabels(){
+    const set = (id, base, a) => { const el = $(id); if(el) el.textContent = base + (kl(a) ? ' · ' + kl(a) : ''); };
+    set('ckTabBuy','BUY','buy'); set('ckTabSell','SELL','sell'); set('ckTabWins','CLOSE WINS','close_wins'); set('ckTabHalf','CLOSE 50% · TRAIL REST','close_half_wins');
+    const kb = document.querySelector('#panel-cockpit .lx-ck-kbd');
+    if(kb) kb.textContent = ['buy','sell','close_wins'].map(kl).filter(Boolean).join(' · ') || '—';
+    const sum = ACT.filter(a => kl(a)).map(a => kl(a) + ' ' + t('ckAct_' + a).toLowerCase()).join(' · ');
+    if($('ckKeySum')) $('ckKeySum').textContent = sum || t('ckNotSet');
+  }
+  function renderKeys(){
+    const list = $('ckKeysList'); if(!list) return;
+    list.innerHTML = ACT.map(a => {
+      const cap = capturing === a, k = kl(a);
+      const sub = a === 'apply_tp_all' ? `<small>${escHtml(t('ckActSub_apply_tp_all'))}</small>` : '';
+      return `<div class="lx-ck-keyrow"><div class="nm">${escHtml(t('ckAct_' + a))}${sub}</div>` +
+        `<div class="k mono-keep ${cap ? 'rec' : (k ? '' : 'none')}">${escHtml(cap ? t('ckPress') : (k || t('ckNotSet')))}</div>` +
+        `<button type="button" class="btn secondary" data-keyact="${a}">${escHtml(cap ? t('ckCancel') : (k ? t('ckChange') : t('ckAssign')))}</button>` +
+        `<button type="button" class="x" data-keyclr="${a}" ${k ? '' : 'hidden'} aria-label="clear">×</button></div>`;
+    }).join('') + '<div id="ckKeyErr" class="lx-ck-keyerr"></div>';
+  }
+  async function loadKeys(){
+    if(!ckApi || typeof ckApi.keysGet !== 'function') return;
+    try{ const k = await ckApi.keysGet(); if(k && typeof k === 'object' && !Array.isArray(k)) keyMap = k; }catch(_){}
+    drawKeyLabels(); renderKeys();
+  }
+  async function saveKey(a, acc){
+    if(!ckApi || typeof ckApi.keysSet !== 'function'){ addLog('Keys: Electron required'); return; }
+    let r = null;
+    try{ r = await ckApi.keysSet(a, acc); }catch(e){ r = { ok:false, error:e.message }; }
+    if(r && r.ok){ if(r.keys && typeof r.keys === 'object') keyMap = r.keys; addLog((acc ? 'Key set: ' + acc + ' → ' : 'Key cleared: ') + t('ckAct_' + a)); }
+    else addLog('Key refused — ' + ((r && r.error) || 'error'));
+    capturing = null; renderKeys(); drawKeyLabels();
+    const er = $('ckKeyErr'); if(er && r && !r.ok) er.textContent = (r && r.error) || '';
+  }
+  function accelFromEvent(e){
+    const k = e.key;
+    if(['Control','Shift','Alt','Meta','AltGraph'].includes(k)) return '';
+    let main = '';
+    if(/^F\d{1,2}$/.test(k)) main = k;
+    else if(/^Key[A-Z]$/.test(e.code)) main = e.code.slice(3);
+    else if(/^Digit\d$/.test(e.code)) main = e.code.slice(5);
+    else main = ({ArrowUp:'Up',ArrowDown:'Down',ArrowLeft:'Left',ArrowRight:'Right',' ':'Space',Enter:'Return',Tab:'Tab',Home:'Home',End:'End',PageUp:'PageUp',PageDown:'PageDown',Insert:'Insert',Delete:'Delete',Backspace:'Backspace'})[k] || '';
+    if(!main) return '';
+    const mods = [];
+    if(e.ctrlKey) mods.push('Control'); if(e.metaKey) mods.push('Super'); if(e.altKey) mods.push('Alt'); if(e.shiftKey) mods.push('Shift');
+    return mods.concat(main).join('+');
+  }
+  $('ckKeysBtn')?.addEventListener('click', () => {
+    const pnl = $('ckKeysPanel'); if(!pnl) return;
+    pnl.hidden = !pnl.hidden;
+    $('ckKeysBtn').classList.toggle('on-gold', !pnl.hidden);
+    if(pnl.hidden) capturing = null;
+    renderKeys();
+  });
+  $('ckKeysList')?.addEventListener('click', e => {
+    const a = e.target.closest('[data-keyact]'), c = e.target.closest('[data-keyclr]');
+    if(a){ const act = a.getAttribute('data-keyact'); capturing = capturing === act ? null : act; renderKeys(); }
+    else if(c){ saveKey(c.getAttribute('data-keyclr'), ''); }
+  });
+  document.addEventListener('keydown', e => {
+    if(!capturing) return;
+    e.preventDefault(); e.stopPropagation();
+    if(e.key === 'Escape'){ capturing = null; renderKeys(); return; }
+    const acc = accelFromEvent(e); if(!acc) return;
+    saveKey(capturing, acc);
+  }, true);
+  // A key pressed while MT5 is in front: the TP/SL ones need the values typed in this tab.
+  async function liveTickets(){
+    const r = await ckApi.engine('get_positions', {});
+    return ((r && r.ok && r.data && Array.isArray(r.data.positions)) ? r.data.positions : []).map(p => Number(p.ticket)).filter(Boolean);
+  }
+  if(ckApi && typeof ckApi.onKeyAction === 'function') ckApi.onKeyAction(async a => {
+    addLog('Hotkey: ' + t('ckAct_' + a));
+    try{
+      const tk = await liveTickets();
+      if(a === 'apply_tp_all') await tpRun(tk, $('ckAllTp').value, $('ckAllSl').value, false, { silent: true });
+      else if(a === 'clear_tp_all') await tpRun(tk, '', '', true, { silent: true });
+    }catch(e){ addLog('Hotkey error: ' + e.message); }
+  });
   const allTickets = () => [...document.querySelectorAll('#ckTabPosList [data-ticket]')].map(e => Number(e.getAttribute('data-ticket'))).filter(Boolean);
   $('ckAllApply')?.addEventListener('click', () => tpRun(allTickets(), $('ckAllTp').value, $('ckAllSl').value, false));
   $('ckClearAll')?.addEventListener('click', () => tpRun(allTickets(), '', '', true));
@@ -22502,6 +22594,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     drawConn(false);
     updateCalc();
     refreshLive();
+    loadKeys();
   }
 
   ['ckTabSym','ckTabVol','ckTabSl','ckTabTp','ckTabDev'].forEach(id => {
@@ -22535,7 +22628,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     const st = await ckApi.setArmed(!!on);
     armed = !!(st && st.armed);
     drawArmed();
-    addLog(armed ? 'Hotkeys ON — F13/F14/F15 armed' : 'Hotkeys OFF');
+    addLog(armed ? 'Hotkeys ON — ' + (ACT.filter(a => a !== 'lock_profit' && kl(a)).map(kl).join(', ') || 'no keys set') + ' armed' : 'Hotkeys OFF');
   }
   $('ckTabHkOnBtn')?.addEventListener('click', () => setHotkeys(true));
   $('ckTabHkOffBtn')?.addEventListener('click', () => setHotkeys(false));
