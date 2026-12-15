@@ -68,8 +68,8 @@
   }
   const DEFAULT_DASH_LAYOUT = {
     rows: ['kpis', 'row2', 'row3', 'row4'],
-    kpis: ['net', 'wr', 'pf', 'dd', 'hold'],
-    row2: ['inbox', 'opps', 'sizegauge'],
+    kpis: ['net', 'wr', 'pf', 'dd', 'hold', 'sizegauge'],
+    row2: ['inbox', 'opps'],
     row3: ['equity', 'minical'],
     row4: ['sessions', 'streak', 'setups']
   };
@@ -810,8 +810,8 @@
     } catch (_) {}
     const title = escHtml(tt('dashSizeTitle', 'Size vs your unit'));
     if (!t || !last || !(t.unit > 0)) {
-      return `<div class="dash-card dash-gauge-card" data-dash-card="sizegauge" data-dash-group="row2" draggable="true">
-        <div class="dash-card-hd"><h3>${title}</h3></div><div class="dash-empty">${escHtml(tt('dashSizeNone', 'No MT5 position yet.'))}</div></div>`;
+      return `<div class="dash-kpi dash-gauge-card" data-dash-card="sizegauge" data-dash-group="kpis" draggable="true">
+        <div class="dash-kpi-lbl">${title}</div><div class="dash-empty">${escHtml(tt('dashSizeNone', 'No MT5 position yet.'))}</div></div>`;
     }
     const u = last.vol / t.unit, max = 3, v = Math.max(0, Math.min(1, u / max));
     const pt = (a, r) => `${(100 + r * Math.cos(a)).toFixed(1)} ${(100 - r * Math.sin(a)).toFixed(1)}`;
@@ -824,15 +824,13 @@
     const ang = Math.PI - v * Math.PI;
     const r1 = Math.round(u * 10) / 10;
     const txt = `${Number.isInteger(r1) ? r1 : r1.toFixed(1)}u`;
-    return `<div class="dash-card dash-gauge-card" data-dash-card="sizegauge" data-dash-group="row2" draggable="true">
-      <div class="dash-card-hd"><h3>${title}</h3></div>
-      <svg viewBox="0 0 200 126" class="dash-gauge-svg" role="img" aria-label="${title}: ${escHtml(txt)}">${seg}
-        <text x="22" y="120" text-anchor="middle" font-size="11" fill="var(--ink-soft)">0</text>
-        <text x="178" y="120" text-anchor="middle" font-size="11" fill="var(--ink-soft)">3u</text>
-        <line x1="100" y1="100" x2="${(100 + 66 * Math.cos(ang)).toFixed(1)}" y2="${(100 - 66 * Math.sin(ang)).toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    return `<div class="dash-kpi dash-gauge-card" data-dash-card="sizegauge" data-dash-group="kpis" draggable="true">
+      <div class="dash-kpi-lbl">${title}</div>
+      <svg viewBox="0 0 200 118" class="dash-gauge-svg" role="img" aria-label="${title}: ${escHtml(txt)}">${seg}
+                <line x1="100" y1="100" x2="${(100 + 66 * Math.cos(ang)).toFixed(1)}" y2="${(100 - 66 * Math.sin(ang)).toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
         <circle cx="100" cy="100" r="20" fill="var(--paper)" stroke="var(--gold)" stroke-width="3"/>
         <text x="100" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${escHtml(txt)}</text></svg>
-      <div class="dash-gauge-foot">${escHtml(t.unit.toFixed(2))} ${escHtml(tt('dashLot', 'lot'))} = 1u · ${escHtml(tt('dashLastPos', 'last position'))} ${last.vol.toFixed(2)}</div>
+      <div class="dash-gauge-foot">${last.vol.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))} · 1u = ${t.unit.toFixed(2)}</div>
     </div>`;
   }
 
@@ -1183,8 +1181,8 @@
               ${buildSparklineSvg(s.eqPoints)}
             </div>
             ${unitMode === 'R' ? `<div class="dash-kpi-foot">
-              <span class="${s.netPl >= 0 ? 'dash-win' : 'dash-loss'}" style="font-weight:700;">${s.totalR != null && s.totalCamps ? `Avg ${fmtR(s.totalR / s.totalCamps, 2)} / camp` : 'no R yet'}</span>
-              <span>${fmtMoney(s.netPl)} · ${s.totalCamps} camps</span>
+              <span class="${s.netPl >= 0 ? 'dash-win' : 'dash-loss'}" style="font-weight:700;">${s.totalR != null && s.totalCamps ? `Avg ${fmtR(s.totalR / s.totalCamps, 2)}/camp` : 'no R yet'}</span>
+              <span>${fmtMoney(s.netPl)}</span>
             </div>` : `<div class="dash-kpi-foot">
               <span class="${s.netPl >= 0 ? 'dash-win' : 'dash-loss'}" style="font-weight:700;">${s.totalR != null ? `${s.totalR >= 0 ? '+' : ''}${s.totalR.toFixed(1)}R` : `${s.totalCamps} camps`}</span>
               <span>${s.netPerLot != null ? `${fmtMoney(s.netPerLot, 0)}/lot · ` : ''}${s.totalLots.toFixed(2)}L</span>
@@ -1220,6 +1218,8 @@
             <div class="dash-kpi-num">${fmtHold(s.avgHoldMin)}</div>
             <div class="dash-kpi-foot">${s.totalCamps} campaigns · ${s.avgGiveback != null ? `$${Math.round(s.totalGiveback)} left` : '—'}</div>
           </div>
+
+          ${buildSizeGaugeCardHtml()}
         </div>
         </div>
 
@@ -1304,7 +1304,6 @@
             </div>
             <button type="button" class="dash-dashed-btn" data-dash-action="log-opp">+ Quick-Log Missed Setup (Ctrl+V)</button>
           </div>
-          ${buildSizeGaugeCardHtml()}
         </div>
         </div>
 

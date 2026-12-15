@@ -1,5 +1,12 @@
 # Ledger XAU — version marker
 
+## Size gauge as the sixth small KPI box (branch Ledger&SS)
+- The big gauge card is gone. "Size vs your unit" is now a small sixth box at the end of the KPI
+  row (latest MT5 position in entry units, 0-3u; label under it: lot and your unit). Row height
+  unchanged. Still draggable (key `sizegauge`, now in the KPI group).
+- Net P&L footer in R mode shortened so it fits with six boxes.
+- Not tested in real Electron; browser stub only.
+
 ## Size gauge in its own box (branch Ledger&SS)
 - "Size vs your unit" gauge is now its own card under Missed Opportunities (the Positions Inbox
   spans both). Shows your latest MT5 position in entry units, 0 to 3u. The five KPI boxes are

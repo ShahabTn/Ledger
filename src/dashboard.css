@@ -797,9 +797,11 @@
 .dash-toolbar .dash-today { margin: 0 0 0 auto; padding: 0; border: 0; gap: 18px; flex-wrap: nowrap; white-space: nowrap; min-height: 40px; }
 @media (max-width: 1200px) { .dash-toolbar .dash-today { flex-wrap: wrap; white-space: normal; gap: 10px 14px; } }
 
-/* Row 2: inbox spans two rows on the left; Missed Opportunities and the size gauge stack on the right */
-.dash-row2 > [data-dash-card="inbox"] { grid-row: span 2; justify-content: flex-start; gap: 10px; }
-.dash-gauge-card { align-items: stretch; text-align: center; justify-content: flex-start; gap: 6px; }
-.dash-gauge-svg { width: 100%; max-width: 230px; align-self: center; height: auto; margin: 4px 0 0; }
-.dash-gauge-foot { font-size: 11px; color: var(--ink-soft); }
-@media (max-width: 1020px) { .dash-row2 > [data-dash-card="inbox"] { grid-row: auto; } }
+/* Size gauge: sixth small KPI box */
+.dash-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.dash-gauge-card { align-items: stretch; text-align: center; gap: 0; justify-content: flex-start; }
+.dash-gauge-card .dash-kpi-lbl { text-align: left; }
+.dash-gauge-svg { width: 100%; max-width: 74px; height: auto; align-self: center; margin: 0; }
+.dash-gauge-foot { border: 0; padding: 0; margin: 2px 0 0; font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1120px) { .dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
