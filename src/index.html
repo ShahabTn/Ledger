@@ -1781,7 +1781,7 @@
     font-size:11px; padding:2px 8px; border-radius:999px; font-family:var(--grot);
   }
   .mtAnUnhideBtn:hover{color:var(--win); border-color:var(--win);}
-  tr.mtAnHiddenRow{opacity:0.55;}
+  tr.mtAnHidRow{opacity:0.55;}
   .mtAnLegend{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; font-size:11px; color:var(--ink-soft); margin:4px 0 8px;}
   .mtAnLegend>span{display:inline-flex; align-items:center; gap:5px;}
   .mtAnBadge{padding:1px 8px; border-radius:9px; font-weight:700; font-size:10px;}
@@ -20419,7 +20419,7 @@ function mtAnRenderCampaignsTable(){
     const isHidden = mtAnIsHidden(c);
     const tr = document.createElement('tr');
     tr.dataset.key = c.key;
-    if(isHidden) tr.classList.add('mtAnHiddenRow');
+    if(isHidden) tr.classList.add('mtAnHidRow');
     if(c.key === mtAnSelectedKey){ tr.style.background = 'var(--paper-deep)'; selectedRow = tr; }
 
     const dirColor = (c.direction === 'LONG' || c.direction === 'BUY') ? 'var(--win)' : (c.direction === 'SHORT' || c.direction === 'SELL') ? 'var(--loss)' : 'inherit';

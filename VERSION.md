@@ -1,5 +1,9 @@
 # Ledger XAU — version marker
 
+## MT5 tab: hidden positions no longer squished (branch Ledger&SS)
+- Bug: with the eye switched on, hidden positions showed as tiny crushed rows ("C 14 F S 0 $"). Two different things shared the CSS class `mtAnHiddenRow` (the table row and the "hidden legs" bar), so the row became a flex box. The table row now has its own class `mtAnHidRow` (dimmed, normal table layout).
+- Tested only by rendering the real CSS rule in a browser (row stays `display:table-row`), not in the full app and not in Electron.
+
 ## NEW TAB "Exit Str." (branch ledger_2 ONLY, not on Ledger&SS or main)
 - New tab after MT5. Idea and first draft from Gemini (MaeMfeXRayTab.tsx, React), rebuilt in plain JS
   in our own style: src/exitstr.js, src/exitstr.css, wiring in src/index.html.
