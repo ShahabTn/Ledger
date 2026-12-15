@@ -1,5 +1,8 @@
 # Ledger XAU — version marker
 
+## Cockpit TP/SL unit now defaults to Price (branch Ledger&SS)
+- The pts/Price switch starts on Price (was pts). Placeholders read "TP price / SL price".
+
 ## Cockpit: position rows more compact (branch Ledger&SS)
 - Each position row in the TP Manager box 90px → 74px (tighter padding, 24px inputs, smaller gaps). CSS only.
 

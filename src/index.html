@@ -4128,7 +4128,7 @@
         </button>
         <div class="lx-ck-all" id="ckTabAll">
           <div class="lx-ck-all-hd"><span data-i="ckSetAll">Set for all open positions</span>
-            <span class="lx-ck-unit" id="ckTpUnit" role="group" aria-label="Unit"><button type="button" data-tpunit="points" class="on">pts</button><button type="button" data-tpunit="price">Price</button></span></div>
+            <span class="lx-ck-unit" id="ckTpUnit" role="group" aria-label="Unit"><button type="button" data-tpunit="points">pts</button><button type="button" data-tpunit="price" class="on">Price</button></span></div>
           <div class="lx-ck-all-row">
             <div class="field"><label data-i="ckTp">Take profit</label><input type="number" step="any" min="0" id="ckAllTp" class="mono-keep" placeholder="—"></div>
             <div class="field"><label data-i="ckSl">Stop loss</label><input type="number" step="any" min="0" id="ckAllSl" class="mono-keep" placeholder="—"></div>
@@ -22433,7 +22433,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   }
 
   // ---- Set TP / SL on open positions (same engine as the TP Manager window) ----
-  let tpUnit = 'points';
+  let tpUnit = 'price';
   const tpDraft = {};
   const tpUnitLbl = () => tpUnit === 'price' ? t('ckUnitPrice') : t('ckUnitPts');
   document.querySelectorAll('#ckTpUnit [data-tpunit]').forEach(b => b.addEventListener('click', () => {
