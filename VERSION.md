@@ -1,5 +1,8 @@
 # Ledger XAU — version marker
 
+## MT5 account picker wider (branch Ledger&SS)
+- The account dropdown on the MT5 tab is now 270-360px wide with 13px text, so "Fusion Markets Pty Ltd · #335160" shows in full when closed. Height unchanged (28px) to stay level with Day and the tag filter.
+
 ## Cockpit: profit shown when you type a TP (branch Ledger&SS)
 - Set-for-all bar: under it a line "At TP 4010: +$35.00 · 3 positions" (turns red and says how many
   positions have the TP on the wrong side). Per row: typing a TP shows "-> +$6.00" next to the TP text.
