@@ -1,5 +1,10 @@
 # Ledger XAU — version marker
 
+## Bottom row: equal titles, centred content (branch Ledger&SS)
+- The three titles (Session Performance, Streak & Discipline, Trade Setup Efficiency) have the
+  same size. Content of Session Performance and Trade Setup Efficiency sits in the middle of its
+  box. Nothing else changed. Browser stub only.
+
 ## Size gauge bigger inside the same box (branch Ledger&SS)
 - Same box size. The gauge now fills the middle of the box (about 1.6 x bigger); the lot text sits
   bottom-left and "1u = unit" bottom-right, both inside the box. Browser stub only.

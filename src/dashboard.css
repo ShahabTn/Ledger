@@ -807,3 +807,7 @@
 .dash-gauge-unit { right: 12px; }
 @media (max-width: 1120px) { .dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Session Performance and Trade Setup Efficiency: content centred in the space under the title */
+[data-dash-card="sessions"] > .dash-sess-list,
+[data-dash-card="setups"] > .dash-setup-wrap { margin-top: auto; margin-bottom: auto; }

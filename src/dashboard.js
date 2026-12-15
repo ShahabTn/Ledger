@@ -1380,7 +1380,7 @@
 
           <div class="dash-card" data-dash-card="streak" data-dash-group="row4" draggable="true">
             <div style="display:flex;flex-direction:column;gap:10px;">
-              <h3>Streak &amp; Discipline</h3>
+              <div class="dash-card-hd"><h3>Streak &amp; Discipline</h3></div>
               <div style="font-size:12px;">Current Streak: <strong class="dash-win">${s.curStreak} Green Days</strong></div>
               <div class="dash-chain">
                 ${chainSlots.map((d, idx) => `
