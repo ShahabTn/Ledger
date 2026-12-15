@@ -1,5 +1,14 @@
 # Ledger XAU — version marker
 
+## TODAY info moved into the toolbar row + size gauge + guide update (branch Ledger&SS)
+- The TODAY info (1R, target, stop-out, size for 1R) now sits on the right of the
+  "Today / This Week / This Month" row, in line with it; it wraps under it on narrow windows.
+- Small half-circle gauge at its end: size of your latest MT5 position in entry units (0-3u;
+  blue small, green normal, orange and red oversized).
+- The guide that opens from the logo describes the TODAY line, gauge, $ | R switch, discipline
+  heatmap, Playbook tab, and R / unit terms (en, de, fa).
+- Not tested in real Electron. Guide window opened only as text check in the stub.
+
 ## R from your real balance + Today line + $/R switches + discipline heatmap (branch Ledger&SS)
 - **1R is no longer a fixed $100.** 1R of a day = Risk % (Compound Simulator) x the balance at
   that day's first MT5 campaign. Days without a balance use the nearest earlier known day, then

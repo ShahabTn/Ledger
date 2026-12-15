@@ -792,3 +792,8 @@
 .dash-disc-grid i.dh-u { background: var(--line); }
 .dash-disc-grid i.dh-n { border: 1px solid var(--line); }
 .dash-disc-grid i.dh-f { opacity: 0; }
+
+/* TODAY info now sits in the toolbar row, right side */
+.dash-toolbar .dash-today { margin: 0 0 0 auto; padding: 0; border: 0; gap: 18px; flex-wrap: nowrap; white-space: nowrap; min-height: 40px; }
+.dash-sgauge { display: inline-flex; align-items: center; line-height: 0; }
+@media (max-width: 1200px) { .dash-toolbar .dash-today { flex-wrap: wrap; white-space: normal; gap: 10px 14px; } }

@@ -793,9 +793,39 @@
       <span>1R <b class="dash-amber">${fmtMoney(t.r1, 2).replace('+', '')}</b></span>
       <span>${escHtml(tt('dashTarget', 'Target'))} <b>${m0(t.target)}</b> <i>(${t.targetR.toFixed(1)}R)</i></span>
       <span>${escHtml(tt('dashStopOut', 'Stop out'))} <b class="dash-loss">-${m0(t.cap)}</b> <i>(${t.capR.toFixed(1)}R)</i></span>
-      <span class="dash-today-sep">·</span>
-      <span>${escHtml(tt('dashSize1R', 'Size for 1R'))} <b>${t.lot1R.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))}</b> <i>(${escHtml(tt('dashYourUnit', 'your unit'))} ${t.unit.toFixed(2)} = ${t.unitR.toFixed(2)}R)</i></span>
+      <span>${escHtml(tt('dashSize1R', 'Size for 1R'))} <b>${t.lot1R.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))}</b></span>
+      ${buildSizeGaugeHtml(t)}
     </div>`;
+  }
+
+  // Half-circle gauge: size of your latest position in entry units (0 to 3u).
+  function buildSizeGaugeHtml(t) {
+    let last = null;
+    try {
+      const list = (typeof mtAnVisibleCampaigns === 'function' ? mtAnVisibleCampaigns() : []) || [];
+      list.forEach(c => {
+        const ts = new Date(c.openTime || c.closeTime || 0).getTime() || 0;
+        if (Number(c.volume) > 0 && (!last || ts >= last.ts)) last = { ts, vol: Number(c.volume) };
+      });
+    } catch (_) {}
+    if (!last || !(t.unit > 0)) return '';
+    const u = last.vol / t.unit, max = 3, v = Math.max(0, Math.min(1, u / max));
+    const pt = (a, r) => `${(50 + r * Math.cos(a)).toFixed(1)} ${(50 - r * Math.sin(a)).toFixed(1)}`;
+    const cols = ['#378ADD', '#639922', '#639922', '#EF9F27', '#E24B4A'];
+    let seg = '';
+    cols.forEach((c, i) => {
+      const g = 0.05, a0 = Math.PI - i * Math.PI / 5 - g, a1 = Math.PI - (i + 1) * Math.PI / 5 + g;
+      seg += `<path d="M ${pt(a0, 44)} A 44 44 0 0 1 ${pt(a1, 44)} L ${pt(a1, 29)} A 29 29 0 0 0 ${pt(a0, 29)} Z" fill="${c}"/>`;
+    });
+    const ang = Math.PI - v * Math.PI;
+    const r1 = Math.round(u * 10) / 10;
+    const txt = `${Number.isInteger(r1) ? r1 : r1.toFixed(1)}u`;
+    return `<span class="dash-sgauge" title="${escHtml(tt('dashSizeTip', 'Size of your last position in entry units'))}: ${escHtml(txt)}">
+      <svg viewBox="0 0 100 58" width="84" height="49" aria-hidden="true">${seg}
+        <line x1="50" y1="50" x2="${(50 + 38 * Math.cos(ang)).toFixed(1)}" y2="${(50 - 38 * Math.sin(ang)).toFixed(1)}" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="13" fill="var(--paper)" stroke="var(--gold)" stroke-width="2"/>
+        <text x="50" y="55" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--ink)">${escHtml(txt)}</text></svg>
+    </span>`;
   }
 
   // Small discipline heatmap: last 13 weeks, Mon-Fri, one cell a day, coloured
@@ -1126,13 +1156,13 @@
               <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
             </div>
           </div>
+          ${todayHtml}
           ${dndOn ? `<div class="dash-toolbar-right">
             <span class="dash-dnd-hint">Drag boxes or row grips (⋮⋮) to reorder</span>
             ${layoutCustom ? `<button type="button" class="dash-reset-btn" id="dashResetLayoutBtn">↺ Reset layout</button>` : ''}
           </div>` : ''}
         </div>
 
-        ${todayHtml}
 
         <!-- ROW 1: Exact 5-Card KPI Strip -->
         <div class="dash-row-slot" data-dash-row="kpis">
