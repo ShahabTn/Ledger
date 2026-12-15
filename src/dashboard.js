@@ -504,7 +504,7 @@
       offset += len;
       return el;
     }).join('');
-    return `<svg width="96" height="96" viewBox="0 0 96 96" style="flex-shrink:0;transform:rotate(-90deg);" aria-hidden="true">${segs}</svg>`;
+    return `<div class="dash-donut"><svg width="150" height="150" viewBox="0 0 96 96" style="transform:rotate(-90deg);" aria-hidden="true">${segs}</svg><div class="dash-donut-c"><b>${topTags.length}</b><span>${escHtml(tt('dashSetupsLbl', 'setups'))}</span></div></div>`;
   }
 
   const EQ_STYLE_KEY = 'ledger_xau_eq_style_v1';

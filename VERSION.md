@@ -1,5 +1,9 @@
 # Ledger XAU — version marker
 
+## Trade Setup Efficiency: bigger donut (branch Ledger&SS)
+- Donut is 150 px (was 96), centred on top with the number of setups inside; the legend sits
+  below it, one line each, long names cut with a tooltip. en, de, fa. Browser stub only.
+
 ## Compound Sim: growth curve and table boxes same height (branch Ledger&SS)
 - The two boxes now stretch to the same height; the chart uses the spare room. Browser stub only.
 
