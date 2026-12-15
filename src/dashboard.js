@@ -826,11 +826,12 @@
     const txt = `${Number.isInteger(r1) ? r1 : r1.toFixed(1)}u`;
     return `<div class="dash-kpi dash-gauge-card" data-dash-card="sizegauge" data-dash-group="kpis" draggable="true">
       <div class="dash-kpi-lbl">${title}</div>
-      <svg viewBox="0 0 200 118" class="dash-gauge-svg" role="img" aria-label="${title}: ${escHtml(txt)}">${seg}
+      <svg viewBox="0 0 200 122" class="dash-gauge-svg" role="img" aria-label="${title}: ${escHtml(txt)}">${seg}
                 <line x1="100" y1="100" x2="${(100 + 66 * Math.cos(ang)).toFixed(1)}" y2="${(100 - 66 * Math.sin(ang)).toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
         <circle cx="100" cy="100" r="20" fill="var(--paper)" stroke="var(--gold)" stroke-width="3"/>
         <text x="100" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${escHtml(txt)}</text></svg>
-      <div class="dash-gauge-foot">${last.vol.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))} · 1u = ${t.unit.toFixed(2)}</div>
+      <span class="dash-gauge-lot">${last.vol.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))}</span>
+      <span class="dash-gauge-unit">1u = ${t.unit.toFixed(2)}</span>
     </div>`;
   }
 

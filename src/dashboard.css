@@ -799,9 +799,11 @@
 
 /* Size gauge: sixth small KPI box */
 .dash-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.dash-gauge-card { align-items: stretch; text-align: center; gap: 0; justify-content: flex-start; }
-.dash-gauge-card .dash-kpi-lbl { text-align: left; }
-.dash-gauge-svg { width: 100%; max-width: 74px; height: auto; align-self: center; margin: 0; }
-.dash-gauge-foot { border: 0; padding: 0; margin: 2px 0 0; font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-gauge-card { position: relative; overflow: hidden; min-height: 96px; }
+.dash-gauge-card .dash-kpi-lbl { position: relative; z-index: 1; text-align: left; }
+.dash-gauge-svg { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); width: 50%; max-width: 150px; height: auto; }
+.dash-gauge-lot, .dash-gauge-unit { position: absolute; bottom: 8px; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
+.dash-gauge-lot { left: 12px; }
+.dash-gauge-unit { right: 12px; }
 @media (max-width: 1120px) { .dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

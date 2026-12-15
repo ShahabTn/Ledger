@@ -1,5 +1,9 @@
 # Ledger XAU — version marker
 
+## Size gauge bigger inside the same box (branch Ledger&SS)
+- Same box size. The gauge now fills the middle of the box (about 1.6 x bigger); the lot text sits
+  bottom-left and "1u = unit" bottom-right, both inside the box. Browser stub only.
+
 ## Size gauge as the sixth small KPI box (branch Ledger&SS)
 - The big gauge card is gone. "Size vs your unit" is now a small sixth box at the end of the KPI
   row (latest MT5 position in entry units, 0-3u; label under it: lot and your unit). Row height
