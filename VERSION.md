@@ -1,5 +1,12 @@
 # Ledger XAU — version marker
 
+## Cockpit: profit shown when you type a TP (branch Ledger&SS)
+- Set-for-all bar: under it a line "At TP 4010: +$35.00 · 3 positions" (turns red and says how many
+  positions have the TP on the wrong side). Per row: typing a TP shows "-> +$6.00" next to the TP text.
+- Maths: (TP - entry) x lots x 100 for buys, reversed for sells; in pts mode 1 pt = $0.01 of price.
+  XAU symbols only. Estimate is price-to-price, it ignores spread, swap and commission.
+- Tested only against the browser mock (figures checked by hand), never live.
+
 ## Cockpit TP/SL unit now defaults to Price (branch Ledger&SS)
 - The pts/Price switch starts on Price (was pts). Placeholders read "TP price / SL price".
 

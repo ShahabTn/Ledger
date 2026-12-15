@@ -4134,6 +4134,7 @@
             <div class="field"><label data-i="ckSl">Stop loss</label><input type="number" step="any" min="0" id="ckAllSl" class="mono-keep" placeholder="—"></div>
             <button type="button" class="btn lx-ck-apply" id="ckAllApply" data-i="ckApply">Apply</button>
           </div>
+          <div class="lx-ck-est" id="ckAllEst"></div>
         </div>
         <div class="lx-ck-pos" id="ckTabPosList">
           <div class="lx-ck-empty">Connect MT5 or open a position to manage live trades here.</div>
@@ -4654,7 +4655,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Rules", pbSub:"Your setups and the rules a trade must meet. Stats come from your journaled trades that carry the setup's tags.", pbEmptyH:"Start your first setup", pbEmptySub:"Create one for each pattern you trade, link its tags, and write the rules a trade must meet.", pbStep1H:"Name it", pbStep1T:"For example C2C + TF-Lines", pbStep2H:"Link tags", pbStep2T:"Trades with all of them count", pbStep3H:"Write rules", pbStep3T:"Check them before each entry", pbYourTags:"Your tags:", pbNew:"+ New setup", pbEdit:"Edit", pbDup:"Duplicate", pbDel:"Delete", pbTrades:"Trades", pbWin:"Win %", pbNet:"Net $", pbPF:"Profit factor", pbExp:"Expectancy", pbFollowed:"Followed plan", pbPerTrade:"/trade", pbRules:"RULES", pbAddRule:"Add a rule and press Enter", pbView:"View trades", pbName:"Setup name", pbNamePh:"e.g. C2C + TF-Lines", pbTags:"Linked tags", pbTagsHint:"A trade that has all of these tags counts for this setup.", pbDesc:"Description", pbDescPh:"What is this setup and when does it apply?", pbCancel:"Cancel", pbCreate:"Create setup", pbSave:"Save", pbEmpty:"No setups yet. Create one for each pattern you trade, link its tags and write the rules a trade must meet.", pbDelAsk:"Delete this setup? Your trades are not touched.", pbNoTags:"Link at least one tag to see stats", pbNoTrades:"No trades with these tags yet", pbCopy:"(copy)", pbNeedName:"Give the setup a name", pbMoveUp:"Move up", pbMoveDown:"Move down", pbRemove:"Remove",
     nbTab:"5. Notebook", nbNew:"+ New note", nbNote:"Note", nbWrite:"Write…", nbDelete:"Delete note", nbEmpty:"No notes yet", nbDelAsk:"Delete this note?",
-    ckKeys:"Keys", ckKeysHd:"Assign a key to each action", ckKeysNote:"Keys only act while Hotkeys is On. A key another app uses is refused. Use an F-key, or Ctrl/Alt/Cmd plus a key.", ckAssign:"Assign", ckChange:"Change", ckCancel:"Cancel", ckPress:"press a key…", ckNotSet:"not set", ckAct_buy:"Buy", ckAct_sell:"Sell", ckAct_close_wins:"Close all winners", ckAct_close_half_wins:"Close 50% and trail the rest", ckAct_lock_profit:"Lock profit", ckAct_apply_tp_all:"Apply my TP and SL to all", ckAct_clear_tp_all:"Clear all TP/SL", ckAct_stop_trail:"Stop trailing", ckActSub_apply_tp_all:"values in the Set for all bar", ckSetAll:"Set for all open positions", ckTp:"Take profit", ckSl:"Stop loss", ckApply:"Apply", ckSet:"Set", ckClearAll:"Clear all TP/SL", ckUnitPts:"pts", ckUnitPrice:"price", compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
+    ckKeys:"Keys", ckKeysHd:"Assign a key to each action", ckKeysNote:"Keys only act while Hotkeys is On. A key another app uses is refused. Use an F-key, or Ctrl/Alt/Cmd plus a key.", ckAssign:"Assign", ckChange:"Change", ckCancel:"Cancel", ckPress:"press a key…", ckNotSet:"not set", ckAct_buy:"Buy", ckAct_sell:"Sell", ckAct_close_wins:"Close all winners", ckAct_close_half_wins:"Close 50% and trail the rest", ckAct_lock_profit:"Lock profit", ckAct_apply_tp_all:"Apply my TP and SL to all", ckAct_clear_tp_all:"Clear all TP/SL", ckAct_stop_trail:"Stop trailing", ckActSub_apply_tp_all:"values in the Set for all bar", ckEstAt:"At TP {v}", ckEstPos1:"1 position", ckEstPosN:"{n} positions", ckEstWrong:"{n} on the wrong side", ckSetAll:"Set for all open positions", ckTp:"Take profit", ckSl:"Stop loss", ckApply:"Apply", ckSet:"Set", ckClearAll:"Clear all TP/SL", ckUnitPts:"pts", ckUnitPrice:"price", compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
     dashSetupsLbl:"setups", dashToday:"TODAY", dashSizeTitle:"Size vs your unit", dashSizeNone:"No MT5 position yet.", dashLastPos:"last position", dashTarget:"Target", dashStopOut:"Stop out", dashSize1R:"Size for 1R", dashLot:"lot", dashYourUnit:"your unit", dashLast13:"LAST 13 WEEKS", dashFollowed:"followed", dashMostly:"mostly", dashBroke:"broke",
     compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
@@ -5072,7 +5073,7 @@ const I18N = {
 
     tabPlaybook:"Playbook", pbTitle:"Playbook & Regeln", pbSub:"Deine Setups und die Regeln, die ein Trade erfüllen muss. Die Zahlen stammen aus deinen Trades mit den Tags des Setups.", pbEmptyH:"Lege dein erstes Setup an", pbEmptySub:"Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln, die ein Trade erfüllen muss.", pbStep1H:"Benennen", pbStep1T:"Zum Beispiel C2C + TF-Lines", pbStep2H:"Tags verknüpfen", pbStep2T:"Trades mit allen Tags zählen", pbStep3H:"Regeln schreiben", pbStep3T:"Vor jedem Einstieg prüfen", pbYourTags:"Deine Tags:", pbNew:"+ Neues Setup", pbEdit:"Bearbeiten", pbDup:"Duplizieren", pbDel:"Löschen", pbTrades:"Trades", pbWin:"Gewinn %", pbNet:"Netto $", pbPF:"Profitfaktor", pbExp:"Erwartung", pbFollowed:"Plan befolgt", pbPerTrade:"/Trade", pbRules:"REGELN", pbAddRule:"Regel eingeben und Enter drücken", pbView:"Trades anzeigen", pbName:"Name des Setups", pbNamePh:"z. B. C2C + TF-Lines", pbTags:"Verknüpfte Tags", pbTagsHint:"Ein Trade mit allen diesen Tags zählt für dieses Setup.", pbDesc:"Beschreibung", pbDescPh:"Was ist dieses Setup und wann gilt es?", pbCancel:"Abbrechen", pbCreate:"Setup anlegen", pbSave:"Speichern", pbEmpty:"Noch keine Setups. Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln.", pbDelAsk:"Dieses Setup löschen? Deine Trades bleiben unberührt.", pbNoTags:"Mindestens einen Tag verknüpfen, um Zahlen zu sehen", pbNoTrades:"Noch keine Trades mit diesen Tags", pbCopy:"(Kopie)", pbNeedName:"Gib dem Setup einen Namen", pbMoveUp:"Nach oben", pbMoveDown:"Nach unten", pbRemove:"Entfernen",
     nbTab:"5. Notizbuch", nbNew:"+ Neue Notiz", nbNote:"Notiz", nbWrite:"Schreiben…", nbDelete:"Notiz löschen", nbEmpty:"Noch keine Notizen", nbDelAsk:"Diese Notiz löschen?",
-    ckKeys:"Tasten", ckKeysHd:"Jeder Aktion eine Taste zuweisen", ckKeysNote:"Tasten wirken nur, wenn Hotkeys auf An steht. Eine Taste, die eine andere App nutzt, wird abgelehnt. F-Taste oder Strg/Alt/Cmd plus Taste.", ckAssign:"Zuweisen", ckChange:"Ändern", ckCancel:"Abbrechen", ckPress:"Taste drücken…", ckNotSet:"nicht gesetzt", ckAct_buy:"Kaufen", ckAct_sell:"Verkaufen", ckAct_close_wins:"Alle Gewinner schließen", ckAct_close_half_wins:"50% schließen, Rest nachziehen", ckAct_lock_profit:"Gewinn sichern", ckAct_apply_tp_all:"Mein TP und SL auf alle", ckAct_clear_tp_all:"Alle TP/SL löschen", ckAct_stop_trail:"Nachziehen stoppen", ckActSub_apply_tp_all:"Werte aus der Leiste Für alle setzen", ckSetAll:"Für alle offenen Positionen setzen", ckTp:"Take Profit", ckSl:"Stop Loss", ckApply:"Anwenden", ckSet:"Setzen", ckClearAll:"Alle TP/SL löschen", ckUnitPts:"Pkt", ckUnitPrice:"Preis", compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
+    ckKeys:"Tasten", ckKeysHd:"Jeder Aktion eine Taste zuweisen", ckKeysNote:"Tasten wirken nur, wenn Hotkeys auf An steht. Eine Taste, die eine andere App nutzt, wird abgelehnt. F-Taste oder Strg/Alt/Cmd plus Taste.", ckAssign:"Zuweisen", ckChange:"Ändern", ckCancel:"Abbrechen", ckPress:"Taste drücken…", ckNotSet:"nicht gesetzt", ckAct_buy:"Kaufen", ckAct_sell:"Verkaufen", ckAct_close_wins:"Alle Gewinner schließen", ckAct_close_half_wins:"50% schließen, Rest nachziehen", ckAct_lock_profit:"Gewinn sichern", ckAct_apply_tp_all:"Mein TP und SL auf alle", ckAct_clear_tp_all:"Alle TP/SL löschen", ckAct_stop_trail:"Nachziehen stoppen", ckActSub_apply_tp_all:"Werte aus der Leiste Für alle setzen", ckEstAt:"Bei TP {v}", ckEstPos1:"1 Position", ckEstPosN:"{n} Positionen", ckEstWrong:"{n} auf der falschen Seite", ckSetAll:"Für alle offenen Positionen setzen", ckTp:"Take Profit", ckSl:"Stop Loss", ckApply:"Anwenden", ckSet:"Setzen", ckClearAll:"Alle TP/SL löschen", ckUnitPts:"Pkt", ckUnitPrice:"Preis", compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
     dashSetupsLbl:"Setups", dashToday:"HEUTE", dashSizeTitle:"Größe vs. deine Einheit", dashSizeNone:"Noch keine MT5-Position.", dashLastPos:"letzte Position", dashTarget:"Ziel", dashStopOut:"Stopp-Out", dashSize1R:"Größe für 1R", dashLot:"Lot", dashYourUnit:"deine Einheit", dashLast13:"LETZTE 13 WOCHEN", dashFollowed:"befolgt", dashMostly:"meist", dashBroke:"gebrochen",
     compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
@@ -5488,7 +5489,7 @@ const I18N = {
 
     tabPlaybook:"پلی‌بوک", pbTitle:"پلی‌بوک و قوانین", pbSub:"ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. آمار از معاملات دارای تگ‌های ستاپ می‌آید.", pbEmptyH:"اولین ستاپ خود را بسازید", pbEmptySub:"برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانینی را که معامله باید رعایت کند بنویسید.", pbStep1H:"نام بگذارید", pbStep1T:"مثلاً C2C + TF-Lines", pbStep2H:"تگ وصل کنید", pbStep2T:"معاملاتی که همهٔ آن‌ها را دارند حساب می‌شوند", pbStep3H:"قوانین را بنویسید", pbStep3T:"پیش از هر ورود بررسی کنید", pbYourTags:"تگ‌های شما:", pbNew:"+ ستاپ جدید", pbEdit:"ویرایش", pbDup:"کپی", pbDel:"حذف", pbTrades:"معاملات", pbWin:"برد %", pbNet:"خالص $", pbPF:"ضریب سود", pbExp:"امید ریاضی", pbFollowed:"رعایت پلن", pbPerTrade:"/معامله", pbRules:"قوانین", pbAddRule:"قانون را بنویسید و Enter بزنید", pbView:"نمایش معاملات", pbName:"نام ستاپ", pbNamePh:"مثلاً C2C + TF-Lines", pbTags:"تگ‌های مرتبط", pbTagsHint:"معامله‌ای که همهٔ این تگ‌ها را دارد برای این ستاپ حساب می‌شود.", pbDesc:"توضیح", pbDescPh:"این ستاپ چیست و کی کاربرد دارد؟", pbCancel:"انصراف", pbCreate:"ساخت ستاپ", pbSave:"ذخیره", pbEmpty:"هنوز ستاپی نیست. برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانین را بنویسید.", pbDelAsk:"این ستاپ حذف شود؟ معاملات دست نمی‌خورند.", pbNoTags:"برای دیدن آمار حداقل یک تگ وصل کنید", pbNoTrades:"هنوز معامله‌ای با این تگ‌ها نیست", pbCopy:"(کپی)", pbNeedName:"برای ستاپ نام بگذارید", pbMoveUp:"بالا", pbMoveDown:"پایین", pbRemove:"حذف",
     nbTab:"۵. دفترچه", nbNew:"+ یادداشت جدید", nbNote:"یادداشت", nbWrite:"بنویسید…", nbDelete:"حذف یادداشت", nbEmpty:"هنوز یادداشتی نیست", nbDelAsk:"این یادداشت حذف شود؟",
-    ckKeys:"کلیدها", ckKeysHd:"به هر عملیات یک کلید بدهید", ckKeysNote:"کلیدها فقط وقتی کار می‌کنند که میانبرها روشن باشد. کلیدی که برنامهٔ دیگری دارد رد می‌شود. کلید F یا Ctrl/Alt/Cmd به‌همراه یک کلید.", ckAssign:"تعیین", ckChange:"تغییر", ckCancel:"لغو", ckPress:"یک کلید بزنید…", ckNotSet:"تعیین نشده", ckAct_buy:"خرید", ckAct_sell:"فروش", ckAct_close_wins:"بستن همهٔ سودی‌ها", ckAct_close_half_wins:"بستن ۵۰٪ و دنبال‌کردن باقی", ckAct_lock_profit:"قفل سود", ckAct_apply_tp_all:"اعمال TP و SL من روی همه", ckAct_clear_tp_all:"پاک‌کردن همهٔ TP/SL", ckAct_stop_trail:"توقف دنبال‌کردن", ckActSub_apply_tp_all:"مقادیر نوار «تنظیم برای همه»", ckSetAll:"تنظیم برای همهٔ موقعیت‌های باز", ckTp:"حد سود", ckSl:"حد ضرر", ckApply:"اعمال", ckSet:"ثبت", ckClearAll:"پاک‌کردن همهٔ TP/SL", ckUnitPts:"پوینت", ckUnitPrice:"قیمت", compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
+    ckKeys:"کلیدها", ckKeysHd:"به هر عملیات یک کلید بدهید", ckKeysNote:"کلیدها فقط وقتی کار می‌کنند که میانبرها روشن باشد. کلیدی که برنامهٔ دیگری دارد رد می‌شود. کلید F یا Ctrl/Alt/Cmd به‌همراه یک کلید.", ckAssign:"تعیین", ckChange:"تغییر", ckCancel:"لغو", ckPress:"یک کلید بزنید…", ckNotSet:"تعیین نشده", ckAct_buy:"خرید", ckAct_sell:"فروش", ckAct_close_wins:"بستن همهٔ سودی‌ها", ckAct_close_half_wins:"بستن ۵۰٪ و دنبال‌کردن باقی", ckAct_lock_profit:"قفل سود", ckAct_apply_tp_all:"اعمال TP و SL من روی همه", ckAct_clear_tp_all:"پاک‌کردن همهٔ TP/SL", ckAct_stop_trail:"توقف دنبال‌کردن", ckActSub_apply_tp_all:"مقادیر نوار «تنظیم برای همه»", ckEstAt:"در TP {v}", ckEstPos1:"۱ موقعیت", ckEstPosN:"{n} موقعیت", ckEstWrong:"{n} در سمت اشتباه", ckSetAll:"تنظیم برای همهٔ موقعیت‌های باز", ckTp:"حد سود", ckSl:"حد ضرر", ckApply:"اعمال", ckSet:"ثبت", ckClearAll:"پاک‌کردن همهٔ TP/SL", ckUnitPts:"پوینت", ckUnitPrice:"قیمت", compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
     dashSetupsLbl:"ستاپ", dashToday:"امروز", dashSizeTitle:"اندازه نسبت به واحد شما", dashSizeNone:"هنوز موقعیت MT5 نیست.", dashLastPos:"آخرین موقعیت", dashTarget:"هدف", dashStopOut:"توقف روز", dashSize1R:"حجم برای ۱R", dashLot:"لات", dashYourUnit:"واحد شما", dashLast13:"۱۳ هفته اخیر", dashFollowed:"طبق برنامه", dashMostly:"اغلب", dashBroke:"نقض",
     compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",
@@ -22417,7 +22418,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
             const side = String(p.type || '').toUpperCase();
             return `<div class="lx-ck-pos-row">
               <div class="lx-ck-pos-top"><span>${mtAnEscapeHtml(p.symbol || 'XAUUSD')} <b class="${side === 'BUY' ? 'pos' : 'neg'}">${side}</b> ×${Number(p.volume || 0).toFixed(2)}</span><b class="mono-keep ${pl >= 0 ? 'pos' : 'neg'}">${pl >= 0 ? '+' : '−'}$${Math.abs(pl).toFixed(2)}</b></div>
-              <div class="lx-ck-pos-sub"><span>${p.tp ? 'TP ' + p.tp : 'No TP'} · ${p.sl ? 'SL ' + p.sl : 'No SL'}</span><span class="mono-keep">#${p.ticket || ''}</span></div>
+              <div class="lx-ck-pos-sub"><span>${p.tp ? 'TP ' + p.tp : 'No TP'} · ${p.sl ? 'SL ' + p.sl : 'No SL'}<b class="lx-ck-pos-est"></b></span><span class="mono-keep">#${p.ticket || ''}</span></div>
               <div class="lx-ck-pos-set" data-ticket="${p.ticket}">
                 <input type="number" step="any" min="0" class="mono-keep" data-tpf="tp" placeholder="TP ${tpUnitLbl()}" value="${mtAnEscapeHtml(String((tpDraft[p.ticket] || {}).tp ?? ''))}">
                 <input type="number" step="any" min="0" class="mono-keep" data-tpf="sl" placeholder="SL ${tpUnitLbl()}" value="${mtAnEscapeHtml(String((tpDraft[p.ticket] || {}).sl ?? ''))}">
@@ -22426,6 +22427,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
             </div>`;
           }).join('') : `<div class="lx-ck-empty">No open positions right now.</div>`;
         }
+        livePos = pos; updateAllEst(); updateRowEsts();
       } else {
         if($('ckTabTpFoot')) $('ckTabTpFoot').textContent = 'MT5 not connected — open MT5 terminal to trade live.';
       }
@@ -22434,17 +22436,49 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
 
   // ---- Set TP / SL on open positions (same engine as the TP Manager window) ----
   let tpUnit = 'price';
+  let livePos = [];
   const tpDraft = {};
   const tpUnitLbl = () => tpUnit === 'price' ? t('ckUnitPrice') : t('ckUnitPts');
+  // What a target would be worth. XAUUSD: 1.00 lot = 100 oz, so $1 of price = $100 per lot.
+  const fmtUsd = v => (v >= 0 ? '+' : '−') + '$' + Math.abs(v).toFixed(2);
+  function tpEst(p, val){
+    val = Number(val);
+    if(!(val > 0) || !/XAU/i.test(String(p.symbol || ''))) return null;
+    const buy = String(p.type).toLowerCase() === 'buy';
+    const dist = tpUnit === 'price' ? (val - Number(p.price_open)) * (buy ? 1 : -1) : val * 0.01;
+    const r = dist * (Number(p.volume) || 0) * 100;
+    return Number.isFinite(r) ? r : null;
+  }
+  function updateAllEst(){
+    const el = $('ckAllEst'); if(!el) return;
+    const v = $('ckAllTp') ? $('ckAllTp').value : '';
+    if(!(Number(v) > 0) || !livePos.length){ el.innerHTML = ''; return; }
+    let tot = 0, n = 0, bad = 0;
+    livePos.forEach(p => { const e = tpEst(p, v); if(e == null) return; if(e < 0) bad++; tot += e; n++; });
+    if(!n){ el.innerHTML = ''; return; }
+    el.innerHTML = escHtml(t('ckEstAt').replace('{v}', v)) + ': <b class="' + (tot >= 0 ? 'pos' : 'neg') + '">' + fmtUsd(tot) + '</b> · ' +
+      escHtml(n === 1 ? t('ckEstPos1') : t('ckEstPosN').replace('{n}', n)) + (bad ? ' · <span class="neg">' + escHtml(t('ckEstWrong').replace('{n}', bad)) + '</span>' : '');
+  }
+  function updateRowEst(row){
+    const holder = row.closest('.lx-ck-pos-row'); const out = holder && holder.querySelector('.lx-ck-pos-est'); if(!out) return;
+    const p = livePos.find(x => String(x.ticket) === row.getAttribute('data-ticket'));
+    const e = p ? tpEst(p, row.querySelector('[data-tpf=tp]').value) : null;
+    out.className = 'lx-ck-pos-est ' + (e != null && e < 0 ? 'neg' : 'pos');
+    out.textContent = e == null ? '' : ' → ' + fmtUsd(e);
+  }
+  function updateRowEsts(){ document.querySelectorAll('#ckTabPosList [data-ticket]').forEach(updateRowEst); }
   document.querySelectorAll('#ckTpUnit [data-tpunit]').forEach(b => b.addEventListener('click', () => {
     tpUnit = b.getAttribute('data-tpunit');
     document.querySelectorAll('#ckTpUnit [data-tpunit]').forEach(x => x.classList.toggle('on', x === b));
     document.querySelectorAll('#ckTabPosList [data-tpf]').forEach(i => { i.placeholder = (i.getAttribute('data-tpf') === 'tp' ? 'TP ' : 'SL ') + tpUnitLbl(); });
+    updateAllEst(); updateRowEsts();
   }));
+  $('ckAllTp')?.addEventListener('input', updateAllEst);
   $('ckTabPosList')?.addEventListener('input', e => {
     const i = e.target.closest('[data-tpf]'); if(!i) return;
     const tk = i.closest('[data-ticket]').getAttribute('data-ticket');
     (tpDraft[tk] = tpDraft[tk] || {})[i.getAttribute('data-tpf')] = i.value;
+    updateRowEst(i.closest('[data-ticket]'));
   });
   async function tpRun(tickets, tpVal, slVal, clear, opts){
     opts = opts || {};

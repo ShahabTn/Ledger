@@ -7195,3 +7195,9 @@ html:not([data-nav="side"]) .tabs .tab[data-tab="snapshot"] { margin-left: auto 
 .lx-ck-keyrow .x[hidden]{display:block;visibility:hidden}
 .lx-ck-keys-note{font-size:11px;color:var(--ink-soft);margin-top:8px}
 .lx-ck-keyerr{font-size:11px;color:var(--loss);min-height:0;margin-top:4px}
+
+.lx-ck-est{font-size:11.5px;color:var(--ink-soft);margin-top:7px}
+.lx-ck-est:empty{display:none}
+.lx-ck-est .pos,.lx-ck-pos-est.pos{color:var(--win)}
+.lx-ck-est .neg,.lx-ck-pos-est.neg{color:var(--loss)}
+.lx-ck-pos-est{font-weight:600}
