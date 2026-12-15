@@ -1,5 +1,22 @@
 # Ledger XAU — version marker
 
+## NEW TAB "Exit Str." (branch ledger_2 ONLY, not on Ledger&SS or main)
+- New tab after MT5. Idea and first draft from Gemini (MaeMfeXRayTab.tsx, React), rebuilt in plain JS
+  in our own style: src/exitstr.js, src/exitstr.css, wiring in src/index.html.
+- Question it answers: what would your real MT5 campaigns have made with a stop cap, a fixed
+  take-profit and a move to breakeven? Toolbar ($|R, tag, session), 4 comparison boxes, MAE-vs-MFE
+  map, exit rule simulator (+ computed sweet spot), equity curve actual vs simulated (+ missed setups
+  on their own days), audit table, slide-over with the real run and the hour after the close.
+- Real data, not Gemini's samples: 1R of that day, real minute path (order of heat and profit is
+  read from it), real after-close hour, journal tags, the app's own session rule. The rules are
+  replayed minute by minute along the real path. Campaigns without a path fall back on an assumed
+  order (the tab says how many).
+- NOT ported from Gemini: the random fake candle replay, and the even spread of missed setups.
+- Honest limits: minute samples only; the sweet spot is fitted on the same campaigns it is graded
+  on (the tab says so); the simulation ignores slippage, spread and commission.
+- Tested only in the browser stub with 22 made-up campaigns (net numbers re-checked in Python to
+  within rounding). Never against your real MT5 data or in real Electron.
+
 ## MT5 account picker wider (branch Ledger&SS)
 - The account dropdown on the MT5 tab is now 270-360px wide with 13px text, so "Fusion Markets Pty Ltd · #335160" shows in full when closed. Height unchanged (28px) to stay level with Day and the tag filter.
 
