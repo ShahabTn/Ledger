@@ -1,5 +1,8 @@
 # Ledger XAU — version marker
 
+## Cockpit: position rows more compact (branch Ledger&SS)
+- Each position row in the TP Manager box 90px → 74px (tighter padding, 24px inputs, smaller gaps). CSS only.
+
 ## Hotkey assignment: a key for each action (branch Ledger&SS)
 - Cockpit tab: "Keys" button in the HOTKEYS group opens a list (Buy, Sell, Close all winners,
   Close 50% + trail, Lock profit, Apply my TP/SL to all, Clear all TP/SL, Stop trailing).
