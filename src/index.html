@@ -9851,7 +9851,9 @@ function modalLabApply(c){
   setInterval(() => { if(!document.hidden) snapImport(); }, 2000);
 })();
 
+let qRenderRun = 0;   // only the newest renderQuestions() call may draw (overlapping calls used to add every card twice)
 async function renderQuestions(){
+  const myRun = ++qRenderRun;
 
   // The Questions tab was replaced by the TP Manager. Everything below still
   // works and your questions are still saved and synced — there is simply
@@ -9877,8 +9879,8 @@ async function renderQuestions(){
   if(!list) return;
   if(rows.length === 0){ list.innerHTML = ''; emptyMsg.style.display='block'; return; }
   emptyMsg.style.display = 'none';
-  list.innerHTML = '';
   currentQIds = rows.map(q=>q.id);
+  const qFrag = document.createDocumentFragment();   // built off-screen, put on the page in one go at the end
 
   for(const q of rows){
     const card = document.createElement('div');
@@ -9894,6 +9896,7 @@ async function renderQuestions(){
       const dataUrl = await resolveShotDataUrl(s);
       if(dataUrl) shotImgs.push(dataUrl);
     }
+    if(myRun !== qRenderRun) return;   // a newer render started while we waited: let it draw
     const shotsHtml = shotImgs.map(u=>`<img src="${u}">`).join('');
     const tagsHtml = (q.tags||[]).map(tg=>`<span class="tag-r">${tg}</span>`).join(' ');
 
@@ -9934,8 +9937,11 @@ async function renderQuestions(){
       renderQuestions();
     });
 
-    list.appendChild(card);
+    qFrag.appendChild(card);
   }
+  if(myRun !== qRenderRun) return;
+  list.innerHTML = '';
+  list.appendChild(qFrag);
 }
 
 async function openQuestionModal(id){

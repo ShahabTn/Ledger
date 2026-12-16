@@ -1,5 +1,10 @@
 # Ledger XAU — version marker
 
+## Q&A tab: a question no longer shows twice (branch Ledger&SS)
+- Bug: one saved question could be drawn two (or more) times. The list drawer waits for each screenshot to load, and several parts of the app call it at the same moment (start, tab switch, sync); each one cleared the list and then added the card. The counter ("1 shown") was right, the list was not.
+- Fix: cards are built off-screen and only the newest run puts them on the page.
+- Tested: the real function in a browser with a slow screenshot loader, 3 calls at once: old code 3 cards, new code 1 card. Not tested in the full app or Electron. Other tabs may have the same pattern; not checked.
+
 ## MT5 tab: hidden positions no longer squished (branch Ledger&SS)
 - Bug: with the eye switched on, hidden positions showed as tiny crushed rows ("C 14 F S 0 $"). Two different things shared the CSS class `mtAnHiddenRow` (the table row and the "hidden legs" bar), so the row became a flex box. The table row now has its own class `mtAnHidRow` (dimmed, normal table layout).
 - Tested only by rendering the real CSS rule in a browser (row stays `display:table-row`), not in the full app and not in Electron.
