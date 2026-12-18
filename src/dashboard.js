@@ -1114,6 +1114,102 @@
       + `</div>`;
   }
 
+  // AMG Option 1: 6 slim cards matched edge-to-edge with the 6 KPI cards below.
+  function buildAmgDashHtml() {
+    let g = null;
+    try { g = (window.LedgerAMG && typeof window.LedgerAMG.summary === 'function') ? window.LedgerAMG.summary() : null; } catch (_) { g = null; }
+    if (!g) return '';
+    const rtl = (document.getElementById('htmlRoot') || document.documentElement).getAttribute('dir') === 'rtl';
+    const iso = v => (rtl ? '\u2066' + v + '\u2069' : v);
+    const m2 = (v, sign) => iso((v < 0 ? '-' : (sign && v > 0 ? '+' : '')) + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const m0 = (v, sign) => iso((v < 0 ? '-' : (sign && v > 0 ? '+' : '')) + '$' + Math.round(Math.abs(v)).toLocaleString('en-US'));
+    const nav = 'data-dash-nav="amg" role="button" tabindex="0"';
+    const n = g.next || { none: true };
+
+    // 1. Today · Target
+    let c1Right = '<span class="amg-mono muted">—</span>';
+    let c1Val = '<div class="amg-d-val amg-mono muted">—</div>';
+    let c1Bar = '<div class="amg-dbar"><i style="width:0%"></i></div>';
+    let c1Sub = '<div class="amg-d-sub"><span>No plan day today</span></div>';
+    // 2. Next Trade
+    let c2Right = '<span class="amg-mono muted">—</span>';
+    let c2Val = '<div class="amg-d-val amg-mono muted">Standby</div>';
+    let c2Sub = '<div class="amg-d-sub"><span>Open AMG tab</span></div>';
+    // 3. Daily Loss Room
+    let c3Right = `<span class="amg-mono muted">-${Number(g.maxLossPct || 2).toFixed(1).replace(/\.0$/, '')}% cap</span>`;
+    let c3Val = '<div class="amg-d-val amg-mono muted">—</div>';
+    let c3Bar = '<div class="amg-dbar"><i class="g" style="width:0%"></i></div>';
+    let c3Sub = '<div class="amg-d-sub"><span>No active session</span></div>';
+
+    if (!n.none && n.stopped) {
+      const isT = n.stopped === 'target';
+      const pct = n.d.target > 0 ? Math.max(0, Math.min(100, n.d.pl / n.d.target * 100)) : 0;
+      c1Right = `<span class="amg-mono ${isT ? 'pos' : 'neg'}">${Math.round(pct)}%</span>`;
+      c1Val = `<div class="amg-d-val amg-mono ${n.d.pl >= 0 ? 'pos' : 'neg'}">${escHtml(m2(n.d.pl, true))}</div>`;
+      c1Bar = `<div class="amg-dbar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+      c1Sub = `<div class="amg-d-sub"><span>${isT ? 'Target reached' : 'Loss limit hit'}</span></div>`;
+
+      c2Right = `<span class="amg-mono ${isT ? 'pos' : 'neg'}">Stopped</span>`;
+      c2Val = `<div class="amg-d-val amg-mono ${isT ? 'pos' : 'neg'}">Done</div>`;
+      c2Sub = `<div class="amg-d-sub"><span>Stop trading today</span></div>`;
+
+      const free = Number.isFinite(n.d.limit) ? Math.max(0, n.d.limit + n.d.pl) : 0;
+      const freePct = (Number.isFinite(n.d.limit) && n.d.limit > 0) ? Math.max(0, Math.min(100, (free / n.d.limit) * 100)) : 0;
+      c3Val = `<div class="amg-d-val amg-mono">${escHtml(m2(free))}</div>`;
+      c3Bar = `<div class="amg-dbar"><i class="g" style="width:${freePct.toFixed(0)}%"></i></div>`;
+      c3Sub = `<div class="amg-d-sub"><span>${Math.round(freePct)}% free</span><span>${isT ? 'Locked' : 'Cutoff'}</span></div>`;
+    } else if (!n.none) {
+      const d = n.d;
+      const pct = d.target > 0 ? Math.max(0, Math.min(100, d.pl / d.target * 100)) : 0;
+      c1Right = `<span class="amg-mono gold">${Math.round(pct)}%</span>`;
+      c1Val = `<div class="amg-d-val amg-mono ${d.pl >= 0 ? 'pos' : 'neg'}">${escHtml(m2(d.pl, d.pl !== 0))}</div>`;
+      c1Bar = `<div class="amg-dbar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
+      c1Sub = `<div class="amg-d-sub amg-mono"><span>${escHtml(m2(n.toTarget))} left</span><span>Rung ${n.rung}</span></div>`;
+
+      c2Right = `<span class="amg-mono gold">${n.pct.toFixed(2).replace(/0$/, '')}%</span>`;
+      c2Val = `<div class="amg-d-val amg-mono gold">${n.lot > 0 ? `${n.lot.toFixed(2)} lot` : escHtml(m2(n.risk))}</div>`;
+      c2Sub = `<div class="amg-d-sub amg-mono"><span>${escHtml(m2(n.risk))} risk</span><span>${g.stop > 0 ? `$${g.stop.toFixed(2)} SL` : `1:${g.reward || 2}`}</span></div>`;
+
+      const free = Number.isFinite(n.lossFree) ? n.lossFree : 0;
+      const freePct = (Number.isFinite(d.limit) && d.limit > 0) ? Math.max(0, Math.min(100, (free / d.limit) * 100)) : 100;
+      const r1 = d.start * (g.startPct || 0.2) / 100;
+      const buf = r1 > 0 ? Math.floor(free / r1) : 0;
+      c3Val = `<div class="amg-d-val amg-mono">${Number.isFinite(n.lossFree) ? escHtml(m2(free)) : '—'}</div>`;
+      c3Bar = `<div class="amg-dbar"><i class="g" style="width:${freePct.toFixed(0)}%"></i></div>`;
+      c3Sub = `<div class="amg-d-sub amg-mono"><span>${Math.round(freePct)}% free</span><span>${buf}× R1 buffer</span></div>`;
+    }
+
+    // 4. Ladder Followed
+    const sqs = g.last10.slice(-8).map(x => (x.check === 'on' || x.check === 'below') ? '<span class="amg-sq ok">✓</span>' : (x.check === 'above' || x.check === 'after') ? '<span class="amg-sq over">↑</span>' : '<span class="amg-sq empty">·</span>').join('');
+    const pctFol = g.chk > 0 ? Math.round((g.fol / g.chk) * 100) : 0;
+    const c4Right = `<span class="amg-mono">${g.chk ? `${g.fol}/${g.chk}` : '—'}</span>`;
+    const c4Val = `<div class="amg-d-val amg-mono">${g.chk ? `${pctFol}%` : '—'}</div>`;
+    const c4Mid = g.last10.length ? `<div class="amg-sq-row">${sqs}</div>` : '<div class="amg-d-sub"><span>No trades yet</span></div>';
+    const c4Sub = `<div class="amg-d-sub"><span>Last ${g.last10.length || 0} trades</span><span>old → new</span></div>`;
+
+    // 5. Plan Record
+    const r = g.record;
+    const hitPct = r.done > 0 ? Math.round((r.hit / r.done) * 100) : 0;
+    const c5Right = `<span class="amg-mono ${r.gap >= 0 ? 'pos' : 'neg'}">${escHtml(m0(r.gap, true))}</span>`;
+    const c5Val = `<div class="amg-d-val amg-mono">${r.hit} / ${r.done || r.total}</div>`;
+    const c5Bar = `<div class="amg-dbar"><i class="g" style="width:${hitPct}%"></i></div>`;
+    const c5Sub = `<div class="amg-d-sub"><span>Days at target</span><span>No carry-over</span></div>`;
+
+    // 6. Discipline Cost
+    const dlt = g.disciplineDelta || 0;
+    const c6Val = `<div class="amg-d-val amg-mono ${dlt > 0.005 ? 'pos' : dlt < -0.005 ? 'neg' : 'muted'}">${g.overCount ? escHtml(m2(dlt, true)) : '$0.00'}</div>`;
+    const c6Sub = `<div class="amg-d-sub"><span>${g.overCount ? (dlt < 0 ? 'Extra loss from' : 'Net impact of') : 'All trades'}</span><span>${g.overCount ? `${g.overCount} oversize${g.overCount === 1 ? '' : 's'}` : 'on ladder'}</span></div>`;
+
+    return `<div class="amg-drow">`
+      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Today · Target</span>${c1Right}</div>${c1Val}${c1Bar}${c1Sub}</div>`
+      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Next Trade</span>${c2Right}</div>${c2Val}${c2Sub}</div>`
+      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Daily Loss Room</span>${c3Right}</div>${c3Val}${c3Bar}${c3Sub}</div>`
+      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Ladder Followed</span>${c4Right}</div>${c4Val}${c4Mid}${c4Sub}</div>`
+      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Plan Record</span>${c5Right}</div>${c5Val}${c5Bar}${c5Sub}</div>`
+      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Discipline Cost</span><span class="amg-mono muted">vs ladder</span></div>${c6Val}${c6Sub}</div>`
+      + `</div>`;
+  }
+
   function renderDashboard(containerId) {
     if (typeof document === 'undefined') return;
     const host = document.getElementById(containerId || 'dashboardRoot');
@@ -1212,7 +1308,7 @@
         </div>
 
 
-        ${buildAntiMartHtml()}
+        ${buildAmgDashHtml()}
 
         <!-- ROW 1: Exact 5-Card KPI Strip -->
         <div class="dash-row-slot" data-dash-row="kpis">

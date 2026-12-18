@@ -8,7 +8,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node test/snap-reader.test.js && node test/snapshot-app/link.test.js && node test/snapshot-app/misc.test.js && node test/snapshot-app/kdrive.test.js",
+    "test": "node test/snap-reader.test.js && node test/snapshot-app/link.test.js && node test/snapshot-app/misc.test.js && node test/snapshot-app/kdrive.test.js && node test/amg.test.js",
     "test:autosave": "node test/autosave/run.js",
     "build": "electron-builder",
     "build:mac": "electron-builder --mac",

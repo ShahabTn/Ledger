@@ -24,7 +24,7 @@
   /* ---------- texts (en, de, fa) ---------- */
   const TXT = {
     en: {
-      tabAntiMart: 'Anti-Martingel-Claude',
+      tabAntiMart: 'AMC',
       amSubtitle: 'Plan against reality, with a risk ladder: more size only after wins, less after losses.',
       amSetTitle: 'Plan and ladder', amFromComp: 'Plan from Calendar & Plan / Compound Simulator', amEdit: 'Edit plan',
       amLine: 'Plan start {d} · {r}% a day · daily max loss {m}% · usual stop {s}', amNoStop: 'No usual stop known, so lot checks are off. Set Usual stop or Entry size in the Compound Simulator.',
@@ -51,7 +51,7 @@
       amDOpen: 'Open the tab', amDNoData: 'No trades yet', amDOfTarget: 'of {t}',
     },
     de: {
-      tabAntiMart: 'Anti-Martingel-Claude',
+      tabAntiMart: 'AMC',
       amSubtitle: 'Plan gegen Wirklichkeit, mit einer Risikoleiter: mehr Größe nur nach Gewinnen, weniger nach Verlusten.',
       amSetTitle: 'Plan und Leiter', amFromComp: 'Plan aus Kalender & Plan / Zinseszins-Simulator', amEdit: 'Plan bearbeiten',
       amLine: 'Plan-Start {d} · {r}% pro Tag · Tages-Maximalverlust {m}% · übliche Stop-Distanz {s}', amNoStop: 'Keine übliche Stop-Distanz bekannt, daher sind die Lot-Prüfungen aus. Im Zinseszins-Simulator „Übliche Stop-Distanz“ oder „Einstiegsgröße“ setzen.',
@@ -78,7 +78,7 @@
       amDOpen: 'Tab öffnen', amDNoData: 'Noch keine Trades', amDOfTarget: 'von {t}',
     },
     fa: {
-      tabAntiMart: 'Anti-Martingel-Claude',
+      tabAntiMart: 'AMC',
       amSubtitle: 'برنامه در برابر واقعیت، با پلکان ریسک: حجم فقط بعد از برد بیشتر می‌شود و بعد از باخت کمتر.',
       amSetTitle: 'برنامه و پلکان', amFromComp: 'برنامه از تقویم و برنامه / شبیه‌ساز مرکب', amEdit: 'ویرایش برنامه',
       amLine: 'شروع برنامه {d} · {r}٪ در روز · حداکثر ضرر روزانه {m}٪ · استاپ معمول {s}', amNoStop: 'استاپ معمول مشخص نیست، پس بررسی لات خاموش است. در شبیه‌ساز مرکب «استاپ معمول» یا «اندازه ورود» را تنظیم کنید.',
