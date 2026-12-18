@@ -1,5 +1,17 @@
 # Ledger XAU — version marker
 
+## NEW TAB "Anti-Martingel-Claude" + 3 Dashboard cards (branch ledger_2 ONLY, not on Ledger&SS or main)
+- Plan against reality with a risk ladder. Files: src/antimart.js, src/antimart.css, wiring in src/index.html, three cards in src/dashboard.js (above the KPI strip (ledger_2 has no Guardrail yet)).
+- Soll = the daily targets of Calendar & Plan (Compound Simulator). Nothing is typed in twice; the tab only reads them. Needs a plan start day there.
+- Ist = what you typed for the day in the calendar, otherwise your MT5 campaigns. Day = close date of the campaign (same rule as the calendar). The account picker on the MT5 tab applies.
+- Ladder: start risk 0.2 %, +0.2 % after a win, loss rule (one step down / back to start / two steps down / house money), max 1.5 %, reward 1:2. A day ends at its target or at the Compound Simulator's daily max loss. The last trade is shrunk so a win lands on the target. A missed day never raises the next target or risk. Settings are saved in ledger_antimart_v1.
+- Ladder check per trade compares the LOTS you used with the lots the ladder allowed, using your usual stop (the Compound Simulator's stop, or its automatic one). Risk in $ is an estimate (lots x 100 x stop), not the stop you really set. Tolerance default 15 % of the lot. "At ladder size" is the same entries and exits with the size scaled, an estimate.
+- Tab: settings strip, 5 boxes (Soll balance, Ist balance, gap, days at target, ladder followed), Soll-vs-Ist chart with hover, day table, per-day ladder vs real trades, next trade card (risk %, $, lot, what is left to target and to the daily limit). KPIs compare balances as of the last finished day.
+- Dashboard: Today ladder (profit vs target, next trade), Ladder followed (last 10 trades), Plan record (days at target, gap to plan). Clicking a card opens the tab.
+- Texts in en / de / fa (fa is right-to-left; numbers are kept left-to-right inside Persian text). Skins via the usual variables.
+- Tested only in the browser stub with 12 made-up campaigns on 4 days (numbers checked by hand against the mockup), the ladder maths against an independent Python version (4 loss rules x 5 sequences, 0 mismatches), dark and light skin, de and fa. NOT tested in real Electron, not against real MT5 data, not with several accounts.
+- Not done: per-day target override beyond what Calendar & Plan already allows; Friday-double days use the plan's own target; multi-account balances are the plan's single account size.
+
 ## Q&A tab: a question no longer shows twice (branch Ledger&SS)
 - Bug: one saved question could be drawn two (or more) times. The list drawer waits for each screenshot to load, and several parts of the app call it at the same moment (start, tab switch, sync); each one cleared the list and then added the card. The counter ("1 shown") was right, the list was not.
 - Fix: cards are built off-screen and only the newest run puts them on the page.

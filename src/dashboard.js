@@ -1073,6 +1073,47 @@
     document.addEventListener('keydown', dashLinkPickerKey, true);
   }
 
+  // Anti-Martingel-Claude: three small cards under the guardrail. The numbers come from
+  // the tab (window.LedgerAntiMart.summary); with no plan set up nothing is drawn.
+  function buildAntiMartHtml() {
+    let a = null;
+    try { a = (window.LedgerAntiMart && typeof window.LedgerAntiMart.summary === 'function') ? window.LedgerAntiMart.summary() : null; } catch (_) { a = null; }
+    if (!a) return '';
+    const rtl = (document.getElementById('htmlRoot') || document.documentElement).getAttribute('dir') === 'rtl';
+    const iso = v => (rtl ? '\u2066' + v + '\u2069' : v);
+    const fill = (str, map) => Object.keys(map || {}).reduce((x, k) => x.split('{' + k + '}').join(rtl && String(map[k]).charAt(0) === '\u2066' ? map[k] : iso(map[k])), str);
+    const m2 = (v, sign) => iso((v < 0 ? '-' : (sign ? '+' : '')) + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+    const nav = 'data-dash-nav="antimart" role="button" tabindex="0"';
+    const n = a.next || { none: true };
+    let c1;
+    if (n.none) {
+      c1 = `<div class="am-d-v"><small>${escHtml(tt('amNextNoDay', 'No plan day today, so there is no ladder to follow.'))}</small></div>`;
+    } else {
+      const d = n.d, pct = d.target > 0 ? Math.max(0, Math.min(100, d.pl / d.target * 100)) : 0;
+      const last = n.stopped
+        ? `<b class="${n.stopped === 'target' ? 'pos' : 'neg'}">${escHtml(tt('amNextStopT', 'Stop for today'))}</b>`
+        : escHtml(fill(tt('amNextRisk', '{p}% = {m}'), { p: n.pct.toFixed(2).replace(/0$/, ''), m: m2(n.risk) })) + (n.lot > 0 ? ' · ' + escHtml(fill(tt('amNextLot', '{l} lot at a {s} stop'), { l: n.lot.toFixed(2), s: '$' + a.stop.toFixed(2) })) : '');
+      c1 = `<div class="am-d-v ${d.pl >= 0 ? 'pos' : 'neg'}">${escHtml(m2(d.pl, true))} <small>${escHtml(fill(tt('amDOfTarget', 'of {t}'), { t: m2(d.target) }))}</small></div>`
+        + `<div class="am-d-bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="am-d-s">${last}</div>`;
+    }
+    const dots = a.last10.length
+      ? a.last10.map(x => (x.check === 'on' || x.check === 'below') ? '<span class="ok">✓</span>' : (x.check === 'above' || x.check === 'after') ? '<span class="bad">!</span>' : '<span class="empty">·</span>').join('')
+      : '';
+    const c2 = a.last10.length
+      ? `<div class="am-d-v">${escHtml(fill(tt('amOfN', '{a} of {b}'), { a: a.fol, b: a.chk }))}</div><div class="am-d-dots">${dots}</div><div class="am-d-s">${escHtml(tt('amDLegend', '✓ on the ladder · ! above the ladder · oldest on the left'))}</div>`
+      : `<div class="am-d-v"><small>${escHtml(tt('amDNoData', 'No trades yet'))}</small></div>`;
+    const r = a.record;
+    const c3 = `<div class="am-d-v">${escHtml(fill(tt('amOfN', '{a} of {b}'), { a: r.hit, b: r.done }))}</div>`
+      + `<div class="am-d-s">${r.gap === null ? '' : `<b class="${r.gap >= 0 ? 'pos' : 'neg'}">${escHtml(fill(tt('amDGap', 'Gap to plan {g}'), { g: m2(r.gap, true) }))}</b>`}</div>`
+      + `<div class="am-d-s">${escHtml(tt('amDNoRaise', 'A missed day does not raise the next target.'))}</div>`;
+    const card = (lbl, side, body) => `<div class="am-dcard" ${nav}><div class="am-d-l"><span>${escHtml(lbl)}</span><span>${escHtml(side)}</span></div>${body}</div>`;
+    return `<div class="am-drow">`
+      + card(tt('amDToday', 'Today · ladder'), '', c1)
+      + card(tt('amDFollow', 'Ladder followed'), fill(tt('amDLast', 'last {n} trades'), { n: a.last10.length || 10 }), c2)
+      + card(tt('amDRec', 'Plan record'), tt('amDRecSub', 'completed days'), c3)
+      + `</div>`;
+  }
+
   function renderDashboard(containerId) {
     if (typeof document === 'undefined') return;
     const host = document.getElementById(containerId || 'dashboardRoot');
@@ -1170,6 +1211,8 @@
           </div>` : ''}
         </div>
 
+
+        ${buildAntiMartHtml()}
 
         <!-- ROW 1: Exact 5-Card KPI Strip -->
         <div class="dash-row-slot" data-dash-row="kpis">
