@@ -262,6 +262,484 @@
   --lx-radius: 8px;
 }
 
+/* ---------- 14 more appearances (try-out set: delete the ones you do not keep) ---------- */
+
+[data-theme="dark"][data-skin="aurora"] {
+  --paper: #0D0A18;
+  --paper-deep: #151126;
+  --lx-panel: #151126;
+  --lx-card-bg: #151126;
+  --lx-surface: #1C1732;
+  --ink: #EEEBFA;
+  --ink-soft: #A39DBF;
+  --line: #2A2445;
+  --gold: #A78BFA;
+  --gold-deep: #937ADC;
+  --lx-accent-fg: #120B2A;
+  --win: #3DD68C;
+  --win-soft: #1A2932;
+  --lx-win-mid: #204843;
+  --loss: #F26D78;
+  --loss-soft: #341E31;
+  --lx-amber: #E8B94A;
+  --lx-s1: #A78BFA;
+  --lx-s2: #3DD68C;
+  --lx-s3: #38BDF8;
+  --lx-s4: #F472B6;
+  --chart-green: #3DD68C;
+  --chart-red: #F26D78;
+  --chart-red-soft: #F7A0A7;
+  --clk: #EEEBFA;
+  --lx-badge-bg: #383448;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #0D0A18;
+  --lx-badge-act-fg: #C6B4FC;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="copper"] {
+  --paper: #110C09;
+  --paper-deep: #1A130F;
+  --lx-panel: #1A130F;
+  --lx-card-bg: #1A130F;
+  --lx-surface: #221A15;
+  --ink: #F4EDE6;
+  --ink-soft: #B3A396;
+  --line: #33261E;
+  --gold: #E8894A;
+  --gold-deep: #CC7941;
+  --lx-accent-fg: #1A0D04;
+  --win: #3DD68C;
+  --win-soft: #1E2A1E;
+  --lx-win-mid: #244A32;
+  --loss: #F26D78;
+  --loss-soft: #38201E;
+  --lx-amber: #E8894A;
+  --lx-s1: #E8894A;
+  --lx-s2: #3DD68C;
+  --lx-s3: #38BDF8;
+  --lx-s4: #A78BFA;
+  --chart-green: #3DD68C;
+  --chart-red: #F26D78;
+  --chart-red-soft: #F7A0A7;
+  --clk: #F4EDE6;
+  --lx-badge-bg: #3D3631;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #110C09;
+  --lx-badge-act-fg: #F0B289;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="onyx"] {
+  --paper: #09090A;
+  --paper-deep: #121214;
+  --lx-panel: #121214;
+  --lx-card-bg: #121214;
+  --lx-surface: #19191C;
+  --ink: #F2EFE8;
+  --ink-soft: #A5A29A;
+  --line: #26262A;
+  --gold: #D9C59B;
+  --gold-deep: #BFAD88;
+  --lx-accent-fg: #15110A;
+  --win: #3DD68C;
+  --win-soft: #172A22;
+  --lx-win-mid: #1E4936;
+  --loss: #F26D78;
+  --loss-soft: #311F22;
+  --lx-amber: #D9C59B;
+  --lx-s1: #D9C59B;
+  --lx-s2: #3DD68C;
+  --lx-s3: #60A5FA;
+  --lx-s4: #A78BFA;
+  --chart-green: #3DD68C;
+  --chart-red: #F26D78;
+  --chart-red-soft: #F7A0A7;
+  --clk: #F2EFE8;
+  --lx-badge-bg: #363536;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #09090A;
+  --lx-badge-act-fg: #E6D9BE;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="rose"] {
+  --paper: #110A0E;
+  --paper-deep: #1A1017;
+  --lx-panel: #1A1017;
+  --lx-card-bg: #1A1017;
+  --lx-surface: #22151E;
+  --ink: #F6EAF0;
+  --ink-soft: #B8A0AD;
+  --line: #35202D;
+  --gold: #F27A9F;
+  --gold-deep: #D56B8C;
+  --lx-accent-fg: #2A0714;
+  --win: #3DD68C;
+  --win-soft: #1E2825;
+  --lx-win-mid: #244738;
+  --loss: #F26D78;
+  --loss-soft: #381D25;
+  --lx-amber: #F2B84B;
+  --lx-s1: #F27A9F;
+  --lx-s2: #3DD68C;
+  --lx-s3: #38BDF8;
+  --lx-s4: #A78BFA;
+  --chart-green: #3DD68C;
+  --chart-red: #F26D78;
+  --chart-red-soft: #F7A0A7;
+  --clk: #F6EAF0;
+  --lx-badge-bg: #3D333A;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #110A0E;
+  --lx-badge-act-fg: #F7A9C1;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="mint"] {
+  --paper: #07110F;
+  --paper-deep: #0E1B18;
+  --lx-panel: #0E1B18;
+  --lx-card-bg: #0E1B18;
+  --lx-surface: #142521;
+  --ink: #E6F4F1;
+  --ink-soft: #8FB0A8;
+  --line: #1F3732;
+  --gold: #5EEAD4;
+  --gold-deep: #53CEBB;
+  --lx-accent-fg: #04201B;
+  --win: #3DD68C;
+  --win-soft: #143126;
+  --lx-win-mid: #1B4F38;
+  --loss: #F26D78;
+  --loss-soft: #2E2625;
+  --lx-amber: #F59E0B;
+  --lx-s1: #5EEAD4;
+  --lx-s2: #3DD68C;
+  --lx-s3: #60A5FA;
+  --lx-s4: #A78BFA;
+  --chart-green: #3DD68C;
+  --chart-red: #F26D78;
+  --chart-red-soft: #F7A0A7;
+  --clk: #E6F4F1;
+  --lx-badge-bg: #313E3B;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #07110F;
+  --lx-badge-act-fg: #96F1E3;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="light"][data-skin="sage"] {
+  --paper: #EBEFE6;
+  --paper-deep: #FAFBF7;
+  --lx-panel: #FAFBF7;
+  --lx-card-bg: #FAFBF7;
+  --lx-surface: #F1F4EC;
+  --ink: #1D2A22;
+  --ink-soft: #5A6B5F;
+  --line: #D9DFD0;
+  --gold: #3F7A55;
+  --gold-deep: #346446;
+  --lx-accent-fg: #FFFFFF;
+  --win: #13774A;
+  --win-soft: #DEECE6;
+  --lx-win-mid: #B8D6C9;
+  --loss: #BE2F3C;
+  --loss-soft: #F6E2E4;
+  --lx-amber: #A8731F;
+  --lx-s1: #3F7A55;
+  --lx-s2: #13774A;
+  --lx-s3: #3B82F6;
+  --lx-s4: #8B5CF6;
+  --chart-green: #13774A;
+  --chart-red: #BE2F3C;
+  --chart-red-soft: #D8828A;
+  --clk: #1D2A22;
+  --lx-badge-bg: #1D2A22;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #346446;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="light"][data-skin="blush"] {
+  --paper: #F6EDEC;
+  --paper-deep: #FFFBFA;
+  --lx-panel: #FFFBFA;
+  --lx-card-bg: #FFFBFA;
+  --lx-surface: #FAF1F0;
+  --ink: #2B1D21;
+  --ink-soft: #735E64;
+  --line: #EBD9D8;
+  --gold: #B8465E;
+  --gold-deep: #97394D;
+  --lx-accent-fg: #FFFFFF;
+  --win: #13774A;
+  --win-soft: #DEECE6;
+  --lx-win-mid: #B8D6C9;
+  --loss: #BE2F3C;
+  --loss-soft: #F6E2E4;
+  --lx-amber: #A8731F;
+  --lx-s1: #B8465E;
+  --lx-s2: #13774A;
+  --lx-s3: #3B82F6;
+  --lx-s4: #8B5CF6;
+  --chart-green: #13774A;
+  --chart-red: #BE2F3C;
+  --chart-red-soft: #D8828A;
+  --clk: #2B1D21;
+  --lx-badge-bg: #2B1D21;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #97394D;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="light"][data-skin="frost"] {
+  --paper: #E8F0F6;
+  --paper-deep: #FFFFFF;
+  --lx-panel: #FFFFFF;
+  --lx-card-bg: #FFFFFF;
+  --lx-surface: #F1F6FA;
+  --ink: #14232F;
+  --ink-soft: #546675;
+  --line: #D3E0EA;
+  --gold: #0B76B8;
+  --gold-deep: #096197;
+  --lx-accent-fg: #FFFFFF;
+  --win: #13774A;
+  --win-soft: #DEECE6;
+  --lx-win-mid: #B8D6C9;
+  --loss: #BE2F3C;
+  --loss-soft: #F6E2E4;
+  --lx-amber: #B45309;
+  --lx-s1: #0B76B8;
+  --lx-s2: #13774A;
+  --lx-s3: #7C3AED;
+  --lx-s4: #0E9488;
+  --chart-green: #13774A;
+  --chart-red: #BE2F3C;
+  --chart-red-soft: #D8828A;
+  --clk: #14232F;
+  --lx-badge-bg: #14232F;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #096197;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="light"][data-skin="lavender"] {
+  --paper: #EEEBF7;
+  --paper-deep: #FFFFFF;
+  --lx-panel: #FFFFFF;
+  --lx-card-bg: #FFFFFF;
+  --lx-surface: #F5F3FB;
+  --ink: #1E1A33;
+  --ink-soft: #5F5A7A;
+  --line: #DDD8EE;
+  --gold: #6445D6;
+  --gold-deep: #5239AF;
+  --lx-accent-fg: #FFFFFF;
+  --win: #13774A;
+  --win-soft: #DEECE6;
+  --lx-win-mid: #B8D6C9;
+  --loss: #BE2F3C;
+  --loss-soft: #F6E2E4;
+  --lx-amber: #B45309;
+  --lx-s1: #6445D6;
+  --lx-s2: #13774A;
+  --lx-s3: #2563EB;
+  --lx-s4: #D946A8;
+  --chart-green: #13774A;
+  --chart-red: #BE2F3C;
+  --chart-red-soft: #D8828A;
+  --clk: #1E1A33;
+  --lx-badge-bg: #1E1A33;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #5239AF;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="smartag"] {
+  --paper: #15120E;
+  --paper-deep: #1D1914;
+  --lx-panel: #1D1914;
+  --lx-card-bg: #1D1914;
+  --lx-surface: #262019;
+  --ink: #F3ECDD;
+  --ink-soft: #A8998A;
+  --line: #2E261C;
+  --gold: #E3B454;
+  --gold-deep: #C89E4A;
+  --lx-accent-fg: #1A1307;
+  --win: #4FD08A;
+  --win-soft: #232F22;
+  --lx-win-mid: #2B4C35;
+  --loss: #F26D6D;
+  --loss-soft: #3B2520;
+  --lx-amber: #E3B454;
+  --lx-s1: #E3B454;
+  --lx-s2: #4FD08A;
+  --lx-s3: #D98F4E;
+  --lx-s4: #C9A27A;
+  --chart-green: #4FD08A;
+  --chart-red: #F26D6D;
+  --chart-red-soft: #F7A0A0;
+  --clk: #F3ECDD;
+  --lx-badge-bg: #3F3B34;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #15120E;
+  --lx-badge-act-fg: #EDCE90;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="lagoon"] {
+  --paper: #1D4F5F;
+  --paper-deep: #163F4D;
+  --lx-panel: #163F4D;
+  --lx-card-bg: #163F4D;
+  --lx-surface: #1F5767;
+  --ink: #F0FAF9;
+  --ink-soft: #A9D0D3;
+  --line: #2D6B7D;
+  --gold: #6CF5C2;
+  --gold-deep: #5FD8AB;
+  --lx-accent-fg: #06261D;
+  --win: #4EE6A0;
+  --win-soft: #1D5357;
+  --lx-win-mid: #266E64;
+  --loss: #FF6078;
+  --loss-soft: #374453;
+  --lx-amber: #FFB16E;
+  --lx-s1: #6CF5C2;
+  --lx-s2: #4EE6A0;
+  --lx-s3: #54ABB0;
+  --lx-s4: #B79CFF;
+  --chart-green: #4EE6A0;
+  --chart-red: #FF6078;
+  --chart-red-soft: #FF98A7;
+  --clk: #F0FAF9;
+  --lx-badge-bg: #395D69;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #1D4F5F;
+  --lx-badge-act-fg: #9FF8D7;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="light"][data-skin="siltstone"] {
+  --paper: #EFE8C8;
+  --paper-deep: #FFFBE3;
+  --lx-panel: #FFFBE3;
+  --lx-card-bg: #FFFBE3;
+  --lx-surface: #F7F0CF;
+  --ink: #2A2410;
+  --ink-soft: #6B5F3C;
+  --line: #DDD1A3;
+  --gold: #9A6B1F;
+  --gold-deep: #7E5819;
+  --lx-accent-fg: #FFFFFF;
+  --win: #3F7D3A;
+  --win-soft: #E4EDE3;
+  --lx-win-mid: #C5D8C4;
+  --loss: #B5472F;
+  --loss-soft: #F5E5E2;
+  --lx-amber: #C47A22;
+  --lx-s1: #9A6B1F;
+  --lx-s2: #3F7D3A;
+  --lx-s3: #4F7CAC;
+  --lx-s4: #8B5CF6;
+  --chart-green: #3F7D3A;
+  --chart-red: #B5472F;
+  --chart-red-soft: #D39182;
+  --clk: #2A2410;
+  --lx-badge-bg: #2A2410;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #7E5819;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="light"][data-skin="corelight"] {
+  --paper: #F2F2EA;
+  --paper-deep: #FBFBF8;
+  --lx-panel: #FBFBF8;
+  --lx-card-bg: #FBFBF8;
+  --lx-surface: #F7F7F2;
+  --ink: #1E1E1A;
+  --ink-soft: #5E5E57;
+  --line: #DDDDD5;
+  --gold: #365970;
+  --gold-deep: #2C495C;
+  --lx-accent-fg: #FFFFFF;
+  --win: #2E7D52;
+  --win-soft: #E2EDE7;
+  --lx-win-mid: #C0D8CB;
+  --loss: #B84233;
+  --loss-soft: #F5E5E2;
+  --lx-amber: #A8731F;
+  --lx-s1: #365970;
+  --lx-s2: #2E7D52;
+  --lx-s3: #537293;
+  --lx-s4: #7A639A;
+  --chart-green: #2E7D52;
+  --chart-red: #B84233;
+  --chart-red-soft: #D48E85;
+  --clk: #1E1E1A;
+  --lx-badge-bg: #1E1E1A;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #FFFFFF;
+  --lx-badge-act-fg: #2C495C;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
+[data-theme="dark"][data-skin="coredark"] {
+  --paper: #0B1F3D;
+  --paper-deep: #112B4D;
+  --lx-panel: #112B4D;
+  --lx-card-bg: #112B4D;
+  --lx-surface: #173558;
+  --ink: #E7EBEE;
+  --ink-soft: #8FA6BD;
+  --line: #24476F;
+  --gold: #7E96AE;
+  --gold-deep: #6F8499;
+  --lx-accent-fg: #0B1F3D;
+  --win: #3FC98A;
+  --win-soft: #173E54;
+  --lx-win-mid: #1E575E;
+  --loss: #F06A78;
+  --loss-soft: #303453;
+  --lx-amber: #E0B25A;
+  --lx-s1: #7E96AE;
+  --lx-s2: #3FC98A;
+  --lx-s3: #5BA4E6;
+  --lx-s4: #A58BF0;
+  --chart-green: #3FC98A;
+  --chart-red: #F06A78;
+  --chart-red-soft: #F59EA7;
+  --clk: #E7EBEE;
+  --lx-badge-bg: #334A67;
+  --lx-badge-fg: #FFFFFF;
+  --lx-badge-act-bg: #0B1F3D;
+  --lx-badge-act-fg: #ABBBCA;
+  --r: 8px;
+  --lx-radius: 10px;
+}
+
 /* ==========================================================================
    APP CONTAINER WIDTH — Match Approved Blueprint (1280px / max-w-7xl)
    Overrides legacy max-width: 1000px in src/index.html so all 5 KPI cards,

@@ -127,6 +127,20 @@
     { id: 'light',    name: 'Classic Paper',      base: 'light', skin: null,       bg: '#ECE7DA', panel: '#E5DEC9', accent: '#268BD2', tag: 'Classic' },
     { id: 'dark',     name: 'Classic Charcoal',   base: 'dark',  skin: null,       bg: '#131416', panel: '#1A1B1E', accent: '#E8B94A', tag: 'Classic' },
     { id: 'midnight', name: 'Classic Midnight',   base: 'dark',  skin: 'midnight', bg: '#0C101F', panel: '#121829', accent: '#4590F7', tag: 'Classic' },
+    { id: 'aurora', name: 'Aurora Violet', base: 'dark', skin: 'aurora', bg: '#0D0A18', panel: '#151126', accent: '#A78BFA', tag: 'Modern Dark' },
+    { id: 'copper', name: 'Copper Ember', base: 'dark', skin: 'copper', bg: '#110C09', panel: '#1A130F', accent: '#E8894A', tag: 'Modern Dark' },
+    { id: 'onyx', name: 'Onyx Champagne', base: 'dark', skin: 'onyx', bg: '#09090A', panel: '#121214', accent: '#D9C59B', tag: 'Modern Dark' },
+    { id: 'rose', name: 'Rose Noir', base: 'dark', skin: 'rose', bg: '#110A0E', panel: '#1A1017', accent: '#F27A9F', tag: 'Modern Dark' },
+    { id: 'mint', name: 'Arctic Mint', base: 'dark', skin: 'mint', bg: '#07110F', panel: '#0E1B18', accent: '#5EEAD4', tag: 'Modern Dark' },
+    { id: 'sage', name: 'Sage Linen', base: 'light', skin: 'sage', bg: '#EBEFE6', panel: '#FAFBF7', accent: '#3F7A55', tag: 'Modern Light' },
+    { id: 'blush', name: 'Blush Porcelain', base: 'light', skin: 'blush', bg: '#F6EDEC', panel: '#FFFBFA', accent: '#B8465E', tag: 'Modern Light' },
+    { id: 'frost', name: 'Sky Frost', base: 'light', skin: 'frost', bg: '#E8F0F6', panel: '#FFFFFF', accent: '#0B76B8', tag: 'Modern Light' },
+    { id: 'lavender', name: 'Lavender Mist', base: 'light', skin: 'lavender', bg: '#EEEBF7', panel: '#FFFFFF', accent: '#6445D6', tag: 'Modern Light' },
+    { id: 'smartag', name: 'SmarTag Bronze', base: 'dark', skin: 'smartag', bg: '#15120E', panel: '#1D1914', accent: '#E3B454', tag: 'Modern Dark' },
+    { id: 'lagoon', name: 'Creative Lagoon', base: 'dark', skin: 'lagoon', bg: '#1D4F5F', panel: '#163F4D', accent: '#6CF5C2', tag: 'Modern Dark' },
+    { id: 'siltstone', name: 'Siltstone', base: 'light', skin: 'siltstone', bg: '#EFE8C8', panel: '#FFFBE3', accent: '#9A6B1F', tag: 'Modern Light' },
+    { id: 'corelight', name: 'Core Light', base: 'light', skin: 'corelight', bg: '#F2F2EA', panel: '#FBFBF8', accent: '#365970', tag: 'Modern Light' },
+    { id: 'coredark', name: 'Core Dark', base: 'dark', skin: 'coredark', bg: '#0B1F3D', panel: '#112B4D', accent: '#7E96AE', tag: 'Modern Dark' },
   ];
 
   const THEME_ORDER = THEME_DEFS.map(t => t.id);

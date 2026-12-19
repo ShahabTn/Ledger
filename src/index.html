@@ -17359,9 +17359,9 @@ function renderBuildStamp(){
 
 /* ===================== DARK MODE & MODERN THEMES ===================== */
 const THEME_KEY = 'ledger_theme_v1';
-const THEME_ORDER = ['obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory', 'light', 'dark', 'midnight'];
-const LIGHT_THEMES = new Set(['light', 'nordic', 'ivory']);
-const SKIN_THEMES = new Set(['midnight', 'obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory']);
+const THEME_ORDER = ['obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory', 'light', 'dark', 'midnight', 'aurora', 'copper', 'onyx', 'rose', 'mint', 'sage', 'blush', 'frost', 'lavender', 'smartag', 'lagoon', 'siltstone', 'corelight', 'coredark'];
+const LIGHT_THEMES = new Set(['light', 'nordic', 'ivory', 'sage', 'blush', 'frost', 'lavender', 'siltstone', 'corelight']);
+const SKIN_THEMES = new Set(['midnight', 'obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory', 'aurora', 'copper', 'onyx', 'rose', 'mint', 'sage', 'blush', 'frost', 'lavender', 'smartag', 'lagoon', 'siltstone', 'corelight', 'coredark']);
 function applyTheme(theme){
   if(THEME_ORDER.indexOf(theme) === -1) theme = 'obsidian';
   const root = document.getElementById('htmlRoot');

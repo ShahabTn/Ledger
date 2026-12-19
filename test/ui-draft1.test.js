@@ -24,8 +24,8 @@ function test(name, fn) {
 
 console.log('Running Draft 1 UI & Structural Regression Tests...');
 
-test('Theme registry contains all 6 modern + 3 classic themes with valid base/skin', () => {
-  assert.strictEqual(dash.THEME_DEFS.length, 9);
+test('Theme registry contains all modern + classic + try-out themes with valid base/skin', () => {
+  assert.strictEqual(dash.THEME_DEFS.length, 23);
   ['obsidian', 'tvcarbon', 'sapphire', 'graphite'].forEach(id => {
     const m = dash.resolveThemeMeta(id);
     assert.strictEqual(m.base, 'dark');
