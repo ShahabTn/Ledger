@@ -207,7 +207,7 @@ after that only fetches what changed. Each run prints `GOT: <branch> <commit>`,
 so you always know which version you are running.
 
 * **Branch:** the blocks use `main`. To use another branch (for example
-  `new-themes`), put `B=new-themes` in front of the command, or on the line
+  `new-themes`), put `B=main` in front of the command, or on the line
   above the block: `export B=new-themes`.
 * The block makes the folder match GitHub exactly (`git reset --hard`). Work you
   want to keep belongs in a commit pushed to GitHub, not edited in that folder.
@@ -299,11 +299,11 @@ packages, builds, copies the app into **/Applications** and opens it **only if t
 build worked**. It ends with `INSTALLED OK`; without that line, the build failed
 and the app that opens (if any) is the old one.
 
-The branch is the first word, `B=new-themes`. Change it to `B=main` (or any other
-branch) to install that one. The `GOT:` line shows the branch and commit.
+The branch is the first word, `B=main`. Change it to any other branch name to
+install that one. The `GOT:` line shows the branch and commit.
 
 ```bash
-B=new-themes D=~/Developer/LedgerApp/ledger-electron; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git remote set-url origin https://github.com/ShahabTn/Ledger.git && git fetch -q origin && git checkout -q -B "$B" "origin/$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"; fi && echo "GOT: $B  $(git log -1 --format='%h %s')" && npm install --no-audit --no-fund && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app" && open "/Applications/Ledger XAU.app" && echo "INSTALLED OK"
+B=main D=~/Developer/LedgerApp/ledger-electron; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git remote set-url origin https://github.com/ShahabTn/Ledger.git && git fetch -q origin && git checkout -q -B "$B" "origin/$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"; fi && echo "GOT: $B  $(git log -1 --format='%h %s')" && npm install --no-audit --no-fund && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app" && open "/Applications/Ledger XAU.app" && echo "INSTALLED OK"
 ```
 
 ## M3 · Install the EA into MetaTrader
