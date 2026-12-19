@@ -225,7 +225,7 @@ D="$HOME/Developer/LedgerApp/ledger-electron"
 B="${B:-main}"
 mkdir -p "$HOME/Developer/LedgerApp"
 if [ -d "$D/.git" ]; then
-  cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"
+  cd "$D" && git remote set-url origin https://github.com/ShahabTn/Ledger.git && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"
 else
   rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"
 fi
@@ -256,7 +256,7 @@ D="$HOME/Developer/LedgerApp/ledger-electron"
 B="${B:-main}"
 mkdir -p "$HOME/Developer/LedgerApp"
 if [ -d "$D/.git" ]; then
-  cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"
+  cd "$D" && git remote set-url origin https://github.com/ShahabTn/Ledger.git && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"
 else
   rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"
 fi
@@ -299,7 +299,7 @@ any Ledger disk image still mounted, and starts the app. To use another branch,
 start the line with `B=new-themes `.
 
 ```bash
-D=~/Developer/LedgerApp/ledger-electron; B="${B:-main}"; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"; fi && echo "GOT: $B  $(git log -1 --format='%h %s')" && { [ -d node_modules ] || npm install --no-audit --no-fund; } && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app"; hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' | sort -ru | while read DK; do hdiutil detach "$DK" -force >/dev/null 2>&1; done; open "/Applications/Ledger XAU.app"; echo "FERTIG"; ls -1 dist | grep "[.]dmg$" | sed "s|^|DMG: $PWD/dist/|"
+D=~/Developer/LedgerApp/ledger-electron; B="${B:-main}"; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git remote set-url origin https://github.com/ShahabTn/Ledger.git && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"; fi && echo "GOT: $B  $(git log -1 --format='%h %s')" && { [ -d node_modules ] || npm install --no-audit --no-fund; } && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app"; hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' | sort -ru | while read DK; do hdiutil detach "$DK" -force >/dev/null 2>&1; done; open "/Applications/Ledger XAU.app"; echo "FERTIG"; ls -1 dist | grep "[.]dmg$" | sed "s|^|DMG: $PWD/dist/|"
 ```
 
 ## M3 · Install the EA into MetaTrader
