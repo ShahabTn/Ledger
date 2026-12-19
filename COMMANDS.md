@@ -206,9 +206,9 @@ Every Mac block below takes the code straight from
 after that only fetches what changed. Each run prints `GOT: <branch> <commit>`,
 so you always know which version you are running.
 
-* **Branch:** the blocks use `main`. To use another branch (for example
-  `new-themes`), put `B=main` in front of the command, or on the line
-  above the block: `export B=new-themes`.
+* **Branch:** the blocks use `main`. To use another branch, put
+  `B=<branch-name>` in front of the command, or on the line above the block:
+  `export B=<branch-name>`.
 * The block makes the folder match GitHub exactly (`git reset --hard`). Work you
   want to keep belongs in a commit pushed to GitHub, not edited in that folder.
 * If GitHub asks for a login, the repo is private: run `gh auth login` once.
