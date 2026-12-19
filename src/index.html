@@ -4199,7 +4199,7 @@
           <div class="card setcard" id="appearanceCard">
             <h3>Appearance &amp; Navigation</h3>
             <p class="note">Choose any modern or classic colour theme and switch live between Top Tabs and Left Sidebar. TP Manager and Trading Cockpit stay synced automatically.</p>
-            <div class="lx-swatch-grid" id="lxThemeSwatches"></div>
+            <div class="lx-swatch-groups" id="lxThemeSwatches"></div>
             <div class="lx-nav-row">
               <div>
                 <strong style="font-size:13px;">Navigation Bar Position</strong>
@@ -22046,7 +22046,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
     const swHost = document.getElementById('lxThemeSwatches');
     if(swHost && window.LedgerDashboard){
       const cur = typeof currentTheme === 'function' ? currentTheme() : 'obsidian';
-      swHost.innerHTML = window.LedgerDashboard.THEME_DEFS.map(td => {
+      const swatchBtn = td => {
         const isAct = cur === td.id;
         const fg = td.base === 'light' ? '#111827' : '#F1F3F5';
         return `<button type="button" class="lx-swatch-btn ${isAct ? 'active' : ''}" data-lx-pick-theme="${td.id}" title="${td.name} · ${td.tag}" style="background:${td.panel};color:${fg};">
@@ -22054,7 +22054,11 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
           <span class="lx-swatch-name">${td.name}</span>
           <span class="lx-swatch-tag">${td.tag}</span>
         </button>`;
-      }).join('');
+      };
+      const defs = window.LedgerDashboard.THEME_DEFS;
+      const group = (label, base) => `<div class="lx-swatch-group-title">${label}</div>
+        <div class="lx-swatch-grid">${defs.filter(td => td.base === base).map(swatchBtn).join('')}</div>`;
+      swHost.innerHTML = `<div class="lx-swatch-title">Theme skins</div>` + group('Dark', 'dark') + group('Light', 'light');
       swHost.querySelectorAll('[data-lx-pick-theme]').forEach(btn => {
         btn.addEventListener('click', () => {
           if(typeof applyTheme === 'function') applyTheme(btn.getAttribute('data-lx-pick-theme'));

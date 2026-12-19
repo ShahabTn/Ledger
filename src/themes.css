@@ -3709,21 +3709,35 @@ textarea:focus {
   border-radius: 7px !important;
 }
 
+.lx-swatch-groups { margin-top: 8px; }
+
+.lx-swatch-title,
+.lx-swatch-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.lx-swatch-title { margin-bottom: 4px; }
+.lx-swatch-group-title { margin: 14px 0 8px; }
+
 .lx-swatch-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-  gap: 6px;
-  margin-top: 8px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
 }
+@media (max-width: 900px) { .lx-swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .lx-swatch-grid { grid-template-columns: minmax(0, 1fr); } }
 
 .lx-swatch-btn {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 7px;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
   border: 1px solid var(--line);
   cursor: pointer;
   text-align: left;
@@ -3747,13 +3761,13 @@ textarea:focus {
 
 .lx-swatch-dots i {
   display: inline-block;
-  width: 9px;
-  height: 9px;
+  width: 11px;
+  height: 11px;
   border-radius: 50%;
   border: 1px solid rgba(128, 128, 128, 0.45);
 }
 
-.lx-swatch-name { font-size: 11px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lx-swatch-name { font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lx-swatch-tag { display: none; } /* shown as the card's tooltip instead */
 
 .lx-nav-row {
