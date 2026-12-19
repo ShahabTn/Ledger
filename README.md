@@ -6,6 +6,16 @@ Trading journal for XAUUSD with an MT5 analyser. Build, install and EA
 setup commands for Windows and Mac are in **[COMMANDS.md](COMMANDS.md)**;
 version notes are in [VERSION.md](VERSION.md).
 
+## Install or update on Mac (one command, straight from GitHub)
+
+Paste into iTerm. It fetches the newest `main`, builds, installs into
+`/Applications` and opens the app. `INSTALLED OK` on the last line means it
+worked. (Same command as **M2q** in [COMMANDS.md](COMMANDS.md).)
+
+```bash
+B=main D=~/Developer/LedgerApp/ledger-electron; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git remote set-url origin https://github.com/ShahabTn/Ledger.git && git fetch -q origin && git checkout -q -B "$B" "origin/$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"; fi && echo "GOT: $B  $(git log -1 --format='%h %s')" && npm install --no-audit --no-fund && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app" && open "/Applications/Ledger XAU.app" && echo "INSTALLED OK"
+```
+
 ## Versions
 
 | Name | Where | What |
