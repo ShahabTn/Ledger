@@ -193,29 +193,43 @@ affected.
 # Mac
 
 > **Mac blocks run inside their own `bash`.** Terminal uses zsh, and zsh aborts
-> a command outright when a `*.zip` pattern matches nothing. A failure inside a
+> a command outright when a glob pattern matches nothing. A failure inside a
 > block also can no longer close your Terminal window (that is what
 > `set -e` did in zsh). Paste the whole block, including the first and last
 > line.
 
+## Getting the code: always from GitHub, never a zip
+
+Every Mac block below takes the code straight from
+`https://github.com/ShahabTn/Ledger` into one permanent folder,
+`~/Developer/LedgerApp/ledger-electron`. The first run clones it; every run
+after that only fetches what changed. Each run prints `GOT: <branch> <commit>`,
+so you always know which version you are running.
+
+* **Branch:** the blocks use `main`. To use another branch (for example
+  `new-themes`), put `B=new-themes` in front of the command, or on the line
+  above the block: `export B=new-themes`.
+* The block makes the folder match GitHub exactly (`git reset --hard`). Work you
+  want to keep belongs in a commit pushed to GitHub, not edited in that folder.
+* If GitHub asks for a login, the repo is private: run `gh auth login` once.
+
 ## M1 · Run the app without installing
 
-Works in `~/Developer/LedgerApp` (that is `/Users/shahab/Developer/LedgerApp`).
-The zip itself can be in Downloads or in Developer.
+Nothing is installed; closing the window ends it. Good for trying a branch fast.
 
 ```bash
 bash -c "$(cat <<'LEDGER_SH'
 set -e
-DEV="$HOME/Developer"
-mkdir -p "$DEV"
-ZIP=$(ls -t "$HOME/Downloads"/ledger-electron*.zip "$HOME/Downloads"/Ledger-XAU*.zip "$DEV"/ledger-electron*.zip "$DEV"/Ledger-XAU*.zip 2>/dev/null | head -1)
-[ -n "$ZIP" ] || { echo "No ledger-electron*.zip or Ledger-XAU*.zip in ~/Downloads or ~/Developer"; exit 1; }
-echo "USING: $ZIP"
 pkill -f "LedgerApp/ledger-electron" 2>/dev/null || true
-cd "$DEV"
-rm -rf LedgerApp && mkdir LedgerApp
-unzip -q "$ZIP" -d LedgerApp
-cd LedgerApp/ledger-electron
+D="$HOME/Developer/LedgerApp/ledger-electron"
+B="${B:-main}"
+mkdir -p "$HOME/Developer/LedgerApp"
+if [ -d "$D/.git" ]; then
+  cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"
+else
+  rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"
+fi
+echo "GOT: $B  $(git log -1 --format='%h %s')"
 npm install --no-audit --no-fund
 npx electron .
 LEDGER_SH
@@ -224,27 +238,29 @@ LEDGER_SH
 
 ## M2 · Install the app properly
 
-The same as M2q, written out step by step so each line can be read and changed.
-It builds **both** the `.dmg` (which stays in `dist` as a file) and the ready
-`Ledger XAU.app`, and installs the app into **`/Applications`** from the build
-folder. The image is never mounted, so nothing appears on the desktop.
+Same as M2q, written out step by step. It builds **both** the `.dmg` (which stays
+in `dist` as a file) and the ready `Ledger XAU.app`, and installs the app into
+**`/Applications`** from the build folder. The image is never mounted, so
+nothing appears on the desktop.
 
 ```bash
 bash -c "$(cat <<'LEDGER_SH'
 set -e
-DEV="$HOME/Developer/LedgerApp"
-ZIP="$HOME/Downloads/Ledger-XAU.zip"
-[ -f "$ZIP" ] || { echo "No Ledger-XAU.zip in ~/Downloads"; exit 1; }
 [ "$(uname -m)" = "arm64" ] || echo "WARNING: this build targets Apple Silicon (arm64); you are on $(uname -m)"
 
 osascript -e 'quit app "Ledger XAU"' 2>/dev/null || true
 pkill -9 -f "Ledger XAU.app" 2>/dev/null || true
 sleep 1
 
-mkdir -p "$DEV"
-cd "$DEV"
-unzip -oq "$ZIP"
-cd ledger-electron
+D="$HOME/Developer/LedgerApp/ledger-electron"
+B="${B:-main}"
+mkdir -p "$HOME/Developer/LedgerApp"
+if [ -d "$D/.git" ]; then
+  cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"
+else
+  rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"
+fi
+echo "GOT: $B  $(git log -1 --format='%h %s')"
 [ -d node_modules ] || npm install --no-audit --no-fund
 rm -rf dist
 npx electron-builder --mac dmg dir "--config.npmRebuild=false"
@@ -258,7 +274,7 @@ xattr -cr "/Applications/Ledger XAU.app"
 # If electron-builder left its image mounted, eject it by device, not by path:
 # with -nobrowse it is not under /Volumes, so only hdiutil info can find it.
 hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' \
-  | sort -ru | while read D; do hdiutil detach "$D" -force >/dev/null 2>&1 || true; done
+  | sort -ru | while read DK; do hdiutil detach "$DK" -force >/dev/null 2>&1 || true; done
 
 echo "INSTALLED: /Applications/Ledger XAU.app"
 ls -1 dist | grep "[.]dmg$" | sed "s|^|DMG: $PWD/dist/|"
@@ -269,26 +285,21 @@ LEDGER_SH
 
 The `xattr -cr` line is required, not optional. The build is unsigned, so
 without it macOS says *"Ledger XAU is damaged and can't be opened"* on first
-launch. The app is not damaged — that is Gatekeeper refusing an unsigned app.
+launch. The app is not damaged; that is Gatekeeper refusing an unsigned app.
 
 Never install by opening the `.dmg` and launching the app from inside it: the
 image then stays busy and cannot be ejected ("is in use by Ledger XAU"). Use the
-copy in `/Applications`; the `.dmg` is only there to pass the app on to someone
-else.
+copy in `/Applications`.
 
 ## M2q · Install the app in one line (quick update)
 
-Same result as M2, as a single line, and it installs the app for you. It quits a running Ledger XAU,
-unzips `~/Downloads/Ledger-XAU.zip` into `~/Developer/LedgerApp`, builds **both** the `.dmg` (it stays in
-`dist` as a file) and the ready `Ledger XAU.app`, copies the app into **/Applications**, ejects any
-Ledger disk image that is still mounted, and starts the app. Nothing is ever mounted on the desktop,
-because the app is taken from the build folder and not from the `.dmg`.
-
-Never open that `.dmg` by hand to install from it: an app started from a mounted image keeps the image
-busy, which is what the "is in use and cannot be ejected" message means.
+Same result as M2, as a single line. It quits a running Ledger XAU, fetches the
+newest code from GitHub, builds, copies the app into **/Applications**, ejects
+any Ledger disk image still mounted, and starts the app. To use another branch,
+start the line with `B=new-themes `.
 
 ```bash
-osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp && cd ~/Developer/LedgerApp && unzip -oq ~/Downloads/Ledger-XAU.zip && cd ledger-electron && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app"; hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' | sort -ru | while read D; do hdiutil detach "$D" -force >/dev/null 2>&1; done; open "/Applications/Ledger XAU.app"; echo "FERTIG — App: /Applications/Ledger XAU.app"; ls -1 dist | grep "[.]dmg$" | sed "s|^|DMG: $PWD/dist/|"
+D=~/Developer/LedgerApp/ledger-electron; B="${B:-main}"; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger.git "$D" && cd "$D"; fi && echo "GOT: $B  $(git log -1 --format='%h %s')" && { [ -d node_modules ] || npm install --no-audit --no-fund; } && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app"; hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' | sort -ru | while read DK; do hdiutil detach "$DK" -force >/dev/null 2>&1; done; open "/Applications/Ledger XAU.app"; echo "FERTIG"; ls -1 dist | grep "[.]dmg$" | sed "s|^|DMG: $PWD/dist/|"
 ```
 
 ## M3 · Install the EA into MetaTrader
@@ -458,22 +469,10 @@ wide now, choose later.
 | | Windows | Mac |
 |---|---|---|
 | Build folder, installer (**W2**) | `%TEMP%\LedgerBuild`, deleted after | — |
-| Build folder, portable (**W1**/**M1**) | `%USERPROFILE%\Downloads\LedgerApp` | `~/Developer/LedgerApp` |
+| Build folder, portable (**W1**/**M1**) | `%USERPROFILE%\Downloads\LedgerApp` | `~/Developer/LedgerApp/ledger-electron` (a git clone of GitHub) |
 | Finished installer | `%USERPROFILE%\Downloads\Ledger XAU Setup*.exe` | `~/Developer/LedgerApp/ledger-electron/dist/*.dmg` |
-| Installed app | wherever Setup.exe put it | `/Users/shahab/Developer/Ledger XAU.app` |
+| Installed app | wherever Setup.exe put it | `/Applications/Ledger XAU.app` |
 | MT5 Experts folder | `%APPDATA%\MetaQuotes\Terminal\<id>\MQL5\Experts` | inside the Wine prefix — reach it via **File → Open Data Folder** |
 | EA export file | `...\MQL5\Files\analyser_export*.json` | same, inside the prefix |
 
 Deleting the build folder never touches your journal, your archive or MT5.
-
-## M3 — install straight from GitHub (no zip)
-
-Always builds the current state of branch `Ledger&SS`. Prints which commit it
-got, so there is never any doubt about which version is installed.
-
-```bash
-B="Ledger&SS"; D=~/Developer/LedgerApp/ledger-electron; osascript -e 'quit app "Ledger XAU"' 2>/dev/null; sleep 2; pkill -9 -f "Ledger XAU.app" 2>/dev/null; mkdir -p ~/Developer/LedgerApp; if [ -d "$D/.git" ]; then cd "$D" && git fetch -q origin && git checkout -q "$B" && git reset --hard -q "origin/$B"; else rm -rf "$D"; git clone -q -b "$B" https://github.com/ShahabTn/Ledger_XAU.git "$D" && cd "$D"; fi && echo "GOT: $(git log -1 --format='%h %s')" && { [ -d node_modules ] || npm install; } && rm -rf dist && npx electron-builder --mac dmg dir "--config.npmRebuild=false" && APP="$(find dist -maxdepth 2 -name "Ledger XAU.app" -print -quit)" && [ -n "$APP" ] && rm -rf "/Applications/Ledger XAU.app" && cp -R "$APP" /Applications/ && xattr -cr "/Applications/Ledger XAU.app"; hdiutil info | awk '/^=====/{f=0} /^image-path/{f=(index($0,"Ledger")>0)} f && /\/dev\/disk/{print $1}' | sort -ru | while read DK; do hdiutil detach "$DK" -force >/dev/null 2>&1; done; open "/Applications/Ledger XAU.app"; echo "FERTIG"
-```
-
-The first run clones the repo and installs node_modules, so it takes a few
-minutes. Every run after that only fetches what changed.
