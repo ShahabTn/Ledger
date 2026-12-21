@@ -95,10 +95,15 @@ test('src/index.html links new assets and preserves the remaining tabs, OCR hook
   assert(indexHtml.includes('src="dashboard.js"'));
 
   // the compact set (Tutor, Playbook, Exit Str. and SnapShot were removed)
-  ['data-tab="dashboard"', 'data-tab="fastlog"', 'data-tab="history"', 'data-tab="opphistory"',
-   'data-tab="forecast"', 'data-tab="questions"', 'data-tab="calendar"',
+  ['data-tab="dashboard"', 'data-tab="fastlog"', 'data-tab="history"', 'data-tab="review"',
+   'data-tab="calendar"',
    'data-tab="stats"', 'data-tab="data"'].forEach(tok => {
     assert(indexHtml.includes(tok), `Missing tab attribute: ${tok}`);
+  });
+  // Missed, Forecast and Q&A are panels under the single Notes tab, not tabs of their own
+  ['opphistory', 'forecast', 'questions'].forEach(k => {
+    assert(indexHtml.includes(`id="panel-${k}"`), `Missing panel ${k}`);
+    assert(!indexHtml.includes(`<div class="tab" data-tab="${k}"`), `${k} should not have its own tab`);
   });
   ['tutor', 'playbook', 'exitstr', 'snapshot', 'snapset'].forEach(k => {
     assert(!indexHtml.includes(`data-tab="${k}"`), `Removed tab still present: ${k}`);
