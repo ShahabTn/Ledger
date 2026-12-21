@@ -8,7 +8,8 @@
 (function () {
   'use strict';
   var KEY = 'lx.live.src';
-  var POLL_MS = 2000, FEED_MS = 30000, RETRY_MS = 30000, KEEP = 60;
+  var POLL_MS = 2000, FEED_MS = 30000, RETRY_MS = 30000, KEEP = 120;
+  var SIZE_H = { s: 150, m: 230, l: 330 };
   var api = (window.ledgerFS && window.ledgerFS.tpManager) || null;
 
   var S = {
@@ -16,7 +17,12 @@
     candles: [], positions: [], bid: null, digits: 2, symbol: 'XAUUSD',
     used: 'none', note: '', lastConnect: 0, lastFeed: 0, feedCandles: [], updated: 0
   };
-  try { var v = localStorage.getItem(KEY); if (v === 'mt5' || v === 'feed' || v === 'auto') S.src = v; } catch (e) {}
+  S.size = 'm'; S.n = 40; S.modal = null;
+  try {
+    var v = localStorage.getItem(KEY); if (v === 'mt5' || v === 'feed' || v === 'auto') S.src = v;
+    var sz = localStorage.getItem('lx.live.size'); if (SIZE_H[sz]) S.size = sz;
+    var nn = Number(localStorage.getItem('lx.live.n')); if (nn === 30 || nn === 40 || nn === 60 || nn === 120) S.n = nn;
+  } catch (e) {}
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fx(n, d) { return Number(n).toFixed(d == null ? S.digits : d); }
@@ -110,8 +116,8 @@
     }, 0);
   }
 
-  function chartSvg() {
-    var C = S.candles.slice(-KEEP);
+  function chartSvg(big) {
+    var C = S.candles.slice(-S.n);
     if (C.length < 2) return '';
     var pos = S.positions[0], lv = [];
     C.forEach(function (k) { lv.push(k.h, k.l); });
@@ -121,9 +127,9 @@
     if (pos) { lv.push(pos.price_open); if (near(pos.sl)) lv.push(pos.sl); if (near(pos.tp)) lv.push(pos.tp); }
     var lo = Math.min.apply(null, lv), hi = Math.max.apply(null, lv), pad = (hi - lo) * 0.06 || 0.5;
     lo -= pad; hi += pad;
-    var W = 420, H = 142, L = 6, R = 326, T = 10, B = 110;
+    var W = big ? 900 : 420, H = big ? 500 : SIZE_H[S.size], L = 6, R = W - 94, T = 12, B = H - 32;
     var Y = function (v) { return +(T + (hi - v) / (hi - lo) * (B - T)).toFixed(1); };
-    var step = (R - L) / C.length, bw = Math.max(1.5, Math.min(6, step * 0.55));
+    var step = (R - L) / C.length, bw = Math.max(1.5, Math.min(big ? 16 : 14, step * 0.62));
     var uw = '', dw = '', ub = '', db = '';
     C.forEach(function (k, i) {
       var x = +(L + i * step + step / 2).toFixed(1), yt = Y(Math.max(k.o, k.c));
@@ -150,8 +156,8 @@
     }
     function tag(v, txt, bg, fg, dy) {
       var y = Y(v) - 9 + (dy || 0);
-      return '<rect x="330" y="' + y + '" width="88" height="18" rx="4" fill="' + bg + '"/>' +
-        '<text x="374" y="' + (y + 13) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + fg + '">' + txt + '</text>';
+      return '<rect x="' + (R + 4) + '" y="' + y + '" width="88" height="18" rx="4" fill="' + bg + '"/>' +
+        '<text x="' + (R + 48) + '" y="' + (y + 13) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + fg + '">' + txt + '</text>';
     }
     if (pos) {
       if (near(pos.tp)) out += line(pos.tp, 'var(--win)', true);
@@ -169,7 +175,7 @@
     out += entryTag + curTag;
     [4, Math.floor(C.length / 2), C.length - 4].forEach(function (i) {
       var d = new Date(C[Math.max(0, Math.min(C.length - 1, i))].t * 1000);
-      out += '<text x="' + (L + i * step + step / 2).toFixed(1) + '" y="136" font-size="11" text-anchor="middle" fill="var(--ink-soft)">' +
+      out += '<text x="' + (L + i * step + step / 2).toFixed(1) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="var(--ink-soft)">' +
         ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</text>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Live 1-minute XAUUSD chart" style="display:block">' + out + '</svg>';
@@ -204,6 +210,27 @@
   function paint() {
     var el = S.el;
     if (!el || !el.isConnected) return;
+    el.innerHTML = build(false);
+    if (S.modal && S.modal.isConnected) {
+      var mb = S.modal.querySelector('.lx-live-mbody');
+      if (mb) mb.innerHTML = build(true);
+    }
+  }
+
+  function tools(big) {
+    function grp(label, key, opts, cur) {
+      return '<div class="lx-live-grp"><span>' + label + '</span><div class="lx-live-sws">' + opts.map(function (o) {
+        var on = String(o[0]) === String(cur);
+        return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-set="' + key + ':' + o[0] + '" aria-pressed="' + on + '">' + o[1] + '</button>';
+      }).join('') + '</div></div>';
+    }
+    return '<div class="lx-live-tools">' +
+      (big ? '' : grp('Height', 'size', [['s', 'S'], ['m', 'M'], ['l', 'L']], S.size)) +
+      grp('Candles', 'n', [[30, '30'], [40, '40'], [60, '60'], [120, '120']], S.n) +
+      '<button type="button" class="lx-live-sw lx-live-exp" data-live-act="' + (big ? 'close' : 'expand') + '" title="' + (big ? 'Close' : 'Open a big view') + '">' + (big ? '\u2715 Close' : '\u2922 Expand') + '</button></div>';
+  }
+
+  function build(big) {
     var dot = S.used === 'mt5' ? 'var(--win)' : S.used === 'feed' ? 'var(--lx-amber,var(--gold))' : 'var(--loss)';
     var fl = floating();
     var label = S.used === 'mt5' ? 'From MT5, matches the terminal' : S.used === 'feed' ? 'Outside feed: estimate, may differ from your broker' : (S.candles.length > 1 ? 'Paused: last known prices' : 'No data');
@@ -211,7 +238,7 @@
       var on = m[0] === S.src;
       return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-src="' + m[0] + '" aria-pressed="' + on + '" title="' + esc(m[2]) + '">' + m[1] + '</button>';
     }).join('');
-    var C = S.candles, stats = '';
+    var C = S.candles.slice(-S.n), stats = '';
     if (C.length > 1) {
       var cur = S.bid != null ? S.bid : C[C.length - 1].c, first = C[0].o, d = cur - first;
       var hi = Math.max.apply(null, C.map(function (k) { return k.h; })), lo = Math.min.apply(null, C.map(function (k) { return k.l; }));
@@ -221,7 +248,7 @@
         '<span class="lx-live-hl">H <b>' + fx(hi) + '</b> \u00b7 L <b>' + fx(lo) + '</b></span></div>';
     }
     var stale = S.used === 'off';
-    var body = C.length > 1 ? '<div' + (stale ? ' class="lx-live-stale"' : '') + '>' + chartSvg() + '</div>' : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices\u2026') + '</div>';
+    var body = C.length > 1 ? '<div' + (stale ? ' class="lx-live-stale"' : '') + '>' + chartSvg(big) + '</div>' : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices\u2026') + '</div>';
     var elapsed = (Date.now() / 1000) % 60;
     var timer = C.length > 1 ? '<div class="lx-live-timer" title="Time until the next 1-minute candle"><i style="animation-delay:-' + elapsed.toFixed(1) + 's"></i></div>' : '';
     var rails = S.positions.slice(0, 3).map(rail).join('') + (S.positions.length > 3 ? '<div class="lx-live-note">+' + (S.positions.length - 3) + ' more open</div>' : '');
@@ -229,8 +256,34 @@
       'Floating <b class="' + (fl >= 0 ? 'dash-win' : 'dash-loss') + '">' + money(fl) + '</b> \u00b7 ' + S.positions.length + ' open';
     var foot = '<div class="lx-live-foot"><span>' + tot + '</span><span>' + esc(label) + '</span></div>' +
       (S.note ? '<div class="lx-live-note">' + esc(S.note) + (stale && S.src !== 'feed' ? ' <button type="button" class="lx-live-sw" data-live-act="reconnect">Reconnect</button>' : '') + '</div>' : '');
-    el.innerHTML = '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
-      '<div class="lx-live-key"><span>Source</span><div class="lx-live-sws">' + sw + '</div></div></div>' + stats + body + timer + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') + foot;
+    return '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
+      '<div class="lx-live-key"><span>Source</span><div class="lx-live-sws">' + sw + '</div></div></div>' + tools(big) + stats + body + timer + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') + foot;
+  }
+
+  function setOpt(k, v) {
+    if (k === 'size' && SIZE_H[v]) { S.size = v; try { localStorage.setItem('lx.live.size', v); } catch (e) {} }
+    if (k === 'n') { S.n = Number(v); try { localStorage.setItem('lx.live.n', String(S.n)); } catch (e) {} }
+    paint();
+  }
+
+  function closeModal() { if (S.modal) { S.modal.remove(); S.modal = null; } }
+  function openModal() {
+    closeModal();
+    var m = document.createElement('div');
+    m.className = 'lx-live-modal';
+    m.innerHTML = '<div class="lx-live-mcard"><div class="lx-live-mbody lx-live"></div></div>';
+    m.addEventListener('click', function (e) {
+      if (e.target === m || e.target.closest('[data-live-act="close"]')) { closeModal(); return; }
+      var st = e.target.closest('[data-live-set]');
+      if (st) { var kv = st.getAttribute('data-live-set').split(':'); setOpt(kv[0], kv[1]); return; }
+      var b = e.target.closest('[data-live-src]');
+      if (b) { S.src = b.getAttribute('data-live-src'); try { localStorage.setItem(KEY, S.src); } catch (err) {} S.lastFeed = 0; S.used = 'none'; paint(); tick(); }
+      if (e.target.closest('[data-live-act="reconnect"]')) { S.lastConnect = 0; api && api.request('connect', {}).then(function () { tick(); }); }
+    });
+    document.body.appendChild(m);
+    S.modal = m;
+    document.addEventListener('keydown', function esc(ev) { if (ev.key === 'Escape') { closeModal(); document.removeEventListener('keydown', esc); } });
+    paint();
   }
 
   function mount(el) {
@@ -239,6 +292,10 @@
     if (!el.__lxLive) {
       el.__lxLive = true;
       el.addEventListener('click', function (e) {
+        var st = e.target.closest('[data-live-set]');
+        if (st) { e.stopPropagation(); var kv = st.getAttribute('data-live-set').split(':'); setOpt(kv[0], kv[1]); return; }
+        var ac = e.target.closest('[data-live-act="expand"]');
+        if (ac) { e.stopPropagation(); openModal(); return; }
         var rc = e.target.closest('[data-live-act="reconnect"]');
         if (rc) { e.stopPropagation(); S.lastConnect = 0; S.note = 'Reconnecting to MT5\u2026'; paint(); api && api.request('connect', {}).then(function () { tick(); }); return; }
         var b = e.target.closest('[data-live-src]');
@@ -254,5 +311,5 @@
     start();
   }
 
-  window.LedgerLive = { mount: mount, _state: S, _chartSvg: chartSvg };
+  window.LedgerLive = { mount: mount, _build: build, _state: S, _chartSvg: chartSvg };
 })();
