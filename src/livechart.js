@@ -65,6 +65,19 @@
 
   async function fromFeed() {
     if (!window.ledgerFS || !window.ledgerFS.getGoldSpot) throw new Error('Outside feed not available');
+    // Real history first: about a day of 1-minute candles, so the chart is full even if the app was just opened
+    var hist = null;
+    if (window.ledgerFS.getGoldCandles) {
+      try { var h = await window.ledgerFS.getGoldCandles({}); if (h && h.ok && h.candles.length > 1) hist = h; } catch (e) {}
+    }
+    if (hist) {
+      S.candles = merge([], hist.candles); S.cSrc = 'feed'; S.digits = 2; S.used = 'feed'; S.updated = Date.now();
+      S.bid = S.candles[S.candles.length - 1].c;
+      S.note = hist.stale ? 'Feed is stale' : '';
+      S.feedLabel = hist.source;
+      return;
+    }
+    // Fallback: the spot price only, building candles from what this session has seen
     var r = await window.ledgerFS.getGoldSpot({});
     if (!r || !r.ok) throw new Error((r && r.reason) || 'feed error');
     var px = r.usdOz, m = Math.floor(Date.now() / 60000) * 60;
@@ -73,6 +86,7 @@
     else S.feedCandles.push({ t: m, o: last ? last.c : px, h: px, l: px, c: px });
     if (S.feedCandles.length > KEEP) S.feedCandles.shift();
     S.candles = S.feedCandles.slice(); S.cSrc = 'feed'; S.bid = px; S.digits = 2; S.used = 'feed'; S.updated = Date.now();
+    S.feedLabel = 'spot price only, history builds while the app is open';
     S.note = r.stale ? 'Feed is stale' : '';
   }
 
@@ -233,7 +247,7 @@
   function build(big) {
     var dot = S.used === 'mt5' ? 'var(--win)' : S.used === 'feed' ? 'var(--lx-amber,var(--gold))' : 'var(--loss)';
     var fl = floating();
-    var label = S.used === 'mt5' ? 'From MT5, matches the terminal' : S.used === 'feed' ? 'Outside feed: estimate, may differ from your broker' : (S.candles.length > 1 ? 'Paused: last known prices' : 'No data');
+    var label = S.used === 'mt5' ? 'From MT5, matches the terminal' : S.used === 'feed' ? 'Outside feed (' + (S.feedLabel || 'estimate') + '): may differ from your broker' : (S.candles.length > 1 ? 'Paused: last known prices' : 'No data');
     var sw = MODES.map(function (m) {
       var on = m[0] === S.src;
       return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-src="' + m[0] + '" aria-pressed="' + on + '" title="' + esc(m[2]) + '">' + m[1] + '</button>';

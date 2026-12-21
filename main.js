@@ -2012,7 +2012,7 @@ function readNewsCache(){
 
 // Fetch through Chromium's network stack so system proxy settings are honoured —
 // important on a managed corporate machine.
-function httpGetJson(url, timeoutMs){
+function httpGetJson(url, timeoutMs, headers){
   return new Promise((resolve, reject) => {
     let done = false;
     const finish = (fn, v) => { if(!done){ done = true; fn(v); } };
@@ -2021,6 +2021,7 @@ function httpGetJson(url, timeoutMs){
       const { net } = require('electron');
       const req = net.request({ method:'GET', url });
       req.setHeader('User-Agent', 'LedgerXAU/1.0');
+      if(headers) Object.keys(headers).forEach(k => req.setHeader(k, headers[k]));
       req.on('response', res => {
         if(res.statusCode !== 200){
           clearTimeout(timer);
@@ -2120,6 +2121,40 @@ ipcMain.handle('get-gold-spot', async (event, opts) => {
     if(spotCache) return Object.assign({}, spotCache, {cached: true, stale: true});
     return { ok:false, reason: (e && e.message) || 'error' };
   }
+});
+
+/* Gold 1-minute candles with history, so the live chart works with MT5 closed.
+   Yahoo's public chart endpoint needs no key and returns about a day of 1m bars.
+   Spot gold first, gold futures as a fallback (futures trade a little above spot). */
+const CANDLE_SOURCES = [
+  { sym: 'XAUUSD=X', label: 'Yahoo spot' },
+  { sym: 'GC=F',     label: 'Yahoo futures (GC=F), a little above spot' }
+];
+let candleCache = null;
+ipcMain.handle('get-gold-candles', async (event, opts) => {
+  const force = !!(opts && opts.force);
+  if(candleCache && !force && Date.now() - candleCache.fetchedAt < 20000) return candleCache;
+  const errs = [];
+  for(const src of CANDLE_SOURCES){
+    try{
+      const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(src.sym) + '?interval=1m&range=1d';
+      const d = await httpGetJson(url, 12000, { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept': 'application/json' });
+      const r = d && d.chart && d.chart.result && d.chart.result[0];
+      const ts = r && r.timestamp, q = r && r.indicators && r.indicators.quote && r.indicators.quote[0];
+      if(!ts || !q) throw new Error('no candles in response');
+      const out = [];
+      for(let i = 0; i < ts.length; i++){
+        const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i];
+        if([o,h,l,c].every(v => typeof v === 'number' && isFinite(v) && v > 0) && h >= l) out.push({ t: ts[i], o, h, l, c });
+      }
+      if(out.length < 2) throw new Error('too few candles');
+      candleCache = { ok: true, fetchedAt: Date.now(), candles: out.slice(-240), source: src.label, symbol: src.sym };
+      return candleCache;
+    }catch(e){ errs.push(src.sym + ': ' + (e && e.message)); }
+  }
+  console.error('[Candles] failed -', errs.join(' | '));
+  if(candleCache) return Object.assign({}, candleCache, { stale: true });
+  return { ok: false, reason: errs.join(' | ') || 'error' };
 });
 
 ipcMain.handle('get-gold-news', async (event, opts) => {

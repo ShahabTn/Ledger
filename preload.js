@@ -174,6 +174,7 @@ contextBridge.exposeInMainWorld('ledgerFS', {
   // Today's gold-relevant USD news from the ForexFactory weekly feed
   getGoldNews: (opts) => ipcRenderer.invoke('get-gold-news', opts || {}),
   getGoldSpot: (opts) => ipcRenderer.invoke('get-gold-spot', opts || {}),
+  getGoldCandles: (opts) => ipcRenderer.invoke('get-gold-candles', opts || {}),
   // Run OCR timeframe detection on a dropped image file
   ocrImagePath: (filePath) => ipcRenderer.invoke('ocr-image-path', filePath),
   ocrDiagnostics: () => ipcRenderer.invoke('ocr-diagnostics'),
