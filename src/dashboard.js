@@ -68,7 +68,7 @@
   }
   const DEFAULT_DASH_LAYOUT = {
     rows: ['kpis', 'row2', 'row3', 'row4'],
-    kpis: ['net', 'wr', 'pf', 'dd', 'hold', 'sizegauge'],
+    kpis: ['net', 'wr', 'pf', 'dd', 'hold'],
     row2: ['inbox', 'live', 'opps'],
     row3: ['equity', 'minical'],
     row4: ['sessions', 'streak', 'setups']
@@ -504,35 +504,6 @@
     return `<div class="dash-donut"><svg width="150" height="150" viewBox="0 0 96 96" style="transform:rotate(-90deg);" aria-hidden="true">${segs}</svg><div class="dash-donut-c"><b>${topTags.length}</b><span>${escHtml(tt('dashSetupsLbl', 'setups'))}</span></div></div>`;
   }
 
-  const EQ_STYLE_KEY = 'ledger_xau_eq_style_v1';
-  const EQ_GB_KEY = 'ledger_xau_eq_gb_v1';
-  const EQ_STYLES = [
-    { id: 'ribbon',   label: 'Floating Ribbon' },
-    { id: 'hwm',      label: 'HWM + Underwater' },
-    { id: 'sessions', label: 'Sessions + Dots' },
-    { id: 'pulse',    label: 'Gold Pulse' },
-  ];
-
-  function getEqStyle() {
-    try {
-      const s = localStorage.getItem(EQ_STYLE_KEY);
-      if (EQ_STYLES.some(x => x.id === s)) return s;
-    } catch (e) {}
-    return 'ribbon';
-  }
-  function setEqStyle(s) {
-    try { localStorage.setItem(EQ_STYLE_KEY, s); } catch (e) {}
-  }
-  function getEqGivebackOn() {
-    try {
-      const v = localStorage.getItem(EQ_GB_KEY);
-      return v === null ? true : v === '1';
-    } catch (e) { return true; }
-  }
-  function setEqGivebackOn(on) {
-    try { localStorage.setItem(EQ_GB_KEY, on ? '1' : '0'); } catch (e) {}
-  }
-
   function buildEquitySeries(scopedCamps, range) {
     const camps = Array.isArray(scopedCamps) ? scopedCamps : [];
     const out = [{
@@ -579,261 +550,95 @@
     return out;
   }
 
-  function buildXAxisSvg(series, mx, h) {
-    if (series.length < 2) return '';
-    const picks = [1, Math.floor(series.length / 2), series.length - 1]
-      .filter((v, idx, a) => v >= 0 && v < series.length && a.indexOf(v) === idx);
-    return picks.map((ix, i) => {
-      const anchor = i === 0 ? 'start' : (i === picks.length - 1 ? 'end' : 'middle');
-      return `<text x="${mx(ix).toFixed(1)}" y="${h - 5}" text-anchor="${anchor}" fill="var(--ink-soft)" font-size="10.5">${escHtml(series[ix].t || '')}</text>`;
-    }).join('');
-  }
-
-  function buildYLabelsSvg(pL, pT, ch, y0, min, max, showMin) {
-    let out = '';
-    const yTop = pT + 6;
-    const yBot = pT + ch;
-    const yZero = y0 + 4;
-    if (max > 0) {
-      out += `<text x="${pL - 6}" y="${yTop.toFixed(1)}" text-anchor="end" fill="var(--win)" font-size="10.5">+$${Math.round(max)}</text>`;
-    }
-    if (showMin && min < 0) {
-      out += `<text x="${pL - 6}" y="${yBot.toFixed(1)}" text-anchor="end" fill="var(--loss)" font-size="10.5">-$${Math.round(Math.abs(min))}</text>`;
-    }
-    const clearTop = !(max > 0) || Math.abs(yZero - yTop) >= 13;
-    const clearBot = !(showMin && min < 0) || Math.abs(yZero - yBot) >= 13;
-    if (clearTop && clearBot) {
-      out += `<text x="${pL - 6}" y="${yZero.toFixed(1)}" text-anchor="end" fill="var(--ink-soft)" font-size="10.5">$0</text>`;
-    }
-    return out;
-  }
-
-  function buildEquitySvg(series, styleId, dailyTarget) {
-    if (!series || series.length < 2) return '';
-    const w = 520, h = 166;
-    const n = series.length;
-
-    if (styleId === 'hwm') {
-      const pL = 52, pR = 14, pT = 14, topH = 88, gap = 10, botTop = pT + topH + gap, botH = 34;
-      const cw = w - pL - pR;
-      const mx = i => pL + (i / (n - 1)) * cw;
-      const vals = series.map(d => d.real);
-      const min = Math.min(0, ...vals), max = Math.max(0, ...vals), span = Math.max(1, max - min);
-      const myTop = v => pT + (1 - (v - min) / span) * topH;
-      let rp = 0;
-      const hwm = series.map(d => { rp = Math.max(rp, d.real); return rp; });
-      const dd = series.map((d, i) => d.real - hwm[i]);
-      const minDd = Math.min(-1, ...dd);
-      const myBot = v => botTop + (Math.abs(v) / Math.abs(minDd)) * botH;
-
-      const eqPts = series.map((d, i) => `${mx(i).toFixed(1)},${myTop(d.real).toFixed(1)}`).join(' ');
-      const hwmPts = hwm.map((v, i) => `${mx(i).toFixed(1)},${myTop(v).toFixed(1)}`).join(' ');
-      const ddPts = dd.map((v, i) => `${mx(i).toFixed(1)},${myBot(v).toFixed(1)}`).join(' ');
-      const col = vals[vals.length - 1] >= 0 ? 'var(--win)' : 'var(--loss)';
-      const y0Top = myTop(0);
-      const showZeroTop = !(max > 0) || Math.abs((y0Top + 4) - (pT + 6)) >= 13;
-      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
-        <line x1="${pL}" y1="${y0Top.toFixed(1)}" x2="${w - pR}" y2="${y0Top.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>
-        ${max > 0 ? `<text x="${pL - 6}" y="${(pT + 6).toFixed(1)}" text-anchor="end" fill="var(--lx-amber, var(--gold))" font-size="10.5">+$${Math.round(max)}</text>` : ''}
-        ${showZeroTop ? `<text x="${pL - 6}" y="${(y0Top + 4).toFixed(1)}" text-anchor="end" fill="var(--ink-soft)" font-size="10.5">$0</text>` : ''}
-        <polyline fill="none" stroke="var(--lx-amber, var(--gold))" stroke-width="1.1" vector-effect="non-scaling-stroke" stroke-dasharray="5,3" points="${hwmPts}"/>
-        <polyline fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${eqPts}"/>
-        <line x1="${pL}" y1="${botTop}" x2="${w - pR}" y2="${botTop}" stroke="var(--line)"/>
-        <text x="${pL - 6}" y="${botTop + 9}" text-anchor="end" fill="var(--ink-soft)" font-size="9.5">DD</text>
-        <text x="${pL - 6}" y="${botTop + botH}" text-anchor="end" fill="var(--loss)" font-size="9.5">-$${Math.round(Math.abs(minDd))}</text>
-        <polygon points="${pL},${botTop} ${ddPts} ${(pL + cw).toFixed(1)},${botTop}" fill="var(--loss)" fill-opacity="0.26"/>
-        <polyline fill="none" stroke="var(--loss)" stroke-width="1.2" vector-effect="non-scaling-stroke" points="${ddPts}"/>
-        ${buildXAxisSvg(series, mx, h)}
-      </svg>`;
-    }
-
-    if (styleId === 'sessions') {
-      const pL = 52, pR = 14, pT = 16, pB = 24;
-      const cw = w - pL - pR, ch = h - pT - pB;
-      const mx = i => pL + (i / (n - 1)) * cw;
-      const vals = series.map(d => d.real);
-      const tgt = (dailyTarget && dailyTarget > 0) ? dailyTarget : 0;
-      const min = Math.min(0, ...vals), max = Math.max(0, tgt, ...vals), span = Math.max(1, max - min);
-      const my = v => pT + (1 - (v - min) / span) * ch;
-      const y0 = my(0);
-      const pts = series.map((d, i) => `${mx(i).toFixed(1)},${my(d.real).toFixed(1)}`).join(' ');
-      const sessOp = { 'Asia': 0.04, 'London': 0.08, 'NY/LDN Overlap': 0.13, 'NY PM': 0.05 };
-      let bandsHtml = '';
-      for (let i = 1; i < n; i++) {
-        const x1 = mx(i - 0.5), x2 = mx(Math.min(n - 1, i + 0.5));
-        const op = sessOp[series[i].sess] || 0.04;
-        bandsHtml += `<rect x="${Math.max(pL, x1).toFixed(1)}" y="${pT}" width="${Math.max(1, x2 - Math.max(pL, x1)).toFixed(1)}" height="${ch}" fill="var(--gold)" fill-opacity="${op}"/>`;
+  // P&L against the plan: one line for what you made, one dashed line for what the calculator
+  // (the compound simulator) planned. Today: your running P&L against the day's target.
+  // Week and month: day by day, running total against the planned running total.
+  function buildPlanVsActual(camps, range, now, chain, dailyTarget) {
+    const W = 900, H = 150, pL = 44, pR = 84, pT = 12, pB = 24;
+    const cw = W - pL - pR, chh = H - pT - pB;
+    const fm = v => (v >= 0 ? '+$' : '\u2212$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+    const events = (Array.isArray(camps) ? camps : [])
+      .map(c => ({ d: parseAnyDate(c.closeTime || c.openTime), pl: Number(c.realizedPl) || 0 }))
+      .filter(e => e.d && Number.isFinite(e.d.getTime())).sort((a, b) => a.d - b.d);
+    let act = [], plan = null, labels = [], actualEnd = 0, planNow = null, hasPlan = false;
+    let xOf;
+    if (range === 'today') {
+      const nowMs = now.getTime();
+      const t0 = events.length ? Math.min(events[0].d.getTime() - 10 * 60000, nowMs - 3600000) : nowMs - 3600000;
+      const t1 = Math.max(nowMs, events.length ? events[events.length - 1].d.getTime() : nowMs);
+      xOf = tm => pL + (tm - t0) / ((t1 - t0) || 1) * cw;
+      let cum = 0;
+      act.push([t0, 0]);
+      events.forEach(e => { cum += e.pl; act.push([e.d.getTime(), cum]); });
+      act.push([t1, cum]);
+      actualEnd = cum;
+      if (dailyTarget > 0) { plan = [[t0, dailyTarget], [t1, dailyTarget]]; planNow = dailyTarget; hasPlan = true; }
+      const hh = tm => { const d = new Date(tm); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+      labels = [[t0, hh(t0), 'start'], [(t0 + t1) / 2, hh((t0 + t1) / 2), 'middle'], [t1, hh(t1), 'end']];
+    } else {
+      const { start } = getRangeBounds(range, now);
+      const last = range === 'week' ? new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6)
+        : new Date(start.getFullYear(), start.getMonth() + 1, 0);
+      const days = [];
+      for (let d = new Date(start); d <= last; d.setDate(d.getDate() + 1)) {
+        if (d.getDay() !== 0 && d.getDay() !== 6) days.push(new Date(d));
       }
-      const dotsHtml = series.slice(1).map((d, j) => {
-        const i = j + 1;
-        const won = d.delta >= 0;
-        const rad = Math.min(7.5, Math.max(3.6, 3.2 + d.lots * 7));
-        return `<circle cx="${mx(i).toFixed(1)}" cy="${my(d.real).toFixed(1)}" r="${rad.toFixed(1)}" fill="${won ? 'var(--win)' : 'var(--loss)'}" stroke="var(--lx-card-bg)" stroke-width="1.4" data-dash-eq-idx="${j}" style="cursor:pointer"><title>${escHtml(d.id)} (${escHtml(d.sess)}): ${fmtMoney(d.delta)} · ${d.lots.toFixed(2)}L</title></circle>`;
-      }).join('');
-      const tgtY = tgt > 0 ? my(tgt) : -999;
-      const tgtLblOk = tgt > 0 && Math.abs((tgtY + 4) - (pT + 6)) >= 13;
-      const tgtLine = tgt > 0
-        ? `<line x1="${pL}" y1="${tgtY.toFixed(1)}" x2="${w - pR}" y2="${tgtY.toFixed(1)}" stroke="var(--lx-amber, var(--gold))" stroke-dasharray="5,4" stroke-width="1.3"/>
-           ${tgtLblOk ? `<text x="${pL - 6}" y="${(tgtY + 4).toFixed(1)}" text-anchor="end" fill="var(--lx-amber, var(--gold))" font-size="10">+$${Math.round(tgt)}</text>` : ''}`
-        : '';
-      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
-        ${bandsHtml}
-        ${tgtLine}
-        <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3,3"/>
-        ${buildYLabelsSvg(pL, pT, ch, y0, min, max, true)}
-        <polyline fill="none" stroke="var(--ink)" stroke-opacity="0.52" stroke-width="2" points="${pts}"/>
-        ${dotsHtml}
-        ${buildXAxisSvg(series, mx, h)}
-      </svg>`;
-    }
-
-    if (styleId === 'pulse') {
-      const pL = 52, pR = 56, pT = 16, pB = 24;
-      const cw = w - pL - pR, ch = h - pT - pB;
-      const mx = i => pL + (i / (n - 1)) * cw;
-      const vals = series.map(d => d.real);
-      const min = Math.min(0, ...vals), max = Math.max(0, ...vals), span = Math.max(1, max - min);
-      const my = v => pT + (1 - (v - min) / span) * ch;
-      const y0 = my(0);
-      const zeroPct = Math.max(0, Math.min(100, ((y0 - pT) / ch) * 100)).toFixed(1);
-      const pts = series.map((d, i) => `${mx(i).toFixed(1)},${my(d.real).toFixed(1)}`).join(' ');
-      const last = series[n - 1];
-      const pos = last.real >= 0;
-      const col = pos ? 'var(--win)' : 'var(--loss)';
-      const tagTxt = `${pos ? '+' : '-'}$${Math.round(Math.abs(last.real))}`;
-      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
-        <defs>
-          <linearGradient id="dashSplitGrad" x1="0" y1="${pT}" x2="0" y2="${pT + ch}" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="var(--win)" stop-opacity="0.32"/>
-            <stop offset="${zeroPct}%" stop-color="var(--win)" stop-opacity="0.04"/>
-            <stop offset="${zeroPct}%" stop-color="var(--loss)" stop-opacity="0.06"/>
-            <stop offset="100%" stop-color="var(--loss)" stop-opacity="0.30"/>
-          </linearGradient>
-        </defs>
-        <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4,3"/>
-        ${buildYLabelsSvg(pL, pT, ch, y0, min, max, true)}
-        <polygon points="${pL},${y0.toFixed(1)} ${pts} ${(pL + cw).toFixed(1)},${y0.toFixed(1)}" fill="url(#dashSplitGrad)"/>
-        <polyline fill="none" stroke="${col}" stroke-width="1.7" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
-        <circle class="dash-pulse-ring" cx="${mx(n - 1).toFixed(1)}" cy="${my(last.real).toFixed(1)}" r="5" fill="var(--gold)"/>
-        <circle cx="${mx(n - 1).toFixed(1)}" cy="${my(last.real).toFixed(1)}" r="3.6" fill="var(--gold)"/>
-        <rect x="${(w - pR + 5).toFixed(1)}" y="${(my(last.real) - 10).toFixed(1)}" width="48" height="20" rx="5" fill="${col}"/>
-        <text x="${(w - pR + 29).toFixed(1)}" y="${(my(last.real) + 3.5).toFixed(1)}" text-anchor="middle" fill="var(--lx-cta-ink, #0B0D11)" font-size="10" font-weight="700">${tagTxt}</text>
-        ${buildXAxisSvg(series, mx, h)}
-      </svg>`;
-    }
-
-    // Default: Option A — Realized + Floating Ribbon
-    const pL = 52, pR = 14, pT = 16, pB = 24;
-    const cw = w - pL - pR, ch = h - pT - pB;
-    const mx = i => pL + (i / (n - 1)) * cw;
-    const allV = series.flatMap(d => [d.real, d.hi, d.lo]);
-    const min = Math.min(0, ...allV), max = Math.max(0, ...allV), span = Math.max(1, max - min);
-    const my = v => pT + (1 - (v - min) / span) * ch;
-    const y0 = my(0);
-    const hiPts = series.map((d, i) => `${mx(i).toFixed(1)},${my(d.hi).toFixed(1)}`).join(' ');
-    const loPts = series.slice().reverse().map((d, i) => `${mx(n - 1 - i).toFixed(1)},${my(d.lo).toFixed(1)}`).join(' ');
-    let stepD = `M ${mx(0).toFixed(1)} ${my(series[0].real).toFixed(1)}`;
-    for (let i = 1; i < n; i++) stepD += ` H ${mx(i).toFixed(1)} V ${my(series[i].real).toFixed(1)}`;
-    const col = series[n - 1].real >= 0 ? 'var(--win)' : 'var(--loss)';
-    const dotsHtml = series.slice(1).map((d, j) => {
-      const i = j + 1;
-      return `<circle cx="${mx(i).toFixed(1)}" cy="${my(d.real).toFixed(1)}" r="3.4" fill="${d.delta >= 0 ? 'var(--win)' : 'var(--loss)'}" stroke="var(--lx-card-bg)" stroke-width="1.3" data-dash-eq-idx="${j}" style="cursor:pointer"><title>${escHtml(d.id)}: Realized ${fmtMoney(d.real)} · Swing ${fmtMoney(d.lo, 0)} → ${fmtMoney(d.hi, 0)}</title></circle>`;
-    }).join('');
-    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
-      <line x1="${pL}" y1="${y0.toFixed(1)}" x2="${w - pR}" y2="${y0.toFixed(1)}" stroke="var(--line)" stroke-dasharray="4,3"/>
-      ${buildYLabelsSvg(pL, pT, ch, y0, min, max, true)}
-      <polygon points="${hiPts} ${loPts}" fill="var(--gold)" fill-opacity="0.16" stroke="var(--gold)" stroke-opacity="0.35" stroke-width="1"/>
-      <path d="${stepD}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round"/>
-      ${dotsHtml}
-      ${buildXAxisSvg(series, mx, h)}
-    </svg>`;
-  }
-
-  function buildGivebackStripHtml(series) {
-    const camps = (series || []).slice(1).slice(-10);
-    if (!camps.length) return '';
-    const maxPeak = Math.max(1, ...camps.map(c => Math.max(c.peakGain, Math.abs(c.delta))));
-    const totalLeft = camps.reduce((a, c) => a + (c.left || 0), 0);
-    return `
-      <div class="dash-gb-wrap">
-        <div class="dash-gb-head">
-          <span>Peak Float vs Banked (last ${camps.length})</span>
-          <strong class="dash-amber">Left on table: $${Math.round(totalLeft)}</strong>
-        </div>
-        <div class="dash-gb-bars" style="grid-template-columns:repeat(${camps.length}, minmax(0, 1fr));">
-          ${camps.map(c => {
-            const pH = Math.max(4, Math.round((Math.max(c.peakGain, Math.abs(c.delta)) / maxPeak) * 28));
-            const bH = Math.max(3, Math.round((Math.abs(c.delta) / maxPeak) * 28));
-            const col = c.delta >= 0 ? 'var(--win)' : 'var(--loss)';
-            const shortId = String(c.id || '').replace(/^C-/, '');
-            return `<div class="dash-gb-col" title="${escHtml(c.id)}: Banked ${fmtMoney(c.delta)} · Peak +$${Math.round(c.peakGain)} · Left $${Math.round(c.left)}">
-              <div class="dash-gb-bar-bg" style="height:${pH}px;">
-                <div class="dash-gb-bar-fill" style="height:${bH}px;background:${col};"></div>
-              </div>
-              <span class="dash-gb-id">${escHtml(shortId)}</span>
-            </div>`;
-          }).join('')}
-        </div>
-      </div>
-    `;
-  }
-
-  // One slim line: what 1R, the target and the stop-out are today, and what your
-  // usual entry size is worth. Everything comes from lxToday() in index.html.
-  function buildTodayLineHtml() {
-    let t = null;
-    try { t = typeof lxToday === 'function' ? lxToday() : null; } catch (_) { t = null; }
-    if (!t) return '';
-    const m0 = v => `$${Math.round(v).toLocaleString('en-US')}`;
-    return `<div class="dash-today" title="Balance ${escHtml(fmtMoney(t.bal, 0))} · risk ${t.riskP}% per trade">
-      <b class="dash-today-lbl">${escHtml(tt('dashToday', 'TODAY'))}</b>
-      <span>1R <b class="dash-amber">${fmtMoney(t.r1, 2).replace('+', '')}</b></span>
-      <span>${escHtml(tt('dashTarget', 'Target'))} <b>${m0(t.target)}</b> <i>(${t.targetR.toFixed(1)}R)</i></span>
-      <span>${escHtml(tt('dashStopOut', 'Stop out'))} <b class="dash-loss">-${m0(t.cap)}</b> <i>(${t.capR.toFixed(1)}R)</i></span>
-      <span>${escHtml(tt('dashSize1R', 'Size for 1R'))} <b>${t.lot1R.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))}</b></span>
-    </div>`;
-  }
-
-  // Own box: size of your latest MT5 position in entry units (0 to 3u).
-  function buildSizeGaugeCardHtml() {
-    let t = null, last = null;
-    try { t = typeof lxToday === 'function' ? lxToday() : null; } catch (_) { t = null; }
-    try {
-      const list = (typeof mtAnVisibleCampaigns === 'function' ? mtAnVisibleCampaigns() : []) || [];
-      list.forEach(c => {
-        const ts = new Date(c.openTime || c.closeTime || 0).getTime() || 0;
-        if (Number(c.volume) > 0 && (!last || ts >= last.ts)) last = { ts, vol: Number(c.volume) };
+      if (days.length < 2) return '';
+      const byDay = {};
+      events.forEach(e => { const k = localDayKey(e.d); byDay[k] = (byDay[k] || 0) + e.pl; });
+      const todayKey = localDayKey(now);
+      xOf = i => pL + i / (days.length - 1) * cw;
+      let cum = 0, pc = 0;
+      plan = [];
+      days.forEach((d, i) => {
+        const k = localDayKey(d);
+        cum += byDay[k] || 0;
+        const ch = chain && chain[k];
+        if (ch && Number(ch.targetVal) > 0) { pc += Number(ch.targetVal); hasPlan = true; }
+        plan.push([i, pc]);
+        if (k <= todayKey) { act.push([i, cum]); actualEnd = cum; planNow = pc; }
       });
-    } catch (_) {}
-    const title = escHtml(tt('dashSizeTitle', 'Size vs your unit'));
-    if (!t || !last || !(t.unit > 0)) {
-      return `<div class="dash-kpi dash-gauge-card" data-dash-card="sizegauge" data-dash-group="kpis" draggable="true">
-        <div class="dash-kpi-lbl">${title}</div><div class="dash-empty">${escHtml(tt('dashSizeNone', 'No MT5 position yet.'))}</div></div>`;
+      if (!hasPlan) plan = null;
+      if (!act.length) act.push([0, 0]);
+      const mo = d => d.toLocaleString('en-US', { month: 'short' }) + ' ' + d.getDate();
+      const mid = Math.floor((days.length - 1) / 2);
+      labels = [[0, mo(days[0]), 'start'], [mid, mo(days[mid]), 'middle'], [days.length - 1, mo(days[days.length - 1]), 'end']];
     }
-    const u = last.vol / t.unit, max = 3, v = Math.max(0, Math.min(1, u / max));
-    const pt = (a, r) => `${(100 + r * Math.cos(a)).toFixed(1)} ${(100 - r * Math.sin(a)).toFixed(1)}`;
-    const cols = ['#378ADD', '#639922', '#639922', '#EF9F27', '#E24B4A'];
-    let seg = '';
-    cols.forEach((c, i) => {
-      const g = 0.035, a0 = Math.PI - i * Math.PI / 5 - g, a1 = Math.PI - (i + 1) * Math.PI / 5 + g;
-      seg += `<path d="M ${pt(a0, 80)} A 80 80 0 0 1 ${pt(a1, 80)} L ${pt(a1, 50)} A 50 50 0 0 0 ${pt(a0, 50)} Z" fill="${c}"/>`;
-    });
-    const ang = Math.PI - v * Math.PI;
-    const r1 = Math.round(u * 10) / 10;
-    const txt = `${Number.isInteger(r1) ? r1 : r1.toFixed(1)}u`;
-    return `<div class="dash-kpi dash-gauge-card" data-dash-card="sizegauge" data-dash-group="kpis" draggable="true">
-      <div class="dash-kpi-lbl">${title}</div>
-      <svg viewBox="0 0 200 122" class="dash-gauge-svg" role="img" aria-label="${title}: ${escHtml(txt)}">${seg}
-                <line x1="100" y1="100" x2="${(100 + 66 * Math.cos(ang)).toFixed(1)}" y2="${(100 - 66 * Math.sin(ang)).toFixed(1)}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
-        <circle cx="100" cy="100" r="20" fill="var(--paper)" stroke="var(--gold)" stroke-width="3"/>
-        <text x="100" y="105" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${escHtml(txt)}</text></svg>
-      <span class="dash-gauge-lot">${last.vol.toFixed(2)} ${escHtml(tt('dashLot', 'lot'))}</span>
-      <span class="dash-gauge-unit">1u = ${t.unit.toFixed(2)}</span>
-    </div>`;
+    if (!events.length && !plan) return '';
+    const ys = [0].concat(act.map(p => p[1]), plan ? plan.map(p => p[1]) : []);
+    let lo = Math.min.apply(null, ys), hi = Math.max.apply(null, ys);
+    if (hi - lo < 1) hi = lo + 1;
+    const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    const yOf = v => pT + (hi - v) / (hi - lo) * chh;
+    const px = p => (range === 'today' ? xOf(p[0]) : xOf(p[0]));
+    const path = pts => pts.map((p, i) => (i ? 'L' : 'M') + px(p).toFixed(1) + ' ' + yOf(p[1]).toFixed(1)).join(' ');
+    const up = actualEnd >= 0, col = up ? 'var(--win)' : 'var(--loss)';
+    const lastA = act[act.length - 1];
+    const ax = px(lastA), ay = yOf(lastA[1]);
+    const area = act.length > 1 ? path(act) + ' L' + ax.toFixed(1) + ' ' + yOf(0).toFixed(1) + ' L' + px(act[0]).toFixed(1) + ' ' + yOf(0).toFixed(1) + ' Z' : '';
+    const gid = 'dashPvaG';
+    let tagA = ay - 9, tagP = plan ? yOf(plan[plan.length - 1][1]) - 9 : 0;
+    if (plan && Math.abs(tagA - tagP) < 20) { if (tagP <= tagA) tagP = tagA - 20; else tagP = tagA + 20; }
+    const tag = (y, txt, bg, fg) => `<rect x="${W - pR + 6}" y="${y.toFixed(1)}" width="${pR - 8}" height="18" rx="4" fill="${bg}"/>`
+      + `<text x="${W - pR + 6 + (pR - 8) / 2}" y="${(y + 13).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" fill="${fg}">${escHtml(txt)}</text>`;
+    const planEndV = plan ? plan[plan.length - 1][1] : 0;
+    const gap = hasPlan && planNow != null ? actualEnd - planNow : null;
+    const yl = (v, txt, c) => `<text x="${pL - 6}" y="${(yOf(v) + 4).toFixed(1)}" text-anchor="end" fill="${c}" font-size="10">${txt}</text>`;
+    const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="P&amp;L against plan" style="display:block">
+      <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <line x1="${pL}" x2="${W - pR}" y1="${yOf(0).toFixed(1)}" y2="${yOf(0).toFixed(1)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>
+      ${yl(0, '$0', 'var(--ink-soft)')}
+      ${plan ? yl(planEndV, '+$' + Math.round(planEndV), 'var(--lx-amber, var(--gold))') : ''}
+      ${plan ? `<path d="${path(plan)}" fill="none" stroke="var(--lx-amber, var(--gold))" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}
+      ${area ? `<path d="${area}" fill="url(#${gid})"/>` : ''}
+      ${act.length > 1 ? `<path d="${path(act)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+      <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.6" fill="${col}"/>
+      ${tag(tagA, fm(actualEnd), col, 'var(--lx-accent-fg, #0b0d11)')}
+      ${plan ? tag(tagP, 'Plan ' + fm(planEndV), 'var(--lx-amber, var(--gold))', 'var(--lx-accent-fg, #0b0d11)') : ''}
+      ${labels.map(l => `<text x="${xOf(l[0]).toFixed(1)}" y="${H - 6}" text-anchor="${l[2]}" fill="var(--ink-soft)" font-size="10.5">${escHtml(l[1])}</text>`).join('')}
+    </svg>`;
+    return { svg, gap, hasPlan, actualEnd, planNow };
   }
-
-  // Small discipline heatmap: last 13 weeks, Mon-Fri, one cell a day, coloured
-  // by how many of that day's journaled trades followed the plan.
   function buildDisciplineHeatmapHtml(tradesArr, allDayPl, now) {
     const WEEKS = 13;
     const todayD = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -1098,6 +903,7 @@
       <span class="dash-nt-arrow">→</span>
       <span class="dash-nt-out">Risk <b id="ntRiskOut">${usd(c.realRisk)}</b></span>
       <span class="dash-nt-out">Lot <b id="ntLotOut" class="dash-amber">${c.lot > 0 ? c.lot.toFixed(2) : '—'}</b></span>
+      <span class="dash-nt-out dash-nt-day" title="Today's target and stop-out from your calculator">Day <b class="dash-win">${t ? '+$' + Math.round(t.target) : '—'}</b> / <b class="dash-loss">${t ? '\u2212$' + Math.round(t.cap) : '—'}</b></span>
       <span class="dash-nt-out">TP 2R <b id="ntTpOut">${c.tpMove > 0 ? '+$' + c.tpMove.toFixed(2) : '—'}</b> <i id="ntWinOut">(${c.tpWin > 0 ? '+' + usd(c.tpWin) : '—'})</i></span>
       <button type="button" class="dash-nt-reset" id="ntReset" title="Back to your own balance and settings">↺</button>
     </div>`;
@@ -1185,9 +991,6 @@
     const ddSub = s.peak > 0 ? `Best: ${fmtMoney(s.peak)} · peak` : 'Peak-to-trough in range';
 
     const chainSlots = s.recentDays.length ? s.recentDays : [{ pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }, { pl: 0 }];
-    const eqStyle = getEqStyle();
-    const eqGbOn = getEqGivebackOn();
-    const eqSeries = buildEquitySeries(s.scopedCamps, currentRange);
     let dailyTargetVal = 0;
     try {
       if (currentRange === 'today') {
@@ -1196,8 +999,8 @@
       }
     } catch (e) {}
 
+    const pva = (() => { try { const r = buildPlanVsActual(s.scopedCamps, currentRange, now, calChain, dailyTargetVal); return r || null; } catch (e) { return null; } })();
     const unitMode = getDashUnit();
-    const todayHtml = buildTodayLineHtml();
     const layout = getDashLayout();
     const layoutCustom = isDashLayoutCustom(layout);
     const dndOn = isDashDndEnabled();
@@ -1214,7 +1017,6 @@
               <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
             </div>
           </div>
-          ${todayHtml}
           ${dndOn ? `<div class="dash-toolbar-right">
             <span class="dash-dnd-hint">Drag boxes or row grips (⋮⋮) to reorder</span>
             ${layoutCustom ? `<button type="button" class="dash-reset-btn" id="dashResetLayoutBtn">↺ Reset layout</button>` : ''}
@@ -1273,7 +1075,6 @@
             <div class="dash-kpi-foot">${s.totalCamps} campaigns · ${s.avgGiveback != null ? `$${Math.round(s.totalGiveback)} left` : '—'}</div>
           </div>
 
-          ${buildSizeGaugeCardHtml()}
         </div>
         </div>
 
@@ -1371,19 +1172,15 @@
           <div class="dash-card" data-dash-card="equity" data-dash-group="row3" draggable="true">
             <div style="display:flex;flex-direction:column;gap:8px;flex:1;">
               <div class="dash-card-hd">
-                <h3>${currentRange === 'today' ? "Today's Floating Equity Curve" : 'Period Equity Curve'}</h3>
-                <div class="dash-eq-controls">
-                  <select class="dash-eq-select" id="dashEqStyleSel" title="Choose Equity Curve appearance">
-                    ${EQ_STYLES.map(st => `<option value="${st.id}" ${eqStyle === st.id ? 'selected' : ''}>${st.label}</option>`).join('')}
-                  </select>
-                  <button type="button" class="dash-eq-gb-btn ${eqGbOn ? 'active' : ''}" id="dashEqGbBtn" title="Toggle Peak Float vs Banked giveback strip">Giveback</button>
+                <h3>${currentRange === 'today' ? 'Today vs target' : 'P&amp;L vs plan'}</h3>
+                <div class="dash-pva-key">
+                  <span class="dash-pva-dot a"></span>Actual
+                  <span class="dash-pva-dot p"></span>${currentRange === 'today' ? 'Target' : 'Plan'}
+                  ${pva && pva.gap != null ? `<b class="dash-pva-gap ${pva.gap >= 0 ? 'dash-win' : 'dash-loss'}">${pva.gap >= 0 ? '+' : '\u2212'}$${Math.abs(Math.round(pva.gap)).toLocaleString('en-US')} ${pva.gap >= 0 ? 'ahead' : 'behind'}</b>` : ''}
                 </div>
               </div>
-              ${eqSeries.length > 1
-                ? buildEquitySvg(eqSeries, eqStyle, dailyTargetVal)
-                : `<div class="dash-empty">No closed MT5 campaigns in this range yet.</div>`}
+              ${pva ? pva.svg : `<div class="dash-empty">No closed MT5 campaigns in this range yet.</div>`}
             </div>
-            ${eqSeries.length > 1 && eqGbOn ? buildGivebackStripHtml(eqSeries) : ''}
           </div>
 
           <div class="dash-card" data-dash-card="minical" data-dash-group="row3" draggable="true">
@@ -1657,14 +1454,6 @@
         if (id && typeof window.openOppModal === 'function') window.openOppModal(id);
       });
     });
-    host.querySelector('#dashEqStyleSel')?.addEventListener('change', e => {
-      setEqStyle(e.target.value);
-      renderDashboard(containerId);
-    });
-    host.querySelector('#dashEqGbBtn')?.addEventListener('click', () => {
-      setEqGivebackOn(!getEqGivebackOn());
-      renderDashboard(containerId);
-    });
     host.querySelectorAll('#dashSetupModeSeg [data-setup-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
         setSetupMode(btn.getAttribute('data-setup-mode'));
@@ -1694,20 +1483,11 @@
       calViewMonth = t.getMonth();
       renderDashboard(containerId);
     });
-    host.querySelectorAll('[data-dash-eq-idx]').forEach(dot => {
-      dot.addEventListener('click', e => {
-        e.stopPropagation();
-        const idx = Number(dot.getAttribute('data-dash-eq-idx'));
-        const c = s.scopedCamps[idx];
-        if (c && typeof window.mtAnOpenCampaignPop === 'function') window.mtAnOpenCampaignPop(c);
-      });
-    });
   }
 
   return {
     THEME_DEFS,
     THEME_ORDER,
-    EQ_STYLES,
     resolveThemeMeta,
     localDayKey,
     parseAnyDate,
@@ -1716,7 +1496,7 @@
     classifySessionFromDate,
     computeDashboardSummary,
     buildEquitySeries,
-    buildEquitySvg,
+    buildPlanVsActual,
     buildMiniCalendarHtml,
     getDashLayout,
     saveDashLayout,

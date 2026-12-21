@@ -687,52 +687,10 @@
 }
 
 /* Equity Curve Style Selector + Giveback Strip */
-.dash-eq-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
 
-.dash-eq-select {
-  height: 26px !important;
-  padding: 0 22px 0 8px !important;
-  font-size: 11px !important;
-  font-weight: 600 !important;
-  border-radius: 6px !important;
-  border: 1px solid var(--line) !important;
-  background: var(--lx-panel) !important;
-  color: var(--ink) !important;
-  cursor: pointer;
-}
 
-.dash-eq-gb-btn {
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--lx-panel);
-  color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
 
-.dash-eq-gb-btn.active {
-  background: var(--win-soft);
-  color: var(--win);
-  border-color: transparent;
-}
 
-.dash-eq-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-}
 
 .dash-gb-wrap {
   margin-top: 6px;
@@ -839,10 +797,6 @@
 .dash-kpi-lbl-sw { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .dash-cal-nav { display: flex; align-items: center; gap: 6px; }
 .dash-cal-nav .dash-unit-seg { margin-right: 6px; }
-.dash-today { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 12px; padding: 9px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 12.5px; color: var(--ink); }
-.dash-today i { font-style: normal; color: var(--ink-soft); }
-.dash-today-lbl { letter-spacing: .08em; font-size: 11px; color: var(--ink-soft); }
-.dash-today-sep { color: var(--ink-soft); }
 .dash-unit-chip { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 700; color: var(--gold); line-height: 17px; }
 .dash-disc { margin: 4px 0 0; }
 .dash-disc-hd { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--ink-soft); margin-bottom: 5px; }
@@ -856,18 +810,6 @@
 .dash-disc-grid i.dh-n { border: 1px solid var(--line); }
 .dash-disc-grid i.dh-f { opacity: 0; }
 
-/* TODAY info now sits in the toolbar row, right side */
-.dash-toolbar .dash-today { margin: 0 0 0 auto; padding: 0; border: 0; gap: 18px; flex-wrap: nowrap; white-space: nowrap; min-height: 40px; }
-@media (max-width: 1200px) { .dash-toolbar .dash-today { flex-wrap: wrap; white-space: normal; gap: 10px 14px; } }
-
-/* Size gauge: sixth small KPI box */
-.dash-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.dash-gauge-card { position: relative; overflow: hidden; min-height: 96px; }
-.dash-gauge-card .dash-kpi-lbl { position: relative; z-index: 1; text-align: left; }
-.dash-gauge-svg { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); width: 50%; max-width: 150px; height: auto; }
-.dash-gauge-lot, .dash-gauge-unit { position: absolute; bottom: 8px; font-size: 11px; color: var(--ink-soft); white-space: nowrap; }
-.dash-gauge-lot { left: 12px; }
-.dash-gauge-unit { right: 12px; }
 @media (max-width: 1120px) { .dash-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
@@ -889,3 +831,34 @@
 .dash-kpi.row-flex > div:first-child { justify-content: space-between; align-self: stretch; }
 .dash-kpi.row-flex > svg, .dash-kpi.row-flex > .dash-donut { align-self: center; }
 .dash-kpi .dash-unit-seg button { padding-top: 1px; padding-bottom: 1px; line-height: 16px; }
+
+/* ==========================================================================
+   Compact density: smaller boxes, tighter rhythm, plan-vs-actual chart
+   ========================================================================== */
+.dash-wrap { gap: 10px; }
+.dash-period-title { font-size: 16px; }
+.dash-kpis { gap: 8px; }
+.dash-kpi { padding: 8px 11px; gap: 3px; }
+.dash-kpi-lbl { font-size: 10.5px; letter-spacing: .02em; }
+.dash-kpi .dash-kpi-lbl { min-height: 16px; }
+.dash-kpi-num { font-size: 16.5px; }
+.dash-kpi-foot { font-size: 10.5px; }
+.dash-kpi.hero { border-width: 1px; }
+.dash-row2, .dash-row3, .dash-row4 { gap: 10px; }
+.dash-card { padding: 10px 12px; gap: 8px; }
+.dash-card-hd h3 { font-size: 13px; }
+.dash-inbox-tbl thead th { padding-top: 5px; padding-bottom: 5px; }
+.dash-inbox-tbl tbody td { padding-top: 6px; padding-bottom: 6px; font-size: 12.5px; }
+.dash-nt { padding: 6px 12px; gap: 6px 14px; margin: 0; font-size: 12px; }
+.dash-nt input { height: 24px; font-size: 12px; }
+.dash-nt-reset { width: 24px; height: 24px; }
+.dash-nt-day { margin-left: 4px; padding-left: 12px; border-left: 1px solid var(--line); }
+.dash-live { padding: 10px 12px; }
+
+.dash-pva-key { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--ink-soft); }
+.dash-pva-dot { width: 14px; height: 0; border-top: 2.5px solid var(--win); display: inline-block; margin-left: 4px; }
+.dash-pva-dot.p { border-top: 2px dashed var(--lx-amber, var(--gold)); }
+.dash-pva-gap { margin-left: 8px; font-size: 11.5px; }
+.dash-card .dash-card-hd .dash-pva-key { font-size: 11px; font-weight: 500; }
+.dash-card .dash-card-hd .dash-pva-key .dash-pva-gap { font-size: 11.5px; font-weight: 700; }
+.dash-nt input#ntBal { width: 100px; }

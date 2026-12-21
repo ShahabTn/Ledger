@@ -131,36 +131,36 @@ test('Trades, Missed and Forecast all use identical locked 7-column Style 1 flat
   assert(themesCss.includes('#panel-history .filterbar > select'));
 });
 
-test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely and legacy clutter is removed', () => {
-  assert.strictEqual(dash.EQ_STYLES.length, 4);
-  const styleIds = dash.EQ_STYLES.map(s => s.id);
-  assert.deepStrictEqual(styleIds, ['ribbon', 'hwm', 'sessions', 'pulse']);
+test('Dashboard P&L-vs-plan chart renders safely and legacy clutter is removed', () => {
+  const now = new Date('2026-12-09T15:00:00');
+  // Nothing to draw: no campaigns and no plan
+  assert.strictEqual(dash.buildPlanVsActual([], 'today', now, {}, 0), '');
 
-  // Empty campaigns safety
-  const emptySeries = dash.buildEquitySeries([], 'month');
-  assert.strictEqual(emptySeries.length, 1);
-  styleIds.forEach(st => {
-    assert.strictEqual(dash.buildEquitySvg(emptySeries, st, 0), '');
-  });
-
-  // Populated campaigns across all 4 styles (including intraday path + negative campaign + daily target)
   const sampleCamps = [
-    { id: 'C-1', realizedPl: -74, volume: 0.3, giveback: 12, openTime: '2026.12.09 04:10:00', closeTime: '2026.12.09 04:20:00', path: { pl: [0, 12, -85, -74] } },
-    { id: 'C-2', realizedPl: 196.4, volume: 0.4, giveback: 39, openTime: '2026.12.09 09:18:00', closeTime: '2026.12.09 09:24:00', path: { pl: [0, -18, 235, 196.4] } },
-    { id: 'C-3', realizedPl: 148, volume: 0.3, giveback: 44, openTime: '2026.12.09 13:15:00', closeTime: '2026.12.09 13:25:00', path: { pl: [0, -15, 192, 148] } },
+    { id: 'C-1', realizedPl: -74, closeTime: '2026.12.09 04:20:00' },
+    { id: 'C-2', realizedPl: 196.4, closeTime: '2026.12.09 09:24:00' },
+    { id: 'C-3', realizedPl: 148, closeTime: '2026.12.09 13:25:00' },
   ];
-  const series = dash.buildEquitySeries(sampleCamps, 'today');
-  assert.strictEqual(series.length, 4);
-  styleIds.forEach(st => {
-    const svg = dash.buildEquitySvg(series, st, 300);
-    assert(svg.startsWith('<svg') && svg.includes('</svg>'), `Style ${st} did not return valid SVG`);
-    assert(!svg.includes('NaN'), `Style ${st} produced NaN coordinates`);
-  });
+  const day = dash.buildPlanVsActual(sampleCamps, 'today', now, {}, 300);
+  assert(day.svg.startsWith('<svg') && day.svg.includes('</svg>'));
+  assert(!day.svg.includes('NaN'), 'today chart produced NaN');
+  assert.strictEqual(Math.round(day.actualEnd), 270);
+  assert.strictEqual(Math.round(day.gap), -30);   // 270 made against a 300 target
 
-  // Verify dashboard.js selector/giveback controls exist & 3 redundant toolbar buttons were removed
+  // Month: running total against the planned running total
+  const chain = {};
+  ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-07', '2026-12-08', '2026-12-09'].forEach((k, i) => { chain[k] = { targetVal: 100 + i }; });
+  const mon = dash.buildPlanVsActual(sampleCamps, 'month', now, chain, 0);
+  assert(mon.hasPlan && !mon.svg.includes('NaN'));
+  assert.strictEqual(Math.round(mon.planNow), 721);
+  const noPlan = dash.buildPlanVsActual(sampleCamps, 'month', now, {}, 0);
+  assert.strictEqual(noPlan.hasPlan, false);
+  assert.strictEqual(noPlan.gap, null);
+
+  // The old style picker, giveback strip and size gauge are gone, and so are the redundant toolbar buttons
   const dashSrc = fs.readFileSync(path.join(rootDir, 'src', 'dashboard.js'), 'utf8');
-  assert(dashSrc.includes('id="dashEqStyleSel"'));
-  assert(dashSrc.includes('id="dashEqGbBtn"'));
+  assert(!dashSrc.includes('id="dashEqStyleSel"') && !dashSrc.includes('id="dashEqGbBtn"'));
+  assert(!dashSrc.includes('data-dash-card="sizegauge"'));
   assert(!dashSrc.includes('class="dash-actions"'));
   assert(!dashSrc.includes('>+ Log Trade<'));
   assert(!dashSrc.includes('>+ Missed Opp<'));
