@@ -2126,9 +2126,27 @@ ipcMain.handle('get-gold-spot', async (event, opts) => {
 /* Gold 1-minute candles with history, so the live chart works with MT5 closed.
    Yahoo's public chart endpoint needs no key and returns about a day of 1m bars.
    Spot gold first, gold futures as a fallback (futures trade a little above spot). */
+const yahooRows = d => {
+  const r = d && d.chart && d.chart.result && d.chart.result[0];
+  const ts = r && r.timestamp, q = r && r.indicators && r.indicators.quote && r.indicators.quote[0];
+  if(!ts || !q) return [];
+  return ts.map((t, i) => ({ t, o: q.open[i], h: q.high[i], l: q.low[i], c: q.close[i] }));
+};
+// Each source returns rows of {t (seconds), o, h, l, c}. The first one that answers with sane gold prices wins.
 const CANDLE_SOURCES = [
-  { sym: 'XAUUSD=X', label: 'Yahoo spot' },
-  { sym: 'GC=F',     label: 'Yahoo futures (GC=F), a little above spot' }
+  { label: 'Binance XAUUSDT, live, tracks spot gold',
+    url: 'https://fapi.binance.com/fapi/v1/klines?symbol=XAUUSDT&interval=1m&limit=240',
+    rows: d => (Array.isArray(d) ? d : []).map(k => ({ t: Math.floor(k[0] / 1000), o: +k[1], h: +k[2], l: +k[3], c: +k[4] })) },
+  { label: 'OKX XAU-USDT, live, tracks spot gold',
+    url: 'https://www.okx.com/api/v5/market/candles?instId=XAU-USDT-SWAP&bar=1m&limit=240',
+    rows: d => ((d && d.data) || []).map(k => ({ t: Math.floor(k[0] / 1000), o: +k[1], h: +k[2], l: +k[3], c: +k[4] })).reverse() },
+  { label: 'Bybit XAUUSDT, live, tracks spot gold',
+    url: 'https://api.bybit.com/v5/market/kline?category=linear&symbol=XAUUSDT&interval=1&limit=240',
+    rows: d => ((d && d.result && d.result.list) || []).map(k => ({ t: Math.floor(+k[0] / 1000), o: +k[1], h: +k[2], l: +k[3], c: +k[4] })).reverse() },
+  { label: 'Yahoo spot, can lag a few minutes',
+    url: 'https://query1.finance.yahoo.com/v8/finance/chart/XAUUSD%3DX?interval=1m&range=1d', rows: yahooRows },
+  { label: 'Yahoo futures (GC=F), delayed and above spot',
+    url: 'https://query1.finance.yahoo.com/v8/finance/chart/GC%3DF?interval=1m&range=1d', rows: yahooRows }
 ];
 let candleCache = null;
 ipcMain.handle('get-gold-candles', async (event, opts) => {
@@ -2137,20 +2155,14 @@ ipcMain.handle('get-gold-candles', async (event, opts) => {
   const errs = [];
   for(const src of CANDLE_SOURCES){
     try{
-      const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(src.sym) + '?interval=1m&range=1d';
-      const d = await httpGetJson(url, 12000, { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept': 'application/json' });
-      const r = d && d.chart && d.chart.result && d.chart.result[0];
-      const ts = r && r.timestamp, q = r && r.indicators && r.indicators.quote && r.indicators.quote[0];
-      if(!ts || !q) throw new Error('no candles in response');
-      const out = [];
-      for(let i = 0; i < ts.length; i++){
-        const o = q.open[i], h = q.high[i], l = q.low[i], c = q.close[i];
-        if([o,h,l,c].every(v => typeof v === 'number' && isFinite(v) && v > 0) && h >= l) out.push({ t: ts[i], o, h, l, c });
-      }
+      const d = await httpGetJson(src.url, 12000, { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept': 'application/json' });
+      const out = src.rows(d)
+        .filter(k => [k.t, k.o, k.h, k.l, k.c].every(v => typeof v === 'number' && isFinite(v)) && k.o > 500 && k.o < 20000 && k.h >= k.l)
+        .sort((a, b) => a.t - b.t);
       if(out.length < 2) throw new Error('too few candles');
-      candleCache = { ok: true, fetchedAt: Date.now(), candles: out.slice(-240), source: src.label, symbol: src.sym };
+      candleCache = { ok: true, fetchedAt: Date.now(), candles: out.slice(-240), source: src.label };
       return candleCache;
-    }catch(e){ errs.push(src.sym + ': ' + (e && e.message)); }
+    }catch(e){ errs.push(src.label.split(',')[0] + ': ' + (e && e.message)); }
   }
   console.error('[Candles] failed -', errs.join(' | '));
   if(candleCache) return Object.assign({}, candleCache, { stale: true });
