@@ -90,46 +90,16 @@
      already written for dark mode still applies and this only repaints the
      variables. Profit is blue here and loss red -- the one scheme in the app
      where green is not the winning colour. */
-  [data-theme="dark"][data-skin="midnight"]{
-    /* Sampled from the reference screenshot: #4590F7 accent and profit,
-       #E77975 loss, on #0C101F. */
-    --paper: #0C101F;
-    --paper-deep: #121829;
-    --ink: #E7EEF9;
-    --ink-soft: #8498B6;
-    --line: #1E2740;
-    --gold: #4590F7;
-    --gold-deep: #346ED9;
-    --loss: #E77975;
-    --loss-soft: #2A1A18;
-    --win: #4590F7;
-    --win-soft: #132340;
-    --chart-red: #E77975;
-    --chart-red-soft: #F0A49F;
-    --chart-green: #4590F7;
-  }
+
   /* The calendar keeps its own slightly brighter set, as in the other themes,
      so the two calendars stay matched to each other. */
-  [data-theme="dark"][data-skin="midnight"] .caltable{
-    --win:#5B9DFF; --loss:#F08C86; --ink-soft:#93A8C6; --gold:#6FA8F5;
-  }
+
   /* Four places paint a selected thing with the text colour. Cream in the warm
      theme, it would be a stark white chip here, so they take the accent. */
-  [data-theme="dark"][data-skin="midnight"] .setdivider{ color:#5B9DFF; }
-  [data-theme="dark"][data-skin="midnight"] .entrytype-btn.active,
-  [data-theme="dark"][data-skin="midnight"] .btn,
-  [data-theme="dark"][data-skin="midnight"] .calcell.today .caldate,
-  [data-theme="dark"][data-skin="midnight"] .mtAnCalDay.sel,
-  [data-theme="dark"][data-skin="midnight"] .outcometoggle button.sel,
-  [data-theme="dark"][data-skin="midnight"] .sesstoggle button.sel{
-    background:#4590F7; color:#fff; border-color:#4590F7;
-  }
-  [data-theme="dark"][data-skin="midnight"] .btn.secondary{
-    background:transparent; color:var(--ink); border-color:var(--ink);
-  }
-  [data-theme="dark"][data-skin="midnight"] .outcometoggle button.free.sel{
-    background:#2B3C5C; color:var(--ink); border-color:#2B3C5C;
-  }
+
+
+
+
 
   /* Dark mode toggle switch */
   .theme-toggle{display:flex; align-items:center; gap:6px; font-size:11px;
@@ -152,15 +122,14 @@
   .toggle-track#themeToggle .tridot.d3{left:50px;}
   [data-theme="light"] .toggle-track#themeToggle .tridot{ background:rgba(0,0,0,.22); }
   [data-theme="dark"] .toggle-track#themeToggle{ background:#E0B84C; border-color:#E0B84C; }
-  [data-theme="dark"][data-skin="midnight"] .toggle-track#themeToggle{
-    background:#4590F7; border-color:#4590F7; }
+
   .toggle-thumb{
     width:16px; height:16px; border-radius:50%; background:var(--paper);
     position:absolute; top:2px; left:2px; transition:left .2s;
     box-shadow:0 1px 3px rgba(0,0,0,0.25);
   }
   [data-theme="dark"] .toggle-track#themeToggle .toggle-thumb{ left:22px; }
-  [data-theme="dark"][data-skin="midnight"] .toggle-track#themeToggle .toggle-thumb{ left:42px; }
+
   .toggle-track.on{ background:var(--gold); border-color:var(--gold); }
   .toggle-track.on .toggle-thumb{ left:20px; }
   /* Closed, but the TP engine is still trailing in the background. The word
@@ -2672,7 +2641,6 @@
 </style>
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="dashboard.css">
-<link rel="stylesheet" href="amg.css">
 </head>
 <body>
 <div class="app">
@@ -2759,7 +2727,6 @@
     <span class="tabspacer"></span>
     <div class="tabgroup tg-sys">
       <div class="tab" data-tab="stats" title="MT5"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2L4 13h6l-1 9 6.5-10H10z"/><circle cx="19.5" cy="5.5" r="1.7"/><circle cx="19.5" cy="18.5" r="1.7"/></svg></span><span class="tab-lbl" data-i="tabStats">MT5</span><i class="tabdot" id="tabDotMt5"></i></div>
-      <div class="tab" data-tab="amg" title="AMG — Anti-Martingale"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l5-5 4 3 9-11"/><path d="M16 6h5v5"/></svg></span><span class="tab-lbl">AMG</span></div>
       <div class="tab" data-tab="cockpit" title="Cockpit"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span><span class="tab-lbl">Cockpit</span></div>
       <div class="tab tab-gear" data-tab="data" data-i-title="tabSettings" title="Settings"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><svg class="gear-top" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tab-lbl" data-i="tabSettings">Settings</span></div>
     </div>
@@ -4004,9 +3971,6 @@
   </div>
 
   <!-- ===================== COCKPIT TAB (TP Manager + Trading Cockpit) ===================== -->
-  <div class="panel" id="panel-amg">
-    <div id="amgRoot"></div>
-  </div>
 
   <div class="panel" id="panel-cockpit">
     <div class="lx-ck-top">
@@ -8335,7 +8299,6 @@ window.activateTab = function(tabKey){
   if(panelKey==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
   if(panelKey==='calendar') renderCalendar();
   if(panelKey==='stats') renderStats();
-  if(panelKey==='amg' && window.LedgerAMG) window.LedgerAMG.render('amgRoot');
   if(panelKey==='data'){ updateFolderPreview(); updateSyncUI(); if(typeof window.renderLxSettingsUI === 'function') window.renderLxSettingsUI(); }
 };
 document.querySelectorAll('.tab').forEach(tb=>{
@@ -16846,11 +16809,11 @@ function renderBuildStamp(){
 
 /* ===================== DARK MODE & MODERN THEMES ===================== */
 const THEME_KEY = 'ledger_theme_v1';
-const THEME_ORDER = ['obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory', 'light', 'dark', 'midnight', 'aurora', 'copper', 'onyx', 'rose', 'mint', 'sage', 'blush', 'frost', 'lavender', 'smartag', 'lagoon', 'siltstone', 'corelight', 'coredark'];
-const LIGHT_THEMES = new Set(['light', 'nordic', 'ivory', 'sage', 'blush', 'frost', 'lavender', 'siltstone', 'corelight']);
-const SKIN_THEMES = new Set(['midnight', 'obsidian', 'tvcarbon', 'sapphire', 'graphite', 'nordic', 'ivory', 'aurora', 'copper', 'onyx', 'rose', 'mint', 'sage', 'blush', 'frost', 'lavender', 'smartag', 'lagoon', 'siltstone', 'corelight', 'coredark']);
+const THEME_ORDER = ['onyx', 'sapphire', 'nordic', 'ivory'];
+const LIGHT_THEMES = new Set(['nordic', 'ivory']);
+const SKIN_THEMES = new Set(['onyx', 'sapphire', 'nordic', 'ivory']);
 function applyTheme(theme){
-  if(THEME_ORDER.indexOf(theme) === -1) theme = 'obsidian';
+  if(THEME_ORDER.indexOf(theme) === -1) theme = 'onyx';
   const root = document.getElementById('htmlRoot');
   const isLight = LIGHT_THEMES.has(theme);
   root.setAttribute('data-theme', isLight ? 'light' : 'dark');
@@ -16870,7 +16833,7 @@ function currentTheme(){
 // Carried over once per start: old trades hold the word, new ones the code.
 try{ migrateEmotions(); }catch(e){ console.error('[Ledger] emotion carry-over failed:', e); }
 
-const savedTheme = localStorage.getItem(THEME_KEY) || 'obsidian';
+const savedTheme = localStorage.getItem(THEME_KEY) || 'onyx';
 applyTheme(savedTheme);
 renderBuildStamp();
 // One click steps to the next stop and wraps round: light, dark, midnight.
@@ -18044,7 +18007,6 @@ function mtAnApplyScope(v){
   mtAnRenderCampaignsTable();
   if(typeof renderCalendar === 'function') renderCalendar();
   try{ if(document.getElementById('panel-dashboard')?.classList.contains('active') && window.LedgerDashboard) window.LedgerDashboard.renderDashboard('dashboardRoot'); }catch(e){}
-  try{ if(document.getElementById('panel-antimart')?.classList.contains('active') && window.LedgerAntiMart) window.LedgerAntiMart.render('antimartRoot'); }catch(e){}
 }
 document.getElementById('mtAnScopeSel')?.addEventListener('change', e => mtAnApplyScope(e.target.value));
 let mtAnSelectedKey = null;    // composite "<accountKey>::<campaign.id>" -- ids alone can collide across accounts
@@ -21308,7 +21270,6 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
 </script>
 <script src="dashboard.js"></script>
 <script src="livechart.js"></script>
-<script src="amg.js"></script>
 <script>
 (function initDraft1UI(){
   const NAV_KEY = 'ledger_xau_nav_v1';
@@ -21331,7 +21292,7 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
   window.renderLxSettingsUI = function renderLxSettingsUI(){
     const swHost = document.getElementById('lxThemeSwatches');
     if(swHost && window.LedgerDashboard){
-      const cur = typeof currentTheme === 'function' ? currentTheme() : 'obsidian';
+      const cur = typeof currentTheme === 'function' ? currentTheme() : 'onyx';
       const swatchBtn = td => {
         const isAct = cur === td.id;
         const fg = td.base === 'light' ? '#111827' : '#F1F3F5';

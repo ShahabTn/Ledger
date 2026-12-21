@@ -231,6 +231,21 @@
 .lx-live-note .lx-live-sw { margin-left: 6px; background: var(--gold); color: var(--lx-accent-fg, #111); }
 .lx-live-note { margin-top: 4px; font-size: 11px; color: var(--lx-amber, var(--gold)); }
 
+/* Next trade strip: balance, risk %, stop in, risk $ and lot out */
+.dash-nt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 9px 14px; margin: 0 0 12px;
+  background: var(--lx-card-bg); border: 1px solid var(--line); border-radius: var(--lx-radius); font-size: 13px; color: var(--ink-soft); }
+.dash-nt-lbl { font-size: 11px; letter-spacing: .08em; color: var(--ink); }
+.dash-nt label { display: inline-flex; align-items: center; gap: 5px; }
+.dash-nt input { width: 82px; height: 28px; padding: 0 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--paper-deep);
+  color: var(--ink); font: inherit; font-family: var(--lx-mono, 'Space Mono', ui-monospace, monospace); font-size: 12.5px; }
+.dash-nt input#ntRisk { width: 58px; } .dash-nt input#ntStop { width: 66px; }
+.dash-nt input:focus { outline: none; border-color: var(--gold); }
+.dash-nt-arrow { color: var(--ink-soft); }
+.dash-nt-out b { color: var(--ink); font-family: var(--lx-mono, 'Space Mono', ui-monospace, monospace); }
+.dash-nt-out i { font-style: normal; }
+.dash-nt-reset { margin-left: auto; width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--line); background: transparent; color: var(--ink-soft); cursor: pointer; }
+.dash-nt-reset:hover { color: var(--ink); border-color: var(--gold); }
+
 /* Row 3: 7fr Equity Curve + 5fr Mini Calendar */
 .dash-row3 {
   display: grid;

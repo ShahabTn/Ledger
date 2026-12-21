@@ -24,9 +24,9 @@ function test(name, fn) {
 
 console.log('Running Draft 1 UI & Structural Regression Tests...');
 
-test('Theme registry contains all modern + classic + try-out themes with valid base/skin', () => {
-  assert.strictEqual(dash.THEME_DEFS.length, 23);
-  ['obsidian', 'tvcarbon', 'sapphire', 'graphite'].forEach(id => {
+test('Theme registry holds the two dark and two light skins', () => {
+  assert.strictEqual(dash.THEME_DEFS.length, 4);
+  ['onyx', 'sapphire'].forEach(id => {
     const m = dash.resolveThemeMeta(id);
     assert.strictEqual(m.base, 'dark');
     assert.strictEqual(m.skin, id);
@@ -36,10 +36,7 @@ test('Theme registry contains all modern + classic + try-out themes with valid b
     assert.strictEqual(m.base, 'light');
     assert.strictEqual(m.skin, id);
   });
-  assert.strictEqual(dash.resolveThemeMeta('light').base, 'light');
-  assert.strictEqual(dash.resolveThemeMeta('dark').base, 'dark');
-  assert.strictEqual(dash.resolveThemeMeta('midnight').skin, 'midnight');
-  assert.strictEqual(dash.resolveThemeMeta('unknown-skin').id, 'obsidian');
+  assert.strictEqual(dash.resolveThemeMeta('unknown-skin').id, 'onyx');
 });
 
 test('Dashboard computeDashboardSummary handles completely empty data safely', () => {

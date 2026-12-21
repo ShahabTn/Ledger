@@ -120,36 +120,17 @@
   }
 
   const THEME_DEFS = [
-    { id: 'obsidian', name: 'Obsidian Gold',      base: 'dark',  skin: 'obsidian', bg: '#0B0D11', panel: '#13161D', accent: '#E5B84B', tag: 'Modern Dark' },
-    { id: 'tvcarbon', name: 'TradingView Carbon', base: 'dark',  skin: 'tvcarbon', bg: '#131722', panel: '#1E222D', accent: '#2962FF', tag: 'Modern Dark' },
+    { id: 'onyx', name: 'Onyx Champagne', base: 'dark', skin: 'onyx', bg: '#09090A', panel: '#121214', accent: '#D9C59B', tag: 'Modern Dark' },
     { id: 'sapphire', name: 'Deep Sapphire',      base: 'dark',  skin: 'sapphire', bg: '#080E1C', panel: '#0F172A', accent: '#38BDF8', tag: 'Modern Dark' },
-    { id: 'graphite', name: 'Terminal Graphite',  base: 'dark',  skin: 'graphite', bg: '#090B0E', panel: '#101318', accent: '#22D3EE', tag: 'Modern Dark' },
     { id: 'nordic',   name: 'Nordic Slate',       base: 'light', skin: 'nordic',   bg: '#F3F5F9', panel: '#FFFFFF', accent: '#2563EB', tag: 'Modern Light' },
     { id: 'ivory',    name: 'Warm Ivory',         base: 'light', skin: 'ivory',    bg: '#F3EFE6', panel: '#FDFBF7', accent: '#B47B2B', tag: 'Modern Light' },
-    { id: 'light',    name: 'Classic Paper',      base: 'light', skin: null,       bg: '#ECE7DA', panel: '#E5DEC9', accent: '#268BD2', tag: 'Classic' },
-    { id: 'dark',     name: 'Classic Charcoal',   base: 'dark',  skin: null,       bg: '#131416', panel: '#1A1B1E', accent: '#E8B94A', tag: 'Classic' },
-    { id: 'midnight', name: 'Classic Midnight',   base: 'dark',  skin: 'midnight', bg: '#0C101F', panel: '#121829', accent: '#4590F7', tag: 'Classic' },
-    { id: 'aurora', name: 'Aurora Violet', base: 'dark', skin: 'aurora', bg: '#0D0A18', panel: '#151126', accent: '#A78BFA', tag: 'Modern Dark' },
-    { id: 'copper', name: 'Copper Ember', base: 'dark', skin: 'copper', bg: '#110C09', panel: '#1A130F', accent: '#E8894A', tag: 'Modern Dark' },
-    { id: 'onyx', name: 'Onyx Champagne', base: 'dark', skin: 'onyx', bg: '#09090A', panel: '#121214', accent: '#D9C59B', tag: 'Modern Dark' },
-    { id: 'rose', name: 'Rose Noir', base: 'dark', skin: 'rose', bg: '#110A0E', panel: '#1A1017', accent: '#F27A9F', tag: 'Modern Dark' },
-    { id: 'mint', name: 'Arctic Mint', base: 'dark', skin: 'mint', bg: '#07110F', panel: '#0E1B18', accent: '#5EEAD4', tag: 'Modern Dark' },
-    { id: 'sage', name: 'Sage Linen', base: 'light', skin: 'sage', bg: '#EBEFE6', panel: '#FAFBF7', accent: '#3F7A55', tag: 'Modern Light' },
-    { id: 'blush', name: 'Blush Porcelain', base: 'light', skin: 'blush', bg: '#F6EDEC', panel: '#FFFBFA', accent: '#B8465E', tag: 'Modern Light' },
-    { id: 'frost', name: 'Sky Frost', base: 'light', skin: 'frost', bg: '#E8F0F6', panel: '#FFFFFF', accent: '#0B76B8', tag: 'Modern Light' },
-    { id: 'lavender', name: 'Lavender Mist', base: 'light', skin: 'lavender', bg: '#EEEBF7', panel: '#FFFFFF', accent: '#6445D6', tag: 'Modern Light' },
-    { id: 'smartag', name: 'SmarTag Bronze', base: 'dark', skin: 'smartag', bg: '#15120E', panel: '#1D1914', accent: '#E3B454', tag: 'Modern Dark' },
-    { id: 'lagoon', name: 'Creative Lagoon', base: 'dark', skin: 'lagoon', bg: '#1D4F5F', panel: '#163F4D', accent: '#6CF5C2', tag: 'Modern Dark' },
-    { id: 'siltstone', name: 'Siltstone', base: 'light', skin: 'siltstone', bg: '#EFE8C8', panel: '#FFFBE3', accent: '#9A6B1F', tag: 'Modern Light' },
-    { id: 'corelight', name: 'Core Light', base: 'light', skin: 'corelight', bg: '#F2F2EA', panel: '#FBFBF8', accent: '#365970', tag: 'Modern Light' },
-    { id: 'coredark', name: 'Core Dark', base: 'dark', skin: 'coredark', bg: '#0B1F3D', panel: '#112B4D', accent: '#7E96AE', tag: 'Modern Dark' },
   ];
 
   const THEME_ORDER = THEME_DEFS.map(t => t.id);
 
   function resolveThemeMeta(themeId) {
     const found = THEME_DEFS.find(t => t.id === themeId);
-    return found || THEME_DEFS.find(t => t.id === 'obsidian');
+    return found || THEME_DEFS.find(t => t.id === 'onyx');
   }
 
   function localDayKey(dt) {
@@ -1089,141 +1070,58 @@
     document.addEventListener('keydown', dashLinkPickerKey, true);
   }
 
-  // Anti-Martingel-Claude: three small cards under the guardrail. The numbers come from
-  // the tab (window.LedgerAntiMart.summary); with no plan set up nothing is drawn.
-  function buildAntiMartHtml() {
-    let a = null;
-    try { a = (window.LedgerAntiMart && typeof window.LedgerAntiMart.summary === 'function') ? window.LedgerAntiMart.summary() : null; } catch (_) { a = null; }
-    if (!a) return '';
-    const rtl = (document.getElementById('htmlRoot') || document.documentElement).getAttribute('dir') === 'rtl';
-    const iso = v => (rtl ? '\u2066' + v + '\u2069' : v);
-    const fill = (str, map) => Object.keys(map || {}).reduce((x, k) => x.split('{' + k + '}').join(rtl && String(map[k]).charAt(0) === '\u2066' ? map[k] : iso(map[k])), str);
-    const m2 = (v, sign) => iso((v < 0 ? '-' : (sign ? '+' : '')) + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-    const nav = 'data-dash-nav="antimart" role="button" tabindex="0"';
-    const n = a.next || { none: true };
-    let c1;
-    if (n.none) {
-      c1 = `<div class="am-d-v"><small>${escHtml(tt('amNextNoDay', 'No plan day today, so there is no ladder to follow.'))}</small></div>`;
-    } else {
-      const d = n.d, pct = d.target > 0 ? Math.max(0, Math.min(100, d.pl / d.target * 100)) : 0;
-      const last = n.stopped
-        ? `<b class="${n.stopped === 'target' ? 'pos' : 'neg'}">${escHtml(tt('amNextStopT', 'Stop for today'))}</b>`
-        : escHtml(fill(tt('amNextRisk', '{p}% = {m}'), { p: n.pct.toFixed(2).replace(/0$/, ''), m: m2(n.risk) })) + (n.lot > 0 ? ' · ' + escHtml(fill(tt('amNextLot', '{l} lot at a {s} stop'), { l: n.lot.toFixed(2), s: '$' + a.stop.toFixed(2) })) : '');
-      c1 = `<div class="am-d-v ${d.pl >= 0 ? 'pos' : 'neg'}">${escHtml(m2(d.pl, true))} <small>${escHtml(fill(tt('amDOfTarget', 'of {t}'), { t: m2(d.target) }))}</small></div>`
-        + `<div class="am-d-bar"><i style="width:${pct.toFixed(1)}%"></i></div><div class="am-d-s">${last}</div>`;
-    }
-    const dots = a.last10.length
-      ? a.last10.map(x => (x.check === 'on' || x.check === 'below') ? '<span class="ok">✓</span>' : (x.check === 'above' || x.check === 'after') ? '<span class="bad">!</span>' : '<span class="empty">·</span>').join('')
-      : '';
-    const c2 = a.last10.length
-      ? `<div class="am-d-v">${escHtml(fill(tt('amOfN', '{a} of {b}'), { a: a.fol, b: a.chk }))}</div><div class="am-d-dots">${dots}</div><div class="am-d-s">${escHtml(tt('amDLegend', '✓ on the ladder · ! above the ladder · oldest on the left'))}</div>`
-      : `<div class="am-d-v"><small>${escHtml(tt('amDNoData', 'No trades yet'))}</small></div>`;
-    const r = a.record;
-    const c3 = `<div class="am-d-v">${escHtml(fill(tt('amOfN', '{a} of {b}'), { a: r.hit, b: r.done }))}</div>`
-      + `<div class="am-d-s">${r.gap === null ? '' : `<b class="${r.gap >= 0 ? 'pos' : 'neg'}">${escHtml(fill(tt('amDGap', 'Gap to plan {g}'), { g: m2(r.gap, true) }))}</b>`}</div>`
-      + `<div class="am-d-s">${escHtml(tt('amDNoRaise', 'A missed day does not raise the next target.'))}</div>`;
-    const card = (lbl, side, body) => `<div class="am-dcard" ${nav}><div class="am-d-l"><span>${escHtml(lbl)}</span><span>${escHtml(side)}</span></div>${body}</div>`;
-    return `<div class="am-drow">`
-      + card(tt('amDToday', 'Today · ladder'), '', c1)
-      + card(tt('amDFollow', 'Ladder followed'), fill(tt('amDLast', 'last {n} trades'), { n: a.last10.length || 10 }), c2)
-      + card(tt('amDRec', 'Plan record'), tt('amDRecSub', 'completed days'), c3)
-      + `</div>`;
+  // Next trade: type or confirm balance, risk % and stop, and get the risk in dollars and the lot.
+  // Balance and risk come from the same place as the TODAY line (MT5 balance, Settings risk %).
+  const NT_KEY = 'lx.nexttrade.v1';
+  function ntSaved() { try { return JSON.parse(localStorage.getItem(NT_KEY) || '{}') || {}; } catch (_) { return {}; } }
+  function ntCalc(bal, riskP, stop, rr) {
+    const risk = bal > 0 && riskP > 0 ? bal * riskP / 100 : 0;
+    const lot = risk > 0 && stop > 0 ? Math.floor(risk / (stop * 100) * 100) / 100 : 0;
+    const realRisk = lot > 0 ? lot * stop * 100 : risk;   // what the rounded lot really risks
+    return { risk, lot, realRisk, tpMove: stop * rr, tpWin: realRisk * rr };
   }
-
-  // AMG Option 1: 6 slim cards matched edge-to-edge with the 6 KPI cards below.
-  function buildAmgDashHtml() {
-    let g = null;
-    try { g = (window.LedgerAMG && typeof window.LedgerAMG.summary === 'function') ? window.LedgerAMG.summary() : null; } catch (_) { g = null; }
-    if (!g) return '';
-    const rtl = (document.getElementById('htmlRoot') || document.documentElement).getAttribute('dir') === 'rtl';
-    const iso = v => (rtl ? '\u2066' + v + '\u2069' : v);
-    const m2 = (v, sign) => iso((v < 0 ? '-' : (sign && v > 0 ? '+' : '')) + '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
-    const m0 = (v, sign) => iso((v < 0 ? '-' : (sign && v > 0 ? '+' : '')) + '$' + Math.round(Math.abs(v)).toLocaleString('en-US'));
-    const nav = 'data-dash-nav="amg" role="button" tabindex="0"';
-    const n = g.next || { none: true };
-
-    // 1. Today · Target
-    let c1Right = '<span class="amg-mono muted">—</span>';
-    let c1Val = '<div class="amg-d-val amg-mono muted">—</div>';
-    let c1Bar = '<div class="amg-dbar"><i style="width:0%"></i></div>';
-    let c1Sub = '<div class="amg-d-sub"><span>No plan day today</span></div>';
-    // 2. Next Trade
-    let c2Right = '<span class="amg-mono muted">—</span>';
-    let c2Val = '<div class="amg-d-val amg-mono muted">Standby</div>';
-    let c2Sub = '<div class="amg-d-sub"><span>Open AMG tab</span></div>';
-    // 3. Daily Loss Room
-    let c3Right = `<span class="amg-mono muted">-${Number(g.maxLossPct || 2).toFixed(1).replace(/\.0$/, '')}% cap</span>`;
-    let c3Val = '<div class="amg-d-val amg-mono muted">—</div>';
-    let c3Bar = '<div class="amg-dbar"><i class="g" style="width:0%"></i></div>';
-    let c3Sub = '<div class="amg-d-sub"><span>No active session</span></div>';
-
-    if (!n.none && n.stopped) {
-      const isT = n.stopped === 'target';
-      const pct = n.d.target > 0 ? Math.max(0, Math.min(100, n.d.pl / n.d.target * 100)) : 0;
-      c1Right = `<span class="amg-mono ${isT ? 'pos' : 'neg'}">${Math.round(pct)}%</span>`;
-      c1Val = `<div class="amg-d-val amg-mono ${n.d.pl >= 0 ? 'pos' : 'neg'}">${escHtml(m2(n.d.pl, true))}</div>`;
-      c1Bar = `<div class="amg-dbar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
-      c1Sub = `<div class="amg-d-sub"><span>${isT ? 'Target reached' : 'Loss limit hit'}</span></div>`;
-
-      c2Right = `<span class="amg-mono ${isT ? 'pos' : 'neg'}">Stopped</span>`;
-      c2Val = `<div class="amg-d-val amg-mono ${isT ? 'pos' : 'neg'}">Done</div>`;
-      c2Sub = `<div class="amg-d-sub"><span>Stop trading today</span></div>`;
-
-      const free = Number.isFinite(n.d.limit) ? Math.max(0, n.d.limit + n.d.pl) : 0;
-      const freePct = (Number.isFinite(n.d.limit) && n.d.limit > 0) ? Math.max(0, Math.min(100, (free / n.d.limit) * 100)) : 0;
-      c3Val = `<div class="amg-d-val amg-mono">${escHtml(m2(free))}</div>`;
-      c3Bar = `<div class="amg-dbar"><i class="g" style="width:${freePct.toFixed(0)}%"></i></div>`;
-      c3Sub = `<div class="amg-d-sub"><span>${Math.round(freePct)}% free</span><span>${isT ? 'Locked' : 'Cutoff'}</span></div>`;
-    } else if (!n.none) {
-      const d = n.d;
-      const pct = d.target > 0 ? Math.max(0, Math.min(100, d.pl / d.target * 100)) : 0;
-      c1Right = `<span class="amg-mono gold">${Math.round(pct)}%</span>`;
-      c1Val = `<div class="amg-d-val amg-mono ${d.pl >= 0 ? 'pos' : 'neg'}">${escHtml(m2(d.pl, d.pl !== 0))}</div>`;
-      c1Bar = `<div class="amg-dbar"><i style="width:${pct.toFixed(1)}%"></i></div>`;
-      c1Sub = `<div class="amg-d-sub amg-mono"><span>${escHtml(m2(n.toTarget))} left</span><span>Rung ${n.rung}</span></div>`;
-
-      c2Right = `<span class="amg-mono gold">${n.pct.toFixed(2).replace(/0$/, '')}%</span>`;
-      c2Val = `<div class="amg-d-val amg-mono gold">${n.lot > 0 ? `${n.lot.toFixed(2)} lot` : escHtml(m2(n.risk))}</div>`;
-      c2Sub = `<div class="amg-d-sub amg-mono"><span>${escHtml(m2(n.risk))} risk</span><span>${g.stop > 0 ? `$${g.stop.toFixed(2)} SL` : `1:${g.reward || 2}`}</span></div>`;
-
-      const free = Number.isFinite(n.lossFree) ? n.lossFree : 0;
-      const freePct = (Number.isFinite(d.limit) && d.limit > 0) ? Math.max(0, Math.min(100, (free / d.limit) * 100)) : 100;
-      const r1 = d.start * (g.startPct || 0.2) / 100;
-      const buf = r1 > 0 ? Math.floor(free / r1) : 0;
-      c3Val = `<div class="amg-d-val amg-mono">${Number.isFinite(n.lossFree) ? escHtml(m2(free)) : '—'}</div>`;
-      c3Bar = `<div class="amg-dbar"><i class="g" style="width:${freePct.toFixed(0)}%"></i></div>`;
-      c3Sub = `<div class="amg-d-sub amg-mono"><span>${Math.round(freePct)}% free</span><span>${buf}× R1 buffer</span></div>`;
-    }
-
-    // 4. Ladder Followed
-    const sqs = g.last10.slice(-8).map(x => (x.check === 'on' || x.check === 'below') ? '<span class="amg-sq ok">✓</span>' : (x.check === 'above' || x.check === 'after') ? '<span class="amg-sq over">↑</span>' : '<span class="amg-sq empty">·</span>').join('');
-    const pctFol = g.chk > 0 ? Math.round((g.fol / g.chk) * 100) : 0;
-    const c4Right = `<span class="amg-mono">${g.chk ? `${g.fol}/${g.chk}` : '—'}</span>`;
-    const c4Val = `<div class="amg-d-val amg-mono">${g.chk ? `${pctFol}%` : '—'}</div>`;
-    const c4Mid = g.last10.length ? `<div class="amg-sq-row">${sqs}</div>` : '<div class="amg-d-sub"><span>No trades yet</span></div>';
-    const c4Sub = `<div class="amg-d-sub"><span>Last ${g.last10.length || 0} trades</span><span>old → new</span></div>`;
-
-    // 5. Plan Record
-    const r = g.record;
-    const hitPct = r.done > 0 ? Math.round((r.hit / r.done) * 100) : 0;
-    const c5Right = `<span class="amg-mono ${r.gap >= 0 ? 'pos' : 'neg'}">${escHtml(m0(r.gap, true))}</span>`;
-    const c5Val = `<div class="amg-d-val amg-mono">${r.hit} / ${r.done || r.total}</div>`;
-    const c5Bar = `<div class="amg-dbar"><i class="g" style="width:${hitPct}%"></i></div>`;
-    const c5Sub = `<div class="amg-d-sub"><span>Days at target</span><span>No carry-over</span></div>`;
-
-    // 6. Discipline Cost
-    const dlt = g.disciplineDelta || 0;
-    const c6Val = `<div class="amg-d-val amg-mono ${dlt > 0.005 ? 'pos' : dlt < -0.005 ? 'neg' : 'muted'}">${g.overCount ? escHtml(m2(dlt, true)) : '$0.00'}</div>`;
-    const c6Sub = `<div class="amg-d-sub"><span>${g.overCount ? (dlt < 0 ? 'Extra loss from' : 'Net impact of') : 'All trades'}</span><span>${g.overCount ? `${g.overCount} oversize${g.overCount === 1 ? '' : 's'}` : 'on ladder'}</span></div>`;
-
-    return `<div class="amg-drow">`
-      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Today · Target</span>${c1Right}</div>${c1Val}${c1Bar}${c1Sub}</div>`
-      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Next Trade</span>${c2Right}</div>${c2Val}${c2Sub}</div>`
-      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Daily Loss Room</span>${c3Right}</div>${c3Val}${c3Bar}${c3Sub}</div>`
-      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Ladder Followed</span>${c4Right}</div>${c4Val}${c4Mid}${c4Sub}</div>`
-      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Plan Record</span>${c5Right}</div>${c5Val}${c5Bar}${c5Sub}</div>`
-      + `<div class="amg-dcard" ${nav}><div class="amg-d-hd"><span>Discipline Cost</span><span class="amg-mono muted">vs ladder</span></div>${c6Val}${c6Sub}</div>`
-      + `</div>`;
+  function buildNextTradeHtml() {
+    let t = null;
+    try { t = typeof lxToday === 'function' ? lxToday() : null; } catch (_) { t = null; }
+    const sv = ntSaved();
+    const bal = Number(sv.bal) > 0 ? Number(sv.bal) : (t ? t.bal : 0);
+    const riskP = Number(sv.risk) > 0 ? Number(sv.risk) : (t ? t.riskP : 1);
+    const stop = Number(sv.stop) > 0 ? Number(sv.stop) : (t && t.stop > 0 ? t.stop : 5);
+    const c = ntCalc(bal, riskP, stop, 2);
+    const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const auto = !(Number(sv.bal) > 0);
+    return `<div class="dash-nt" id="dashNT" data-auto-bal="${t ? t.bal : 0}" data-auto-risk="${t ? t.riskP : 1}" data-auto-stop="${t && t.stop > 0 ? t.stop : 5}">
+      <b class="dash-nt-lbl">${escHtml(tt('dashNextTrade', 'NEXT TRADE'))}</b>
+      <label title="${auto ? 'From your MT5 balance' : 'Typed by you'}">Balance $<input id="ntBal" type="number" min="0" step="any" value="${bal ? bal.toFixed(2) : ''}"></label>
+      <label>Risk <input id="ntRisk" type="number" min="0" step="any" value="${riskP}">%</label>
+      <label>Stop $<input id="ntStop" type="number" min="0" step="any" value="${stop}"></label>
+      <span class="dash-nt-arrow">→</span>
+      <span class="dash-nt-out">Risk <b id="ntRiskOut">${usd(c.realRisk)}</b></span>
+      <span class="dash-nt-out">Lot <b id="ntLotOut" class="dash-amber">${c.lot > 0 ? c.lot.toFixed(2) : '—'}</b></span>
+      <span class="dash-nt-out">TP 2R <b id="ntTpOut">${c.tpMove > 0 ? '+$' + c.tpMove.toFixed(2) : '—'}</b> <i id="ntWinOut">(${c.tpWin > 0 ? '+' + usd(c.tpWin) : '—'})</i></span>
+      <button type="button" class="dash-nt-reset" id="ntReset" title="Back to your own balance and settings">↺</button>
+    </div>`;
+  }
+  function wireNextTrade(host) {
+    const box = host.querySelector('#dashNT'); if (!box) return;
+    const g = id => box.querySelector('#' + id);
+    const usd = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const upd = () => {
+      const bal = Number(g('ntBal').value) || 0, riskP = Number(g('ntRisk').value) || 0, stop = Number(g('ntStop').value) || 0;
+      const c = ntCalc(bal, riskP, stop, 2);
+      g('ntRiskOut').textContent = usd(c.realRisk);
+      g('ntLotOut').textContent = c.lot > 0 ? c.lot.toFixed(2) : '—';
+      g('ntTpOut').textContent = c.tpMove > 0 ? '+$' + c.tpMove.toFixed(2) : '—';
+      g('ntWinOut').textContent = '(' + (c.tpWin > 0 ? '+' + usd(c.tpWin) : '—') + ')';
+      try { localStorage.setItem(NT_KEY, JSON.stringify({ bal, risk: riskP, stop })); } catch (_) {}
+    };
+    ['ntBal', 'ntRisk', 'ntStop'].forEach(id => g(id).addEventListener('input', upd));
+    g('ntReset').addEventListener('click', () => {
+      try { localStorage.removeItem(NT_KEY); } catch (_) {}
+      const d = box.dataset;
+      g('ntBal').value = Number(d.autoBal) ? Number(d.autoBal).toFixed(2) : ''; g('ntRisk').value = d.autoRisk; g('ntStop').value = d.autoStop;
+      upd(); try { localStorage.removeItem(NT_KEY); } catch (_) {}
+    });
   }
 
   function renderDashboard(containerId) {
@@ -1324,7 +1222,7 @@
         </div>
 
 
-        ${buildAmgDashHtml()}
+        ${buildNextTradeHtml()}
 
         <!-- ROW 1: Exact 5-Card KPI Strip -->
         <div class="dash-row-slot" data-dash-row="kpis">
@@ -1594,6 +1492,7 @@
 
     // Live 1-minute chart card (src/livechart.js keeps its own timer and state)
     if (window.LedgerLive) window.LedgerLive.mount(host.querySelector('#dashLiveHost'));
+    wireNextTrade(host);
 
     // Apply persisted row & card ordering
     const dashWrap = host.querySelector('.dash-wrap');
