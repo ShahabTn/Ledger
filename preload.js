@@ -171,31 +171,6 @@ contextBridge.exposeInMainWorld('ledgerFS', {
   // ── TradingView fast capture ──────────────────────────────────
   // Gets/sets the TradingView screenshot folder (separate from main folder)
   getTWFolder: () => ipcRenderer.invoke('get-tw-folder'),
-  getSnapFolder: () => ipcRenderer.invoke('get-snap-folder'),
-  chooseSnapFolder: () => ipcRenderer.invoke('choose-snap-folder'),
-  resetSnapFolder: () => ipcRenderer.invoke('reset-snap-folder'),
-  snapScan: (knownIds) => ipcRenderer.invoke('snap-scan', knownIds),
-  // SnapShot (chart -> Telegram) inside Ledger. Its page lives in an <iframe>
-  // in the SnapShot tab and reaches these through the page (see
-  // src/snapshot/bridge.js); every channel starts with "snap:".
-  snapApp: {
-    getConfig: () => ipcRenderer.invoke('snap:cfg:get'),
-    saveConfig: (patch) => ipcRenderer.invoke('snap:cfg:save', patch),
-    connect: () => ipcRenderer.invoke('snap:tg:connect'),
-    logout: () => ipcRenderer.invoke('snap:tg:logout'),
-    check: (which) => ipcRenderer.invoke('snap:tg:check', { which }),
-    send: (payload) => ipcRenderer.invoke('snap:tg:send', payload),
-    chooseWatchFolder: () => ipcRenderer.invoke('snap:watch:choose'),
-    setWatch: (on) => ipcRenderer.invoke('snap:watch:set', { on }),
-    testKdrive: () => ipcRenderer.invoke('snap:kd:test'),
-    showOutbox: () => ipcRenderer.invoke('snap:out:show'),
-    answer: (id, value) => ipcRenderer.send('snap:tg:answer', { id, value }),
-    openExternal: (url) => ipcRenderer.send('snap:open:external', url),
-    onAsk: (cb) => ipcRenderer.on('snap:tg:ask', (e, msg) => cb(msg)),
-    onWatchFile: (cb) => ipcRenderer.on('snap:watch:file', (e, f) => cb(f)),
-    onExtText: (cb) => ipcRenderer.on('snap:ext:text', (e, m) => cb(m)),
-    onSent: (cb) => ipcRenderer.on('snap:sent', (e, m) => cb(m)),
-  },
   // Today's gold-relevant USD news from the ForexFactory weekly feed
   getGoldNews: (opts) => ipcRenderer.invoke('get-gold-news', opts || {}),
   getGoldSpot: (opts) => ipcRenderer.invoke('get-gold-spot', opts || {}),

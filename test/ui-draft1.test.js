@@ -92,16 +92,19 @@ test('Dashboard range bucketing (today / week / month) and KPI metrics work accu
   assert.strictEqual(month.curStreak, 1);
 });
 
-test('src/index.html links new assets and preserves all 10 tabs, OCR hooks, Review & MT5 IDs', () => {
+test('src/index.html links new assets and preserves the remaining tabs, OCR hooks, Review & MT5 IDs', () => {
   assert(indexHtml.includes('href="themes.css"'));
   assert(indexHtml.includes('href="dashboard.css"'));
   assert(indexHtml.includes('src="dashboard.js"'));
 
-  // 10 tabs
+  // the compact set (Tutor, Playbook, Exit Str. and SnapShot were removed)
   ['data-tab="dashboard"', 'data-tab="fastlog"', 'data-tab="history"', 'data-tab="opphistory"',
-   'data-tab="forecast"', 'data-tab="tutor"', 'data-tab="questions"', 'data-tab="calendar"',
+   'data-tab="forecast"', 'data-tab="questions"', 'data-tab="calendar"',
    'data-tab="stats"', 'data-tab="data"'].forEach(tok => {
     assert(indexHtml.includes(tok), `Missing tab attribute: ${tok}`);
+  });
+  ['tutor', 'playbook', 'exitstr', 'snapshot', 'snapset'].forEach(k => {
+    assert(!indexHtml.includes(`data-tab="${k}"`), `Removed tab still present: ${k}`);
   });
 
   // Critical OCR & TradingView watcher hooks preserved
@@ -117,10 +120,10 @@ test('src/index.html links new assets and preserves all 10 tabs, OCR hooks, Revi
   });
 });
 
-test('Trades, Missed, Forecast, and Tutor all use identical locked 7-column Style 1 flat list', () => {
+test('Trades, Missed and Forecast all use identical locked 7-column Style 1 flat list', () => {
   const lockedColgroup = '<colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>';
   const matches = indexHtml.split(lockedColgroup).length - 1;
-  assert.strictEqual(matches, 4, `Expected 4 identical locked 7-col colgroups (Trades/Missed/Forecast/Tutor), got ${matches}`);
+  assert.strictEqual(matches, 3, `Expected 3 identical locked 7-col colgroups (Trades/Missed/Forecast), got ${matches}`);
   assert(indexHtml.includes('id="historyTable"'));
   assert(indexHtml.includes('data-match-mt5='));
   assert(indexHtml.includes('data-cycle-opp='));
@@ -193,10 +196,10 @@ test('Dashboard 4 selectable Equity Curve styles + Giveback strip render safely 
   assert.strictEqual(novCal.targetHits, 1);
   assert(novCal.gridHtml.includes('class="dash-cal-hit"'));
 
-  // Verify Compact Option A Trades, Missed, Forecast, Tutor toolbars + single-line 34px Prop-Desk Tape
+  // Verify Compact Option A Trades, Missed, Forecast toolbars + single-line 34px Prop-Desk Tape
   assert(indexHtml.includes('id="histSessSeg"') && indexHtml.includes('id="histResSeg"') && indexHtml.includes('id="histViewBtn"'));
   assert(indexHtml.includes('id="oppStatusSeg"') && indexHtml.includes('id="fcResSeg"'));
-  assert.strictEqual(indexHtml.split('lx-list7 lx-tape').length - 1, 4, 'Expected all 4 journal tabs to use lx-list7 lx-tape');
+  assert.strictEqual(indexHtml.split('lx-list7 lx-tape').length - 1, 3, 'Expected all 3 journal tabs to use lx-list7 lx-tape');
   assert(indexHtml.includes('data-open-chart=') && indexHtml.includes('data-filter-tag='));
   assert(indexHtml.includes('lx-conv-stars') && indexHtml.includes('histShortDate'));
   assert(indexHtml.includes('class="lx-studio"') && indexHtml.includes('mountStudioShotStage') && indexHtml.includes('renderStudioMt5Panel'));

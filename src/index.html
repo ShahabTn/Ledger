@@ -275,60 +275,53 @@
   .switchstack .theme-toggle > span:first-child{
     width:18px; flex-shrink:0; text-align:center; font-size:14px; line-height:1;
   }
-  /* ---- Sent to tutor ---- */
   .tab{position:relative;}
-  .tabbadge{position:absolute; top:6px; right:3px; width:8px; height:8px; border-radius:50%;
-    background:#E8B94A; box-shadow:0 0 6px 1px rgba(232,185,74,.8); font-style:normal;}
-  .tabbadge[hidden]{display:none;}
+
+
   /* Same boxes as the filter bars of the other pages: 160 x 34, 14px text, thin frame */
-  .sentbar{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; align-items:flex-end; min-height:51px;}   /* same height and baseline as the Trades filter bar */
-  .sentbar > *{flex:0 0 160px; width:160px; height:34px; min-width:0; box-sizing:border-box; margin:0;}
-  .sentbar button, .sentbar select, .sentbar input, .sentbar .sentpath{
-    font-family:var(--mono); font-size:14px; border:1px solid var(--line); border-radius:var(--r);
-    background:var(--paper); color:var(--ink); padding:0 8px; text-align:left; cursor:pointer;
-    -webkit-appearance:none; appearance:none;}
-  .sentbar input{cursor:text;}
-  .sentbar button{text-align:center;}
-  .sentbar > .sentview{flex:0 0 34px; width:34px; padding:0; display:flex; align-items:center; justify-content:center;}
-  .sentgrp{border:1px solid var(--line); border-radius:var(--r); padding:10px 12px; margin-bottom:8px; background:var(--paper-deep);}
-  .sentgrphead{display:flex; align-items:baseline; gap:12px; margin-bottom:8px; font-family:var(--mono); font-size:13px;}
-  .sentgrphead b{color:var(--gold);} .sentgrphead span{color:var(--ink-soft);} .sentgrphead em{margin-left:auto; font-style:normal; color:var(--ink-soft);}
+   /* same height and baseline as the Trades filter bar */
+
+
+
+
+
+
+
+
+
+
   /* the chosen one keeps the same frame as its neighbours, so the gold fill is exactly as big as they are */
-  .sentbar button.sel{background:var(--gold); background-clip:padding-box; color:var(--paper); border-color:var(--line);}
-  .sentbar .sentpath{display:flex; align-items:center; justify-content:flex-start; overflow:hidden; text-overflow:ellipsis;
-    white-space:nowrap; direction:ltr; cursor:default; color:var(--ink-soft);}
-  .sentcountline{margin:0 0 10px; font-size:12px; line-height:normal;}
-  .sentt .sentnotecell{unicode-bidi:plaintext; text-align:start;}
-  .sentt .sentx{opacity:.5;} .sentt tr:hover .sentx{opacity:1;}
-  .sentgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,170px)); gap:10px;}
-  .sentcard{border:1px solid var(--line); border-radius:var(--r); background:var(--paper); overflow:hidden;
-    display:flex; flex-direction:column; cursor:pointer;}
-  .sentcard:hover{border-color:color-mix(in srgb, var(--gold) 55%, var(--line));}
-  .sentthumbbox{height:96px; background:var(--paper-deep); display:flex; align-items:center; justify-content:center;}
-  .sentthumbbox img{max-width:100%; max-height:100%; object-fit:contain; display:block;}
-  .sentcardbody{padding:6px 8px 8px; display:flex; flex-direction:column; gap:5px;}
-  .sentmeta{display:flex; align-items:center; justify-content:space-between; gap:8px;}
-  .sentmeta .when{font-family:var(--mono); font-size:10px; color:var(--ink-soft);}
-  .sentchips{display:flex; flex-wrap:wrap; gap:4px; align-items:center;}
-  .sentchip{font-family:var(--grot); font-size:10px; font-weight:600; letter-spacing:.02em; padding:0 6px; line-height:16px;
-    border-radius:8px; border:1px solid var(--line); color:var(--ink-soft); white-space:nowrap;}
-  .sentchip.ok{color:var(--win); border-color:color-mix(in srgb, var(--win) 45%, var(--line));}
-  .sentchip.link{color:var(--gold); border-color:color-mix(in srgb, var(--gold) 45%, var(--line));}
-  .sentnote{direction:rtl; text-align:right; unicode-bidi:plaintext; white-space:pre-wrap; line-height:1.5; font-size:12px;
-    font-family:"Vazirmatn","Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro","Segoe UI",Tahoma,sans-serif; color:var(--ink);}
-  .sentnote.none{direction:ltr; text-align:left; color:var(--ink-soft); font-size:10px;}
-  .sentx{background:none; border:0; color:var(--ink-soft); cursor:pointer; font-size:14px; padding:0 2px;}
-  .sentx:hover{color:var(--loss);}
-  .sentmore{display:flex; justify-content:center; margin-top:14px;}
-  .sentbig{display:flex; justify-content:center; margin:10px 0 6px;}
-  .sentbig img{max-width:100%; max-height:240px; object-fit:contain; border:1px solid var(--line); border-radius:var(--r); cursor:zoom-in;}
-  .sentstrip{margin-top:10px; padding-top:10px; border-top:1px solid var(--line);}
-  .sentstriphead{font-family:var(--grot); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;
-    color:var(--ink-soft); margin-bottom:6px;}
-  .sentstriphead em{font-style:normal; color:var(--gold); margin-left:4px;}
-  .sentstripimgs{display:flex; gap:8px; flex-wrap:wrap;}
-  .sentthumb{width:84px; height:54px; border:1px solid var(--line); border-radius:6px; background:var(--paper-deep) center/cover no-repeat; cursor:pointer; padding:0;}
-  .sentthumb:hover{border-color:var(--gold);}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   /* Two glowing dots replace the two ⚡ switches: the upper one is watch folder
      1, the lower one is folder 2, bright = on. The column keeps the 70 x 50 px
      it had, so nothing next to it moves, and the whole 70 px is clickable. */
@@ -1529,10 +1522,7 @@
   #panel-questions .urow.qrow > .field{flex:0 0 160px; width:160px; min-width:0; grid-column:auto;}
   #panel-questions .urow.qrow input, #panel-questions .urow.qrow button{text-align:left; height:34px; min-height:0; width:160px; box-sizing:border-box; padding-top:0; padding-bottom:0; font-size:14px;}
   #panel-questions .filterbar input{width:160px; flex:0 0 160px;}
-  /* Tutor: the destination box carries the same triangle and the same left padding as the other selects */
-  .sentbar select{
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6457'/%3E%3C/svg%3E");
-    background-repeat:no-repeat; background-position:left 8px center; padding-left:24px;}
+
   /* The switch is shorter than the boxes either side of it, so it sits on
      their centre line rather than on their bottom edge. */
   .calmt5field{display:flex; flex-direction:column; justify-content:flex-end; padding-bottom:5px;}
@@ -2324,35 +2314,35 @@
   .filterbar .kindtog.off{opacity:.45;}
   /* The keys are dots now: a hollow dot is off, a gold dot is on, the word sits beside it. The group is pinned
      to the right edge with three fixed slots, so the dots are on exactly the same spots on Trades, Opps & Tips,
-     Forecast and Tutor, whatever number of keys a page has. */
-  .filterbar .kindtoggles, #panel-history .filterbar .kindtoggles, .sentbar .kindtoggles{
+     Forecast and Missed, whatever number of keys a page has. */
+  .filterbar .kindtoggles, #panel-history .filterbar .kindtoggles{
     margin-left:-8px; flex:1 1 0; width:auto; min-width:168px; height:34px; display:flex; align-items:center; gap:0; align-self:flex-end;}
-  .filterbar .kindtog, #panel-history .filterbar .kindtog, .sentbar .kindtog{
+  .filterbar .kindtog, #panel-history .filterbar .kindtog{
     position:relative; flex:0 0 auto; width:96px; height:34px; display:flex; align-items:center; justify-content:flex-start; gap:7px;
     padding:0 !important; border:0 !important; background:transparent !important; cursor:pointer;}
   /* three equal places, dot and symbol centred in each: the gaps between the dots are always the same, and the
      words appear as a tooltip when the mouse rests on a dot */
-  .filterbar .kindtog, #panel-history .filterbar .kindtog, .sentbar .kindtog{flex:0 0 33.3333%; width:33.3333%; min-width:0; justify-content:center; gap:7px !important; padding:0 !important; box-sizing:border-box;}
+  .filterbar .kindtog, #panel-history .filterbar .kindtog{flex:0 0 33.3333%; width:33.3333%; min-width:0; justify-content:center; gap:7px !important; padding:0 !important; box-sizing:border-box;}
   /* the free area right of the boxes is cut into three equal slots; dot + symbol sit in the middle of each slot,
      so the dots are spread evenly and the space left and right of them is the same */
-  .filterbar .kindtog .ktext, .sentbar .kindtog .ktext{flex:none; width:20px; display:flex; align-items:center; justify-content:center; gap:0;}
-  .filterbar .kindtog .kicon, .sentbar .kindtog .kicon{display:block; width:auto; text-align:center; line-height:1;}
-  .sentbar .kindtog svg{display:block; flex:none;}
+  .filterbar .kindtog .ktext{flex:none; width:20px; display:flex; align-items:center; justify-content:center; gap:0;}
+  .filterbar .kindtog .kicon{display:block; width:auto; text-align:center; line-height:1;}
+
   .filterbar .kindtog .ktext > :not(.kicon):not(svg){display:none;}
-  .filterbar .kindtog .kicon, .sentbar .kindtog svg{font-size:16px; width:auto; opacity:.9;}
+  .filterbar .kindtog .kicon{font-size:16px; width:auto; opacity:.9;}
   .kindtip{position:fixed; z-index:9999; pointer-events:none; background:#1c1d21; color:#e9e9ec; border:1px solid #3a3b42;
     border-radius:8px; padding:8px 14px; font-family:var(--grot); font-size:15px; line-height:1.3; white-space:nowrap;
     box-shadow:0 6px 18px rgba(0,0,0,.4); opacity:0; transition:opacity .12s;}
   .kindtip.show{opacity:1;}
-  .filterbar .kindtog .ktrack, .sentbar .kindtog .ktrack{
+  .filterbar .kindtog .ktrack{
     position:static; flex:none; width:10px; height:10px; margin:0; border-radius:50%; box-sizing:border-box;
     background:transparent; border:2px solid #5a5b62;}
-  .filterbar .kindtog .kthumb, .sentbar .kindtog .kthumb{display:none;}
-  .filterbar .kindtog input:checked ~ .ktrack, .sentbar .kindtog.sel .ktrack{background:var(--gold); border-color:var(--gold);}
-  .filterbar .kindtog .ktext, .sentbar .kindtog .ktext{position:static; font-size:13px; font-weight:400; gap:5px; justify-content:flex-start; line-height:1;}
-  .sentbar .kindtog{border-radius:0; color:var(--ink-soft); font-family:var(--mono); font-size:13px; min-width:0;}
-  .sentbar .kindtog.sel{color:var(--ink);}
-  .sentbar .kindtog svg{opacity:.8;}
+  .filterbar .kindtog .kthumb{display:none;}
+  .filterbar .kindtog input:checked ~ .ktrack{background:var(--gold); border-color:var(--gold);}
+  .filterbar .kindtog .ktext{position:static; font-size:13px; font-weight:400; gap:5px; justify-content:flex-start; line-height:1;}
+
+
+
   @media(max-width:900px){ .filterbar .kindtoggles{margin-left:0; flex:0 0 auto; width:auto;} }
   .filterbar select{
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%236B6457'/%3E%3C/svg%3E");
@@ -2486,22 +2476,21 @@
     margin:auto -24px -22px; padding:10px 24px; background:var(--paper); border-top:1px solid var(--line);}
   #modalContent .footbar .btn{width:auto; height:32px; padding:0 14px; margin:0; font-size:12px; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center;}
   #modalContent .footbar .btn.danger{margin-left:auto;}
-  /* Tutor entry window: as high as its content, one header line, pictures side by side when there are two */
-  #modalContent:has(.sentwin){height:auto; max-height:92vh; max-width:560px; overflow:auto;}
-  .sentwin .swbar{display:flex; align-items:center; gap:8px; margin:-6px 0 8px; font-size:12px;}
-  #modalContent .sentwin .swbar > *{flex:0 0 auto; width:auto; min-width:0; height:auto; margin:0;}
-  #modalContent .sentwin .swbar > .sentmeta{flex:1 1 0;}
-  #modalContent .sentwin .swbar > .btn{flex:0 0 28px; width:28px; height:26px; display:inline-flex; align-items:center; justify-content:center; padding:0;}
-  .sentwin .swbar b{font-size:12px; white-space:nowrap;}
-  .sentwin .sentok{font-style:normal; font-size:11px; color:#5ccf6a; border:1px solid color-mix(in srgb,#5ccf6a 45%,transparent); border-radius:9px; padding:0 7px; white-space:nowrap;}
-  .sentwin .sentmeta{flex:1; min-width:0; color:var(--ink-soft); font-size:11px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .sentwin .sentnote{margin:0 0 8px; font-size:12px; line-height:1.45; max-height:3.2em; overflow:auto;}
-  .sentwin .sentimgs{display:grid; gap:6px; grid-template-columns:1fr;}
-  .sentwin .sentimgs.n2{grid-template-columns:1fr 1fr;}
-  .sentwin .sentimgs img{width:100%; height:auto; max-height:62vh; object-fit:contain; border:1px solid var(--line); border-radius:6px; cursor:zoom-in; background:#fff;}
-  .sentwin .sentfoot{display:flex; gap:6px; align-items:center; margin:10px 0 0; padding-top:8px; border-top:1px solid var(--line);}
-  #modalContent .sentwin .sentfoot > .btn{flex:0 0 auto; height:26px; padding:0 10px; font-size:11px; width:auto; margin:0;}
-  #modalContent .sentwin .sentfoot > .btn.danger{margin-left:auto; width:34px; padding:0;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   .stagehead{display:flex; align-items:center; justify-content:space-between; margin-bottom:2px;}
   .cardsw{display:inline-flex; align-items:center; gap:7px; background:none; border:0; color:var(--ink-soft); font-size:11px; cursor:pointer; padding:2px 0;}
   .cardsw i{width:28px; height:15px; border-radius:8px; background:var(--line); position:relative; display:inline-block; transition:background .15s;}
@@ -2683,7 +2672,6 @@
 </style>
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="dashboard.css">
-<link rel="stylesheet" href="exitstr.css">
 <link rel="stylesheet" href="amg.css">
 </head>
 <body>
@@ -2765,22 +2753,15 @@
       <div class="tab" data-tab="history" title="Trades"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v3M7 16v4M17 4v3M17 17v3"/><rect x="5" y="6" width="4" height="10" rx="1"/><rect x="15" y="7" width="4" height="10" rx="1"/></svg></span><span class="tab-lbl" data-i="tabHistory">Trades</span></div>
       <div class="tab" data-tab="opphistory" title="Missed"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></span><span class="tab-lbl" data-i="tabOppHistory">Missed</span></div>
       <div class="tab" data-tab="forecast" title="Forecast"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l9.5 9.5-9.5 9.5L2.5 12z"/><path d="M7.5 14l3-3 2 2 3.5-3.5"/><path d="M13.5 9.5H16V12"/></svg></span><span class="tab-lbl" data-i="tabForecast">Forecast</span></div>
-      <div class="tab" data-tab="tutor" title="Tutor"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/><path d="M22 9v6"/></svg></span><span class="tab-lbl" data-i="tabTutor">Tutor</span><i class="tabbadge" id="sentBadge" hidden></i></div>
       <div class="tab" data-tab="questions" title="Q&amp;A"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9.8 9.3a2.3 2.3 0 1 1 3.3 2c-.7.4-1.1.9-1.1 1.7"/><path d="M12 14.8v.01"/></svg></span><span class="tab-lbl" data-i="tabQuestions">Q&amp;A</span></div>
-      <div class="tab" data-tab="playbook" title="Playbook"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C2 4.7 2.7 4 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H3.5A1.5 1.5 0 0 1 2 16z"/><path d="M22 5.5c0-.8-.7-1.5-1.5-1.5H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6a1.5 1.5 0 0 0 1.5-1.5z"/></svg></span><span class="tab-lbl" data-i="tabPlaybook">Playbook</span></div>
       <div class="tab" data-tab="calendar" title="Review"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M9 15.2l2 2 4-4"/></svg></span><span class="tab-lbl" data-i="tabCalendar">Review</span></div>
     </div>
     <span class="tabspacer"></span>
     <div class="tabgroup tg-sys">
       <div class="tab" data-tab="stats" title="MT5"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2L4 13h6l-1 9 6.5-10H10z"/><circle cx="19.5" cy="5.5" r="1.7"/><circle cx="19.5" cy="18.5" r="1.7"/></svg></span><span class="tab-lbl" data-i="tabStats">MT5</span><i class="tabdot" id="tabDotMt5"></i></div>
-      <div class="tab" data-tab="exitstr" title="Exit Str."><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></span><span class="tab-lbl" data-i="tabExitStr">Exit Str.</span></div>
       <div class="tab" data-tab="amg" title="AMG — Anti-Martingale"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19l5-5 4 3 9-11"/><path d="M16 6h5v5"/></svg></span><span class="tab-lbl">AMG</span></div>
       <div class="tab" data-tab="cockpit" title="Cockpit"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span><span class="tab-lbl">Cockpit</span></div>
       <div class="tab tab-gear" data-tab="data" data-i-title="tabSettings" title="Settings"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><svg class="gear-top" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tab-lbl" data-i="tabSettings">Settings</span></div>
-    </div>
-    <div class="tabgroup tg-snap">
-      <div class="tab" data-tab="snapshot" title="SnapShot"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.2"/></svg></span><span class="tab-lbl">SnapShot</span></div>
-      <div class="tab" data-tab="snapset" title="SnapShot settings"><span class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h8"/><path d="M22 13V9a2 2 0 0 0-2-2h-3z"/><circle cx="11" cy="13" r="3"/><circle cx="18.5" cy="18.5" r="2.6"/><path d="M18.5 14.6v1M18.5 21.4v1M14.6 18.5h1M21.4 18.5h1"/></svg></span><span class="tab-lbl"><span class="lbl-pre">SnapShot </span>Settings</span></div>
     </div>
     <button type="button" class="side-collapse-btn" id="sideCollapseBtn" title="Collapse or expand sidebar"><span class="side-col-lbl">Compact</span><span class="tab-ic side-col-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h9M8.5 8l4 4-4 4"/><rect x="16" y="4.5" width="5" height="15" rx="1.8"/></svg></span></button>
   </div>
@@ -3332,32 +3313,6 @@
     </div>
   </div>
 
-  <!-- ===================== TUTOR TAB (Compact Prop-Desk Tape) ===================== -->
-  <div class="panel" id="panel-tutor">
-    <div class="card" id="sentCard">
-      <div class="lx-hist-bar" id="sentRange">
-        <div class="lx-search-pill">
-          <span class="lx-search-ic" aria-hidden="true">🔍</span>
-          <input type="text" id="sentSearch" data-i-ph="sentSearchPh" placeholder="Search tutor notes or destination...">
-        </div>
-        <div class="lx-seg sent-range-wrap" role="group" aria-label="Tutor date range">
-          <button type="button" class="sel" data-range="all" data-i="sentAll">All</button>
-          <button type="button" data-range="month" data-i="sentMonth">This month</button>
-        </div>
-        <select id="sentDest" class="lx-dest-sel mono-keep" hidden></select>
-        <span class="kindtoggles" id="sentViewDots">
-          <button type="button" class="kindtog" data-view="grid" title="Grid view"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></button>
-          <button type="button" class="kindtog" data-view="list" title="Grouped by position"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg></span></button>
-          <button type="button" class="kindtog" data-view="rows" title="Compact list"><span class="ktrack"></span><span class="ktext"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="5" height="3" rx=".6"/><path d="M11 5.5h10"/><rect x="3" y="10.5" width="5" height="3" rx=".6"/><path d="M11 12h10"/><rect x="3" y="17" width="5" height="3" rx=".6"/><path d="M11 18.5h10"/></svg></span></button>
-        </span>
-        <div class="lx-hist-summary" id="sentCount"></div>
-      </div>
-      <div id="sentList" class="sentgrid"></div>
-      <div class="emptylog" id="sentEmpty" style="display:none;"></div>
-      <div class="sentmore"><button class="btn secondary" id="sentMoreBtn" type="button" style="display:none;" data-i="sentMore">Show more</button></div>
-    </div>
-  </div>
-
   <!-- ===================== Q&A TAB ===================== -->
   <div class="panel" id="panel-questions">
     <div id="qLegacy">
@@ -3426,11 +3381,6 @@
   </div>
 
   <!-- ===================== REVIEW TAB ===================== -->
-  <!-- ===================== PLAYBOOK TAB ===================== -->
-  <div class="panel" id="panel-playbook">
-    <div id="pbRoot"></div>
-  </div>
-
   <div class="panel" id="panel-calendar">
     <div class="rev-subbar" id="revSubBar">
       <div class="rev-subpills">
@@ -4054,15 +4004,6 @@
   </div>
 
   <!-- ===================== COCKPIT TAB (TP Manager + Trading Cockpit) ===================== -->
-  <!-- ===================== SNAPSHOT TAB (chart -> Telegram; also its Settings tab) ===================== -->
-  <div class="panel" id="panel-snapshot">
-    <iframe id="snapFrame" title="SnapShot" src="snapshot/index.html"></iframe>
-  </div>
-
-  <div class="panel" id="panel-exitstr">
-    <div id="exitstrRoot"></div>
-  </div>
-
   <div class="panel" id="panel-amg">
     <div id="amgRoot"></div>
   </div>
@@ -4240,11 +4181,6 @@
                 <label data-i="setAppFolder">App folder</label>
                 <div class="frow"><div class="setval mono-keep" id="folderStatusBox"></div>
                   <button class="btn secondary" id="chooseFolderBtn" data-i="setChoose">Choose…</button></div>
-              </div>
-              <div class="field fcell">
-                <label data-i="setSnapFolder">Snap · pictures sent to the tutor</label>
-                <div class="frow"><div class="setval mono-keep" id="snapFolderStatusBox"></div>
-                  <button class="btn secondary" id="chooseSnapFolderBtn" data-i="setChoose">Choose…</button></div>
               </div>
               <div class="field fcell">
                 <label><span data-i="setTwFolder">TradingView 1 (app)</span> <span class="setbadge">⚡1</span></label>
@@ -4564,7 +4500,7 @@ function wire(id, ev, fn, opts){
 /* ===================== I18N ===================== */
 const I18N = {
   en: {
-    todayWord:"TODAY", tabDashboard:"Dashboard", tabLog:"Log", tabFastLog:"Log", tabHistory:"Trades", tabOppHistory:"Missed", tabForecast:"Forecast", tabQuestions:"Q&A", tabTutor:"Tutor", tabSettings:"Settings", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
+    todayWord:"TODAY", tabDashboard:"Dashboard", tabLog:"Log", tabFastLog:"Log", tabHistory:"Trades", tabOppHistory:"Missed", tabForecast:"Forecast", tabQuestions:"Q&A", tabSettings:"Settings", tpOn:"On", tpOff:"Off", tpRunning:"Run", tpStillRunning:"The profit-lock is still running in the background", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"no red news",
     spotTitle:"Gold — spot", spotPerOz:"per ounce", spotPerGram:"Per gram",
     spotSilver:"Silver / oz", spotRatio:"Gold : silver",
@@ -4665,9 +4601,9 @@ const I18N = {
     compColStart:"Starting balance", compColProfit:"Profit", compColEnd:"Ending balance",
     compRisk:"Risk / trade (%)", compMaxLoss:"Daily max loss (%)", compMeans:"What it means", compColRisk:"Risk", compColMaxLoss:"Max loss",
 
-    tabPlaybook:"Playbook", pbTitle:"Playbook & Rules", pbSub:"Your setups and the rules a trade must meet. Stats come from your journaled trades that carry the setup's tags.", pbEmptyH:"Start your first setup", pbEmptySub:"Create one for each pattern you trade, link its tags, and write the rules a trade must meet.", pbStep1H:"Name it", pbStep1T:"For example C2C + TF-Lines", pbStep2H:"Link tags", pbStep2T:"Trades with all of them count", pbStep3H:"Write rules", pbStep3T:"Check them before each entry", pbYourTags:"Your tags:", pbNew:"+ New setup", pbEdit:"Edit", pbDup:"Duplicate", pbDel:"Delete", pbTrades:"Trades", pbWin:"Win %", pbNet:"Net $", pbPF:"Profit factor", pbExp:"Expectancy", pbFollowed:"Followed plan", pbPerTrade:"/trade", pbRules:"RULES", pbAddRule:"Add a rule and press Enter", pbView:"View trades", pbName:"Setup name", pbNamePh:"e.g. C2C + TF-Lines", pbTags:"Linked tags", pbTagsHint:"A trade that has all of these tags counts for this setup.", pbDesc:"Description", pbDescPh:"What is this setup and when does it apply?", pbCancel:"Cancel", pbCreate:"Create setup", pbSave:"Save", pbEmpty:"No setups yet. Create one for each pattern you trade, link its tags and write the rules a trade must meet.", pbDelAsk:"Delete this setup? Your trades are not touched.", pbNoTags:"Link at least one tag to see stats", pbNoTrades:"No trades with these tags yet", pbCopy:"(copy)", pbNeedName:"Give the setup a name", pbMoveUp:"Move up", pbMoveDown:"Move down", pbRemove:"Remove",
+    
     nbTab:"5. Notebook", nbNew:"+ New note", nbNote:"Note", nbWrite:"Write…", nbDelete:"Delete note", nbEmpty:"No notes yet", nbDelAsk:"Delete this note?",
-    ckKeys:"Keys", ckKeysHd:"Assign a key to each action", ckKeysNote:"Keys only act while Hotkeys is On. A key another app uses is refused. Use an F-key, or Ctrl/Alt/Cmd plus a key.", ckAssign:"Assign", ckChange:"Change", ckCancel:"Cancel", ckPress:"press a key…", ckNotSet:"not set", ckAct_buy:"Buy", ckAct_sell:"Sell", ckAct_close_wins:"Close all winners", ckAct_close_half_wins:"Close 50% and trail the rest", ckAct_lock_profit:"Lock profit", ckAct_apply_tp_all:"Apply my TP and SL to all", ckAct_clear_tp_all:"Clear all TP/SL", ckAct_stop_trail:"Stop trailing", ckActSub_apply_tp_all:"values in the Set for all bar", tabExitStr:"Exit Str.", xsAllTags:"All tags", xsAllSess:"All sessions", xsBaseline:"Actual baseline", xsSweet:"Apply sweet spot", xsKSim:"Simulated net P&L", xsKActual:"Actual", xsLift:"lift", xsCamp:"campaigns", xsKExp:"Expectancy / trade", xsWin:"win", xsKPF:"Profit factor", xsGive:"Giveback", xsHits:"{tp} TP hits · {be} BE saves · {sl} trimmed", xsKDD:"Max drawdown", xsShallower:"shallower", xsDeeper:"deeper", xsUnchanged:"Unchanged", xsStopped0:"No winner stopped early by SL", xsStopped1:"1 winner stopped early by SL", xsStoppedN:"{n} winners stopped early by SL", xsMapTitle:"MAE vs MFE · excursion map", xsMapSub:"Heat suffered (across) against the peak profit reached (up). Click a dot for the real run.", xsLegWin:"Win", xsLegLoss:"Loss", xsLegImp:"Improved", xsAxisX:"Max adverse excursion (heat suffered)", xsAxisY:"Max favourable excursion (peak)", xsSimTitle:"Exit rule simulator", xsSimSub:"Test a tighter stop, a fixed target and a move to breakeven.", xsSL:"Stop-loss cap", xsWide:"wide", xsTight:"tight", xsTP:"Fixed take-profit", xsScalp:"scalp", xsRunner:"runner", xsBE:"Move SL to breakeven at", xsOff:"Off", xsUncapped:"Uncapped", xsActualExit:"Actual exit", xsOptTitle:"Computed sweet spot", xsOptWarn:"Fitted on the same {n} campaigns it is graded on, so treat it as a hint.", xsOptSnap:"Snap sliders to it", xsVsActual:"vs actual", xsEqTitle:"Equity curve · actual vs simulated", xsEqSub:"Running total over {n} campaigns", xsGhostSub:"{n} missed setups (+{r}R) on their own days", xsEqGhost:"Missed setups", xsGhostOn:"Show missed setups", xsGhostOff:"Hide missed setups", xsStart:"Start", xsRuleLift:"Rule lift", xsTblTitle:"Campaign exit audit", xsTblSub:"Click a row for the real run and what came after the close.", xsSearch:"Filter ID, tag, note…", xsSortNew:"Newest first", xsSortDelta:"Highest rule lift", xsSortGive:"Largest giveback", xsSortMae:"Deepest heat", xsColId:"ID / date", xsColDir:"Dir / size", xsColSetup:"Setup · session", xsColSim:"Simulated", xsColDelta:"Delta", xsColRule:"Rule", xsUntagged:"Untagged", xsNoMatchFilter:"No campaigns match the filters.", xsR_actual:"Actual exit", xsR_tp:"TP target hit", xsR_slTrim:"SL cap trimmed the loss", xsR_slStop:"Stopped by the tighter SL", xsR_beSave:"Protected at breakeven", xsR_beTag:"Tagged out at breakeven", xsClose:"Close", xsActualRes:"Actual result", xsSimRes:"Simulated result", xsPostPeak:"Peak after the close", xsRunnerMissed:"+{x}R runner missed", xsNearPeak:"Exit near the peak", xsNoTail:"No after-close data", xsPathTitle:"Real run in R, and the hour after the close", xsAfter:"After the close", xsFullChart:"Open full chart", xsNote:"Journal note", xsEmpty:"No MT5 campaigns with a known 1R yet. Connect MT5 in the MT5 tab and let it sync; this tab fills itself.", xsAssumed:"{n} of {m} campaigns have no minute shape, so for them the order of heat and profit is assumed.", xsSkipped:"{n} campaigns were left out (no 1R or no excursion data).", ckEstAt:"At TP {v}", ckEstPos1:"1 position", ckEstPosN:"{n} positions", ckEstWrong:"{n} on the wrong side", ckSetAll:"Set for all open positions", ckTp:"Take profit", ckSl:"Stop loss", ckApply:"Apply", ckSet:"Set", ckClearAll:"Clear all TP/SL", ckUnitPts:"pts", ckUnitPrice:"price", compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
+    ckKeys:"Keys", ckKeysHd:"Assign a key to each action", ckKeysNote:"Keys only act while Hotkeys is On. A key another app uses is refused. Use an F-key, or Ctrl/Alt/Cmd plus a key.", ckAssign:"Assign", ckChange:"Change", ckCancel:"Cancel", ckPress:"press a key…", ckNotSet:"not set", ckAct_buy:"Buy", ckAct_sell:"Sell", ckAct_close_wins:"Close all winners", ckAct_close_half_wins:"Close 50% and trail the rest", ckAct_lock_profit:"Lock profit", ckAct_apply_tp_all:"Apply my TP and SL to all", ckAct_clear_tp_all:"Clear all TP/SL", ckAct_stop_trail:"Stop trailing", ckActSub_apply_tp_all:"values in the Set for all bar", xsAllTags:"All tags", xsAllSess:"All sessions", xsBaseline:"Actual baseline", xsSweet:"Apply sweet spot", xsKSim:"Simulated net P&L", xsKActual:"Actual", xsLift:"lift", xsCamp:"campaigns", xsKExp:"Expectancy / trade", xsWin:"win", xsKPF:"Profit factor", xsGive:"Giveback", xsHits:"{tp} TP hits · {be} BE saves · {sl} trimmed", xsKDD:"Max drawdown", xsShallower:"shallower", xsDeeper:"deeper", xsUnchanged:"Unchanged", xsStopped0:"No winner stopped early by SL", xsStopped1:"1 winner stopped early by SL", xsStoppedN:"{n} winners stopped early by SL", xsMapTitle:"MAE vs MFE · excursion map", xsMapSub:"Heat suffered (across) against the peak profit reached (up). Click a dot for the real run.", xsLegWin:"Win", xsLegLoss:"Loss", xsLegImp:"Improved", xsAxisX:"Max adverse excursion (heat suffered)", xsAxisY:"Max favourable excursion (peak)", xsSimTitle:"Exit rule simulator", xsSimSub:"Test a tighter stop, a fixed target and a move to breakeven.", xsSL:"Stop-loss cap", xsWide:"wide", xsTight:"tight", xsTP:"Fixed take-profit", xsScalp:"scalp", xsRunner:"runner", xsBE:"Move SL to breakeven at", xsOff:"Off", xsUncapped:"Uncapped", xsActualExit:"Actual exit", xsOptTitle:"Computed sweet spot", xsOptWarn:"Fitted on the same {n} campaigns it is graded on, so treat it as a hint.", xsOptSnap:"Snap sliders to it", xsVsActual:"vs actual", xsEqTitle:"Equity curve · actual vs simulated", xsEqSub:"Running total over {n} campaigns", xsGhostSub:"{n} missed setups (+{r}R) on their own days", xsEqGhost:"Missed setups", xsGhostOn:"Show missed setups", xsGhostOff:"Hide missed setups", xsStart:"Start", xsRuleLift:"Rule lift", xsTblTitle:"Campaign exit audit", xsTblSub:"Click a row for the real run and what came after the close.", xsSearch:"Filter ID, tag, note…", xsSortNew:"Newest first", xsSortDelta:"Highest rule lift", xsSortGive:"Largest giveback", xsSortMae:"Deepest heat", xsColId:"ID / date", xsColDir:"Dir / size", xsColSetup:"Setup · session", xsColSim:"Simulated", xsColDelta:"Delta", xsColRule:"Rule", xsUntagged:"Untagged", xsNoMatchFilter:"No campaigns match the filters.", xsR_actual:"Actual exit", xsR_tp:"TP target hit", xsR_slTrim:"SL cap trimmed the loss", xsR_slStop:"Stopped by the tighter SL", xsR_beSave:"Protected at breakeven", xsR_beTag:"Tagged out at breakeven", xsClose:"Close", xsActualRes:"Actual result", xsSimRes:"Simulated result", xsPostPeak:"Peak after the close", xsRunnerMissed:"+{x}R runner missed", xsNearPeak:"Exit near the peak", xsNoTail:"No after-close data", xsPathTitle:"Real run in R, and the hour after the close", xsAfter:"After the close", xsFullChart:"Open full chart", xsNote:"Journal note", xsEmpty:"No MT5 campaigns with a known 1R yet. Connect MT5 in the MT5 tab and let it sync; this tab fills itself.", xsAssumed:"{n} of {m} campaigns have no minute shape, so for them the order of heat and profit is assumed.", xsSkipped:"{n} campaigns were left out (no 1R or no excursion data).", ckEstAt:"At TP {v}", ckEstPos1:"1 position", ckEstPosN:"{n} positions", ckEstWrong:"{n} on the wrong side", ckSetAll:"Set for all open positions", ckTp:"Take profit", ckSl:"Stop loss", ckApply:"Apply", ckSet:"Set", ckClearAll:"Clear all TP/SL", ckUnitPts:"pts", ckUnitPrice:"price", compGrpCapital:"Capital and time", compGrpRisk:"Risk and size", compGrpTargets:"Targets", compUnit:"Entry size, 1 unit (lot)", compStop:"Usual stop ($ of gold price)", compOneR:"1R on day 1 = {r}", compUnitNote:"{u} lot at a ${s} stop = {x}R",
     dashSetupsLbl:"setups", dashToday:"TODAY", dashSizeTitle:"Size vs your unit", dashSizeNone:"No MT5 position yet.", dashLastPos:"last position", dashTarget:"Target", dashStopOut:"Stop out", dashSize1R:"Size for 1R", dashLot:"lot", dashYourUnit:"your unit", dashLast13:"LAST 13 WEEKS", dashFollowed:"followed", dashMostly:"mostly", dashBroke:"broke",
     compNeedsR:"Needs +{r}R / day", compStopAfter:"Stop after {n} losing trades", compRiskHow:"Risk $ = start × {p}%", compNoRisk:"Set a risk per trade to see what the plan needs",
     compKpiFinal:"Final balance", compKpiProfit:"Total profit", compKpiGrowth:"Growth",
@@ -4734,8 +4670,8 @@ const I18N = {
     cardOnPic:"Card on picture", cardTextPh:"Card text (empty = notes)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Opacity", cardEdit:"Edit card", cardRemove:"Remove card", cardWord:"Card",
     cardsSw:"Cards", cardCopyAll:"Copy to all pictures",
     cardOffTxt:"off", cardOnTxt:"on",
-    sentViewGrid:"Cards", sentViewRows:"Very compact list",
-    sentColText:"Text",
+    
+    
     bulkQuick:"Range", bulkToday:"Today", bulkWeek:"This week", bulkMonth:"This month", bulkAll:"Everything", bulkCustom:"Custom…", bulkFrom:"From", bulkTo:"To", kdListing:"Listing files…", kdDownloading:"Downloading",
     fastLogStagingLabel:"Captured Screenshots",
     fastLogClearBtn:"Clear All",
@@ -4751,15 +4687,15 @@ const I18N = {
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Forecast", entryTypeTips:"💡 Tips", dtNow:"Now", entryTypeLabel:"Type", kindOpps:"Opps", kindTips:"Tips",
     showPricesLabel:"Show price fields", mtChTradedTf:"Traded on {tf}", tradedTf:"Traded TF",
     fcSaveBtn:"Save Forecast", tipsSaveBtn:"Save Tip", fcToastSaved:"Forecast saved ✓",
-    sentAll:"All", sentViewList:"Positions as list", sentNoPos:"No position", sentMonth:"This month", sentDestAll:"All destinations", sentSearchPh:"Search the text…",
-    sentCount:"{n} shown · {total} in total", sentChange:"Change…", sentMore:"Show more", sentDefaultBtn:"Default",
-    sentEmpty:"Nothing here yet. Pictures that Snap sends to your tutor appear here by themselves.",
-    sentNoFolder:"Snap's folder does not exist yet:", sentSent:"Sent", sentDefault:"default",
-    sentDest:"Destination", sentStatus:"Status", sentLinked:"Linked to", sentNoText:"(no text)",
-    sentOpenDay:"Open day", sentOpenPos:"Open position", sentDayWord:"Day", sentPosWord:"Position",
-    sentInDay:"Sent to tutor", sentDouble:"2 charts", sentAsFile:"as file",
-    sentToast:"{n} new from Snap", sentNeedFolder:"Choose the Ledger app folder first (Settings) — pictures from Snap are waiting.",
-    setSnapFolder:"Snap · pictures sent to the tutor", setTheme:"Theme",
+    
+    
+    
+    
+    
+    
+    
+    
+    setTheme:"Theme",
     qTitle:"New Question", qNotesPh:"Write your question — what you don't understand yet…",
     qAnswerLabel:"Answer / Resolution", qAnswerPh:"Fill this in later when you find the answer…",
     qSaveBtn:"Save Question", qToastSaved:"Question saved ✓", qToastNeedContent:"Add a note or screenshot first.",
@@ -4982,7 +4918,7 @@ const I18N = {
     tradeOf:"trade",
   },
   de: {
-    todayWord:"HEUTE", tabDashboard:"Dashboard", tabLog:"Log", tabFastLog:"Log", tabHistory:"Trades", tabOppHistory:"Missed", tabForecast:"Prognose", tabQuestions:"Q&A", tabTutor:"Tutor", tabSettings:"Einstellungen", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
+    todayWord:"HEUTE", tabDashboard:"Dashboard", tabLog:"Log", tabFastLog:"Log", tabHistory:"Trades", tabOppHistory:"Missed", tabForecast:"Prognose", tabQuestions:"Q&A", tabSettings:"Einstellungen", tpOn:"An", tpOff:"Aus", tpRunning:"Läuft", tpStillRunning:"Der Profit-Lock läuft weiter im Hintergrund", tabCalendar:"Review",
     newsLabel:"USD News", newsNone:"keine roten News",
     spotTitle:"Gold — Spot", spotPerOz:"pro Unze", spotPerGram:"Pro Gramm",
     spotSilver:"Silber / Unze", spotRatio:"Gold : Silber",
@@ -5083,9 +5019,9 @@ const I18N = {
     compColStart:"Startsaldo", compColProfit:"Gewinn", compColEnd:"Endsaldo",
     compRisk:"Risiko / Trade (%)", compMaxLoss:"Max. Tagesverlust (%)", compMeans:"Was das heißt", compColRisk:"Risiko", compColMaxLoss:"Max. Verlust",
 
-    tabPlaybook:"Playbook", pbTitle:"Playbook & Regeln", pbSub:"Deine Setups und die Regeln, die ein Trade erfüllen muss. Die Zahlen stammen aus deinen Trades mit den Tags des Setups.", pbEmptyH:"Lege dein erstes Setup an", pbEmptySub:"Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln, die ein Trade erfüllen muss.", pbStep1H:"Benennen", pbStep1T:"Zum Beispiel C2C + TF-Lines", pbStep2H:"Tags verknüpfen", pbStep2T:"Trades mit allen Tags zählen", pbStep3H:"Regeln schreiben", pbStep3T:"Vor jedem Einstieg prüfen", pbYourTags:"Deine Tags:", pbNew:"+ Neues Setup", pbEdit:"Bearbeiten", pbDup:"Duplizieren", pbDel:"Löschen", pbTrades:"Trades", pbWin:"Gewinn %", pbNet:"Netto $", pbPF:"Profitfaktor", pbExp:"Erwartung", pbFollowed:"Plan befolgt", pbPerTrade:"/Trade", pbRules:"REGELN", pbAddRule:"Regel eingeben und Enter drücken", pbView:"Trades anzeigen", pbName:"Name des Setups", pbNamePh:"z. B. C2C + TF-Lines", pbTags:"Verknüpfte Tags", pbTagsHint:"Ein Trade mit allen diesen Tags zählt für dieses Setup.", pbDesc:"Beschreibung", pbDescPh:"Was ist dieses Setup und wann gilt es?", pbCancel:"Abbrechen", pbCreate:"Setup anlegen", pbSave:"Speichern", pbEmpty:"Noch keine Setups. Lege eines pro Muster an, verknüpfe die Tags und schreibe die Regeln.", pbDelAsk:"Dieses Setup löschen? Deine Trades bleiben unberührt.", pbNoTags:"Mindestens einen Tag verknüpfen, um Zahlen zu sehen", pbNoTrades:"Noch keine Trades mit diesen Tags", pbCopy:"(Kopie)", pbNeedName:"Gib dem Setup einen Namen", pbMoveUp:"Nach oben", pbMoveDown:"Nach unten", pbRemove:"Entfernen",
+    
     nbTab:"5. Notizbuch", nbNew:"+ Neue Notiz", nbNote:"Notiz", nbWrite:"Schreiben…", nbDelete:"Notiz löschen", nbEmpty:"Noch keine Notizen", nbDelAsk:"Diese Notiz löschen?",
-    ckKeys:"Tasten", ckKeysHd:"Jeder Aktion eine Taste zuweisen", ckKeysNote:"Tasten wirken nur, wenn Hotkeys auf An steht. Eine Taste, die eine andere App nutzt, wird abgelehnt. F-Taste oder Strg/Alt/Cmd plus Taste.", ckAssign:"Zuweisen", ckChange:"Ändern", ckCancel:"Abbrechen", ckPress:"Taste drücken…", ckNotSet:"nicht gesetzt", ckAct_buy:"Kaufen", ckAct_sell:"Verkaufen", ckAct_close_wins:"Alle Gewinner schließen", ckAct_close_half_wins:"50% schließen, Rest nachziehen", ckAct_lock_profit:"Gewinn sichern", ckAct_apply_tp_all:"Mein TP und SL auf alle", ckAct_clear_tp_all:"Alle TP/SL löschen", ckAct_stop_trail:"Nachziehen stoppen", ckActSub_apply_tp_all:"Werte aus der Leiste Für alle setzen", tabExitStr:"Exit-Strat.", xsAllTags:"Alle Tags", xsAllSess:"Alle Sessions", xsBaseline:"Ist-Stand", xsSweet:"Sweet Spot anwenden", xsKSim:"Simulierter Netto-G/V", xsKActual:"Ist", xsLift:"Plus", xsCamp:"Kampagnen", xsKExp:"Erwartung / Trade", xsWin:"Gewinn", xsKPF:"Profitfaktor", xsGive:"Zurückgegeben", xsHits:"{tp} TP-Treffer · {be} BE-Rettungen · {sl} gekappt", xsKDD:"Max. Drawdown", xsShallower:"flacher", xsDeeper:"tiefer", xsUnchanged:"Unverändert", xsStopped0:"Kein Gewinner vom SL früh gestoppt", xsStopped1:"1 Gewinner vom SL früh gestoppt", xsStoppedN:"{n} Gewinner vom SL früh gestoppt", xsMapTitle:"MAE vs. MFE · Ausschlag-Karte", xsMapSub:"Erlittene Hitze (quer) gegen den erreichten Höchstgewinn (hoch). Punkt anklicken für den echten Verlauf.", xsLegWin:"Gewinn", xsLegLoss:"Verlust", xsLegImp:"Verbessert", xsAxisX:"Max. ungünstiger Ausschlag (Hitze)", xsAxisY:"Max. günstiger Ausschlag (Spitze)", xsSimTitle:"Ausstiegsregel-Simulator", xsSimSub:"Teste einen engeren Stopp, ein festes Ziel und den Zug auf Breakeven.", xsSL:"Stop-Loss-Grenze", xsWide:"weit", xsTight:"eng", xsTP:"Festes Take-Profit", xsScalp:"Scalp", xsRunner:"Runner", xsBE:"SL auf Breakeven ab", xsOff:"Aus", xsUncapped:"Ohne Grenze", xsActualExit:"Tatsächlicher Ausstieg", xsOptTitle:"Berechneter Sweet Spot", xsOptWarn:"Auf denselben {n} Kampagnen angepasst, an denen er gemessen wird — nimm es als Hinweis.", xsOptSnap:"Regler darauf stellen", xsVsActual:"gegenüber Ist", xsEqTitle:"Equity-Kurve · Ist vs. simuliert", xsEqSub:"Laufende Summe über {n} Kampagnen", xsGhostSub:"{n} verpasste Setups (+{r}R) an ihren Tagen", xsEqGhost:"Verpasste Setups", xsGhostOn:"Verpasste Setups zeigen", xsGhostOff:"Verpasste Setups ausblenden", xsStart:"Start", xsRuleLift:"Regel-Plus", xsTblTitle:"Ausstiegs-Prüfung je Kampagne", xsTblSub:"Zeile anklicken für den echten Verlauf und was nach dem Schließen kam.", xsSearch:"ID, Tag, Notiz filtern…", xsSortNew:"Neueste zuerst", xsSortDelta:"Größtes Regel-Plus", xsSortGive:"Meiste zurückgegeben", xsSortMae:"Tiefste Hitze", xsColId:"ID / Datum", xsColDir:"Richt. / Größe", xsColSetup:"Setup · Session", xsColSim:"Simuliert", xsColDelta:"Differenz", xsColRule:"Regel", xsUntagged:"Ohne Tag", xsNoMatchFilter:"Keine Kampagne passt zu den Filtern.", xsR_actual:"Tatsächlicher Ausstieg", xsR_tp:"TP-Ziel erreicht", xsR_slTrim:"SL-Grenze kappte den Verlust", xsR_slStop:"Vom engeren SL gestoppt", xsR_beSave:"Am Breakeven geschützt", xsR_beTag:"Am Breakeven ausgestoppt", xsClose:"Schließen", xsActualRes:"Tatsächliches Ergebnis", xsSimRes:"Simuliertes Ergebnis", xsPostPeak:"Spitze nach dem Schließen", xsRunnerMissed:"+{x}R Runner verpasst", xsNearPeak:"Ausstieg nahe der Spitze", xsNoTail:"Keine Daten nach dem Schließen", xsPathTitle:"Echter Verlauf in R und die Stunde danach", xsAfter:"Nach dem Schließen", xsFullChart:"Ganzen Chart öffnen", xsNote:"Journal-Notiz", xsEmpty:"Noch keine MT5-Kampagnen mit bekanntem 1R. MT5 im MT5-Tab verbinden und synchronisieren lassen; dieser Tab füllt sich dann selbst.", xsAssumed:"{n} von {m} Kampagnen haben keinen Minutenverlauf, daher ist die Reihenfolge von Hitze und Gewinn angenommen.", xsSkipped:"{n} Kampagnen wurden weggelassen (kein 1R oder keine Ausschlagdaten).", ckEstAt:"Bei TP {v}", ckEstPos1:"1 Position", ckEstPosN:"{n} Positionen", ckEstWrong:"{n} auf der falschen Seite", ckSetAll:"Für alle offenen Positionen setzen", ckTp:"Take Profit", ckSl:"Stop Loss", ckApply:"Anwenden", ckSet:"Setzen", ckClearAll:"Alle TP/SL löschen", ckUnitPts:"Pkt", ckUnitPrice:"Preis", compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
+    ckKeys:"Tasten", ckKeysHd:"Jeder Aktion eine Taste zuweisen", ckKeysNote:"Tasten wirken nur, wenn Hotkeys auf An steht. Eine Taste, die eine andere App nutzt, wird abgelehnt. F-Taste oder Strg/Alt/Cmd plus Taste.", ckAssign:"Zuweisen", ckChange:"Ändern", ckCancel:"Abbrechen", ckPress:"Taste drücken…", ckNotSet:"nicht gesetzt", ckAct_buy:"Kaufen", ckAct_sell:"Verkaufen", ckAct_close_wins:"Alle Gewinner schließen", ckAct_close_half_wins:"50% schließen, Rest nachziehen", ckAct_lock_profit:"Gewinn sichern", ckAct_apply_tp_all:"Mein TP und SL auf alle", ckAct_clear_tp_all:"Alle TP/SL löschen", ckAct_stop_trail:"Nachziehen stoppen", ckActSub_apply_tp_all:"Werte aus der Leiste Für alle setzen", xsAllTags:"Alle Tags", xsAllSess:"Alle Sessions", xsBaseline:"Ist-Stand", xsSweet:"Sweet Spot anwenden", xsKSim:"Simulierter Netto-G/V", xsKActual:"Ist", xsLift:"Plus", xsCamp:"Kampagnen", xsKExp:"Erwartung / Trade", xsWin:"Gewinn", xsKPF:"Profitfaktor", xsGive:"Zurückgegeben", xsHits:"{tp} TP-Treffer · {be} BE-Rettungen · {sl} gekappt", xsKDD:"Max. Drawdown", xsShallower:"flacher", xsDeeper:"tiefer", xsUnchanged:"Unverändert", xsStopped0:"Kein Gewinner vom SL früh gestoppt", xsStopped1:"1 Gewinner vom SL früh gestoppt", xsStoppedN:"{n} Gewinner vom SL früh gestoppt", xsMapTitle:"MAE vs. MFE · Ausschlag-Karte", xsMapSub:"Erlittene Hitze (quer) gegen den erreichten Höchstgewinn (hoch). Punkt anklicken für den echten Verlauf.", xsLegWin:"Gewinn", xsLegLoss:"Verlust", xsLegImp:"Verbessert", xsAxisX:"Max. ungünstiger Ausschlag (Hitze)", xsAxisY:"Max. günstiger Ausschlag (Spitze)", xsSimTitle:"Ausstiegsregel-Simulator", xsSimSub:"Teste einen engeren Stopp, ein festes Ziel und den Zug auf Breakeven.", xsSL:"Stop-Loss-Grenze", xsWide:"weit", xsTight:"eng", xsTP:"Festes Take-Profit", xsScalp:"Scalp", xsRunner:"Runner", xsBE:"SL auf Breakeven ab", xsOff:"Aus", xsUncapped:"Ohne Grenze", xsActualExit:"Tatsächlicher Ausstieg", xsOptTitle:"Berechneter Sweet Spot", xsOptWarn:"Auf denselben {n} Kampagnen angepasst, an denen er gemessen wird — nimm es als Hinweis.", xsOptSnap:"Regler darauf stellen", xsVsActual:"gegenüber Ist", xsEqTitle:"Equity-Kurve · Ist vs. simuliert", xsEqSub:"Laufende Summe über {n} Kampagnen", xsGhostSub:"{n} verpasste Setups (+{r}R) an ihren Tagen", xsEqGhost:"Verpasste Setups", xsGhostOn:"Verpasste Setups zeigen", xsGhostOff:"Verpasste Setups ausblenden", xsStart:"Start", xsRuleLift:"Regel-Plus", xsTblTitle:"Ausstiegs-Prüfung je Kampagne", xsTblSub:"Zeile anklicken für den echten Verlauf und was nach dem Schließen kam.", xsSearch:"ID, Tag, Notiz filtern…", xsSortNew:"Neueste zuerst", xsSortDelta:"Größtes Regel-Plus", xsSortGive:"Meiste zurückgegeben", xsSortMae:"Tiefste Hitze", xsColId:"ID / Datum", xsColDir:"Richt. / Größe", xsColSetup:"Setup · Session", xsColSim:"Simuliert", xsColDelta:"Differenz", xsColRule:"Regel", xsUntagged:"Ohne Tag", xsNoMatchFilter:"Keine Kampagne passt zu den Filtern.", xsR_actual:"Tatsächlicher Ausstieg", xsR_tp:"TP-Ziel erreicht", xsR_slTrim:"SL-Grenze kappte den Verlust", xsR_slStop:"Vom engeren SL gestoppt", xsR_beSave:"Am Breakeven geschützt", xsR_beTag:"Am Breakeven ausgestoppt", xsClose:"Schließen", xsActualRes:"Tatsächliches Ergebnis", xsSimRes:"Simuliertes Ergebnis", xsPostPeak:"Spitze nach dem Schließen", xsRunnerMissed:"+{x}R Runner verpasst", xsNearPeak:"Ausstieg nahe der Spitze", xsNoTail:"Keine Daten nach dem Schließen", xsPathTitle:"Echter Verlauf in R und die Stunde danach", xsAfter:"Nach dem Schließen", xsFullChart:"Ganzen Chart öffnen", xsNote:"Journal-Notiz", xsEmpty:"Noch keine MT5-Kampagnen mit bekanntem 1R. MT5 im MT5-Tab verbinden und synchronisieren lassen; dieser Tab füllt sich dann selbst.", xsAssumed:"{n} von {m} Kampagnen haben keinen Minutenverlauf, daher ist die Reihenfolge von Hitze und Gewinn angenommen.", xsSkipped:"{n} Kampagnen wurden weggelassen (kein 1R oder keine Ausschlagdaten).", ckEstAt:"Bei TP {v}", ckEstPos1:"1 Position", ckEstPosN:"{n} Positionen", ckEstWrong:"{n} auf der falschen Seite", ckSetAll:"Für alle offenen Positionen setzen", ckTp:"Take Profit", ckSl:"Stop Loss", ckApply:"Anwenden", ckSet:"Setzen", ckClearAll:"Alle TP/SL löschen", ckUnitPts:"Pkt", ckUnitPrice:"Preis", compGrpCapital:"Kapital und Zeit", compGrpRisk:"Risiko und Größe", compGrpTargets:"Ziele", compUnit:"Einstiegsgröße, 1 Einheit (Lot)", compStop:"Üblicher Stopp ($ Goldpreis)", compOneR:"1R an Tag 1 = {r}", compUnitNote:"{u} Lot bei ${s} Stopp = {x}R",
     dashSetupsLbl:"Setups", dashToday:"HEUTE", dashSizeTitle:"Größe vs. deine Einheit", dashSizeNone:"Noch keine MT5-Position.", dashLastPos:"letzte Position", dashTarget:"Ziel", dashStopOut:"Stopp-Out", dashSize1R:"Größe für 1R", dashLot:"Lot", dashYourUnit:"deine Einheit", dashLast13:"LETZTE 13 WOCHEN", dashFollowed:"befolgt", dashMostly:"meist", dashBroke:"gebrochen",
     compNeedsR:"Braucht +{r}R / Tag", compStopAfter:"Stopp nach {n} Verlust-Trades", compRiskHow:"Risiko $ = Start × {p}%", compNoRisk:"Risiko pro Trade eingeben, um den Bedarf zu sehen",
     compKpiFinal:"Endsaldo", compKpiProfit:"Gesamtgewinn", compKpiGrowth:"Wachstum",
@@ -5150,8 +5086,8 @@ const I18N = {
     cardOnPic:"Karte auf Bild", cardTextPh:"Kartentext (leer = Notiz)", cardSizeL:"Text", cardBoxL:"Box", cardOpL:"Deckkraft", cardEdit:"Karte bearbeiten", cardRemove:"Karte entfernen", cardWord:"Karte",
     cardsSw:"Karten", cardCopyAll:"Auf alle Bilder kopieren",
     cardOffTxt:"aus", cardOnTxt:"an",
-    sentViewGrid:"Karten", sentViewRows:"Sehr kompakte Liste",
-    sentColText:"Text",
+    
+    
     bulkQuick:"Zeitraum", bulkToday:"Heute", bulkWeek:"Diese Woche", bulkMonth:"Dieser Monat", bulkAll:"Alles", bulkCustom:"Eigener Zeitraum…", bulkFrom:"Von", bulkTo:"Bis", kdListing:"Dateien werden gelesen…", kdDownloading:"Lädt",
     fastLogStagingLabel:"Erfasste Screenshots",
     fastLogClearBtn:"Alle löschen",
@@ -5167,15 +5103,15 @@ const I18N = {
     entryTypeTrade:"📈 Trade", entryTypeOpp:"🔍 Opportunity", entryTypeForecast:"🔮 Prognose", entryTypeTips:"💡 Tipps", dtNow:"Jetzt", entryTypeLabel:"Typ", kindOpps:"Opps", kindTips:"Tipps",
     showPricesLabel:"Preisfelder anzeigen", mtChTradedTf:"Gehandelt auf {tf}", tradedTf:"Gehandelte TF",
     fcSaveBtn:"Prognose speichern", tipsSaveBtn:"Tipp speichern", fcToastSaved:"Prognose gespeichert ✓",
-    sentAll:"Alle", sentViewList:"Positionen als Liste", sentNoPos:"Ohne Position", sentMonth:"Dieser Monat", sentDestAll:"Alle Ziele", sentSearchPh:"Text durchsuchen…",
-    sentCount:"{n} angezeigt · {total} gesamt", sentChange:"Ändern…", sentMore:"Mehr anzeigen", sentDefaultBtn:"Standard",
-    sentEmpty:"Noch nichts da. Bilder, die Snap an deinen Tutor schickt, erscheinen hier von selbst.",
-    sentNoFolder:"Der Snap-Ordner existiert noch nicht:", sentSent:"Gesendet", sentDefault:"Standard",
-    sentDest:"Ziel", sentStatus:"Status", sentLinked:"Verknüpft mit", sentNoText:"(kein Text)",
-    sentOpenDay:"Tag öffnen", sentOpenPos:"Position öffnen", sentDayWord:"Tag", sentPosWord:"Position",
-    sentInDay:"An Tutor gesendet", sentDouble:"2 Charts", sentAsFile:"als Datei",
-    sentToast:"{n} neu von Snap", sentNeedFolder:"Wähle zuerst den Ledger-App-Ordner (Einstellungen) — Bilder von Snap warten.",
-    setSnapFolder:"Snap · an den Tutor gesendete Bilder", setTheme:"Darstellung",
+    
+    
+    
+    
+    
+    
+    
+    
+    setTheme:"Darstellung",
     qTitle:"Neue Frage", qNotesPh:"Frage schreiben — was du noch nicht verstehst…",
     qAnswerLabel:"Antwort / Lösung", qAnswerPh:"Später ausfüllen, wenn du die Antwort gefunden hast…",
     qSaveBtn:"Frage speichern", qToastSaved:"Frage gespeichert ✓", qToastNeedContent:"Zuerst Notiz oder Screenshot hinzufügen.",
@@ -5398,7 +5334,7 @@ const I18N = {
     tradeOf:"Trade",
   },
   fa: {
-    todayWord:"امروز", tabDashboard:"داشبورد", tabLog:"ثبت", tabFastLog:"ثبت", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها", tabForecast:"پیش‌بینی", tabQuestions:"پرسش‌ها", tabTutor:"مربی", tabSettings:"تنظیمات", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
+    todayWord:"امروز", tabDashboard:"داشبورد", tabLog:"ثبت", tabFastLog:"ثبت", tabHistory:"معاملات", tabOppHistory:"فرصت‌ها", tabForecast:"پیش‌بینی", tabQuestions:"پرسش‌ها", tabSettings:"تنظیمات", tpOn:"روشن", tpOff:"خاموش", tpRunning:"فعال", tpStillRunning:"قفل سود هنوز در پس‌زمینه فعال است", tabCalendar:"مرور",
     newsLabel:"خبر دلار", newsNone:"خبر مهمی نیست",
     spotTitle:"طلا — اسپات", spotPerOz:"هر اونس", spotPerGram:"هر گرم",
     spotSilver:"نقره / اونس", spotRatio:"طلا : نقره",
@@ -5499,9 +5435,9 @@ const I18N = {
     compColStart:"موجودی ابتدای روز", compColProfit:"سود", compColEnd:"موجودی پایان روز",
     compRisk:"ریسک / معامله (%)", compMaxLoss:"حداکثر ضرر روزانه (%)", compMeans:"یعنی چه", compColRisk:"ریسک $", compColMaxLoss:"حداکثر ضرر $",
 
-    tabPlaybook:"پلی‌بوک", pbTitle:"پلی‌بوک و قوانین", pbSub:"ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. آمار از معاملات دارای تگ‌های ستاپ می‌آید.", pbEmptyH:"اولین ستاپ خود را بسازید", pbEmptySub:"برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانینی را که معامله باید رعایت کند بنویسید.", pbStep1H:"نام بگذارید", pbStep1T:"مثلاً C2C + TF-Lines", pbStep2H:"تگ وصل کنید", pbStep2T:"معاملاتی که همهٔ آن‌ها را دارند حساب می‌شوند", pbStep3H:"قوانین را بنویسید", pbStep3T:"پیش از هر ورود بررسی کنید", pbYourTags:"تگ‌های شما:", pbNew:"+ ستاپ جدید", pbEdit:"ویرایش", pbDup:"کپی", pbDel:"حذف", pbTrades:"معاملات", pbWin:"برد %", pbNet:"خالص $", pbPF:"ضریب سود", pbExp:"امید ریاضی", pbFollowed:"رعایت پلن", pbPerTrade:"/معامله", pbRules:"قوانین", pbAddRule:"قانون را بنویسید و Enter بزنید", pbView:"نمایش معاملات", pbName:"نام ستاپ", pbNamePh:"مثلاً C2C + TF-Lines", pbTags:"تگ‌های مرتبط", pbTagsHint:"معامله‌ای که همهٔ این تگ‌ها را دارد برای این ستاپ حساب می‌شود.", pbDesc:"توضیح", pbDescPh:"این ستاپ چیست و کی کاربرد دارد؟", pbCancel:"انصراف", pbCreate:"ساخت ستاپ", pbSave:"ذخیره", pbEmpty:"هنوز ستاپی نیست. برای هر الگو یکی بسازید، تگ‌هایش را وصل کنید و قوانین را بنویسید.", pbDelAsk:"این ستاپ حذف شود؟ معاملات دست نمی‌خورند.", pbNoTags:"برای دیدن آمار حداقل یک تگ وصل کنید", pbNoTrades:"هنوز معامله‌ای با این تگ‌ها نیست", pbCopy:"(کپی)", pbNeedName:"برای ستاپ نام بگذارید", pbMoveUp:"بالا", pbMoveDown:"پایین", pbRemove:"حذف",
+    
     nbTab:"۵. دفترچه", nbNew:"+ یادداشت جدید", nbNote:"یادداشت", nbWrite:"بنویسید…", nbDelete:"حذف یادداشت", nbEmpty:"هنوز یادداشتی نیست", nbDelAsk:"این یادداشت حذف شود؟",
-    ckKeys:"کلیدها", ckKeysHd:"به هر عملیات یک کلید بدهید", ckKeysNote:"کلیدها فقط وقتی کار می‌کنند که میانبرها روشن باشد. کلیدی که برنامهٔ دیگری دارد رد می‌شود. کلید F یا Ctrl/Alt/Cmd به‌همراه یک کلید.", ckAssign:"تعیین", ckChange:"تغییر", ckCancel:"لغو", ckPress:"یک کلید بزنید…", ckNotSet:"تعیین نشده", ckAct_buy:"خرید", ckAct_sell:"فروش", ckAct_close_wins:"بستن همهٔ سودی‌ها", ckAct_close_half_wins:"بستن ۵۰٪ و دنبال‌کردن باقی", ckAct_lock_profit:"قفل سود", ckAct_apply_tp_all:"اعمال TP و SL من روی همه", ckAct_clear_tp_all:"پاک‌کردن همهٔ TP/SL", ckAct_stop_trail:"توقف دنبال‌کردن", ckActSub_apply_tp_all:"مقادیر نوار «تنظیم برای همه»", tabExitStr:"راهبرد خروج", xsAllTags:"همهٔ برچسب‌ها", xsAllSess:"همهٔ سشن‌ها", xsBaseline:"وضع واقعی", xsSweet:"اعمال نقطهٔ بهینه", xsKSim:"سود و زیان خالص شبیه‌سازی‌شده", xsKActual:"واقعی", xsLift:"بهبود", xsCamp:"کمپین", xsKExp:"امید ریاضی / معامله", xsWin:"برد", xsKPF:"ضریب سود", xsGive:"پس‌داده", xsHits:"{tp} برخورد TP · {be} نجات با BE · {sl} کوتاه‌شده", xsKDD:"بیشینهٔ افت", xsShallower:"کم‌عمق‌تر", xsDeeper:"عمیق‌تر", xsUnchanged:"بدون تغییر", xsStopped0:"هیچ بردی زود با SL بسته نشد", xsStopped1:"۱ برد زود با SL بسته شد", xsStoppedN:"{n} برد زود با SL بسته شد", xsMapTitle:"MAE در برابر MFE · نقشهٔ نوسان", xsMapSub:"فشار تحمل‌شده (افقی) در برابر بیشترین سود رسیده‌شده (عمودی). روی یک نقطه بزنید تا مسیر واقعی را ببینید.", xsLegWin:"برد", xsLegLoss:"باخت", xsLegImp:"بهتر شد", xsAxisX:"بیشترین نوسان نامطلوب (فشار)", xsAxisY:"بیشترین نوسان مطلوب (اوج)", xsSimTitle:"شبیه‌ساز قانون خروج", xsSimSub:"حد ضرر تنگ‌تر، هدف ثابت و انتقال به سربه‌سر را امتحان کنید.", xsSL:"سقف حد ضرر", xsWide:"گشاد", xsTight:"تنگ", xsTP:"حد سود ثابت", xsScalp:"اسکالپ", xsRunner:"ران", xsBE:"انتقال SL به سربه‌سر در", xsOff:"خاموش", xsUncapped:"بدون سقف", xsActualExit:"خروج واقعی", xsOptTitle:"نقطهٔ بهینهٔ محاسبه‌شده", xsOptWarn:"روی همان {n} کمپینی تنظیم شده که با آن‌ها سنجیده می‌شود؛ فقط یک اشاره است.", xsOptSnap:"لغزنده‌ها را روی آن بگذار", xsVsActual:"نسبت به واقعی", xsEqTitle:"منحنی سرمایه · واقعی در برابر شبیه‌سازی", xsEqSub:"مجموع تجمعی روی {n} کمپین", xsGhostSub:"{n} ستاپ ازدست‌رفته (+{r}R) در روز خودشان", xsEqGhost:"ستاپ‌های ازدست‌رفته", xsGhostOn:"نمایش ستاپ‌های ازدست‌رفته", xsGhostOff:"پنهان‌کردن ستاپ‌های ازدست‌رفته", xsStart:"شروع", xsRuleLift:"بهبود قانون", xsTblTitle:"بررسی خروج هر کمپین", xsTblSub:"روی یک ردیف بزنید تا مسیر واقعی و ساعت بعد از بسته‌شدن را ببینید.", xsSearch:"فیلتر شناسه، برچسب، یادداشت…", xsSortNew:"جدیدترین", xsSortDelta:"بیشترین بهبود", xsSortGive:"بیشترین پس‌دادن", xsSortMae:"عمیق‌ترین فشار", xsColId:"شناسه / تاریخ", xsColDir:"جهت / حجم", xsColSetup:"ستاپ · سشن", xsColSim:"شبیه‌سازی", xsColDelta:"تفاوت", xsColRule:"قانون", xsUntagged:"بدون برچسب", xsNoMatchFilter:"هیچ کمپینی با فیلترها نمی‌خواند.", xsR_actual:"خروج واقعی", xsR_tp:"به هدف TP رسید", xsR_slTrim:"سقف SL ضرر را کوتاه کرد", xsR_slStop:"با SL تنگ‌تر بسته شد", xsR_beSave:"در سربه‌سر محافظت شد", xsR_beTag:"در سربه‌سر بسته شد", xsClose:"بستن", xsActualRes:"نتیجهٔ واقعی", xsSimRes:"نتیجهٔ شبیه‌سازی", xsPostPeak:"اوج بعد از بسته‌شدن", xsRunnerMissed:"+{x}R ران از دست رفت", xsNearPeak:"خروج نزدیک اوج", xsNoTail:"داده‌ی پس از بسته‌شدن نیست", xsPathTitle:"مسیر واقعی بر حسب R و ساعت بعد از بسته‌شدن", xsAfter:"پس از بسته‌شدن", xsFullChart:"باز کردن نمودار کامل", xsNote:"یادداشت ژورنال", xsEmpty:"هنوز کمپین MT5 با 1R مشخص نیست. در تب MT5 وصل شوید و همگام‌سازی کنید؛ این تب خودش پر می‌شود.", xsAssumed:"{n} از {m} کمپین نموداری دقیقه‌ای ندارند، پس ترتیب فشار و سود برایشان فرض شده است.", xsSkipped:"{n} کمپین کنار گذاشته شد (بدون 1R یا بدون داده‌ی نوسان).", ckEstAt:"در TP {v}", ckEstPos1:"۱ موقعیت", ckEstPosN:"{n} موقعیت", ckEstWrong:"{n} در سمت اشتباه", ckSetAll:"تنظیم برای همهٔ موقعیت‌های باز", ckTp:"حد سود", ckSl:"حد ضرر", ckApply:"اعمال", ckSet:"ثبت", ckClearAll:"پاک‌کردن همهٔ TP/SL", ckUnitPts:"پوینت", ckUnitPrice:"قیمت", compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
+    ckKeys:"کلیدها", ckKeysHd:"به هر عملیات یک کلید بدهید", ckKeysNote:"کلیدها فقط وقتی کار می‌کنند که میانبرها روشن باشد. کلیدی که برنامهٔ دیگری دارد رد می‌شود. کلید F یا Ctrl/Alt/Cmd به‌همراه یک کلید.", ckAssign:"تعیین", ckChange:"تغییر", ckCancel:"لغو", ckPress:"یک کلید بزنید…", ckNotSet:"تعیین نشده", ckAct_buy:"خرید", ckAct_sell:"فروش", ckAct_close_wins:"بستن همهٔ سودی‌ها", ckAct_close_half_wins:"بستن ۵۰٪ و دنبال‌کردن باقی", ckAct_lock_profit:"قفل سود", ckAct_apply_tp_all:"اعمال TP و SL من روی همه", ckAct_clear_tp_all:"پاک‌کردن همهٔ TP/SL", ckAct_stop_trail:"توقف دنبال‌کردن", ckActSub_apply_tp_all:"مقادیر نوار «تنظیم برای همه»", xsAllTags:"همهٔ برچسب‌ها", xsAllSess:"همهٔ سشن‌ها", xsBaseline:"وضع واقعی", xsSweet:"اعمال نقطهٔ بهینه", xsKSim:"سود و زیان خالص شبیه‌سازی‌شده", xsKActual:"واقعی", xsLift:"بهبود", xsCamp:"کمپین", xsKExp:"امید ریاضی / معامله", xsWin:"برد", xsKPF:"ضریب سود", xsGive:"پس‌داده", xsHits:"{tp} برخورد TP · {be} نجات با BE · {sl} کوتاه‌شده", xsKDD:"بیشینهٔ افت", xsShallower:"کم‌عمق‌تر", xsDeeper:"عمیق‌تر", xsUnchanged:"بدون تغییر", xsStopped0:"هیچ بردی زود با SL بسته نشد", xsStopped1:"۱ برد زود با SL بسته شد", xsStoppedN:"{n} برد زود با SL بسته شد", xsMapTitle:"MAE در برابر MFE · نقشهٔ نوسان", xsMapSub:"فشار تحمل‌شده (افقی) در برابر بیشترین سود رسیده‌شده (عمودی). روی یک نقطه بزنید تا مسیر واقعی را ببینید.", xsLegWin:"برد", xsLegLoss:"باخت", xsLegImp:"بهتر شد", xsAxisX:"بیشترین نوسان نامطلوب (فشار)", xsAxisY:"بیشترین نوسان مطلوب (اوج)", xsSimTitle:"شبیه‌ساز قانون خروج", xsSimSub:"حد ضرر تنگ‌تر، هدف ثابت و انتقال به سربه‌سر را امتحان کنید.", xsSL:"سقف حد ضرر", xsWide:"گشاد", xsTight:"تنگ", xsTP:"حد سود ثابت", xsScalp:"اسکالپ", xsRunner:"ران", xsBE:"انتقال SL به سربه‌سر در", xsOff:"خاموش", xsUncapped:"بدون سقف", xsActualExit:"خروج واقعی", xsOptTitle:"نقطهٔ بهینهٔ محاسبه‌شده", xsOptWarn:"روی همان {n} کمپینی تنظیم شده که با آن‌ها سنجیده می‌شود؛ فقط یک اشاره است.", xsOptSnap:"لغزنده‌ها را روی آن بگذار", xsVsActual:"نسبت به واقعی", xsEqTitle:"منحنی سرمایه · واقعی در برابر شبیه‌سازی", xsEqSub:"مجموع تجمعی روی {n} کمپین", xsGhostSub:"{n} ستاپ ازدست‌رفته (+{r}R) در روز خودشان", xsEqGhost:"ستاپ‌های ازدست‌رفته", xsGhostOn:"نمایش ستاپ‌های ازدست‌رفته", xsGhostOff:"پنهان‌کردن ستاپ‌های ازدست‌رفته", xsStart:"شروع", xsRuleLift:"بهبود قانون", xsTblTitle:"بررسی خروج هر کمپین", xsTblSub:"روی یک ردیف بزنید تا مسیر واقعی و ساعت بعد از بسته‌شدن را ببینید.", xsSearch:"فیلتر شناسه، برچسب، یادداشت…", xsSortNew:"جدیدترین", xsSortDelta:"بیشترین بهبود", xsSortGive:"بیشترین پس‌دادن", xsSortMae:"عمیق‌ترین فشار", xsColId:"شناسه / تاریخ", xsColDir:"جهت / حجم", xsColSetup:"ستاپ · سشن", xsColSim:"شبیه‌سازی", xsColDelta:"تفاوت", xsColRule:"قانون", xsUntagged:"بدون برچسب", xsNoMatchFilter:"هیچ کمپینی با فیلترها نمی‌خواند.", xsR_actual:"خروج واقعی", xsR_tp:"به هدف TP رسید", xsR_slTrim:"سقف SL ضرر را کوتاه کرد", xsR_slStop:"با SL تنگ‌تر بسته شد", xsR_beSave:"در سربه‌سر محافظت شد", xsR_beTag:"در سربه‌سر بسته شد", xsClose:"بستن", xsActualRes:"نتیجهٔ واقعی", xsSimRes:"نتیجهٔ شبیه‌سازی", xsPostPeak:"اوج بعد از بسته‌شدن", xsRunnerMissed:"+{x}R ران از دست رفت", xsNearPeak:"خروج نزدیک اوج", xsNoTail:"داده‌ی پس از بسته‌شدن نیست", xsPathTitle:"مسیر واقعی بر حسب R و ساعت بعد از بسته‌شدن", xsAfter:"پس از بسته‌شدن", xsFullChart:"باز کردن نمودار کامل", xsNote:"یادداشت ژورنال", xsEmpty:"هنوز کمپین MT5 با 1R مشخص نیست. در تب MT5 وصل شوید و همگام‌سازی کنید؛ این تب خودش پر می‌شود.", xsAssumed:"{n} از {m} کمپین نموداری دقیقه‌ای ندارند، پس ترتیب فشار و سود برایشان فرض شده است.", xsSkipped:"{n} کمپین کنار گذاشته شد (بدون 1R یا بدون داده‌ی نوسان).", ckEstAt:"در TP {v}", ckEstPos1:"۱ موقعیت", ckEstPosN:"{n} موقعیت", ckEstWrong:"{n} در سمت اشتباه", ckSetAll:"تنظیم برای همهٔ موقعیت‌های باز", ckTp:"حد سود", ckSl:"حد ضرر", ckApply:"اعمال", ckSet:"ثبت", ckClearAll:"پاک‌کردن همهٔ TP/SL", ckUnitPts:"پوینت", ckUnitPrice:"قیمت", compGrpCapital:"سرمایه و زمان", compGrpRisk:"ریسک و حجم", compGrpTargets:"اهداف", compUnit:"حجم ورود، ۱ واحد (لات)", compStop:"حد ضرر معمول ($ قیمت طلا)", compOneR:"۱R در روز اول = {r}", compUnitNote:"{u} لات با حد ضرر ${s} = {x}R",
     dashSetupsLbl:"ستاپ", dashToday:"امروز", dashSizeTitle:"اندازه نسبت به واحد شما", dashSizeNone:"هنوز موقعیت MT5 نیست.", dashLastPos:"آخرین موقعیت", dashTarget:"هدف", dashStopOut:"توقف روز", dashSize1R:"حجم برای ۱R", dashLot:"لات", dashYourUnit:"واحد شما", dashLast13:"۱۳ هفته اخیر", dashFollowed:"طبق برنامه", dashMostly:"اغلب", dashBroke:"نقض",
     compNeedsR:"نیاز به +{r}R در روز", compStopAfter:"توقف پس از {n} معامله زیان‌ده", compRiskHow:"ریسک $ = شروع × {p}%", compNoRisk:"ریسک هر معامله را وارد کنید",
     compKpiFinal:"موجودی نهایی", compKpiProfit:"سود کل", compKpiGrowth:"رشد",
@@ -5566,8 +5502,8 @@ const I18N = {
     cardOnPic:"کارت روی تصویر", cardTextPh:"متن کارت (خالی = یادداشت)", cardSizeL:"متن", cardBoxL:"کادر", cardOpL:"شفافیت", cardEdit:"ویرایش کارت", cardRemove:"حذف کارت", cardWord:"کارت",
     cardsSw:"کارت‌ها", cardCopyAll:"کپی روی همه",
     cardOffTxt:"خاموش", cardOnTxt:"روشن",
-    sentViewGrid:"کارت‌ها", sentViewRows:"فهرست بسیار فشرده",
-    sentColText:"متن",
+    
+    
     bulkQuick:"بازه", bulkToday:"امروز", bulkWeek:"این هفته", bulkMonth:"این ماه", bulkAll:"همه", bulkCustom:"دلخواه…", bulkFrom:"از", bulkTo:"تا", kdListing:"در حال خواندن فایل‌ها…", kdDownloading:"در حال دانلود",
     fastLogStagingLabel:"اسکرین‌شات‌های ثبت‌شده",
     fastLogClearBtn:"پاک‌کردن همه",
@@ -5583,15 +5519,15 @@ const I18N = {
     entryTypeTrade:"📈 معامله", entryTypeOpp:"🔍 فرصت", entryTypeForecast:"🔮 پیش‌بینی", entryTypeTips:"💡 نکات", dtNow:"اکنون", entryTypeLabel:"نوع", kindOpps:"فرصت", kindTips:"نکات",
     showPricesLabel:"نمایش فیلدهای قیمت", mtChTradedTf:"تایم‌فریم معامله: {tf}", tradedTf:"تایم‌فریم معامله",
     fcSaveBtn:"ذخیرهٔ پیش‌بینی", tipsSaveBtn:"ذخیرهٔ نکته", fcToastSaved:"پیش‌بینی ذخیره شد ✓",
-    sentAll:"همه", sentViewList:"پوزیشن‌ها به‌صورت فهرست", sentNoPos:"بدون پوزیشن", sentMonth:"این ماه", sentDestAll:"همه مقصدها", sentSearchPh:"جستجو در متن…",
-    sentCount:"{n} نمایش · {total} کل", sentChange:"تغییر…", sentMore:"نمایش بیشتر", sentDefaultBtn:"پیش‌فرض",
-    sentEmpty:"هنوز چیزی نیست. تصویرهایی که Snap برای مربی می‌فرستد خودکار اینجا می‌آیند.",
-    sentNoFolder:"پوشهٔ Snap هنوز وجود ندارد:", sentSent:"ارسال شد", sentDefault:"پیش‌فرض",
-    sentDest:"مقصد", sentStatus:"وضعیت", sentLinked:"مرتبط با", sentNoText:"(بدون متن)",
-    sentOpenDay:"باز کردن روز", sentOpenPos:"باز کردن پوزیشن", sentDayWord:"روز", sentPosWord:"پوزیشن",
-    sentInDay:"ارسال‌شده به مربی", sentDouble:"۲ نمودار", sentAsFile:"به‌صورت فایل",
-    sentToast:"{n} مورد جدید از Snap", sentNeedFolder:"ابتدا پوشهٔ برنامهٔ Ledger را انتخاب کنید (تنظیمات) — تصویرهای Snap منتظرند.",
-    setSnapFolder:"Snap · تصویرهای ارسال‌شده به مربی", setTheme:"تم",
+    
+    
+    
+    
+    
+    
+    
+    
+    setTheme:"تم",
     qTitle:"سوال جدید", qNotesPh:"سوالت را بنویس — چی هنوز نمی‌فهمی…",
     qAnswerLabel:"جواب / راه‌حل", qAnswerPh:"بعداً که جواب پیدا کردی اینجا بنویس…",
     qSaveBtn:"ذخیرهٔ سوال", qToastSaved:"سوال ذخیره شد ✓", qToastNeedContent:"اول یادداشت یا اسکرین‌شات اضافه کن.",
@@ -6471,7 +6407,7 @@ const UI_PREF_SKIP = new Set([
   'ledger_xau_account_v1_at','ledger_xau_deleted_v1','ledger_xau_deleted_files_v1',
   'ledger_custom_tags_v1','ledger_analyser_hidden_v1','ledger_xau_compound_v1',
   'ledger_xau_prefs_at_v1','ledger_xau_sync_state_v1','ledger_xau_kd_imported_v1',
-  'ledger_iptz_cache_v1','ledger_xau_snap_seen_v1','ledger_xau_last_export_v1',
+  'ledger_iptz_cache_v1','ledger_xau_last_export_v1',
   'ledger_xau_autobundle_v1','ledger_xau_autobundle_v1_day',
   'ledger_xau_lab_v1','ledger_xau_modalvar_v1'
 ]);
@@ -8385,7 +8321,7 @@ setInterval(tickClock, 1000);
 
 /* ===================== TABS ===================== */
 window.activateTab = function(tabKey){
-  const panelKey = tabKey === 'log' ? 'log' : tabKey === 'snapset' ? 'snapshot' : tabKey;
+  const panelKey = tabKey === 'log' ? 'log' : tabKey;
   const navKey = tabKey === 'log' ? 'fastlog' : tabKey;
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
@@ -8396,14 +8332,10 @@ window.activateTab = function(tabKey){
   if(panelKey==='opphistory') renderOpportunities();
   if(panelKey==='forecast') renderForecasts();
   if(panelKey==='questions'){ renderQuestions(); primeDateTime('q_date','q_time'); }
-  if(panelKey==='tutor') renderSent();
   if(panelKey==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
   if(panelKey==='calendar') renderCalendar();
-  if(panelKey==='playbook') renderPlaybook();
   if(panelKey==='stats') renderStats();
-  if(panelKey==='exitstr' && window.LedgerExitStr) window.LedgerExitStr.render('exitstrRoot');
   if(panelKey==='amg' && window.LedgerAMG) window.LedgerAMG.render('amgRoot');
-  if(panelKey==='snapshot' && typeof snapHostView === 'function') snapHostView(tabKey === 'snapset' ? 'settings' : 'main');
   if(panelKey==='data'){ updateFolderPreview(); updateSyncUI(); if(typeof window.renderLxSettingsUI === 'function') window.renderLxSettingsUI(); }
 };
 document.querySelectorAll('.tab').forEach(tb=>{
@@ -8412,71 +8344,6 @@ document.querySelectorAll('.tab').forEach(tb=>{
   });
 });
 
-
-/* ===================== SNAPSHOT INSIDE LEDGER =====================
-   SnapShot's own page runs in the iframe of the SnapShot tab, unchanged.
-   Its calls (Telegram, watcher, settings) arrive here as messages and go to
-   the main process through window.ledgerFS.snapApp; replies and events go
-   back the same way. The Settings tab next to it shows SnapShot's settings
-   as a page. */
-const SNAP_CALLS = new Set(['getConfig','saveConfig','connect','logout','check','send','chooseWatchFolder',
-  'setWatch','testKdrive','showOutbox','answer','openExternal']);
-let snapAppView = 'main';
-function snapFrameWin(){ const f = document.getElementById('snapFrame'); return f && f.contentWindow; }
-function snapPost(m){ const w = snapFrameWin(); if(w) w.postMessage(Object.assign({ __snap: 1 }, m), '*'); }
-function snapHostView(v){ snapAppView = v; snapPost({ view: v }); }
-// SnapShot takes Ledger's theme: the colours of the theme in use are read
-// here and handed to its page, at load and whenever the theme changes.
-function snapThemeColours(){
-  const cs = getComputedStyle(document.documentElement);
-  const v = n => (cs.getPropertyValue(n) || '').trim();
-  const bg = v('--paper'), panel = v('--lx-panel') || v('--paper-deep'), card = v('--lx-card-bg') || panel,
-        surface = v('--lx-surface') || card, ink = v('--ink'), soft = v('--ink-soft'), line = v('--line'),
-        gold = v('--gold'), onGold = v('--lx-accent-fg'), win = v('--win'), loss = v('--loss');
-  if(!bg || !ink) return null;
-  return {
-    '--bg': panel, '--panel': surface, '--card': card, '--line': line, '--line2': line, '--line3': soft,
-    '--text': ink, '--text2': ink, '--muted': soft, '--accent': gold, '--accent-fg': onGold || '#131416',
-    '--danger': loss, '--ok': win, '--field': bg, '--card2': surface,
-    '--panel-l': panel, '--surface-l': surface, '--line-l': line, '--ink-l': ink, '--soft-l': soft, '--gold-l': gold
-  };
-}
-function snapSendTheme(){
-  const th = snapThemeColours();
-  if(th) snapPost({ theme: th, base: document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark' });
-}
-try{
-  new MutationObserver(() => setTimeout(snapSendTheme, 30))
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-skin', 'class'] });
-}catch(e){}
-(function snapHostInit(){
-  const api = isElectron && window.ledgerFS && window.ledgerFS.snapApp;
-  if(!api){
-    // Only the desktop app can reach Telegram.
-    document.querySelectorAll('.tab[data-tab="snapshot"], .tab[data-tab="snapset"]').forEach(t => t.hidden = true);
-    const f = document.getElementById('snapFrame'); if(f) f.removeAttribute('src');
-    return;
-  }
-  window.addEventListener('message', async e => {
-    if(!e.source || e.source !== snapFrameWin()) return;
-    const m = e.data;
-    if(!m || m.__snap !== 1) return;
-    if(m.go){ window.activateTab(m.go === 'settings' ? 'snapset' : 'snapshot'); return; }
-    if(!m.call || !SNAP_CALLS.has(m.call)) return;
-    let r;
-    try{ r = await api[m.call](...(Array.isArray(m.args) ? m.args : [])); }
-    catch(err){ r = { ok: false, error: String((err && err.message) || err) }; }
-    if(m.id) snapPost({ reply: m.id, result: r });
-  });
-  // The page reloads with the frame: tell it which of the two tabs it is in.
-  const f = document.getElementById('snapFrame');
-  if(f) f.addEventListener('load', () => { snapPost({ view: snapAppView }); snapSendTheme(); });
-  api.onAsk(p => snapPost({ event: 'ask', payload: p }));
-  api.onWatchFile(p => snapPost({ event: 'watchFile', payload: p }));
-  api.onExtText(p => { window.activateTab('snapshot'); snapPost({ event: 'extText', payload: p }); });
-  // A send leaves a copy for the Tutor tab: read it in now rather than at the next poll.
-  api.onSent(() => { try{ snapImport(); }catch(err){} });
-})();
 
 /* ===================== TAB DOTS + TODAY CHIP ===================== */
 function updateTabDots(){
@@ -8502,13 +8369,13 @@ function updateTodayChip(){
   try{ st = calDayStats(calDayKey(new Date())); }catch(e){}
   const nCamp = st ? (Array.isArray(st.campaigns) ? st.campaigns.length : (Number(st.campaigns) || 0)) : 0;
   const has = nCamp > 0;
-  const word = snapEsc(t('todayWord'));
+  const word = escHtml(t('todayWord'));
   const open = el.dataset.want === '1';
   el.classList.remove('empty','up','down','full');
   // today's target from the calendar plan (the same figure the calendar cell shows)
   let tgt = 0;
   try{ const ch = computeChain()[calDayKey(new Date())]; if(ch && ch.targetVal > 0) tgt = ch.targetVal; }catch(e){}
-  const hint = islMode() === 'dot' ? ` title="${snapEsc(t('islHint'))}"` : '';
+  const hint = islMode() === 'dot' ? ` title="${escHtml(t('islHint'))}"` : '';
   const logo = document.querySelector('.brandtile');
   const setRing = (frac, col) => { el.style.setProperty('--p', String(frac)); el.style.setProperty('--rc', col); el.classList.toggle('full', frac >= 1); };
   if(!has){
@@ -8590,7 +8457,7 @@ function updateTodayChip(){
 // words of the dot keys as a tooltip, in a size that is easy to read; the native title is taken over so it does not appear twice
 (function kindTip(){
   let tip = null, cur = null;
-  const sel = '.filterbar .kindtog, .sentbar .kindtog';
+  const sel = '.filterbar .kindtog';
   const textOf = el => {
     if(el.hasAttribute('title')){ el.dataset.tip = el.getAttribute('title'); el.removeAttribute('title'); }
     if(el.dataset.tip) return el.dataset.tip;
@@ -9423,349 +9290,6 @@ async function editQuestion(id){
   document.getElementById('q_notes').focus();
 }
 
-/* ===================== SENT TO TUTOR =====================
-   The Snap app sends chart pictures (with notes written on them) to the tutor
-   on Telegram, then leaves a copy of each in a folder. The main process reads
-   that folder (snap-reader.js, read-only); this side turns every new pair into
-   an entry. The entries live in the same list the Questions tab used, so
-   backup, merge and the screenshot folder need no second system. */
-const SNAP_SEEN_KEY = 'ledger_xau_snap_seen_v1';
-let snapRange = 'all', snapDest = '', snapSearch = '', snapShown = 60;
-let snapView = (()=>{ try{ const v = localStorage.getItem('ledger_xau_sentview_v1'); return (v === 'list' || v === 'rows') ? v : 'grid'; }catch(e){ return 'grid'; } })();
-let snapBusy = false, snapInfo = null, snapWarned = false;
-const snapEntries = () => questions.filter(q => q && q.source === 'snap');
-const snapSeenAt = () => Number(localStorage.getItem(SNAP_SEEN_KEY)) || 0;
-const snapTabOpen = () => !!document.getElementById('panel-tutor')?.classList.contains('active');
-const snapEsc = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-
-function snapRelPath(date, id, ext){
-  const months = ['','01_January','02_February','03_March','04_April','05_May','06_June','07_July','08_August','09_September','10_October','11_November','12_December'];
-  const [y, m] = date.split('-');
-  return `Questions/${y}/${months[parseInt(m, 10)]}/${date}/${String(id).replace(/[^A-Za-z0-9._-]/g, '_')}_Sent.${ext}`;
-}
-function snapTimeFromSentAt(iso){
-  const d = new Date(iso);
-  return isFinite(d) ? `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}` : '';
-}
-
-async function snapImport(){
-  if(!isElectron || !window.ledgerFS || !window.ledgerFS.snapScan || snapBusy) return;
-  snapBusy = true;
-  try{
-    // Ids already imported, plus ones deleted here, so a deleted card does not come back.
-    const known = snapEntries().map(q => q.snapId)
-      .concat(Object.keys(deletedIds || {}).filter(k => k.startsWith('snap_')).map(k => k.slice(5)));
-    const r = await window.ledgerFS.snapScan(known);
-    snapInfo = r;
-    if(r && r.items && r.items.length){
-      if(!(screenshotFolder && !screenshotFolderMissing)){
-        if(!snapWarned){ snapWarned = true; showToast(t('sentNeedFolder')); }
-      } else {
-        const added = [];
-        for(const it of r.items){
-          const m = it.meta || {};
-          const time = /^\d{2}:\d{2}/.test(String(m.localTime || '')) ? String(m.localTime).slice(0, 5) : snapTimeFromSentAt(m.sentAt);
-          const relPath = snapRelPath(m.localDate, it.id, it.ext);
-          const res = await window.ledgerFS.writeScreenshot(relPath, it.dataUrl);
-          if(!res || !res.ok) continue;
-          const now = Date.now(), tg = m.telegram || {};
-          added.push({
-            id: 'snap_' + it.id, source: 'snap', snapId: it.id,
-            date: m.localDate, time, notes: String(m.text || ''), answer: '', status: 'resolved', tags: [],
-            shots: [{ timeframe: 'Sent', ba: 'after', relPath }],
-            sentAt: String(m.sentAt || ''), destination: String(m.destination || ''),
-            layout: m.layout === 'double' ? 'double' : 'single',
-            messageId: tg.messageId == null ? null : tg.messageId, tgLink: String(tg.link || ''), asFile: !!tg.asFile,
-            sources: Array.isArray(m.sources) ? m.sources.map(String) : [],
-            createdAt: now, updatedAt: now
-          });
-        }
-        if(added.length){
-          questions = mergeById([...questions, ...added]);
-          saveQuestions();
-          if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
-          showToast(t('sentToast').replace('{n}', added.length));
-        }
-      }
-    }
-  }catch(e){ console.warn('[Ledger] Snap import:', e && e.message); }
-  finally{ snapBusy = false; }
-  snapRefreshUI();
-}
-
-/* The day always; the position too when one is clearly the match: the picture
-   went out while it was open, or within half an hour either side of it. */
-function snapLinkFor(q){
-  const out = { day: q.date, camp: null };
-  const sent = Date.parse(q.sentAt);
-  let camps = [];
-  try{ camps = mtAnCampaigns || []; }catch(e){ camps = []; }   // not created yet while the page is still loading
-  if(!isFinite(sent) || !camps.length) return out;
-  let best = null, bestD = Infinity, bestO = -Infinity;
-  for(const c of camps){
-    const o = mtAnTime(c.openTime), cl = mtAnTime(c.closeTime);
-    if(!isFinite(o)) continue;
-    const end = isFinite(cl) ? cl : o;
-    const d = sent < o ? o - sent : (sent > end ? sent - end : 0);
-    if(d > 30 * 60000) continue;
-    if(d < bestD || (d === bestD && o > bestO)){ best = c; bestD = d; bestO = o; }
-  }
-  out.camp = best;
-  return out;
-}
-
-function snapRefreshUI(){
-  const n = snapEntries().filter(q => (q.createdAt || 0) > snapSeenAt()).length;
-  const b = document.getElementById('sentBadge');
-  if(b){ b.hidden = !(n > 0) || snapTabOpen(); b.title = n ? `${n} ${t('sentToast').replace('{n} ', '')}` : ''; }
-  if(snapTabOpen()) renderSent();
-}
-
-function snapUpdateFolderBoxes(){
-  if(!isElectron || !window.ledgerFS || !window.ledgerFS.getSnapFolder) return;
-  window.ledgerFS.getSnapFolder().then(info => {
-    if(!info) return;
-    const tag = info.isDefault ? ` (${t('sentDefault')})` : '';
-    const a = document.getElementById('snapFolderStatusBox'); if(a) a.textContent = info.folder + tag;
-    const f = document.getElementById('sentFolderBox');
-    if(f){ f.textContent = info.folder; f.title = info.folder + (info.exists ? '' : '  —  ' + t('sentNoFolder')); }
-    const r = document.getElementById('resetSnapFolderBtn'); if(r) r.disabled = info.isDefault;
-  }).catch(()=>{});
-}
-
-async function renderSent(){
-  const list = document.getElementById('sentList');
-  if(!list) return;
-  const all = snapEntries().sort((a, b) => String(b.sentAt || b.date).localeCompare(String(a.sentAt || a.date)));
-  // destinations for the filter
-  const dests = [...new Set(all.map(q => q.destination).filter(Boolean))].sort();
-  const sel = document.getElementById('sentDest');
-  if(sel){
-    const want = ['', ...dests];
-    const allLbl = t('sentDestAll');
-    if(sel.options.length !== want.length || want.some((v, i) => sel.options[i].value !== v) || sel.options[0].textContent !== allLbl){
-      sel.innerHTML = want.map(v => `<option value="${snapEsc(v)}">${snapEsc(v || allLbl)}</option>`).join('');
-    }
-    if(!want.includes(snapDest)) snapDest = '';
-    sel.value = snapDest;
-  }
-  const d = new Date(), ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  const q0 = snapSearch.toLowerCase().trim();
-  const rows = all.filter(q =>
-    (snapRange !== 'month' || String(q.date).startsWith(ym)) &&
-    (!snapDest || q.destination === snapDest) &&
-    (!q0 || String(q.notes || '').toLowerCase().includes(q0) || String(q.destination || '').toLowerCase().includes(q0)));
-  document.getElementById('sentCount').textContent =
-    t('sentCount').replace('{n}', rows.length).replace('{total}', all.length);
-  const empty = document.getElementById('sentEmpty'), more = document.getElementById('sentMoreBtn');
-  if(!rows.length){
-    list.innerHTML = '';
-    const missing = snapInfo && snapInfo.exists === false;
-    empty.innerHTML = snapEsc(all.length ? t('sentEmpty') : t('sentEmpty'))
-      + (missing ? `<br><span class="mono-keep">${snapEsc(t('sentNoFolder'))} ${snapEsc(snapInfo.folder)}</span>` : '');
-    empty.style.display = 'block'; if(more) more.style.display = 'none';
-  } else {
-    empty.style.display = 'none';
-    const shown = rows.slice(0, snapShown);
-    if(more) more.style.display = rows.length > shown.length ? '' : 'none';
-    list.classList.toggle('sentgrid', snapView === 'grid');
-    snapNavIds = shown.map(q => q.id);
-    if(snapView === 'rows'){
-      // Strictly locked 7-column single-line 34px Prop-Desk Tape matching Trades, Missed & Forecast
-      const head = `<thead><tr><th>Date / Time</th><th>Layout</th><th>Destination</th><th>Shots</th><th>Sent Note</th><th>MT5 Match</th><th>Telegram</th></tr></thead>`;
-      list.innerHTML = `<div style="overflow-x:auto;"><table class="logtable fixedcols lx-list7 lx-tape sentt" id="sentTable"><colgroup><col class="lx-c1"><col class="lx-c2"><col class="lx-c3"><col class="lx-c4"><col class="lx-c5"><col class="lx-c6"><col class="lx-c7"></colgroup>${head}<tbody>`
-        + shown.map(q => {
-          const c = snapLinkFor(q).camp, first = String(q.notes || '').split('\n')[0].trim();
-          const nShots = (q.shots || []).length;
-          const layLbl = q.layout === 'double' ? 'Double' : 'Single';
-          const dateTxt = typeof histShortDate === 'function' ? histShortDate(q.date) : (q.date || '—');
-          const timeTxt = q.time || '';
-          const mt5Html = c
-            ? `<button type="button" class="lx-mt5-jump" data-tutor-chart="${snapEsc(q.id)}" title="Open MT5 EA Chart"><i class="lx-mt5-dot"></i>${snapEsc(c.id)} ↗</button>`
-            : '<span class="lx-date-sub">Day only</span>';
-          return `<tr class="lx-row-win" data-id="${snapEsc(q.id)}">
-            <td><span class="lx-date-mono">${snapEsc(dateTxt)}</span>${timeTxt ? `<span class="lx-time-mono">${snapEsc(timeTxt)}</span>` : ''}<span class="lx-sess-mini">SNAP</span></td>
-            <td><span class="lx-res-sc" style="margin-left:0;">${layLbl}</span></td>
-            <td>${q.destination ? `<span class="lx-tag-inline">${snapEsc(q.destination)}</span>` : '<span class="lx-date-sub">—</span>'}</td>
-            <td>${nShots > 0 ? `<span class="lx-shots-mini">📷 ${nShots}</span>` : '<span class="lx-date-sub">—</span>'}</td>
-            <td class="sentnotecell" dir="auto">${first ? snapEsc(first) : '—'}</td>
-            <td>${mt5Html}</td>
-            <td><div class="lx-tutor-act"><span class="lx-pl-val pos">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</span><button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></div></td>
-          </tr>`;
-        }).join('') + '</tbody></table></div>';
-      list.querySelectorAll('tbody tr').forEach(row => {
-        const id = row.dataset.id;
-        row.addEventListener('click', e => { if(e.target.closest('[data-del], [data-tutor-chart]')) return; snapOpenModal(id); });
-        row.querySelector('[data-del]')?.addEventListener('click', async e => { e.stopPropagation(); if(!confirm(t('confirmDelete'))) return; await snapDelete(id); });
-        row.querySelector('[data-tutor-chart]')?.addEventListener('click', e => {
-          e.stopPropagation();
-          const q = questions.find(x => x.id === id);
-          const camp = q ? snapLinkFor(q).camp : null;
-          if(camp && typeof mtAnOpenCampaignPop === 'function') mtAnOpenCampaignPop(camp);
-          else snapOpenModal(id);
-        });
-      });
-      if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
-      const bb2 = document.getElementById('sentBadge'); if(bb2 && snapTabOpen()) bb2.hidden = true;
-      return;
-    }
-    if(snapView === 'list'){
-      // the same screenshots, grouped by the position they belong to
-      const groups = new Map();
-      rows.forEach(q => {
-        const c = snapLinkFor(q).camp, k = c ? c.key : '';
-        if(!groups.has(k)) groups.set(k, {c, items: []});
-        groups.get(k).items.push(q);
-      });
-      const ordered = [...groups.values()].sort((a, b) => (a.c ? 0 : 1) - (b.c ? 0 : 1));
-      snapNavIds = ordered.flatMap(g => g.items.map(q => q.id));
-      list.innerHTML = ordered.map(g => {
-        const c = g.c;
-        const head = c
-          ? `<b>${snapEsc(t('sentPosWord'))} ${snapEsc(c.id)}</b><span>${snapEsc(String(c.direction || '').toUpperCase())} · ${snapEsc(String(c.volume))} · ${snapEsc(islMoney(Number(c.realizedPl) || 0))}</span><span>${snapEsc(String(c.openTime || '').slice(0, 16).replace('T', ' '))}</span>`
-          : `<b>${snapEsc(t('sentNoPos'))}</b>`;
-        return `<div class="sentgrp"><div class="sentgrphead">${head}<em>${g.items.length}</em></div><div class="sentstripimgs">${g.items.map(q => `<button type="button" class="sentthumb" data-snapid="${snapEsc(q.id)}" title="${snapEsc((q.date || '') + ' ' + (q.time || ''))}"></button>`).join('')}</div></div>`;
-      }).join('');
-      snapFillStrips(list);
-      if(more) more.style.display = 'none';
-      if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
-      const bb = document.getElementById('sentBadge'); if(bb && snapTabOpen()) bb.hidden = true;
-      return;
-    }
-    list.innerHTML = shown.map(q => {
-      const link = snapLinkFor(q);
-      const chips = [
-        `<span class="sentchip ok">✓ ${snapEsc(t('sentSent'))}</span>`,
-        q.destination ? `<span class="sentchip">${snapEsc(q.destination)}</span>` : '',
-        q.layout === 'double' ? `<span class="sentchip">${snapEsc(t('sentDouble'))}</span>` : '',
-        q.asFile ? `<span class="sentchip">${snapEsc(t('sentAsFile'))}</span>` : '',
-        link.camp ? `<span class="sentchip link">${snapEsc(t('sentPosWord'))} ${snapEsc(link.camp.id)}</span>` : ''
-      ].join('');
-      return `<div class="sentcard" data-id="${snapEsc(q.id)}">
-        <div class="sentthumbbox"><span class="hint">…</span></div>
-        <div class="sentcardbody">
-          <div class="sentmeta"><span class="when">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</span>
-            <button class="sentx" data-del="${snapEsc(q.id)}" title="${snapEsc(t('modalDelete'))}">✕</button></div>
-          <div class="sentchips">${chips}</div>
-          ${q.notes ? `<div class="sentnote" dir="auto">${snapEsc(q.notes)}</div>` : `<div class="sentnote none">${snapEsc(t('sentNoText'))}</div>`}
-        </div></div>`;
-    }).join('');
-    list.querySelectorAll('.sentcard').forEach(card => {
-      const id = card.dataset.id, q = questions.find(x => x.id === id);
-      if(q && q.shots && q.shots[0]) resolveShotDataUrl(q.shots[0]).then(u => {
-        if(u) card.querySelector('.sentthumbbox').innerHTML = `<img src="${u}" alt="">`;
-      });
-      card.addEventListener('click', e => { if(e.target.closest('[data-del]')) return; snapOpenModal(id); });
-      card.querySelector('[data-del]').addEventListener('click', async e => {
-        e.stopPropagation();
-        if(!confirm(t('confirmDelete'))) return;
-        await snapDelete(id);
-      });
-    });
-  }
-  // looking at the tab is what clears the badge
-  if(snapTabOpen()) localStorage.setItem(SNAP_SEEN_KEY, String(Date.now()));
-  const b = document.getElementById('sentBadge'); if(b && snapTabOpen()) b.hidden = true;
-}
-
-async function snapDelete(id){
-  const q = questions.find(x => x.id === id);
-  if(!q) return;
-  markDeleted(q.id, q);                 // also removes Ledger's own copy of the picture
-  questions = questions.filter(x => x.id !== id);
-  saveQuestions();
-  renderSent();
-}
-
-let snapNavIds = [];
-async function snapOpenModal(id){
-  const q = questions.find(x => x.id === id);
-  if(!q) return;
-  const link = snapLinkFor(q);
-  const urls = await Promise.all((q.shots || []).map(sh => resolveShotDataUrl(sh).catch(() => null)));
-  const linked = `${snapEsc(t('sentDayWord'))} ${snapEsc(q.date)}` + (link.camp ? ` · ${snapEsc(t('sentPosWord'))} ${snapEsc(link.camp.id)}` : '');
-  const imgs = urls.filter(Boolean);
-  const qi = snapNavIds.indexOf(id);
-  const posLbl = qi >= 0 ? `${qi + 1} / ${snapNavIds.length}` : '';
-  document.getElementById('modalContent').innerHTML = `
-    <div class="sentwin lx-snap-opt1">
-      <div class="lx-snap-hd">
-        <div class="lx-snap-hd-l">
-          <b class="mono-keep">${snapEsc(q.date)}${q.time ? ' · ' + snapEsc(q.time) : ''}</b>
-          <i class="sentok">✓${q.messageId ? ' #' + snapEsc(q.messageId) : ''}</i>
-          <span class="sentmeta">→ ${snapEsc(q.destination) || '—'} · ${linked}</span>
-        </div>
-        <div class="lx-snap-nav">
-          <button type="button" id="modalPrevBtn" title="${snapEsc(t('modalPrev'))}">‹</button>
-          ${posLbl ? `<span class="lx-snap-pos">${posLbl}</span>` : ''}
-          <button type="button" id="modalNextBtn" title="${snapEsc(t('modalNext'))}">›</button>
-          <button type="button" id="closeModalBtn" title="${snapEsc(t('modalClose'))}">✕</button>
-        </div>
-      </div>
-      <div class="lx-snap-grid">
-        <div class="lx-snap-stage">
-          <div class="sentimgs n${Math.min(imgs.length, 2)}">${imgs.length ? imgs.map(u => `<img src="${u}" alt="">`).join('') : `<span class="hint">${snapEsc(t('loadingScreenshot'))}</span>`}</div>
-        </div>
-        <aside class="lx-snap-side">
-          <div>
-            <div class="lx-snap-lbl">Tutor Note</div>
-            <div class="lx-snap-note" dir="auto">${q.notes ? snapEsc(q.notes) : '<span style="opacity:.6;">—</span>'}</div>
-            <div class="lx-snap-kvs">
-              <div class="lx-snap-kv"><span>Destination</span><span>→ ${snapEsc(q.destination) || '—'}</span></div>
-              <div class="lx-snap-kv"><span>Telegram Msg</span><span>${q.messageId ? '#' + snapEsc(q.messageId) : '—'}</span></div>
-              <div class="lx-snap-kv"><span>Linked Day</span><span>${snapEsc(q.date || '—')}</span></div>
-              <div class="lx-snap-kv"><span>MT5 Position</span><span>${link.camp ? snapEsc(link.camp.id) : '<em style="opacity:.6;font-style:normal;">Not linked</em>'}</span></div>
-            </div>
-          </div>
-          <div class="lx-snap-acts">
-            <div class="lx-snap-acts-row">
-              <button class="btn" id="sentGoDay">${snapEsc(t('sentOpenDay'))}</button>
-              <button class="btn secondary" id="sentGoPos" ${link.camp ? '' : 'disabled'}>${snapEsc(t('sentOpenPos'))}</button>
-            </div>
-            <button class="btn danger" id="sentDelBtn" title="${snapEsc(t('modalDelete'))}">🗑 ${snapEsc(t('modalDelete'))}</button>
-          </div>
-        </aside>
-      </div>
-    </div>`;
-  document.getElementById('modalBg').classList.add('show');
-  document.querySelectorAll('#modalContent .sentimgs img').forEach(im => im.addEventListener('click', e => openLightbox(e.target.src)));
-  { const pb = document.getElementById('modalPrevBtn'), nb = document.getElementById('modalNextBtn');
-    pb.disabled = qi <= 0; nb.disabled = qi < 0 || qi >= snapNavIds.length - 1;
-    pb.addEventListener('click', () => { if(qi > 0) snapOpenModal(snapNavIds[qi - 1]); });
-    nb.addEventListener('click', () => { if(qi >= 0 && qi < snapNavIds.length - 1) snapOpenModal(snapNavIds[qi + 1]); }); }
-  wire('closeModalBtn', 'click', closeModal);
-  wire('sentGoDay', 'click', () => {
-    closeModal();
-    document.querySelector('.tab[data-tab="calendar"]')?.click();
-    setTimeout(() => { try{ calOpenDayPop(q.date); }catch(e){} }, 120);
-  });
-  wire('sentGoPos', 'click', () => { if(link.camp){ closeModal(); try{ mtAnOpenCampaignPop(link.camp); }catch(e){} } });
-  wire('sentDelBtn', 'click', async () => {
-    if(!confirm(t('confirmDelete'))) return;
-    closeModal(); await snapDelete(id);
-  });
-}
-
-/* A row of thumbnails for the day panel and the position panel. Fixed size from
-   the start, so the panel does not change height when the pictures arrive. */
-function snapStripHtml(dayKey, camp){
-  const items = snapEntries().filter(q => {
-    if(camp){ const c = snapLinkFor(q).camp; return !!c && c.id === camp.id && c.accountKey === camp.accountKey; }
-    return q.date === dayKey;
-  }).sort((a, b) => String(a.sentAt || '').localeCompare(String(b.sentAt || '')));
-  if(!items.length) return '';
-  return `<div class="sentstrip"><div class="sentstriphead">${snapEsc(t('sentInDay'))}<em>${items.length}</em></div>`
-       + `<div class="sentstripimgs">${items.map(q => `<button type="button" class="sentthumb" data-snapid="${snapEsc(q.id)}" title="${snapEsc(q.time || '')}"></button>`).join('')}</div></div>`;
-}
-function snapFillStrips(root){
-  root.querySelectorAll('.sentthumb').forEach(b => {
-    const q = questions.find(x => x.id === b.dataset.snapid);
-    if(q && q.shots && q.shots[0]) resolveShotDataUrl(q.shots[0]).then(u => { if(u) b.style.backgroundImage = `url("${u}")`; });
-    b.addEventListener('click', e => { e.stopPropagation(); if(q) snapOpenModal(q.id); });
-  });
-}
-
-
 /* ===== Layout lab: switch between detail-window layouts with real data (Settings -> Layout lab) ===== */
 const LAB_KEY = 'ledger_xau_lab_v1', LABVAR_KEY = 'ledger_xau_modalvar_v1';
 function labOn(){ return false; }   // layout lab retired
@@ -9781,7 +9305,7 @@ function modalLabApply(c){
   const sel = c.querySelector('#oppStatusSelect');
   if(sel){
     const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'stchip';
-    const upd = () => { chip.dataset.s = sel.value; chip.innerHTML = '<i></i>' + snapEsc(sel.options[sel.selectedIndex].text) + ' ▾'; };
+    const upd = () => { chip.dataset.s = sel.value; chip.innerHTML = '<i></i>' + escHtml(sel.options[sel.selectedIndex].text) + ' ▾'; };
     chip.addEventListener('click', () => { sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length; sel.dispatchEvent(new Event('change')); upd(); });
     upd(); nav.insertBefore(chip, nav.firstChild);
     const f = sel.closest('.field'); if(f) f.style.display = 'none';
@@ -9823,41 +9347,6 @@ function modalLabApply(c){
   new MutationObserver(run).observe(c, {childList: true});
 })();
 
-(function snapInit(){
-  document.querySelectorAll('#sentRange button[data-range]').forEach(btn => btn.addEventListener('click', () => {
-    snapRange = btn.dataset.range; snapShown = 60;
-    document.querySelectorAll('#sentRange button[data-range]').forEach(x => x.classList.toggle('sel', x === btn));
-    renderSent();
-  }));
-  const vd = document.getElementById('sentViewDots');
-  if(vd){
-    const TT = {grid: 'sentViewGrid', list: 'sentViewList', rows: 'sentViewRows'};
-    const paint = () => vd.querySelectorAll('[data-view]').forEach(bn => {
-      bn.classList.toggle('sel', bn.dataset.view === snapView);
-      bn.title = t(TT[bn.dataset.view]);
-    });
-    paint();
-    vd.querySelectorAll('[data-view]').forEach(bn => bn.addEventListener('click', () => {
-      snapView = bn.dataset.view;
-      try{ localStorage.setItem('ledger_xau_sentview_v1', snapView); }catch(e){}
-      paint(); renderSent();
-    }));
-  }
-  document.getElementById('sentDest')?.addEventListener('change', e => { snapDest = e.target.value; snapShown = 60; renderSent(); });
-  document.getElementById('sentSearch')?.addEventListener('input', e => { snapSearch = e.target.value; snapShown = 60; renderSent(); });
-  document.getElementById('sentMoreBtn')?.addEventListener('click', () => { snapShown += 60; renderSent(); });
-  const pick = async () => {
-    if(!isElectron || !window.ledgerFS.chooseSnapFolder) return;
-    const r = await window.ledgerFS.chooseSnapFolder();
-    if(r){ snapUpdateFolderBoxes(); snapImport(); }
-  };
-  document.getElementById('sentChooseBtn')?.addEventListener('click', pick);
-  document.getElementById('chooseSnapFolderBtn')?.addEventListener('click', pick);
-  // once at start, then every 2 s while the window is visible
-  setTimeout(() => { snapUpdateFolderBoxes(); snapImport(); }, 900);
-  setInterval(() => { if(!document.hidden) snapImport(); }, 2000);
-})();
-
 let qRenderRun = 0;   // only the newest renderQuestions() call may draw (overlapping calls used to add every card twice)
 async function renderQuestions(){
   const myRun = ++qRenderRun;
@@ -9868,7 +9357,7 @@ async function renderQuestions(){
   if(!document.getElementById('qList')) return;
   const searchF = (document.getElementById('q_filt_search')?.value || '').toLowerCase().trim();
   const statusF = document.getElementById('q_filt_status')?.value || '';
-  // screenshots sent from the snapshot tool belong to the Tutor tab only
+  // entries that came from the removed SnapShot tool stay in the data but are not shown here
   const rows = questions.filter(q=>{
     if(q.source === 'snap') return false;
     if(statusF && q.status !== statusF) return false;
@@ -15152,7 +14641,6 @@ function calOpenDayPop(key, anchorEl){
           + `</div>`
         : `<p class="hint calpopnone">${mtAnEscapeHtml(t('calDayNoAnalyser'))}</p>`)
     + (rows ? `<div class="calpoprows">${rows}</div>` : '')
-    + snapStripHtml(key)
     + (st.hasData
         // Two halves: the campaigns in the analyser, and the journal entries
         // for the same day. The second lights up only when there is something
@@ -15172,7 +14660,6 @@ function calOpenDayPop(key, anchorEl){
         : '');
 
   document.body.appendChild(pop);
-  snapFillStrips(pop);
 
   // Beside the cell when there is room, otherwise flipped or clamped. Measured
   // after insertion because the panel's height depends on what is in it.
@@ -16642,7 +16129,7 @@ const HELP = {
   steps:[['Take a screenshot','In TradingView take a screenshot. Ledger picks it up from the watched folder and puts it into Fast-Log.'],['Save an entry','In Fast-Log choose Long or Short, add tags and a note, press Save. If you like, put a 🏷 card (a short text) on the picture.'],['Look back','Trades, Review (the calendar) and MT5 show your results, your day against the daily target and your real MetaTrader positions.']],
   first:'First time: Ledger makes its folder by itself (inside kDrive if you have it, otherwise Documents → Ledger XAU). In ⚙ Settings → Folders choose the TradingView folder to watch, and connect kDrive / Google Drive once. On a new laptop pick the same folder and sign in again — trades, pictures, MT5 history and your screen settings all come back.',
   tabsH:'The tabs at a glance',
-  tabs:[['tabDashboard','Your day, week or month at a glance: net P/L, win rate, equity curve, sessions, missed setups and MT5 positions still to journal. The TODAY line at the top shows 1R, target, stop-out and the lot size for 1R, with a small gauge for the size of your last position (in entry units). The $ | R switch on Net P&L and the mini calendar shows profit in dollars or in R. Streak and Discipline has a 13-week heatmap of days you followed your plan.'],['tabPlaybook','Your setups and the rules a trade must meet. Each setup is linked to tags; its card shows trades, win %, net, profit factor, expectancy and how often you followed the plan.'],['tabLog','The quick entry: screenshot + Long/Short + tags, about ten seconds. Open the full form for prices, lots, result, conviction, feelings, pictures per timeframe (before and after) and notes. The green dot means the TradingView folder is being watched.'],['🏷 on / off','Cards on pictures. On = a new picture gets a small text card (with the New York time). Click a picture for the big view: type, drag, resize, remove. Works for Log and Fast-Log.'],['tabHistory','All your trades, sorted into folders by month. Open one to see details, pictures, and link it to an MT5 campaign.'],['tabOppHistory','Missed setups and tips. New ones wait in “To review” until you have looked at them.'],['tabForecast','Write down what you expect the market to do, then mark later whether it happened.'],['tabQuestions','Questions to yourself or your mentor. Open or resolved.'],['tabTutor','Pictures sent to Telegram from the SnapShot tab, linked to the day and position they belong to. Three views: cards, list by position, very compact.'],['tabCalendar','The calendar: profit or loss per day, your daily target and a small simulator.'],['tabStats','Your real positions from MetaTrader 5. Several positions that belong together form one “campaign” (C-1, C-2 …).'],['tabExitStr','What your real MT5 campaigns would have made with other exit rules: a stop cap, a fixed target, a move to breakeven. Uses the real minute path and the hour after the close. A simulation on minute samples, not a promise; the sweet spot is fitted on the same campaigns.'],['tabAntiMart','A plan-against-reality tab with a risk ladder. Soll comes from Calendar & Plan, Ist from your day entries or MT5 campaigns. Shows what the ladder allowed on each trade against the lots you used, and the next trade\'s size.'],['Cockpit','The Trading Cockpit and TP Manager for the trade in progress; each can also open in its own window.'],['tabSettings','Folders, tags, theme and colours, language, sync (kDrive and Google Drive on their own, OneDrive by hand), manual backups and exports.'],['SnapShot','Write Persian text on a chart picture and send it to your Telegram topics as you. A new TradingView screenshot and text from Vira land here on their own; every sent picture also appears in Tutor.'],['Settings (right)','SnapShot\'s own settings: Telegram account and places, TradingView folder, copy for Tutor, kDrive backup.']],
+  tabs:[['tabDashboard','Your day, week or month at a glance: net P/L, win rate, equity curve, sessions, missed setups and MT5 positions still to journal. The TODAY line at the top shows 1R, target, stop-out and the lot size for 1R, with a small gauge for the size of your last position (in entry units). The $ | R switch on Net P&L and the mini calendar shows profit in dollars or in R. Streak and Discipline has a 13-week heatmap of days you followed your plan.'],['tabLog','The quick entry: screenshot + Long/Short + tags, about ten seconds. Open the full form for prices, lots, result, conviction, feelings, pictures per timeframe (before and after) and notes. The green dot means the TradingView folder is being watched.'],['🏷 on / off','Cards on pictures. On = a new picture gets a small text card (with the New York time). Click a picture for the big view: type, drag, resize, remove. Works for Log and Fast-Log.'],['tabHistory','All your trades, sorted into folders by month. Open one to see details, pictures, and link it to an MT5 campaign.'],['tabOppHistory','Missed setups and tips. New ones wait in “To review” until you have looked at them.'],['tabForecast','Write down what you expect the market to do, then mark later whether it happened.'],['tabQuestions','Questions to yourself or your mentor. Open or resolved.'],['tabCalendar','The calendar: profit or loss per day, your daily target and a small simulator.'],['tabStats','Your real positions from MetaTrader 5. Several positions that belong together form one “campaign” (C-1, C-2 …).'],['tabAntiMart','A plan-against-reality tab with a risk ladder. Soll comes from Calendar & Plan, Ist from your day entries or MT5 campaigns. Shows what the ladder allowed on each trade against the lots you used, and the next trade\'s size.'],['Cockpit','The Trading Cockpit and TP Manager for the trade in progress; each can also open in its own window.'],['tabSettings','Folders, tags, theme and colours, language, sync (kDrive and Google Drive on their own, OneDrive by hand), manual backups and exports.'],['SnapShot','Write Persian text on a chart picture and send it to your Telegram topics as you. A new TradingView screenshot and text from Vira land here on their own; every sent picture also appears in Tutor.'],['Settings (right)','SnapShot\'s own settings: Telegram account and places, TradingView folder, copy for Tutor, kDrive backup.']],
   hdrH:'The top bar',
   hdr:[['Logo','Click the picture: this guide. Its dots: green = today in profit, red = today in loss.'],['Ring + TODAY','The circle shows how far you are towards today’s target. Full circle = target reached. Hover for an explanation, click for the value.'],['LEDGER','Click: the current gold price.'],['XAU ▾','Click: choose the language.'],['OCR · App · Web','Reading text from screenshots, and which TradingView folders are watched (green = on).'],['Synced 00:05 KD ● GD ●','When everything was last synced. Green dot = kDrive / Google Drive has all of it, red = something is waiting. Hover for details.'],['News · Clocks · Session','Today\'s red USD news, your clocks, and the trading session now.'],['MT5 tab dot','Green while MT5 “Automatic update” is on (it rescans every 2 minutes).']],
   termsH:'Words you will meet',
@@ -16655,7 +16142,7 @@ const HELP = {
   steps:[['Screenshot machen','Mach in TradingView einen Screenshot. Ledger holt ihn aus dem beobachteten Ordner und legt ihn ins Fast-Log.'],['Eintrag speichern','Im Fast-Log Long oder Short wählen, Tags und Notiz ergänzen, Speichern. Wenn du willst, legst du eine 🏷 Karte (kurzer Text) aufs Bild.'],['Zurückblicken','Trades, Review (der Kalender) und MT5 zeigen dein Ergebnis, deinen Tag gegen das Tagesziel und deine echten MetaTrader-Positionen.']],
   first:'Beim ersten Mal: Ledger legt seinen Ordner selbst an (in kDrive, wenn vorhanden, sonst Dokumente → Ledger XAU). Unter ⚙ Einstellungen → Ordner wählst du den TradingView-Ordner und verbindest einmal kDrive / Google Drive. Auf einem neuen Laptop denselben Ordner wählen und neu anmelden — Trades, Bilder, MT5-Verlauf und deine Ansicht-Einstellungen sind wieder da.',
   tabsH:'Die Tabs im Überblick',
-  tabs:[['tabDashboard','Tag, Woche oder Monat auf einen Blick: Netto-G/V, Trefferquote, Kapitalkurve, Sitzungen, verpasste Setups und MT5-Positionen, die noch eingetragen werden müssen. Die HEUTE-Zeile oben zeigt 1R, Ziel, Stopp-Out und die Lotgröße für 1R, dazu eine kleine Anzeige für die Größe deiner letzten Position (in Einstiegseinheiten). Der Schalter $ | R bei Netto-G/V und im Mini-Kalender zeigt den Gewinn in Dollar oder in R. Streak und Disziplin hat eine 13-Wochen-Heatmap der Tage, an denen du deinen Plan befolgt hast.'],['tabPlaybook','Deine Setups und die Regeln, die ein Trade erfüllen muss. Jedes Setup ist mit Tags verknüpft; die Karte zeigt Trades, Gewinn %, Netto, Profitfaktor, Erwartung und wie oft du den Plan befolgt hast.'],['tabLog','Der schnelle Eintrag: Screenshot + Long/Short + Tags, etwa zehn Sekunden. Das volle Formular für Preise, Lots, Ergebnis, Überzeugung, Gefühle, Bilder pro Zeiteinheit (vorher und nachher) und Notizen. Der grüne Punkt heißt: Der TradingView-Ordner wird beobachtet.'],['🏷 an / aus','Karten auf Bildern. An = ein neues Bild bekommt eine kleine Textkarte (mit der New-Yorker Zeit). Klick aufs Bild öffnet die Großansicht: tippen, ziehen, Größe ändern, entfernen. Gilt für Log und Fast-Log.'],['tabHistory','Alle deine Trades, nach Monat in Ordnern. Öffne einen für Details, Bilder und die Verknüpfung mit einer MT5-Kampagne.'],['tabOppHistory','Verpasste Setups und Tipps. Neue warten unter „Zu prüfen“, bis du sie angesehen hast.'],['tabForecast','Schreib auf, was der Markt deiner Meinung nach macht, und markiere später, ob es eingetroffen ist.'],['tabQuestions','Fragen an dich selbst oder an deinen Mentor. Offen oder gelöst.'],['tabTutor','Bilder, die aus dem SnapShot-Tab an Telegram gesendet wurden, verknüpft mit dem Tag und der Position, zu der sie gehören. Drei Ansichten: Karten, Liste nach Position, sehr kompakt.'],['tabCalendar','Der Kalender: Gewinn oder Verlust pro Tag, dein Tagesziel und ein kleiner Simulator.'],['tabStats','Deine echten Positionen aus MetaTrader 5. Mehrere zusammengehörige Positionen bilden eine „Kampagne“ (C-1, C-2 …).'],['tabExitStr','Was deine echten MT5-Kampagnen mit anderen Ausstiegsregeln gebracht hätten: Stopp-Grenze, festes Ziel, Zug auf Breakeven. Nutzt den echten Minutenverlauf und die Stunde nach dem Schließen. Eine Simulation auf Minutenwerten, kein Versprechen; der Sweet Spot ist auf denselben Kampagnen angepasst.'],['tabAntiMart','Ein Tab für Plan gegen Wirklichkeit mit einer Risikoleiter. Soll kommt aus Kalender & Plan, Ist aus deinen Tageseinträgen oder MT5-Kampagnen. Zeigt, was die Leiter pro Trade erlaubt hätte, gegen die genutzten Lots, und die Größe des nächsten Trades.'],['Cockpit','Trading Cockpit und TP Manager für den laufenden Trade; beide lassen sich auch in einem eigenen Fenster öffnen.'],['tabSettings','Ordner, Tags, Design und Farben, Sprache, Synchronisierung (kDrive und Google Drive automatisch, OneDrive von Hand), manuelle Sicherungen und Exporte.'],['SnapShot','Persischen Text auf ein Chartbild schreiben und es als du an deine Telegram-Themen senden. Neue TradingView-Screenshots und Text aus Vira landen hier von selbst; jedes gesendete Bild erscheint auch im Tutor.'],['Settings (rechts)','Die Einstellungen von SnapShot: Telegram-Konto und Ziele, TradingView-Ordner, Kopie für Tutor, kDrive-Sicherung.']],
+  tabs:[['tabDashboard','Tag, Woche oder Monat auf einen Blick: Netto-G/V, Trefferquote, Kapitalkurve, Sitzungen, verpasste Setups und MT5-Positionen, die noch eingetragen werden müssen. Die HEUTE-Zeile oben zeigt 1R, Ziel, Stopp-Out und die Lotgröße für 1R, dazu eine kleine Anzeige für die Größe deiner letzten Position (in Einstiegseinheiten). Der Schalter $ | R bei Netto-G/V und im Mini-Kalender zeigt den Gewinn in Dollar oder in R. Streak und Disziplin hat eine 13-Wochen-Heatmap der Tage, an denen du deinen Plan befolgt hast.'],['tabLog','Der schnelle Eintrag: Screenshot + Long/Short + Tags, etwa zehn Sekunden. Das volle Formular für Preise, Lots, Ergebnis, Überzeugung, Gefühle, Bilder pro Zeiteinheit (vorher und nachher) und Notizen. Der grüne Punkt heißt: Der TradingView-Ordner wird beobachtet.'],['🏷 an / aus','Karten auf Bildern. An = ein neues Bild bekommt eine kleine Textkarte (mit der New-Yorker Zeit). Klick aufs Bild öffnet die Großansicht: tippen, ziehen, Größe ändern, entfernen. Gilt für Log und Fast-Log.'],['tabHistory','Alle deine Trades, nach Monat in Ordnern. Öffne einen für Details, Bilder und die Verknüpfung mit einer MT5-Kampagne.'],['tabOppHistory','Verpasste Setups und Tipps. Neue warten unter „Zu prüfen“, bis du sie angesehen hast.'],['tabForecast','Schreib auf, was der Markt deiner Meinung nach macht, und markiere später, ob es eingetroffen ist.'],['tabQuestions','Fragen an dich selbst oder an deinen Mentor. Offen oder gelöst.'],['tabCalendar','Der Kalender: Gewinn oder Verlust pro Tag, dein Tagesziel und ein kleiner Simulator.'],['tabStats','Deine echten Positionen aus MetaTrader 5. Mehrere zusammengehörige Positionen bilden eine „Kampagne“ (C-1, C-2 …).'],['tabAntiMart','Ein Tab für Plan gegen Wirklichkeit mit einer Risikoleiter. Soll kommt aus Kalender & Plan, Ist aus deinen Tageseinträgen oder MT5-Kampagnen. Zeigt, was die Leiter pro Trade erlaubt hätte, gegen die genutzten Lots, und die Größe des nächsten Trades.'],['Cockpit','Trading Cockpit und TP Manager für den laufenden Trade; beide lassen sich auch in einem eigenen Fenster öffnen.'],['tabSettings','Ordner, Tags, Design und Farben, Sprache, Synchronisierung (kDrive und Google Drive automatisch, OneDrive von Hand), manuelle Sicherungen und Exporte.'],['SnapShot','Persischen Text auf ein Chartbild schreiben und es als du an deine Telegram-Themen senden. Neue TradingView-Screenshots und Text aus Vira landen hier von selbst; jedes gesendete Bild erscheint auch im Tutor.'],['Settings (rechts)','Die Einstellungen von SnapShot: Telegram-Konto und Ziele, TradingView-Ordner, Kopie für Tutor, kDrive-Sicherung.']],
   hdrH:'Die Kopfzeile',
   hdr:[['Logo','Klick aufs Bild: diese Anleitung. Die Punkte: grün = heute im Gewinn, rot = heute im Verlust.'],['Ring + HEUTE','Der Kreis zeigt, wie weit du auf dem Weg zum Tagesziel bist. Voller Kreis = Ziel erreicht. Mit der Maus darüber bekommst du eine Erklärung, ein Klick zeigt den Wert.'],['LEDGER','Klick: aktueller Goldpreis.'],['XAU ▾','Klick: Sprache wählen.'],['OCR · App · Web','Text aus Screenshots lesen und welche TradingView-Ordner beobachtet werden (grün = an).'],['Synced 00:05 KD ● GD ●','Wann zuletzt alles synchronisiert wurde. Grüner Punkt = kDrive / Google Drive hat alles, rot = etwas wartet. Mit der Maus darüber für Details.'],['News · Uhren · Sitzung','Die roten USD-News von heute, deine Uhren und die aktuelle Handelssitzung.'],['Punkt am MT5-Tab','Grün, solange „Automatisch aktualisieren“ in MT5 an ist (alle 2 Minuten).']],
   termsH:'Begriffe, die dir begegnen',
@@ -16668,7 +16155,7 @@ const HELP = {
   steps:[['اسکرین‌شات بگیر','در TradingView اسکرین‌شات بگیر. Ledger آن را از پوشهٔ زیر نظر برمی‌دارد و در «ثبت سریع» می‌گذارد.'],['ورودی را ذخیره کن','در «ثبت سریع» خرید یا فروش را انتخاب کن، تگ و یادداشت اضافه کن و ذخیره بزن. اگر خواستی، یک کارت 🏷 (متن کوتاه) روی تصویر بگذار.'],['مرور کن','«معاملات»، «مرور» (تقویم) و MT5 نتیجه، روزت نسبت به هدف روزانه و موقعیت‌های واقعی MetaTrader را نشان می‌دهند.']],
   first:'بار اول: Ledger پوشه‌اش را خودش می‌سازد (داخل kDrive اگر داری، وگرنه Documents ← Ledger XAU). در ⚙ تنظیمات ← پوشه‌ها پوشهٔ TradingView را انتخاب کن و یک بار kDrive / Google Drive را وصل کن. روی لپ‌تاپ تازه همان پوشه را انتخاب کن و دوباره وارد شو — معاملات، تصاویر، سابقهٔ MT5 و تنظیمات نمایش برمی‌گردند.',
   tabsH:'تب‌ها در یک نگاه',
-  tabs:[['tabDashboard','روز، هفته یا ماه در یک نگاه: سود/زیان خالص، درصد برد، منحنی سرمایه، سشن‌ها، ستاپ‌های از دست رفته و موقعیت‌های MT5 که هنوز ثبت نشده‌اند. خط «امروز» بالا ۱R، هدف، حد توقف روز و حجم برای ۱R را نشان می‌دهد، با یک گیج کوچک برای اندازهٔ آخرین موقعیت (به واحد ورود). کلید $ | R روی سود خالص و تقویم کوچک سود را به دلار یا R نشان می‌دهد. «رشته و انضباط» یک نقشهٔ گرمایی ۱۳ هفته‌ای از روزهای رعایت پلن دارد.'],['tabPlaybook','ستاپ‌ها و قوانینی که هر معامله باید رعایت کند. هر ستاپ به تگ‌ها وصل است؛ کارتش معاملات، درصد برد، خالص، ضریب سود، امید ریاضی و دفعات رعایت پلن را نشان می‌دهد.'],['tabLog','ورودی سریع: اسکرین‌شات + خرید/فروش + تگ، حدود ده ثانیه. فرم کامل برای قیمت‌ها، حجم، نتیجه، اطمینان، احساس، تصویر هر تایم‌فریم (قبل و بعد) و یادداشت. نقطهٔ سبز یعنی پوشهٔ TradingView زیر نظر است.'],['🏷 روشن / خاموش','کارت روی تصویر. روشن = تصویر تازه یک کارت متنی کوچک (با ساعت نیویورک) می‌گیرد. با کلیک روی تصویر نمای بزرگ باز می‌شود: تایپ، جابه‌جایی، تغییر اندازه، حذف. برای «ثبت» و «ثبت سریع» یکسان است.'],['tabHistory','همهٔ معاملات تو، در پوشه‌های ماهانه. یکی را باز کن تا جزئیات، تصاویر و اتصال به کمپین MT5 را ببینی.'],['tabOppHistory','ستاپ‌های از دست رفته و نکته‌ها. موارد تازه در «برای بررسی» می‌مانند تا آن‌ها را ببینی.'],['tabForecast','پیش‌بینی‌ات از بازار را بنویس و بعداً مشخص کن اتفاق افتاد یا نه.'],['tabQuestions','پرسش از خودت یا مربی. باز یا حل‌شده.'],['tabTutor','تصاویری که از تب SnapShot به تلگرام فرستاده شده‌اند، با روز و موقعیتی که به آن تعلق دارند. سه نما: کارت، فهرست بر اساس موقعیت، بسیار فشرده.'],['tabCalendar','تقویم: سود یا زیان هر روز، هدف روزانه و یک شبیه‌ساز کوچک.'],['tabStats','موقعیت‌های واقعی تو از MetaTrader 5. چند موقعیت وابسته یک «کمپین» می‌سازند (C-1، C-2 …).'],['tabExitStr','کمپین‌های واقعی MT5 تو با قانون‌های خروج دیگر چه می‌ساختند: سقف حد ضرر، هدف ثابت، انتقال به سربه‌سر. از مسیر دقیقه‌ای واقعی و ساعت بعد از بسته‌شدن استفاده می‌کند. شبیه‌سازی روی نمونه‌های دقیقه‌ای است، نه وعده؛ نقطهٔ بهینه روی همان کمپین‌ها تنظیم شده.'],['tabAntiMart','تبی برای برنامه در برابر واقعیت با پلکان ریسک. Soll از تقویم و برنامه می‌آید و Ist از ورودی‌های روز یا کمپین‌های MT5. نشان می‌دهد پلکان در هر معامله چه اجازه‌ای می‌داد در برابر لاتی که استفاده کردید، و اندازه معامله بعدی.'],['Cockpit','کاکپیت معاملاتی و مدیر TP برای معاملهٔ در جریان؛ هر کدام در پنجرهٔ جداگانه هم باز می‌شود.'],['tabSettings','پوشه‌ها، تگ‌ها، پوسته و رنگ‌ها، زبان، همگام‌سازی (kDrive و Google Drive خودکار، OneDrive دستی)، پشتیبان دستی و خروجی.'],['SnapShot','متن فارسی روی تصویر چارت بنویس و آن را از طرف خودت به تاپیک‌های تلگرام بفرست. اسکرین‌شات تازهٔ TradingView و متن ویرا خودکار اینجا می‌آیند؛ هر تصویر فرستاده‌شده در «Tutor» هم دیده می‌شود.'],['Settings (سمت راست)','تنظیمات SnapShot: حساب تلگرام و مقصدها، پوشهٔ TradingView، کپی برای Tutor، پشتیبان kDrive.']],
+  tabs:[['tabDashboard','روز، هفته یا ماه در یک نگاه: سود/زیان خالص، درصد برد، منحنی سرمایه، سشن‌ها، ستاپ‌های از دست رفته و موقعیت‌های MT5 که هنوز ثبت نشده‌اند. خط «امروز» بالا ۱R، هدف، حد توقف روز و حجم برای ۱R را نشان می‌دهد، با یک گیج کوچک برای اندازهٔ آخرین موقعیت (به واحد ورود). کلید $ | R روی سود خالص و تقویم کوچک سود را به دلار یا R نشان می‌دهد. «رشته و انضباط» یک نقشهٔ گرمایی ۱۳ هفته‌ای از روزهای رعایت پلن دارد.'],['tabLog','ورودی سریع: اسکرین‌شات + خرید/فروش + تگ، حدود ده ثانیه. فرم کامل برای قیمت‌ها، حجم، نتیجه، اطمینان، احساس، تصویر هر تایم‌فریم (قبل و بعد) و یادداشت. نقطهٔ سبز یعنی پوشهٔ TradingView زیر نظر است.'],['🏷 روشن / خاموش','کارت روی تصویر. روشن = تصویر تازه یک کارت متنی کوچک (با ساعت نیویورک) می‌گیرد. با کلیک روی تصویر نمای بزرگ باز می‌شود: تایپ، جابه‌جایی، تغییر اندازه، حذف. برای «ثبت» و «ثبت سریع» یکسان است.'],['tabHistory','همهٔ معاملات تو، در پوشه‌های ماهانه. یکی را باز کن تا جزئیات، تصاویر و اتصال به کمپین MT5 را ببینی.'],['tabOppHistory','ستاپ‌های از دست رفته و نکته‌ها. موارد تازه در «برای بررسی» می‌مانند تا آن‌ها را ببینی.'],['tabForecast','پیش‌بینی‌ات از بازار را بنویس و بعداً مشخص کن اتفاق افتاد یا نه.'],['tabQuestions','پرسش از خودت یا مربی. باز یا حل‌شده.'],['tabCalendar','تقویم: سود یا زیان هر روز، هدف روزانه و یک شبیه‌ساز کوچک.'],['tabStats','موقعیت‌های واقعی تو از MetaTrader 5. چند موقعیت وابسته یک «کمپین» می‌سازند (C-1، C-2 …).'],['tabAntiMart','تبی برای برنامه در برابر واقعیت با پلکان ریسک. Soll از تقویم و برنامه می‌آید و Ist از ورودی‌های روز یا کمپین‌های MT5. نشان می‌دهد پلکان در هر معامله چه اجازه‌ای می‌داد در برابر لاتی که استفاده کردید، و اندازه معامله بعدی.'],['Cockpit','کاکپیت معاملاتی و مدیر TP برای معاملهٔ در جریان؛ هر کدام در پنجرهٔ جداگانه هم باز می‌شود.'],['tabSettings','پوشه‌ها، تگ‌ها، پوسته و رنگ‌ها، زبان، همگام‌سازی (kDrive و Google Drive خودکار، OneDrive دستی)، پشتیبان دستی و خروجی.'],['SnapShot','متن فارسی روی تصویر چارت بنویس و آن را از طرف خودت به تاپیک‌های تلگرام بفرست. اسکرین‌شات تازهٔ TradingView و متن ویرا خودکار اینجا می‌آیند؛ هر تصویر فرستاده‌شده در «Tutor» هم دیده می‌شود.'],['Settings (سمت راست)','تنظیمات SnapShot: حساب تلگرام و مقصدها، پوشهٔ TradingView، کپی برای Tutor، پشتیبان kDrive.']],
   hdrH:'نوار بالا',
   hdr:[['لوگو','کلیک روی تصویر: همین راهنما. نقطه‌ها: سبز = امروز سودده، قرمز = امروز زیان‌ده.'],['حلقه + امروز','حلقه نشان می‌دهد چقدر به هدف امروز نزدیکی. حلقهٔ کامل = هدف رسیده. با نگه‌داشتن موش توضیح می‌آید و با کلیک مقدار.'],['LEDGER','کلیک: قیمت لحظه‌ای طلا.'],['XAU ▾','کلیک: انتخاب زبان.'],['OCR · App · Web','خواندن متن از اسکرین‌شات و اینکه کدام پوشه‌های TradingView زیر نظرند (سبز = روشن).'],['Synced 00:05 KD ● GD ●','آخرین زمان همگام‌سازی. نقطهٔ سبز = kDrive / Google Drive همه‌چیز را دارد، قرمز = چیزی منتظر است. برای جزئیات موس را رویش نگه دار.'],['اخبار · ساعت‌ها · سشن','اخبار قرمز دلار امروز، ساعت‌هایت و سشن معاملاتی فعلی.'],['نقطهٔ تب MT5','تا وقتی «به‌روزرسانی خودکار» در MT5 روشن است سبز است (هر ۲ دقیقه).']],
   termsH:'واژه‌هایی که می‌بینی',
@@ -18320,206 +17807,6 @@ function lxToday(){
     lot1R: Math.floor(r1 / (100 * stop) * 100) / 100 };
 }
 
-/* ===================== PLAYBOOK & RULES =====================
-   A setup is a name, a description, a few of your own Log tags and a numbered
-   list of rules. A trade belongs to a setup when it carries ALL of the setup's
-   tags, so nothing extra has to be filled in per trade. Stored in localStorage
-   under a ledger_ key, which the settings sync already carries between
-   machines. */
-const PB_KEY = 'ledger_xau_playbook_v1';
-let pbSetups = [];
-try{ const _p = JSON.parse(localStorage.getItem(PB_KEY) || '{}'); pbSetups = Array.isArray(_p.setups) ? _p.setups : []; }catch(e){ pbSetups = []; }
-function pbSave(){ try{ localStorage.setItem(PB_KEY, JSON.stringify({ setups: pbSetups })); }catch(e){} }
-function pbUid(){ return 'pb_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-function pbTradesFor(setup){
-  const want = (setup.tags || []).map(x => String(x).toUpperCase());
-  if(!want.length) return null;
-  return (trades || []).filter(tr => {
-    const have = new Set((tr.tags || []).map(x => String(x).toUpperCase()));
-    return want.every(x => have.has(x));
-  });
-}
-function pbStats(list){
-  let n = 0, wins = 0, sumW = 0, sumL = 0, net = 0, fol = 0, folN = 0;
-  list.forEach(tr => {
-    if(tr.followed === 'yes' || tr.followed === 'no' || tr.followed === 'partial'){ folN++; if(tr.followed === 'yes') fol++; }
-    const pl = histTradePl(tr);
-    if(pl === null) return;
-    n++; net += pl;
-    if(pl > 0.005){ wins++; sumW += pl; } else if(pl < -0.005){ sumL += -pl; }
-  });
-  return { count: list.length, n, wins, net, winPct: n ? wins / n * 100 : null,
-           pf: sumL > 0 ? sumW / sumL : (sumW > 0 ? Infinity : null), exp: n ? net / n : null,
-           followed: folN ? fol / folN * 100 : null };
-}
-function pbMoney(v){
-  if(v === null || v === undefined || !isFinite(v)) return '—';
-  return (v < 0 ? '−$' : '+$') + Math.abs(v).toLocaleString(undefined, {maximumFractionDigits: 0});
-}
-function renderPlaybook(){
-  const root = document.getElementById('pbRoot');
-  if(!root) return;
-  const E = escHtml;
-  const cards = pbSetups.map(su => {
-    const list = pbTradesFor(su);
-    const st = list ? pbStats(list) : null;
-    const cls = v => v === null ? '' : (v > 0 ? 'pos' : (v < 0 ? 'neg' : ''));
-    const box = (lbl, val, c) => '<div class="pb-k"><div class="pb-kl">' + E(t(lbl)) + '</div><div class="pb-kv ' + (c || '') + '">' + val + '</div></div>';
-    const kpis = st ? [
-      box('pbTrades', String(st.count)),
-      box('pbWin', st.winPct === null ? '—' : Math.round(st.winPct) + '%'),
-      box('pbNet', pbMoney(st.net), cls(st.net)),
-      box('pbPF', st.pf === null ? '—' : (st.pf === Infinity ? '∞' : fmt(st.pf, 1))),
-      box('pbExp', st.exp === null ? '—' : pbMoney(st.exp) + '<small>' + E(t('pbPerTrade')) + '</small>', cls(st.exp)),
-      box('pbFollowed', st.followed === null ? '—' : Math.round(st.followed) + '%'),
-    ].join('') : '';
-    const rules = (su.rules || []).map((r, i) =>
-      '<div class="pb-rr"><span class="pb-rn">' + (i + 1) + '.</span>' +
-      '<input class="pb-ri" data-pb-rule="' + su.id + '|' + r.id + '" value="' + E(r.text) + '">' +
-      '<button type="button" class="pb-rb" data-pb-mv="' + su.id + '|' + r.id + '|-1" title="' + E(t('pbMoveUp')) + '"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-      '<button type="button" class="pb-rb" data-pb-mv="' + su.id + '|' + r.id + '|1" title="' + E(t('pbMoveDown')) + '"' + (i === su.rules.length - 1 ? ' disabled' : '') + '>↓</button>' +
-      '<button type="button" class="pb-rb" data-pb-rmrule="' + su.id + '|' + r.id + '" title="' + E(t('pbRemove')) + '">×</button></div>').join('');
-    return '<div class="card pb-card" data-pb="' + su.id + '">' +
-      '<div class="lx-rev-cardhd"><h3>' + E(su.name) + '</h3><span class="pb-acts">' +
-      '<button type="button" class="pb-ghost" data-pb-edit="' + su.id + '">' + E(t('pbEdit')) + '</button>' +
-      '<button type="button" class="pb-ghost" data-pb-dup="' + su.id + '">' + E(t('pbDup')) + '</button>' +
-      '<button type="button" class="pb-ghost pb-danger" data-pb-del="' + su.id + '">' + E(t('pbDel')) + '</button></span></div>' +
-      '<div class="pb-body">' +
-      (su.desc ? '<p class="note pb-desc">' + E(su.desc) + '</p>' : '') +
-      (st ? '<div class="pb-kgrid">' + kpis + '</div>' : '<p class="note">' + E(t('pbNoTags')) + '</p>') +
-      '<div class="pb-rl">' + E(t('pbRules')) + '</div>' + rules +
-      '<div class="pb-rr pb-add"><span class="pb-rn">+</span><input class="pb-ri" data-pb-addrule="' + su.id + '" placeholder="' + E(t('pbAddRule')) + '"></div>' +
-      '<div class="pb-foot"><span class="pb-tags">' + (su.tags || []).map(x => '<i>' + E(x) + '</i>').join('') + '</span>' +
-      (list && list.length ? '<a href="#" data-pb-view="' + su.id + '">' + E(t('pbView')) + '</a>' : '<span>' + E(st ? t('pbNoTrades') : '') + '</span>') +
-      '</div></div></div>';
-  }).join('');
-  let tagList = [];
-  try{ tagList = (getAllTags() || []).slice(0, 12); }catch(e){}
-  const empty = '<div class="card pb-empty">' +
-    '<div class="pb-eic"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C2 4.7 2.7 4 3.5 4H9a3 3 0 0 1 3 3v13a2.5 2.5 0 0 0-2.5-2.5H3.5A1.5 1.5 0 0 1 2 16z"/><path d="M22 5.5c0-.8-.7-1.5-1.5-1.5H15a3 3 0 0 0-3 3v13a2.5 2.5 0 0 1 2.5-2.5h6a1.5 1.5 0 0 0 1.5-1.5z"/></svg></div>' +
-    '<h4>' + E(t('pbEmptyH')) + '</h4><p class="pb-esub">' + E(t('pbEmptySub')) + '</p>' +
-    '<div class="pb-steps">' +
-      '<div><b><i>1</i>' + E(t('pbStep1H')) + '</b>' + E(t('pbStep1T')) + '</div>' +
-      '<div><b><i>2</i>' + E(t('pbStep2H')) + '</b>' + E(t('pbStep2T')) + '</div>' +
-      '<div><b><i>3</i>' + E(t('pbStep3H')) + '</b>' + E(t('pbStep3T')) + '</div></div>' +
-    (tagList.length ? '<div class="pb-etags">' + E(t('pbYourTags')) + ' ' + tagList.map(x => '<span>' + E(x) + '</span>').join('') + '</div>' : '') +
-    '<button type="button" class="pb-gold" data-pb-new="1">' + E(t('pbNew')) + '</button></div>';
-  root.innerHTML =
-    '<div class="pb-head"><div class="pb-ht"><h2>' + E(t('pbTitle')) + '</h2><p class="note pb-sub">' + E(t('pbSub')) + '</p></div>' +
-    '<button type="button" class="pb-gold" id="pbNewBtn">' + E(t('pbNew')) + '</button></div>' +
-    (pbSetups.length ? '<div class="pb-grid">' + cards + '</div>' : empty);
-}
-function pbFind(id){ return pbSetups.find(x => x.id === id); }
-function pbOpenEditor(id){
-  const E = escHtml;
-  const src = id ? pbFind(id) : null;
-  const work = { name: src ? src.name : '', desc: src ? src.desc || '' : '', tags: new Set(src ? src.tags || [] : []), rules: (src ? src.rules : []).map(r => ({ id: r.id, text: r.text })) };
-  const bd = document.createElement('div');
-  bd.className = 'pb-modalbd';
-  const draw = () => {
-    bd.innerHTML = '<div class="pb-modal" role="dialog">' +
-      '<div class="pb-mh"><h3>' + E(src ? t('pbEdit') + ': ' + src.name : t('pbNew').replace(/^\+\s*/, '')) + '</h3><button type="button" class="pb-x" data-x="1">×</button></div>' +
-      '<label class="pb-lbl">' + E(t('pbName')) + '</label><input class="pb-in" id="pbmName" placeholder="' + E(t('pbNamePh')) + '" value="' + E(work.name) + '">' +
-      '<label class="pb-lbl">' + E(t('pbTags')) + ' <span>' + E(t('pbTagsHint')) + '</span></label>' +
-      '<div class="pb-chips">' + getAllTags().map(x => '<span class="pb-chip' + (work.tags.has(x) ? ' on' : '') + '" data-tag="' + E(x) + '">' + E(x) + '</span>').join('') + '</div>' +
-      '<label class="pb-lbl">' + E(t('pbDesc')) + '</label><textarea class="pb-in" id="pbmDesc" rows="2" placeholder="' + E(t('pbDescPh')) + '">' + E(work.desc) + '</textarea>' +
-      '<label class="pb-lbl">' + E(t('pbRules').charAt(0) + t('pbRules').slice(1).toLowerCase()) + '</label>' +
-      work.rules.map((r, i) => '<div class="pb-rr"><span class="pb-rn">' + (i + 1) + '.</span><span class="pb-ri pb-static">' + E(r.text) + '</span><button type="button" class="pb-rb" data-rm="' + i + '">×</button></div>').join('') +
-      '<div class="pb-rr pb-add"><span class="pb-rn">+</span><input class="pb-ri" id="pbmRule" placeholder="' + E(t('pbAddRule')) + '"></div>' +
-      '<div class="pb-mf"><button type="button" class="pb-ghost pb-outline" data-x="1">' + E(t('pbCancel')) + '</button>' +
-      '<button type="button" class="pb-gold" id="pbmSave">' + E(src ? t('pbSave') : t('pbCreate')) + '</button></div></div>';
-  };
-  const keep = () => {
-    const n = bd.querySelector('#pbmName'), d = bd.querySelector('#pbmDesc');
-    if(n) work.name = n.value; if(d) work.desc = d.value;
-  };
-  const close = () => bd.remove();
-  draw();
-  bd.addEventListener('click', e => {
-    if(e.target === bd || e.target.closest('[data-x]')){ close(); return; }
-    const chip = e.target.closest('[data-tag]');
-    if(chip){ keep(); const k = chip.getAttribute('data-tag'); work.tags.has(k) ? work.tags.delete(k) : work.tags.add(k); draw(); return; }
-    const rm = e.target.closest('[data-rm]');
-    if(rm){ keep(); work.rules.splice(+rm.getAttribute('data-rm'), 1); draw(); return; }
-    if(e.target.closest('#pbmSave')){
-      keep();
-      const pending = (bd.querySelector('#pbmRule') || {}).value;
-      if(pending && pending.trim()) work.rules.push({ id: pbUid(), text: pending.trim() });
-      if(!work.name.trim()){ bd.querySelector('#pbmName').focus(); bd.querySelector('#pbmName').placeholder = t('pbNeedName'); return; }
-      const rec = { id: src ? src.id : pbUid(), name: work.name.trim(), desc: work.desc.trim(), tags: [...work.tags], rules: work.rules };
-      if(src) pbSetups = pbSetups.map(x => x.id === src.id ? rec : x); else pbSetups.push(rec);
-      pbSave(); close(); renderPlaybook();
-    }
-  });
-  bd.addEventListener('keydown', e => {
-    if(e.key === 'Escape'){ close(); return; }
-    if(e.key === 'Enter' && e.target.id === 'pbmRule'){
-      e.preventDefault();
-      const v = e.target.value.trim();
-      if(v){ keep(); work.rules.push({ id: pbUid(), text: v }); draw(); const i = bd.querySelector('#pbmRule'); if(i) i.focus(); }
-    }
-  });
-  document.body.appendChild(bd);
-  const nm = bd.querySelector('#pbmName'); if(nm) nm.focus();
-}
-(function initPlaybook(){
-  const root = document.getElementById('pbRoot');
-  if(!root) return;
-  root.addEventListener('click', e => {
-    if(e.target.closest('#pbNewBtn, [data-pb-new]')){ pbOpenEditor(null); return; }
-    const g = a => { const el = e.target.closest('[' + a + ']'); return el ? el.getAttribute(a) : null; };
-    let v;
-    if((v = g('data-pb-edit'))){ pbOpenEditor(v); return; }
-    if((v = g('data-pb-dup'))){
-      const s = pbFind(v); if(!s) return;
-      const copy = { id: pbUid(), name: s.name + ' ' + t('pbCopy'), desc: s.desc, tags: [...(s.tags || [])], rules: (s.rules || []).map(r => ({ id: pbUid(), text: r.text })) };
-      const i = pbSetups.findIndex(x => x.id === s.id);
-      pbSetups.splice(i + 1, 0, copy); pbSave(); renderPlaybook(); return;
-    }
-    if((v = g('data-pb-del'))){
-      if(confirm(t('pbDelAsk'))){ pbSetups = pbSetups.filter(x => x.id !== v); pbSave(); renderPlaybook(); }
-      return;
-    }
-    if((v = g('data-pb-mv'))){
-      const [sid, rid, dir] = v.split('|'); const s = pbFind(sid); if(!s) return;
-      const i = s.rules.findIndex(r => r.id === rid), j = i + (+dir);
-      if(i < 0 || j < 0 || j >= s.rules.length) return;
-      [s.rules[i], s.rules[j]] = [s.rules[j], s.rules[i]]; pbSave(); renderPlaybook(); return;
-    }
-    if((v = g('data-pb-rmrule'))){
-      const [sid, rid] = v.split('|'); const s = pbFind(sid); if(!s) return;
-      s.rules = s.rules.filter(r => r.id !== rid); pbSave(); renderPlaybook(); return;
-    }
-    if((v = g('data-pb-view'))){
-      e.preventDefault();
-      const s = pbFind(v); if(!s) return;
-      const ft = document.getElementById('filt_tags'), fs = document.getElementById('filt_search');
-      if(ft) ft.value = (s.tags || []).join(','); if(fs) fs.value = '';
-      window.activateTab('history');
-    }
-  });
-  root.addEventListener('change', e => {
-    const inp = e.target.closest('[data-pb-rule]');
-    if(inp){
-      const [sid, rid] = inp.getAttribute('data-pb-rule').split('|'); const s = pbFind(sid); if(!s) return;
-      const r = s.rules.find(x => x.id === rid); if(!r) return;
-      const val = inp.value.trim();
-      if(!val){ s.rules = s.rules.filter(x => x.id !== rid); } else r.text = val;
-      pbSave(); renderPlaybook();
-    }
-  });
-  root.addEventListener('keydown', e => {
-    const add = e.target.closest('[data-pb-addrule]');
-    if(add && e.key === 'Enter'){
-      e.preventDefault();
-      const s = pbFind(add.getAttribute('data-pb-addrule')); const v = add.value.trim();
-      if(!s || !v) return;
-      s.rules.push({ id: pbUid(), text: v }); pbSave(); renderPlaybook();
-      const again = root.querySelector('[data-pb-addrule="' + s.id + '"]'); if(again) again.focus();
-    }
-  });
-})();
-
 /* ===================== NOTEBOOK (Review sub-tab 5) =====================
    Plain notes: a list on the left, title and text on the right. Saved as you
    type. Same sync route as the playbook. */
@@ -19259,10 +18546,9 @@ function mtAnOpenCampaignPop(c){
     +     (c.candles ? `<button type="button" class="mtanpopchart lx-cpop-cta" title="${mtAnEscapeHtml(t('mtChBtn'))}">📈 ${mtAnEscapeHtml(t('mtChBtn'))}</button>` : '')
     +   `</div>`
     + `</div>`
-    + snapStripHtml(null, c);
+    ;
 
   document.body.appendChild(pop);
-  snapFillStrips(pop);
   pop.querySelector('.calpopx').addEventListener('click', mtAnCloseCampaignPop);
   pop.addEventListener('click', e => e.stopPropagation());
   const chBtn = pop.querySelector('.mtanpopchart');
@@ -22022,7 +21308,6 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
 </script>
 <script src="dashboard.js"></script>
 <script src="livechart.js"></script>
-<script src="exitstr.js"></script>
 <script src="amg.js"></script>
 <script>
 (function initDraft1UI(){
@@ -22238,13 +21523,6 @@ document.querySelector('[data-tab="data"]')?.addEventListener('click', ()=>{
       qBtn.textContent = qCard.hidden ? '+ New Question' : 'Hide Question Form';
     });
   }
-
-  // Default Tutor tab to compact flat rows view if user has no saved view preference
-  try{
-    if(!localStorage.getItem('ledger_xau_sentview_v1') && typeof snapView !== 'undefined'){
-      snapView = 'rows';
-    }
-  }catch(e){}
 
   // Hook mtAnRenderKpis so Dashboard refreshes only when MT5 data actually changes
   // (avoids destroying #dashEqStyleSel or detaching Chart buttons on the 2s EA poll)

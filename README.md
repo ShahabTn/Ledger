@@ -22,28 +22,6 @@ B=main D=~/Developer/LedgerApp/ledger-electron; osascript -e 'quit app "Ledger X
 - [VERSION.md](VERSION.md): version history
 - [WHAT-THIS-APP-DOES.md](WHAT-THIS-APP-DOES.md): what each tab does
 
-## Sent to tutor
-
-The **Tutor** tab (earlier "Sent to tutor") shows what Snap sent to your tutor; the Questions tab is back as before. The Snap app sends chart pictures
-(with the Persian note written on them) to the tutor on Telegram and leaves a copy of
-each in a folder. Ledger reads that folder and keeps every picture as an entry.
-
-- Folder: `~/Documents/Snap/sent/` by default. Change it in **Settings → Snap** or with
-  *Change…* on the tab. Ledger only reads it; it never edits, moves or deletes Snap's files.
-- Each send is two files with the same name: `<stem>.png|jpg` and `<stem>.json`. The json is
-  written last, so a pair is picked up only when both exist. Checked at start and every 2 seconds.
-- Each id is imported once. Broken json is skipped. A card deleted in Ledger stays deleted.
-- The picture is copied into Ledger's own screenshot folder (year / month / day), so the
-  existing screenshot backup covers it.
-- Every entry is linked to its day, and to the nearest position that day when the send fell
-  inside it or within 30 minutes. It then shows in the day and position panels as *Sent to tutor*.
-- The tab shows newest first, with filters (All / This month / destination) and search. A
-  small badge on the tab marks new, unseen entries.
-
-Try it: make a folder, put `test.png` and a `test.json` in it with
-`{"app":"snap","version":1,"id":"t1","sentAt":"2026-11-30T10:00:00Z","localDate":"2026-11-30","localTime":"11:00:00","image":"test.png","text":"سلام","destination":"Daily review","layout":"single"}`,
-and point Settings → Snap at it. Unit tests: `npm test`.
-
 ## First-launch security prompt
 
 Since this app isn't signed with an Apple Developer certificate (that
