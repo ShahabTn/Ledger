@@ -69,8 +69,8 @@
   const DEFAULT_DASH_LAYOUT = {
     rows: ['kpis', 'row2', 'row3', 'row4'],
     kpis: ['net', 'wr', 'pf', 'dd', 'hold'],
-    row2: ['inbox', 'live', 'opps'],
-    row3: ['equity', 'minical'],
+    row2: ['inbox', 'live'],
+    row3: ['equity', 'minical', 'opps'],
     row4: ['sessions', 'streak', 'setups']
   };
 
@@ -1137,31 +1137,6 @@
           <div class="dash-card dash-live" data-dash-card="live" data-dash-group="row2" draggable="true">
             <div id="dashLiveHost" class="lx-live"></div>
           </div>
-          <div class="dash-card" data-dash-card="opps" data-dash-group="row2" draggable="true">
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              <div class="dash-card-hd">
-                <h3>Missed Opportunities</h3>
-                <span class="dash-pill amber">Queue: ${s.openOpps.length}</span>
-              </div>
-              ${s.openOpps.length ? `<div class="dash-opp-stack">
-                ${s.openOpps.slice(0, 3).map(o => {
-                  const dirLbl = o.direction === 'long' ? 'LONG' : o.direction === 'short' ? 'SHORT' : 'OPP';
-                  const reason = (o.missReasons && o.missReasons[0])
-                    ? (typeof t === 'function' ? t(o.missReasons[0]) : o.missReasons[0])
-                    : 'To Review';
-                  const note = String(o.notes || '').split('\n')[0].trim() || 'Click to open screenshots & details';
-                  return `<div class="dash-opp-card" data-dash-opp="${escHtml(o.id)}">
-                    <div class="dash-opp-top">
-                      <span class="dash-opp-title">${escHtml((o.date || '').slice(5))} · ${dirLbl}${o.time ? ' · ' + escHtml(o.time) : ''}</span>
-                      <span class="dash-loss" style="font-size:11.5px;font-weight:600;">${escHtml(reason)}</span>
-                    </div>
-                    <div class="dash-opp-note">${escHtml(note)}</div>
-                  </div>`;
-                }).join('')}
-              </div>` : `<div class="dash-empty">No pending missed setups — queue is clean.</div>`}
-            </div>
-            <button type="button" class="dash-dashed-btn" data-dash-action="log-opp">+ Quick-Log Missed Setup (Ctrl+V)</button>
-          </div>
         </div>
         </div>
 
@@ -1199,6 +1174,31 @@
             <div class="dash-cal-foot">
               <span class="dash-win">${cal.greenDays} Green</span> · <span class="dash-loss">${cal.redDays} Red</span>${cal.targetHits > 0 ? ` · <span class="dash-amber">✓ ${cal.targetHits} Target</span>` : ''}
             </div>
+          </div>
+          <div class="dash-card" data-dash-card="opps" data-dash-group="row3" draggable="true">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="dash-card-hd">
+                <h3>Missed Opportunities</h3>
+                <span class="dash-pill amber">Queue: ${s.openOpps.length}</span>
+              </div>
+              ${s.openOpps.length ? `<div class="dash-opp-stack">
+                ${s.openOpps.slice(0, 2).map(o => {
+                  const dirLbl = o.direction === 'long' ? 'LONG' : o.direction === 'short' ? 'SHORT' : 'OPP';
+                  const reason = (o.missReasons && o.missReasons[0])
+                    ? (typeof t === 'function' ? t(o.missReasons[0]) : o.missReasons[0])
+                    : 'To Review';
+                  const note = String(o.notes || '').split('\n')[0].trim() || 'Click to open screenshots & details';
+                  return `<div class="dash-opp-card" data-dash-opp="${escHtml(o.id)}">
+                    <div class="dash-opp-top">
+                      <span class="dash-opp-title">${escHtml((o.date || '').slice(5))} · ${dirLbl}${o.time ? ' · ' + escHtml(o.time) : ''}</span>
+                      <span class="dash-loss" style="font-size:11.5px;font-weight:600;">${escHtml(reason)}</span>
+                    </div>
+                    <div class="dash-opp-note">${escHtml(note)}</div>
+                  </div>`;
+                }).join('')}
+              </div>` : `<div class="dash-empty">No pending missed setups — queue is clean.</div>`}
+            </div>
+            <button type="button" class="dash-dashed-btn" data-dash-action="log-opp">+ Quick-Log Missed Setup (Ctrl+V)</button>
           </div>
         </div>
         </div>

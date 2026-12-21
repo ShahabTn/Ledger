@@ -127,7 +127,7 @@
     if (pos) { lv.push(pos.price_open); if (near(pos.sl)) lv.push(pos.sl); if (near(pos.tp)) lv.push(pos.tp); }
     var lo = Math.min.apply(null, lv), hi = Math.max.apply(null, lv), pad = (hi - lo) * 0.06 || 0.5;
     lo -= pad; hi += pad;
-    var W = big ? 900 : 420, H = big ? 500 : SIZE_H[S.size], L = 6, R = W - 94, T = 12, B = H - 32;
+    var W = big ? 900 : 560, H = big ? 500 : 270, L = 6, R = W - 94, T = 12, B = H - 32;
     var Y = function (v) { return +(T + (hi - v) / (hi - lo) * (B - T)).toFixed(1); };
     var step = (R - L) / C.length, bw = Math.max(1.5, Math.min(big ? 16 : 14, step * 0.62));
     var uw = '', dw = '', ub = '', db = '';
@@ -256,8 +256,13 @@
       'Floating <b class="' + (fl >= 0 ? 'dash-win' : 'dash-loss') + '">' + money(fl) + '</b> \u00b7 ' + S.positions.length + ' open';
     var foot = '<div class="lx-live-foot"><span>' + tot + '</span><span>' + esc(label) + '</span></div>' +
       (S.note ? '<div class="lx-live-note">' + esc(S.note) + (stale && S.src !== 'feed' ? ' <button type="button" class="lx-live-sw" data-live-act="reconnect">Reconnect</button>' : '') + '</div>' : '');
+    var cs = [30, 40, 60, 120].map(function (n) {
+      var on = n === S.n;
+      return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-set="n:' + n + '" aria-pressed="' + on + '" title="' + n + ' candles">' + n + '</button>';
+    }).join('');
+    var exp = '<button type="button" class="lx-live-sw lx-live-exp" data-live-act="' + (big ? 'close' : 'expand') + '" title="' + (big ? 'Close' : 'Open a big view') + '">' + (big ? '\u2715' : '\u2922') + '</button>';
     return '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
-      '<div class="lx-live-key"><span>Source</span><div class="lx-live-sws">' + sw + '</div></div></div>' + tools(big) + stats + body + timer + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') + foot;
+      '<div class="lx-live-ctl"><div class="lx-live-sws" title="Price source">' + sw + '</div><div class="lx-live-sws" title="Candles shown">' + cs + '</div>' + exp + '</div></div>' + stats + body + timer + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') + foot;
   }
 
   function setOpt(k, v) {

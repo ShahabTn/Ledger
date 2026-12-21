@@ -180,14 +180,13 @@
 /* Row 2: Action Workspace (2.25fr MT5 Inbox + 1fr Missed Opps — zero horizontal clipping) */
 .dash-row2 {
   display: grid;
-  grid-template-columns: 1.3fr 1fr;
+  grid-template-columns: 1.5fr 1fr;
   gap: 14px;
 }
 
 /* Left: Inbox over Missed Opps. Right: the Live chart runs the full height. */
-.dash-row2 > [data-dash-card="inbox"] { grid-column: 1; grid-row: 1; justify-content: flex-start; }
-.dash-row2 > [data-dash-card="opps"] { grid-column: 1; grid-row: 2; }
-.dash-row2 > [data-dash-card="live"] { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-start; }
+.dash-row2 > [data-dash-card="inbox"] { justify-content: flex-start; }
+.dash-row2 > [data-dash-card="live"] { justify-content: flex-start; }
 @media (max-width: 1020px) { .dash-row2 > [data-dash-card] { grid-column: auto !important; grid-row: auto !important; } }
 .dash-live { padding: 12px 14px; }
 .lx-live-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -251,7 +250,7 @@
 /* Row 3: 7fr Equity Curve + 5fr Mini Calendar */
 .dash-row3 {
   display: grid;
-  grid-template-columns: 7fr 5fr;
+  grid-template-columns: 1.3fr 1fr .85fr;
   gap: 14px;
 }
 
@@ -870,3 +869,18 @@
 .lx-notes-sub button { border: 0; background: transparent; color: var(--ink-soft); font: inherit; font-size: 12.5px; font-weight: 600; padding: 5px 14px; border-radius: 7px; cursor: pointer; }
 .lx-notes-sub button:hover { color: var(--ink); }
 .lx-notes-sub button.on { background: var(--gold); color: var(--lx-accent-fg, #111); }
+
+/* Compact live card: one slim header row, chart takes the space */
+.lx-live-hd { flex-wrap: nowrap; gap: 8px; margin-bottom: 4px; }
+.lx-live-ctl { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.lx-live-ctl .lx-live-sw { min-height: 22px; padding: 0 7px; font-size: 11px; }
+.lx-live-ctl .lx-live-exp { margin-left: 0; padding: 0 6px; }
+.lx-live-title h3 { font-size: 13.5px; white-space: nowrap; }
+.lx-live-big { font-size: 22px; }
+.lx-live-price { margin: 0 0 2px; }
+.dash-live { padding: 8px 10px; gap: 4px; }
+.dash-opp-card { padding: 7px 10px; }
+.dash-row3 .dash-opp-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-row3 .dash-opp-top { gap: 6px; }
+.dash-card { padding: 9px 11px; }
+@media (max-width: 1100px) { .dash-row3 { grid-template-columns: 1fr 1fr; } }
