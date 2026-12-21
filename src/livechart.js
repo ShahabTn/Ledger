@@ -9,7 +9,7 @@
   'use strict';
   var KEY = 'lx.live.src';
   var POLL_MS = 2000, FEED_MS = 30000, RETRY_MS = 30000, KEEP = 120;
-  var SIZE_H = { s: 150, m: 230, l: 330 };
+  var SIZE_H = { s: 170, m: 260, l: 370 };
   var api = (window.ledgerFS && window.ledgerFS.tpManager) || null;
 
   var S = {

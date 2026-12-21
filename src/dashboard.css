@@ -184,9 +184,11 @@
   gap: 14px;
 }
 
-/* Inbox takes the tall left column; Live chart and Missed Opps stack on the right */
-.dash-row2 > [data-dash-card="inbox"] { grid-row: span 2; }
-@media (max-width: 1020px) { .dash-row2 > [data-dash-card="inbox"] { grid-row: auto; } }
+/* Left: Inbox over Missed Opps. Right: the Live chart runs the full height. */
+.dash-row2 > [data-dash-card="inbox"] { grid-column: 1; grid-row: 1; justify-content: flex-start; }
+.dash-row2 > [data-dash-card="opps"] { grid-column: 1; grid-row: 2; }
+.dash-row2 > [data-dash-card="live"] { grid-column: 2; grid-row: 1 / span 2; justify-content: flex-start; }
+@media (max-width: 1020px) { .dash-row2 > [data-dash-card] { grid-column: auto !important; grid-row: auto !important; } }
 .dash-live { padding: 12px 14px; }
 .lx-live-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .lx-live-title { display: flex; align-items: center; gap: 8px; }
