@@ -138,6 +138,8 @@ class Engine:
         self.lim_cache = {}                   # symbol -> (time, limits)
         self.apply_running = False
         self.digits_cache = {}
+        self.selected = set()                 # symbols already added to Market Watch
+        self.last_path = None                 # terminal path used by the last connect
         # Retry / reconciliation timing (overridable in unit tests; always slept outside self.lock)
         self.retry_delay = 0.15
         self.reconcile_delay = 0.3
@@ -449,11 +451,12 @@ class Engine:
         # Without a path MT5 sometimes can't find the terminal (always under Wine on Mac),
         # so fall back to every terminal64.exe found in Program Files.
         attempts = [path] if path else [None] + find_terminals()
-        ok, errors = False, []
+        ok, errors, ok_path = False, [], None
         for attempt in attempts:
             with self.lock:
                 ok = mt5.initialize(attempt, **kwargs) if attempt else mt5.initialize(**kwargs)
             if ok:
+                ok_path = attempt
                 log(f"connected via {attempt or 'auto-detect'}")
                 break
             errors.append(f"{attempt or 'auto-detect'}: {self.last_error()}")
@@ -461,6 +464,8 @@ class Engine:
             raise EngineError("Could not connect to MT5. Is the terminal running and logged in? "
                               + " | ".join(errors))
         self.connected = True
+        self.last_path = ok_path
+        self.selected.clear()
         self.digits_cache.clear()
         data = {"account": self.account(), "positions": self.positions()}
         self.start_polling()
@@ -494,16 +499,36 @@ class Engine:
                     symbol = x.symbol
                     break
             symbol = symbol or "XAUUSD"
-        count = max(10, min(int(p.get("count") or 60), 500))
+        count = max(2, min(int(p.get("count") or 60), 500))
+        if symbol not in self.selected:
+            with self.lock:
+                mt5.symbol_select(symbol, True)
+            self.selected.add(symbol)
+        rates = None
+        # The terminal link can hiccup ("IPC send failed", code -10001), most often
+        # under Wine on a Mac. Retry briefly, and re-attach once, before giving up.
+        for attempt in range(3):
+            with self.lock:
+                rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M1, 0, count)
+            if rates is not None and len(rates) > 0:
+                break
+            err = self.last_error()
+            if attempt == 1 and err and err[0] == -10001 and self.last_path is not None:
+                with self.lock:
+                    mt5.initialize(self.last_path) if self.last_path else mt5.initialize()
+            time.sleep(0.25)
         with self.lock:
-            mt5.symbol_select(symbol, True)
-            rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M1, 0, count)
             tick = mt5.symbol_info_tick(symbol)
         if rates is None or len(rates) == 0:
             raise EngineError(f"no candles for {symbol}: {self.last_error()}")
-        candles = [{"t": int(r["time"]), "o": float(r["open"]), "h": float(r["high"]),
-                    "l": float(r["low"]), "c": float(r["close"])} for r in rates]
-        bid = float(tick.bid) if tick is not None else candles[-1]["c"]
+        candles = []
+        for r in rates:
+            o, h, l, c = float(r["open"]), float(r["high"]), float(r["low"]), float(r["close"])
+            if min(o, h, l, c) > 0 and h >= l:        # drop broken bars
+                candles.append({"t": int(r["time"]), "o": o, "h": h, "l": l, "c": c})
+        if not candles:
+            raise EngineError(f"no usable candles for {symbol}")
+        bid = float(tick.bid) if tick is not None and tick.bid > 0 else candles[-1]["c"]
         return {"symbol": symbol, "candles": candles, "bid": bid,
                 "digits": self.digits(symbol)}
 

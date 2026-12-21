@@ -27,9 +27,19 @@
   }
 
   // ---- data -------------------------------------------------------------
+  // Join new candles onto the old ones by their minute; broken bars are skipped.
+  function merge(old, add) {
+    var by = {};
+    old.concat(add).forEach(function (k) {
+      if (k && isFinite(k.o + k.h + k.l + k.c) && k.o > 0 && k.h > 0 && k.l > 0 && k.c > 0 && k.h >= k.l) by[k.t] = k;
+    });
+    return Object.keys(by).map(Number).sort(function (a, b) { return a - b; }).slice(-KEEP).map(function (t) { return by[t]; });
+  }
+
   async function fromMT5() {
     if (!api) throw new Error('MT5 bridge not available');
-    var c = await api.request('get_candles', { count: KEEP, symbol: S.symbol === 'XAUUSD' ? '' : S.symbol });
+    var fresh = S.used === 'mt5' && S.candles.length >= KEEP - 5 && S.cSrc === 'mt5';
+    var c = await api.request('get_candles', { count: fresh ? 4 : KEEP, symbol: S.symbol === 'XAUUSD' ? '' : S.symbol });
     if (!c || !c.ok) {
       var msg = (c && c.error) || 'MT5 not answering';
       if (/not connected/i.test(msg) && Date.now() - S.lastConnect > RETRY_MS) {
@@ -40,7 +50,8 @@
       if (!c || !c.ok) throw new Error((c && c.error) || msg);
     }
     var d = c.data;
-    S.symbol = d.symbol; S.digits = d.digits || 2; S.candles = d.candles; S.bid = d.bid;
+    S.symbol = d.symbol; S.digits = d.digits || 2; S.bid = d.bid;
+    S.candles = merge(fresh ? S.candles : [], d.candles); S.cSrc = 'mt5';
     var p = await api.request('get_positions', {});
     S.positions = p && p.ok ? goldPositions(p.data.positions) : [];
     S.used = 'mt5'; S.note = ''; S.updated = Date.now();
@@ -55,7 +66,7 @@
     if (last && last.t === m) { last.h = Math.max(last.h, px); last.l = Math.min(last.l, px); last.c = px; }
     else S.feedCandles.push({ t: m, o: last ? last.c : px, h: px, l: px, c: px });
     if (S.feedCandles.length > KEEP) S.feedCandles.shift();
-    S.candles = S.feedCandles.slice(); S.bid = px; S.digits = 2; S.used = 'feed'; S.updated = Date.now();
+    S.candles = S.feedCandles.slice(); S.cSrc = 'feed'; S.bid = px; S.digits = 2; S.used = 'feed'; S.updated = Date.now();
     S.note = r.stale ? 'Feed is stale' : '';
   }
 
@@ -195,7 +206,7 @@
     if (!el || !el.isConnected) return;
     var dot = S.used === 'mt5' ? 'var(--win)' : S.used === 'feed' ? 'var(--lx-amber,var(--gold))' : 'var(--loss)';
     var fl = floating();
-    var label = S.used === 'mt5' ? 'From MT5, matches the terminal' : S.used === 'feed' ? 'Outside feed: estimate, may differ from your broker' : 'No data';
+    var label = S.used === 'mt5' ? 'From MT5, matches the terminal' : S.used === 'feed' ? 'Outside feed: estimate, may differ from your broker' : (S.candles.length > 1 ? 'Paused: last known prices' : 'No data');
     var sw = MODES.map(function (m) {
       var on = m[0] === S.src;
       return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-src="' + m[0] + '" aria-pressed="' + on + '" title="' + esc(m[2]) + '">' + m[1] + '</button>';
@@ -209,14 +220,15 @@
         '<span class="lx-live-chg ' + (d >= 0 ? 'dash-win' : 'dash-loss') + '">' + (d >= 0 ? '\u25B2 +' : '\u25BC \u2212') + fx(Math.abs(d)) + ' <small>' + mins + 'm</small></span>' +
         '<span class="lx-live-hl">H <b>' + fx(hi) + '</b> \u00b7 L <b>' + fx(lo) + '</b></span></div>';
     }
-    var body = C.length > 1 ? chartSvg() : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices\u2026') + '</div>';
+    var stale = S.used === 'off';
+    var body = C.length > 1 ? '<div' + (stale ? ' class="lx-live-stale"' : '') + '>' + chartSvg() + '</div>' : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices\u2026') + '</div>';
     var elapsed = (Date.now() / 1000) % 60;
     var timer = C.length > 1 ? '<div class="lx-live-timer" title="Time until the next 1-minute candle"><i style="animation-delay:-' + elapsed.toFixed(1) + 's"></i></div>' : '';
     var rails = S.positions.slice(0, 3).map(rail).join('') + (S.positions.length > 3 ? '<div class="lx-live-note">+' + (S.positions.length - 3) + ' more open</div>' : '');
     var tot = fl == null ? (S.used === 'off' ? '' : 'No open gold positions') :
       'Floating <b class="' + (fl >= 0 ? 'dash-win' : 'dash-loss') + '">' + money(fl) + '</b> \u00b7 ' + S.positions.length + ' open';
     var foot = '<div class="lx-live-foot"><span>' + tot + '</span><span>' + esc(label) + '</span></div>' +
-      (S.note && C.length > 1 ? '<div class="lx-live-note">' + esc(S.note) + '</div>' : '');
+      (S.note ? '<div class="lx-live-note">' + esc(S.note) + (stale && S.src !== 'feed' ? ' <button type="button" class="lx-live-sw" data-live-act="reconnect">Reconnect</button>' : '') + '</div>' : '');
     el.innerHTML = '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
       '<div class="lx-live-key"><span>Source</span><div class="lx-live-sws">' + sw + '</div></div></div>' + stats + body + timer + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') + foot;
   }
@@ -227,6 +239,8 @@
     if (!el.__lxLive) {
       el.__lxLive = true;
       el.addEventListener('click', function (e) {
+        var rc = e.target.closest('[data-live-act="reconnect"]');
+        if (rc) { e.stopPropagation(); S.lastConnect = 0; S.note = 'Reconnecting to MT5\u2026'; paint(); api && api.request('connect', {}).then(function () { tick(); }); return; }
         var b = e.target.closest('[data-live-src]');
         if (!b) return;
         e.stopPropagation();
