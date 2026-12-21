@@ -69,7 +69,7 @@
   const DEFAULT_DASH_LAYOUT = {
     rows: ['kpis', 'row2', 'row3', 'row4'],
     kpis: ['net', 'wr', 'pf', 'dd', 'hold', 'sizegauge'],
-    row2: ['inbox', 'opps'],
+    row2: ['inbox', 'live', 'opps'],
     row3: ['equity', 'minical'],
     row4: ['sessions', 'streak', 'setups']
   };
@@ -88,7 +88,9 @@
         return {
           rows: normOrder(raw.rows, DEFAULT_DASH_LAYOUT.rows),
           kpis: normOrder(raw.kpis, DEFAULT_DASH_LAYOUT.kpis),
-          row2: normOrder(raw.row2, DEFAULT_DASH_LAYOUT.row2),
+          row2: normOrder(Array.isArray(raw.row2) && !raw.row2.includes('live')
+            ? raw.row2.reduce((a, k) => { a.push(k); if (k === 'inbox') a.push('live'); return a; }, [])
+            : raw.row2, DEFAULT_DASH_LAYOUT.row2),
           row3: normOrder(raw.row3, DEFAULT_DASH_LAYOUT.row3),
           row4: normOrder(raw.row4, DEFAULT_DASH_LAYOUT.row4)
         };
@@ -1433,6 +1435,9 @@
             </div>` : `<div class="dash-empty">No MT5 campaigns loaded yet — connect your EA in the MT5 tab.</div>`}
           </div>
 
+          <div class="dash-card dash-live" data-dash-card="live" data-dash-group="row2" draggable="true">
+            <div id="dashLiveHost" class="lx-live"></div>
+          </div>
           <div class="dash-card" data-dash-card="opps" data-dash-group="row2" draggable="true">
             <div style="display:flex;flex-direction:column;gap:10px;">
               <div class="dash-card-hd">
@@ -1586,6 +1591,9 @@
         </div>
       </div>
     `;
+
+    // Live 1-minute chart card (src/livechart.js keeps its own timer and state)
+    if (window.LedgerLive) window.LedgerLive.mount(host.querySelector('#dashLiveHost'));
 
     // Apply persisted row & card ordering
     const dashWrap = host.querySelector('.dash-wrap');

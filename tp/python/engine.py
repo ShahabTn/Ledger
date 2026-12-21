@@ -480,6 +480,33 @@ class Engine:
         self.require_connected()
         return {"positions": self.positions(), "account": self.account()}
 
+    def cmd_get_candles(self, p):
+        """Last N one-minute candles for the live chart on the Dashboard.
+        Read-only. Picks the gold symbol from open positions when none is given
+        (brokers add suffixes such as XAUUSD.m), else falls back to XAUUSD."""
+        self.require_connected()
+        symbol = (p.get("symbol") or "").strip()
+        if not symbol:
+            with self.lock:
+                ps = mt5.positions_get() or []
+            for x in ps:
+                if "XAU" in x.symbol.upper():
+                    symbol = x.symbol
+                    break
+            symbol = symbol or "XAUUSD"
+        count = max(10, min(int(p.get("count") or 60), 500))
+        with self.lock:
+            mt5.symbol_select(symbol, True)
+            rates = mt5.copy_rates_from_pos(symbol, mt5.TIMEFRAME_M1, 0, count)
+            tick = mt5.symbol_info_tick(symbol)
+        if rates is None or len(rates) == 0:
+            raise EngineError(f"no candles for {symbol}: {self.last_error()}")
+        candles = [{"t": int(r["time"]), "o": float(r["open"]), "h": float(r["high"]),
+                    "l": float(r["low"]), "c": float(r["close"])} for r in rates]
+        bid = float(tick.bid) if tick is not None else candles[-1]["c"]
+        return {"symbol": symbol, "candles": candles, "bid": bid,
+                "digits": self.digits(symbol)}
+
     def cmd_preview_tp(self, p):
         self.require_connected()
         return self.build_plan(p)
@@ -1266,6 +1293,7 @@ def main():
         "connect": engine.cmd_connect,
         "disconnect": engine.cmd_disconnect,
         "get_positions": engine.cmd_get_positions,
+        "get_candles": engine.cmd_get_candles,
         "preview_tp": engine.cmd_preview_tp,
         "apply_tp": engine.cmd_apply_tp,
         "lock_profit": engine.cmd_lock_profit,

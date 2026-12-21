@@ -12,6 +12,7 @@ POSITION_TYPE_BUY = 0
 POSITION_TYPE_SELL = 1
 TRADE_ACTION_SLTP = 6
 TRADE_ACTION_DEAL = 1
+TIMEFRAME_M1 = 1
 ORDER_TYPE_BUY = 0
 ORDER_TYPE_SELL = 1
 ORDER_FILLING_FOK = 0
@@ -166,6 +167,31 @@ def symbol_info_tick(symbol):
         _move()
         bid, ask = _bid_ask(symbol)
     return SimpleNamespace(bid=bid, ask=ask, time=int(time.time()))
+
+
+def copy_rates_from_pos(symbol, _timeframe, _start, count):
+    """Fake one-minute candles ending at the current price (seeded per minute)."""
+    if symbol not in _SYMBOLS:
+        return None
+    d = _SYMBOLS[symbol]
+    with _lock:
+        _move()
+        cur = _prices[symbol]
+    minute = int(time.time()) // 60
+    out = []
+    price = cur
+    for i in range(count):
+        m = minute - i
+        r = random.Random(m)
+        step = d["step"] * d["point"] * 3
+        c = price
+        o = c - r.uniform(-step, step)
+        h = max(o, c) + r.uniform(0, step / 2)
+        l = min(o, c) - r.uniform(0, step / 2)
+        out.append({"time": m * 60, "open": o, "high": h, "low": l, "close": c})
+        price = o
+    out.reverse()
+    return out
 
 
 def positions_get(symbol=None, group=None, ticket=None):

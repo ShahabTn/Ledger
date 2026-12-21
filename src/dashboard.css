@@ -184,6 +184,21 @@
   gap: 14px;
 }
 
+/* Inbox takes the tall left column; Live chart and Missed Opps stack on the right */
+.dash-row2 > [data-dash-card="inbox"] { grid-row: span 2; }
+@media (max-width: 1020px) { .dash-row2 > [data-dash-card="inbox"] { grid-row: auto; } }
+.dash-live { padding: 12px 14px; }
+.lx-live-hd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.lx-live-title { display: flex; align-items: center; gap: 8px; }
+.lx-live-title h3 { margin: 0; font-size: 15px; }
+.lx-live-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.lx-live-key { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+.lx-live-sws { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: var(--lx-surface, var(--paper-deep)); }
+.lx-live-sw { min-height: 24px; padding: 0 9px; border-radius: 6px; border: 0; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; background: transparent; color: var(--ink-soft); }
+.lx-live-sw.on { background: var(--gold); color: var(--lx-accent-fg, #111); }
+.lx-live-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+.lx-live-note { margin-top: 4px; font-size: 11px; color: var(--lx-amber, var(--gold)); }
+
 /* Row 3: 7fr Equity Curve + 5fr Mini Calendar */
 .dash-row3 {
   display: grid;
