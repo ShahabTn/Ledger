@@ -122,7 +122,16 @@
       if (k.c >= k.o) { uw += wk; ub += bd; } else { dw += wk; db += bd; }
     });
     var cur = S.bid != null ? S.bid : C[C.length - 1].c;
-    var out = '<path d="' + uw + '" stroke="var(--chart-green,#62D58B)" stroke-width="1.2" fill="none"/>' +
+    var out = '';
+    for (var g = 1; g <= 3; g++) { var gy = T + (B - T) * g / 4; out += '<line x1="' + L + '" x2="' + R + '" y1="' + gy + '" y2="' + gy + '" stroke="var(--line)" stroke-width="0.6" opacity=".7"/>'; }
+    if (pos) {
+      var ei = 0;
+      for (var q = 0; q < C.length; q++) { if (C[q].t + 60 > pos.time) { ei = q; break; } }
+      var zx = +(L + ei * step).toFixed(1), buy = pos.type === 'buy', inProfit = buy ? cur >= pos.price_open : cur <= pos.price_open;
+      var zy1 = Math.min(Y(pos.price_open), Y(cur)), zh = Math.abs(Y(pos.price_open) - Y(cur));
+      out += '<rect x="' + zx + '" y="' + zy1 + '" width="' + (R - zx) + '" height="' + Math.max(zh, 1) + '" fill="' + (inProfit ? 'var(--win)' : 'var(--loss)') + '" opacity=".16"/>';
+    }
+    out += '<path d="' + uw + '" stroke="var(--chart-green,#62D58B)" stroke-width="1.2" fill="none"/>' +
       '<path d="' + dw + '" stroke="var(--chart-red,#EE6B6B)" stroke-width="1.2" fill="none"/>' +
       '<path d="' + ub + '" fill="var(--chart-green,#62D58B)"/><path d="' + db + '" fill="var(--chart-red,#EE6B6B)"/>';
     function line(v, col, dash) {
@@ -144,6 +153,8 @@
       entryTag = tag(pos.price_open, 'Entry ' + fx(pos.price_open), 'var(--gold)', 'var(--lx-accent-fg,#17130B)');
       if (Math.abs(Y(pos.price_open) - Y(cur)) < 20) curTag = tag(cur, fx(cur), 'var(--ink)', 'var(--paper)', Y(cur) <= Y(pos.price_open) ? -13 : 13);
     }
+    var lastX = +(L + (C.length - 1) * step + step / 2).toFixed(1);
+    out += '<circle cx="' + lastX + '" cy="' + Y(cur) + '" r="2.6" fill="var(--ink)"/><circle cx="' + lastX + '" cy="' + Y(cur) + '" r="3" fill="none" stroke="var(--ink)" stroke-width="1"><animate attributeName="r" values="3;9;3" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="2s" repeatCount="indefinite"/></circle>';
     out += entryTag + curTag;
     [4, Math.floor(C.length / 2), C.length - 4].forEach(function (i) {
       var d = new Date(C[Math.max(0, Math.min(C.length - 1, i))].t * 1000);
@@ -157,6 +168,28 @@
     ['feed', 'Outside feed', 'Free internet price. Can differ a little from your broker, and profit is an estimate. Works with MT5 closed.'],
     ['auto', 'Auto', 'Uses MT5 while it answers and switches to the outside feed if MT5 closes.']];
 
+  function posProfit(p) {
+    if (S.used === 'mt5') return (p.profit || 0) + (p.swap || 0);
+    if (S.bid == null) return 0;
+    return (p.type === 'buy' ? S.bid - p.price_open : p.price_open - S.bid) * p.volume * 100;
+  }
+
+  // One bar per open trade: SL on the left, TP on the right, a marker where price is now.
+  function rail(p) {
+    var cur = S.bid, sgn = p.type === 'buy' ? 1 : -1, u = function (v) { return sgn * v; };
+    var move = Math.abs(cur - p.price_open), pad = Math.max(move * 1.4, 1.5);
+    var lo = p.sl ? u(p.sl) : u(p.price_open) - pad, hi = p.tp ? u(p.tp) : u(p.price_open) + pad;
+    lo = Math.min(lo, u(cur) - 0.05 * (hi - lo)); hi = Math.max(hi, u(cur) + 0.05 * (hi - lo));
+    var pc = function (v) { return Math.max(0, Math.min(100, (u(v) - lo) / (hi - lo) * 100)); };
+    var e = pc(p.price_open), c = pc(cur), prof = posProfit(p), win = prof >= 0;
+    var a = Math.min(e, c), w = Math.abs(c - e);
+    return '<div class="lx-rail"><span class="lx-rail-pill ' + (sgn > 0 ? 'buy' : 'sell') + '">' + (sgn > 0 ? 'BUY' : 'SELL') + ' ' + fx(p.volume, 2) + '</span>' +
+      '<div class="lx-rail-bar" title="' + (p.sl ? 'SL ' + fx(p.sl) : 'no SL') + '  \u2192  Entry ' + fx(p.price_open) + '  \u2192  ' + (p.tp ? 'TP ' + fx(p.tp) : 'no TP') + '">' +
+      '<i class="lx-rail-fill ' + (win ? 'w' : 'l') + '" style="left:' + a + '%;width:' + w + '%"></i>' +
+      '<i class="lx-rail-entry" style="left:' + e + '%"></i><i class="lx-rail-now" style="left:' + c + '%"></i></div>' +
+      '<b class="' + (win ? 'dash-win' : 'dash-loss') + '">' + money(prof) + '</b></div>';
+  }
+
   function paint() {
     var el = S.el;
     if (!el || !el.isConnected) return;
@@ -167,14 +200,25 @@
       var on = m[0] === S.src;
       return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-src="' + m[0] + '" aria-pressed="' + on + '" title="' + esc(m[2]) + '">' + m[1] + '</button>';
     }).join('');
-    var body = S.candles.length > 1 ? chartSvg()
-      : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices…') + '</div>';
-    var foot = '<div class="lx-live-foot"><span>' +
-      (fl == null ? (S.used === 'off' ? '' : 'No open gold positions') : 'Floating <b class="' + (fl >= 0 ? 'dash-win' : 'dash-loss') + '">' + money(fl) + '</b> \u00b7 ' + S.positions.length + ' open') +
-      '</span><span>' + esc(label) + '</span></div>' +
-      (S.note && S.candles.length > 1 ? '<div class="lx-live-note">' + esc(S.note) + '</div>' : '');
-    el.innerHTML = '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
-      '<div class="lx-live-key"><span>Source</span><div class="lx-live-sws">' + sw + '</div></div></div>' + body + foot;
+    var C = S.candles, stats = '';
+    if (C.length > 1) {
+      var cur = S.bid != null ? S.bid : C[C.length - 1].c, first = C[0].o, d = cur - first;
+      var hi = Math.max.apply(null, C.map(function (k) { return k.h; })), lo = Math.min.apply(null, C.map(function (k) { return k.l; }));
+      var mins = Math.max(1, Math.round((C[C.length - 1].t - C[0].t) / 60));
+      stats = '<div class="lx-live-price"><span class="lx-live-big">' + fx(cur) + '</span>' +
+        '<span class="lx-live-chg ' + (d >= 0 ? 'dash-win' : 'dash-loss') + '">' + (d >= 0 ? '\u25B2 +' : '\u25BC \u2212') + fx(Math.abs(d)) + ' <small>' + mins + 'm</small></span>' +
+        '<span class="lx-live-hl">H <b>' + fx(hi) + '</b> \u00b7 L <b>' + fx(lo) + '</b></span></div>';
+    }
+    var body = C.length > 1 ? chartSvg() : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices\u2026') + '</div>';
+    var elapsed = (Date.now() / 1000) % 60;
+    var timer = C.length > 1 ? '<div class="lx-live-timer" title="Time until the next 1-minute candle"><i style="animation-delay:-' + elapsed.toFixed(1) + 's"></i></div>' : '';
+    var rails = S.positions.slice(0, 3).map(rail).join('') + (S.positions.length > 3 ? '<div class="lx-live-note">+' + (S.positions.length - 3) + ' more open</div>' : '');
+    var tot = fl == null ? (S.used === 'off' ? '' : 'No open gold positions') :
+      'Floating <b class="' + (fl >= 0 ? 'dash-win' : 'dash-loss') + '">' + money(fl) + '</b> \u00b7 ' + S.positions.length + ' open';
+    var foot = '<div class="lx-live-foot"><span>' + tot + '</span><span>' + esc(label) + '</span></div>' +
+      (S.note && C.length > 1 ? '<div class="lx-live-note">' + esc(S.note) + '</div>' : '');
+    el.innerHTML = '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
+      '<div class="lx-live-key"><span>Source</span><div class="lx-live-sws">' + sw + '</div></div></div>' + stats + body + timer + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') + foot;
   }
 
   function mount(el) {

@@ -197,6 +197,28 @@
 .lx-live-sw { min-height: 24px; padding: 0 9px; border-radius: 6px; border: 0; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0; background: transparent; color: var(--ink-soft); }
 .lx-live-sw.on { background: var(--gold); color: var(--lx-accent-fg, #111); }
 .lx-live-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+.lx-live-dot { animation: lxPulse 1.6s ease-out infinite; }
+@keyframes lxPulse { 0% { box-shadow: 0 0 0 0 currentColor; } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.lx-live-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 2px 0 4px; }
+.lx-live-big { font-family: var(--lx-mono, 'Space Mono', ui-monospace, monospace); font-size: 26px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.lx-live-chg { font-size: 13px; font-weight: 600; }
+.lx-live-chg small { font-weight: 500; color: var(--ink-soft); }
+.lx-live-hl { margin-left: auto; font-size: 11.5px; color: var(--ink-soft); }
+.lx-live-hl b { color: var(--ink); font-weight: 600; }
+.lx-live-timer { height: 2px; border-radius: 2px; background: var(--line); margin: 2px 0 8px; overflow: hidden; }
+.lx-live-timer i { display: block; height: 100%; background: var(--gold); transform-origin: left; animation: lxTick 60s linear infinite; }
+@keyframes lxTick { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.lx-rails { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.lx-rail { display: grid; grid-template-columns: 78px 1fr auto; align-items: center; gap: 10px; font-size: 12.5px; }
+.lx-rail b { font-family: var(--lx-mono, 'Space Mono', ui-monospace, monospace); min-width: 70px; text-align: right; }
+.lx-rail-pill { font-size: 10.5px; font-weight: 700; padding: 3px 7px; border-radius: 6px; text-align: center; letter-spacing: .02em; }
+.lx-rail-pill.buy { background: var(--win-soft); color: var(--win); }
+.lx-rail-pill.sell { background: var(--loss-soft); color: var(--loss); }
+.lx-rail-bar { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--loss-soft), var(--lx-surface, var(--paper-deep)) 45%, var(--win-soft)); }
+.lx-rail-bar i { position: absolute; top: 0; height: 100%; }
+.lx-rail-fill.w { background: var(--win); opacity: .6; } .lx-rail-fill.l { background: var(--loss); opacity: .6; }
+.lx-rail-entry { width: 2px; margin-left: -1px; background: var(--gold); top: -3px !important; height: 14px !important; }
+.lx-rail-now { width: 10px; height: 10px !important; top: -1px !important; margin-left: -5px; border-radius: 50%; background: var(--ink); border: 2px solid var(--lx-card-bg); }
 .lx-live-note { margin-top: 4px; font-size: 11px; color: var(--lx-amber, var(--gold)); }
 
 /* Row 3: 7fr Equity Curve + 5fr Mini Calendar */
