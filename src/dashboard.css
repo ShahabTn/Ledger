@@ -907,3 +907,30 @@
 #mainTabs.tabs { padding: 6px 0 !important; margin-bottom: 8px !important; }
 .panel.active { margin-top: 0 !important; padding-top: 0 !important; }
 #panel-calendar .rev-subbar { padding: 4px !important; margin-bottom: 7px !important; }
+
+/* Log page: tighter rows */
+#panel-log .log-modebar { margin-bottom: 6px !important; padding-bottom: 6px !important; }
+#panel-log .urow { margin-bottom: 5px !important; gap: 6px !important; }
+#panel-log .field { margin-bottom: 5px !important; }
+#panel-log .urow .field { margin-bottom: 0 !important; }
+#panel-log .chips { gap: 4px !important; }
+#panel-log .chip { padding-top: 3px !important; padding-bottom: 3px !important; }
+#panel-log .shotrow { margin-bottom: 3px !important; gap: 6px !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+/* MT5 page: less space between the header, number boxes and table */
+#panel-stats .mt5-topstrip { margin-bottom: 6px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+#panel-stats #mtAnSection { margin-top: 0 !important; }
+#panel-stats #mtAnKpiGrid { margin: 0 0 6px !important; gap: 5px !important; }
+#panel-stats #mtAnKpiGrid .stat { padding-top: 7px !important; padding-bottom: 7px !important; }
+#panel-stats .card { padding: 6px 8px !important; }
+#panel-stats .mtAnCampTools { margin-bottom: 4px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+/* Cockpit page */
+#panel-cockpit .lx-ck-top { margin-bottom: 6px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+#panel-cockpit .lx-ck-grid { gap: 6px !important; margin-top: 0 !important; }
+#panel-cockpit .lx-ck-box { margin-bottom: 0 !important; }
+#panel-cockpit .lx-ck-row { margin-bottom: 4px !important; }
+#panel-cockpit .lx-ck-presets { margin-bottom: 4px !important; }
+#panel-cockpit .lx-ck-lock { margin-bottom: 6px !important; }
+#panel-cockpit .lx-ck-all { margin-bottom: 5px !important; }
+#panel-log .shotlist { gap: 2px !important; row-gap: 2px !important; }
+#panel-stats #mtAnAccountTabs { margin: 0 !important; }
+#panel-stats #mtAnAccountTabs:not(:empty) { margin-bottom: 5px !important; }
