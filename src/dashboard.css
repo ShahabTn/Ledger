@@ -1015,3 +1015,8 @@ html[data-nav="side"] .tabs .tab:not(.active) .tab-ic,
 html[data-nav="side"] .side-collapse-btn .side-col-ic { color: var(--gold); }
 html[data-nav="side"]:not([data-side-collapsed="1"]) .tabs .tab.active .tab-ic,
 html[data-nav="side"]:not([data-side-collapsed="1"]) .tabs .tab.active .tab-ic svg { color: var(--gold) !important; stroke: var(--gold) !important; }
+
+/* The side column stays put while the page scrolls. No left/right: it keeps its normal place across. */
+html[data-nav="side"] .side-col { position: fixed; }
+html[data-nav="side"] .app-main { margin-left: 200px; }
+html[data-nav="side"][data-side-collapsed="1"] .app-main { margin-left: 78px; }
