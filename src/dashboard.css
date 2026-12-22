@@ -934,3 +934,6 @@
 #panel-log .shotlist { gap: 2px !important; row-gap: 2px !important; }
 #panel-stats #mtAnAccountTabs { margin: 0 !important; }
 #panel-stats #mtAnAccountTabs:not(:empty) { margin-bottom: 5px !important; }
+#panel-stats #mtAnSection > .card > .mtAnCampTools { margin-top: 0 !important; }
+#panel-stats #mtAnSection > .card > :empty { display: none !important; }
+#panel-stats .mtAnCampHead { margin: 0 !important; padding: 0 !important; }
