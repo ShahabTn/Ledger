@@ -955,11 +955,15 @@
 .dash-hero-period { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Side bar panel: fills the column under the menu; exists only with the left sidebar */
+.side-col { display: contents; }
 #sideWidgets { display: none; }
-html[data-nav="side"] .tabs { height: calc(100vh - var(--mast-h, 0px) - 24px); box-sizing: border-box; overflow: hidden; }
-html[data-nav="side"] .tabs > :not(#sideWidgets):not(.tabspacer) { flex: 0 0 auto; }
-html[data-nav="side"] .tabs > .tabspacer { display: none; }
-html[data-nav="side"] #sideWidgets { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; border-top: 1px solid var(--line); }
+html[data-nav="side"] .side-col { display: flex; flex-direction: column; gap: 12px; flex: 0 0 auto; position: sticky;
+  top: calc(var(--mast-h, 0px) + 12px); height: calc(100vh - var(--mast-h, 0px) - 24px); }
+html[data-nav="side"] .side-col > .tabs { position: static; flex: 0 0 auto; }
+html[data-nav="side"] .side-col > .tabs > .tabspacer { display: none; }
+html[data-nav="side"] #sideWidgets { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; box-sizing: border-box;
+  width: 186px; padding: 4px 12px; background: var(--lx-panel); border: 1px solid var(--line); border-radius: var(--lx-radius); }
+html[data-nav="side"][data-side-collapsed="1"] #sideWidgets { width: 64px; padding: 4px 8px; }
 #sideWidgets section { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; overflow: hidden; padding: 6px 2px; }
 #sideWidgets section + section { border-top: 1px solid var(--line); }
 #sideWidgets .sw-today { flex: 1.2 1 0; }

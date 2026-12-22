@@ -987,11 +987,8 @@
 
   function renderSidePanel() {
     if (typeof document === 'undefined') return;
-    const nav = document.getElementById('mainTabs');
-    if (!nav) return;
-    let box = document.getElementById('sideWidgets');
-    if (document.documentElement.getAttribute('data-nav') !== 'side') { if (box) box.remove(); return; }
-    if (!box) { box = document.createElement('div'); box.id = 'sideWidgets'; nav.appendChild(box); }
+    const box = document.getElementById('sideWidgets');
+    if (!box || document.documentElement.getAttribute('data-nav') !== 'side') return;
     let camps = [], plan = null;
     try { if (typeof mtAnVisibleCampaigns === 'function') camps = mtAnVisibleCampaigns() || []; } catch (e) {}
     try { if (typeof lxToday === 'function') plan = lxToday(); } catch (e) {}
