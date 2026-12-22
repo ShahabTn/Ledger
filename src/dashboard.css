@@ -953,3 +953,55 @@
 .dash-hero-sw .dash-range { padding: 2px; gap: 1px; }
 .dash-hero-sw .dash-range button { padding: 2px 7px; font-size: 11px; min-height: 0; }
 .dash-hero-period { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Side bar panel: fills the column under the menu; exists only with the left sidebar */
+#sideWidgets { display: none; }
+html[data-nav="side"] .tabs { height: calc(100vh - var(--mast-h, 0px) - 24px); box-sizing: border-box; overflow: hidden; }
+html[data-nav="side"] .tabs > :not(#sideWidgets):not(.tabspacer) { flex: 0 0 auto; }
+html[data-nav="side"] .tabs > .tabspacer { display: none; }
+html[data-nav="side"] #sideWidgets { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden; border-top: 1px solid var(--line); }
+#sideWidgets section { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; overflow: hidden; padding: 6px 2px; }
+#sideWidgets section + section { border-top: 1px solid var(--line); }
+#sideWidgets .sw-today { flex: 1.2 1 0; }
+#sideWidgets .sw-brake { flex: .8 1 0; }
+#sideWidgets .sw-last { flex: 1.6 1 0; }
+#sideWidgets h4 { margin: 0; font-size: 13px; font-weight: 500; color: var(--ink-soft); }
+#sideWidgets .sw-note { font-size: 12px; color: var(--ink-soft); }
+#sideWidgets .sw-big { font-size: 30px; font-weight: 700; line-height: 1.1; }
+#sideWidgets .up { color: var(--win); }
+#sideWidgets .down { color: var(--loss); }
+#sideWidgets .sw-today.up .sw-big, #sideWidgets .sw-today.up .sw-short { color: var(--win); }
+#sideWidgets .sw-today.down .sw-big, #sideWidgets .sw-today.down .sw-short, #sideWidgets .sw-brake.hit .sw-note { color: var(--loss); }
+#sideWidgets .sw-bar { flex: 0 0 10px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+#sideWidgets .sw-bar span { display: block; height: 100%; background: var(--win); }
+#sideWidgets .down .sw-bar span { background: var(--loss); }
+#sideWidgets .sw-dots { display: flex; gap: 10px; }
+#sideWidgets .sw-dot { flex: 0 0 14px; width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+#sideWidgets .sw-dot.up { background: var(--win); }
+#sideWidgets .sw-dot.down { background: var(--loss); }
+#sideWidgets ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; justify-content: space-evenly; flex: 0 1 190px; min-height: 0; }
+#sideWidgets li { display: flex; align-items: center; gap: 8px; font-size: 12px; white-space: nowrap; }
+#sideWidgets li span { color: var(--ink-soft); }
+#sideWidgets li b { margin-left: auto; font-weight: 600; }
+#sideWidgets .sw-ring, #sideWidgets .sw-short { display: none; }
+
+/* compact sidebar: ring and dots only */
+html[data-side-collapsed="1"] #sideWidgets section { align-items: center; padding: 6px 0; }
+html[data-side-collapsed="1"] #sideWidgets :is(h4, .sw-big, .sw-bar, .sw-note, li span, li b) { display: none; }
+html[data-side-collapsed="1"] #sideWidgets .sw-ring { display: block; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%;
+  background: conic-gradient(var(--win) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 12%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px)); }
+html[data-side-collapsed="1"] #sideWidgets .down .sw-ring { background: conic-gradient(var(--loss) calc(var(--p) * 1%), color-mix(in srgb, var(--ink) 12%, transparent) 0); }
+html[data-side-collapsed="1"] #sideWidgets .sw-short { display: block; font-size: 13px; font-weight: 700; }
+html[data-side-collapsed="1"] #sideWidgets .sw-dots { flex-direction: column; gap: 9px; }
+html[data-side-collapsed="1"] #sideWidgets ul { align-items: center; }
+
+/* short windows: keep it readable */
+@media (max-height: 760px) {
+  #sideWidgets section { gap: 3px; padding: 1px 2px; }
+  #sideWidgets .sw-big { font-size: 20px; }
+  #sideWidgets h4, #sideWidgets .sw-note { font-size: 11px; line-height: 1.2; }
+  #sideWidgets li span { display: none; }
+  #sideWidgets .sw-last ul { flex-direction: row; justify-content: flex-start; gap: 8px; flex: 0 0 auto; }
+  #sideWidgets .sw-last li b { display: none; }
+}

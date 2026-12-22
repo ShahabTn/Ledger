@@ -930,6 +930,81 @@
     });
   }
 
+  /* ===== Side bar panel: Today, Loss brake, Last 5 (only with the left sidebar) ===== */
+  const SIDE_MAX_LOSSES = 3;
+  const SIDE_TXT = {
+    en: { today: 'Today', brake: 'Loss brake', last: 'Last 5', of: '{n} of {m}', stop: 'Stop for today', tgt: '{p}% of {v} target', cap: '{p}% of {v} max loss', none: 'No trades yet' },
+    de: { today: 'Heute', brake: 'Verlustbremse', last: 'Letzte 5', of: '{n} von {m}', stop: 'Schluss für heute', tgt: '{p}% vom Ziel {v}', cap: '{p}% vom Max-Verlust {v}', none: 'Noch keine Trades' },
+    fa: { today: 'امروز', brake: 'ترمز ضرر', last: '۵ معامله آخر', of: '{n} از {m}', stop: 'امروز کافی است', tgt: '{p}% از هدف {v}', cap: '{p}% از حد ضرر {v}', none: 'هنوز معامله‌ای نیست' }
+  };
+
+  function buildSidePanelData(camps, now) {
+    const today = localDayKey(now);
+    const closed = (camps || []).filter(c => c.closeTime && parseAnyDate(c.closeTime))
+      .sort((a, b) => parseAnyDate(b.closeTime) - parseAnyDate(a.closeTime));
+    const todays = closed.filter(c => localDayKey(c.closeTime) === today);
+    return {
+      pl: todays.reduce((a, c) => a + (Number(c.realizedPl) || 0), 0),
+      count: todays.length,
+      losses: todays.filter(c => Number(c.realizedPl) < 0).length,
+      last: closed.slice(0, 5).map(c => ({ pl: Number(c.realizedPl) || 0, at: parseAnyDate(c.closeTime) }))
+    };
+  }
+
+  function buildSidePanelHtml(d, plan, lang) {
+    const L = SIDE_TXT[lang] || SIDE_TXT.en;
+    const fill = (t, o) => t.replace(/\{(\w)\}/g, (_, k) => o[k]);
+    const tone = v => v > 0 ? 'up' : v < 0 ? 'down' : 'flat';
+    const limit = d.pl < 0 ? plan && plan.cap : plan && plan.target;
+    const pct = limit > 0 ? Math.round(Math.abs(d.pl) / limit * 100) : null;
+    const w = pct == null ? 0 : Math.min(100, pct);
+    const note = pct == null ? (d.count ? '' : L.none)
+      : fill(d.pl < 0 ? L.cap : L.tgt, { p: pct, v: '$' + Math.round(limit).toLocaleString('en-US') });
+    const n = Math.min(d.losses, SIDE_MAX_LOSSES);
+    const dots = Array.from({ length: SIDE_MAX_LOSSES }, (_, i) => `<i class="sw-dot${i < n ? ' down' : ''}"></i>`).join('');
+    const rows = d.last.map(x => {
+      const when = `${String(x.at.getDate()).padStart(2, '0')}.${String(x.at.getMonth() + 1).padStart(2, '0')} ${String(x.at.getHours()).padStart(2, '0')}:${String(x.at.getMinutes()).padStart(2, '0')}`;
+      return `<li title="${when} · ${fmtMoney(x.pl)}"><i class="sw-dot ${tone(x.pl)}"></i><span>${when}</span><b class="${tone(x.pl)}">${fmtMoney(x.pl)}</b></li>`;
+    }).join('');
+    return `<section class="sw-today ${tone(d.pl)}">
+        <h4>${L.today}</h4>
+        <div class="sw-ring" style="--p:${w}"></div>
+        <div class="sw-big">${d.pl ? fmtMoney(d.pl) : '$0'}</div>
+        <div class="sw-short">${d.pl > 0 ? '+' : d.pl < 0 ? '−' : ''}${Math.abs(Math.round(d.pl)).toLocaleString('en-US')}</div>
+        <div class="sw-bar"><span style="width:${w}%"></span></div>
+        <div class="sw-note">${note}</div>
+      </section>
+      <section class="sw-brake${d.losses >= SIDE_MAX_LOSSES ? ' hit' : ''}" title="${L.brake}: ${fill(L.of, { n: d.losses, m: SIDE_MAX_LOSSES })}">
+        <h4>${L.brake}</h4>
+        <div class="sw-dots">${dots}</div>
+        <div class="sw-note">${d.losses >= SIDE_MAX_LOSSES ? L.stop : fill(L.of, { n: d.losses, m: SIDE_MAX_LOSSES })}</div>
+      </section>
+      <section class="sw-last">
+        <h4>${L.last}</h4>
+        ${rows ? `<ul>${rows}</ul>` : `<div class="sw-note">${L.none}</div>`}
+      </section>`;
+  }
+
+  function renderSidePanel() {
+    if (typeof document === 'undefined') return;
+    const nav = document.getElementById('mainTabs');
+    if (!nav) return;
+    let box = document.getElementById('sideWidgets');
+    if (document.documentElement.getAttribute('data-nav') !== 'side') { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.id = 'sideWidgets'; nav.appendChild(box); }
+    let camps = [], plan = null;
+    try { if (typeof mtAnVisibleCampaigns === 'function') camps = mtAnVisibleCampaigns() || []; } catch (e) {}
+    try { if (typeof lxToday === 'function') plan = lxToday(); } catch (e) {}
+    const html = buildSidePanelHtml(buildSidePanelData(camps, new Date()), plan, document.documentElement.lang);
+    if (box._html !== html) { box._html = html; box.innerHTML = html; }
+  }
+
+  if (typeof document !== 'undefined') {
+    setTimeout(renderSidePanel, 0);
+    setInterval(renderSidePanel, 3000);
+    new MutationObserver(renderSidePanel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nav', 'lang'] });
+  }
+
   function renderDashboard(containerId) {
     if (typeof document === 'undefined') return;
     const host = document.getElementById(containerId || 'dashboardRoot');
