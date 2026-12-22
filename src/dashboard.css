@@ -937,3 +937,11 @@
 #panel-stats #mtAnSection > .card > .mtAnCampTools { margin-top: 0 !important; }
 #panel-stats #mtAnSection > .card > :empty { display: none !important; }
 #panel-stats .mtAnCampHead { margin: 0 !important; padding: 0 !important; }
+/* MT5 campaigns: one box only. No framed toolbar inside the card, quiet controls. */
+#panel-stats .mtAnCampTools { border: 0 !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 2px !important; margin-bottom: 2px !important; }
+#panel-stats .mtAnCampTools .mtAnEyeBtn,
+#panel-stats .mtAnCampTools .mtAnDayBtn,
+#panel-stats .mtAnCampTools select { border-color: transparent !important; background-color: transparent !important; box-shadow: none !important; }
+#panel-stats .mtAnCampTools .mtAnEyeBtn:hover,
+#panel-stats .mtAnCampTools .mtAnDayBtn:hover,
+#panel-stats .mtAnCampTools select:hover { background-color: var(--paper-deep) !important; }
