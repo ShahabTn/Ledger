@@ -889,3 +889,21 @@
 .lx-hist-bar .lx-notes-sub ~ * { margin-left: 0; }
 .qa-topbar .lx-notes-sub { margin: 0 10px 0 auto; }
 .qa-topbar .lx-notes-sub button { padding: 4px 9px; font-size: 11.5px; }
+
+/* ==========================================================================
+   Compact gaps between boxes, on every page (loaded last, so it wins)
+   ========================================================================== */
+.card { margin-bottom: 7px !important; }
+#mtAnDetailPanel .card + .card { margin-top: 7px !important; }
+.grid, .footrow.footgrid, .u8grid { gap: 6px !important; }
+.callayout, #panel-calendar .callayout, #panel-calendar .rev-pane { gap: 7px !important; }
+.calgrid { gap: 3px !important; }
+#compSection > .card { margin-bottom: 6px !important; }
+.dash-wrap, .dash-kpis { gap: 6px !important; }
+.dash-row2, .dash-row3, .dash-row4 { gap: 6px !important; }
+.lx-nav-row { margin-top: 8px !important; }
+#panel-calendar .calgrid, #panel-calendar #calGrid, #panel-calendar #calGrid2 { gap: 3px !important; }
+.card { padding: 10px 11px !important; }
+#mainTabs.tabs { padding: 6px 0 !important; margin-bottom: 8px !important; }
+.panel.active { margin-top: 0 !important; padding-top: 0 !important; }
+#panel-calendar .rev-subbar { padding: 4px !important; margin-bottom: 7px !important; }
