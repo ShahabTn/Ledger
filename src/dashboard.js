@@ -554,7 +554,7 @@
   // (the compound simulator) planned. Today: your running P&L against the day's target.
   // Week and month: day by day, running total against the planned running total.
   function buildPlanVsActual(camps, range, now, chain, dailyTarget) {
-    const W = 900, H = 150, pL = 44, pR = 84, pT = 12, pB = 24;
+    const W = 600, H = 240, pL = 56, pR = 100, pT = 16, pB = 30;
     const cw = W - pL - pR, chh = H - pT - pB;
     const fm = v => (v >= 0 ? '+$' : '\u2212$') + Math.abs(Math.round(v)).toLocaleString('en-US');
     const events = (Array.isArray(camps) ? camps : [])
@@ -617,25 +617,25 @@
     const ax = px(lastA), ay = yOf(lastA[1]);
     const area = act.length > 1 ? path(act) + ' L' + ax.toFixed(1) + ' ' + yOf(0).toFixed(1) + ' L' + px(act[0]).toFixed(1) + ' ' + yOf(0).toFixed(1) + ' Z' : '';
     const gid = 'dashPvaG';
-    let tagA = ay - 9, tagP = plan ? yOf(plan[plan.length - 1][1]) - 9 : 0;
-    if (plan && Math.abs(tagA - tagP) < 20) { if (tagP <= tagA) tagP = tagA - 20; else tagP = tagA + 20; }
-    const tag = (y, txt, bg, fg) => `<rect x="${W - pR + 6}" y="${y.toFixed(1)}" width="${pR - 8}" height="18" rx="4" fill="${bg}"/>`
-      + `<text x="${W - pR + 6 + (pR - 8) / 2}" y="${(y + 13).toFixed(1)}" font-size="11" font-weight="700" text-anchor="middle" fill="${fg}">${escHtml(txt)}</text>`;
+    let tagA = ay - 11, tagP = plan ? yOf(plan[plan.length - 1][1]) - 11 : 0;
+    if (plan && Math.abs(tagA - tagP) < 26) { if (tagP <= tagA) tagP = tagA - 26; else tagP = tagA + 26; }
+    const tag = (y, txt, bg, fg) => `<rect x="${W - pR + 6}" y="${y.toFixed(1)}" width="${pR - 8}" height="22" rx="5" fill="${bg}"/>`
+      + `<text x="${W - pR + 6 + (pR - 8) / 2}" y="${(y + 16).toFixed(1)}" font-size="13" font-weight="700" text-anchor="middle" fill="${fg}">${escHtml(txt)}</text>`;
     const planEndV = plan ? plan[plan.length - 1][1] : 0;
     const gap = hasPlan && planNow != null ? actualEnd - planNow : null;
-    const yl = (v, txt, c) => `<text x="${pL - 6}" y="${(yOf(v) + 4).toFixed(1)}" text-anchor="end" fill="${c}" font-size="10">${txt}</text>`;
+    const yl = (v, txt, c) => `<text x="${pL - 8}" y="${(yOf(v) + 5).toFixed(1)}" text-anchor="end" fill="${c}" font-size="13">${txt}</text>`;
     const svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="P&amp;L against plan" style="display:block">
       <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
       <line x1="${pL}" x2="${W - pR}" y1="${yOf(0).toFixed(1)}" y2="${yOf(0).toFixed(1)}" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>
       ${yl(0, '$0', 'var(--ink-soft)')}
-      ${plan ? yl(planEndV, '+$' + Math.round(planEndV), 'var(--lx-amber, var(--gold))') : ''}
-      ${plan ? `<path d="${path(plan)}" fill="none" stroke="var(--lx-amber, var(--gold))" stroke-width="1.6" stroke-dasharray="5 4"/>` : ''}
+      ${plan ? yl(planEndV, '+$' + Math.round(planEndV).toLocaleString('en-US'), 'var(--lx-amber, var(--gold))') : ''}
+      ${plan ? `<path d="${path(plan)}" fill="none" stroke="var(--lx-amber, var(--gold))" stroke-width="2" stroke-dasharray="6 4"/>` : ''}
       ${area ? `<path d="${area}" fill="url(#${gid})"/>` : ''}
-      ${act.length > 1 ? `<path d="${path(act)}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
-      <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.6" fill="${col}"/>
+      ${act.length > 1 ? `<path d="${path(act)}" fill="none" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+      <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="4.5" fill="${col}"/>
       ${tag(tagA, fm(actualEnd), col, 'var(--lx-accent-fg, #0b0d11)')}
       ${plan ? tag(tagP, 'Plan ' + fm(planEndV), 'var(--lx-amber, var(--gold))', 'var(--lx-accent-fg, #0b0d11)') : ''}
-      ${labels.map(l => `<text x="${xOf(l[0]).toFixed(1)}" y="${H - 6}" text-anchor="${l[2]}" fill="var(--ink-soft)" font-size="10.5">${escHtml(l[1])}</text>`).join('')}
+      ${labels.map(l => `<text x="${xOf(l[0]).toFixed(1)}" y="${H - 8}" text-anchor="${l[2]}" fill="var(--ink-soft)" font-size="13">${escHtml(l[1])}</text>`).join('')}
     </svg>`;
     return { svg, gap, hasPlan, actualEnd, planNow };
   }
