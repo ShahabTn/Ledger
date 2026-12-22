@@ -2936,8 +2936,10 @@
       </div>
 
       <div class="field" style="margin-bottom:6px;">
-        <label data-i="notes">Notes / Mentor Feedback</label>
-        <textarea id="f_notes" data-i-ph="notesPh"></textarea>
+        <div class="note-split">
+          <label><span class="note-h" data-i="whyEntry">Why I entered</span><textarea id="f_notes" data-i-ph="whyEntryPh"></textarea></label>
+          <label><span class="note-h fail" data-i="whyFail">Why it failed</span><textarea id="f_fail" data-i-ph="whyFailPh"></textarea></label>
+        </div>
       </div>
 
       <div class="formfoot">
@@ -3076,7 +3078,10 @@
 
         <!-- Row 4: Notes + Save -->
         <div class="log-notes-block">
-          <textarea id="fl_notes" class="log-notes-ta" data-i-ph="notesPh" placeholder="Notes, narrative, lesson..."></textarea>
+          <div class="note-split">
+            <label><span class="note-h" data-i="whyEntry">Why I entered</span><textarea id="fl_notes" class="log-notes-ta" data-i-ph="whyEntryPh" placeholder="What did you see? What was your reason to enter?"></textarea></label>
+            <label><span class="note-h fail" data-i="whyFail">Why it failed</span><textarea id="fl_fail" class="log-notes-ta" data-i-ph="whyFailPh" placeholder="What went wrong? What did your mentor say in review?"></textarea></label>
+          </div>
         </div>
 
         <div class="formfoot log-save-foot">
@@ -4741,7 +4746,7 @@ const I18N = {
     screenshots:"Chart Screenshots (multi-timeframe, before & after)",
     addScreenshot:"+ Add Screenshot Slot",
     shotReorder:"Drag to reorder — put the higher timeframe first", pasteHint:"Click a drop box then press Ctrl+V / Cmd+V to paste directly from your clipboard. Add one slot per timeframe per before/after — e.g. M1 before, M1 after, H1 before, H1 after.",
-    notes:"Notes / Mentor Feedback", notesPh:"What did you see? What did your mentor say in review?",
+    notes:"Notes / Mentor Feedback", whyEntry:"Why I entered", whyFail:"Why it failed", whyEntryPh:"What did you see? What was your reason to enter?", whyFailPh:"What went wrong? What did your mentor say in review?", notesPh:"What did you see? What did your mentor say in review?",
     saveTrade:"Save Trade", saveTradeEdit:"Update Entry ✓",
     allSessions:"All sessions", allSetups:"All setups", winLoss:"Win / Loss", winsOnly:"Wins only", lossesOnly:"Losses only",
     searchNotes:"search notes…", xsTip:"Also search the other pages", xsPos:"Position", xsOpp:"Opp", xsTip2:"Tip", xsFc:"Forecast", xsAlso:"also", mtAnLots:"lots", histOppsTipsTip:"Show available Opps & Tips", histFolders:"Folders", histOppsTips:"Opps & Tips", histBack:"Back", histAllMonths:"All months", histPositions:"Positions", histNoDate:"No date", histFolderEmpty:"Nothing to show in folders.", searchTags:"tags: FVG,OB (AND)",
@@ -5157,7 +5162,7 @@ const I18N = {
     screenshots:"Chart-Screenshots (mehrere Zeitrahmen, vorher & nachher)",
     addScreenshot:"+ Screenshot-Feld hinzufügen",
     shotReorder:"Zum Umsortieren ziehen — höherer Zeitrahmen zuerst", pasteHint:"Klicke auf ein Feld und drücke Strg+V / Cmd+V, um direkt aus der Zwischenablage einzufügen. Ein Feld pro Zeitrahmen und Vorher/Nachher — z. B. M1 vorher, M1 nachher, H1 vorher, H1 nachher.",
-    notes:"Notizen / Mentor-Feedback", notesPh:"Was hast du gesehen? Was hat dein Mentor im Review gesagt?",
+    notes:"Notizen / Mentor-Feedback", whyEntry:"Warum ich eingestiegen bin", whyFail:"Warum es schiefging", whyEntryPh:"Was hast du gesehen? Warum bist du eingestiegen?", whyFailPh:"Was ging schief? Was hat dein Mentor im Review gesagt?", notesPh:"Was hast du gesehen? Was hat dein Mentor im Review gesagt?",
     saveTrade:"Trade speichern", saveTradeEdit:"Eintrag aktualisieren ✓",
     allSessions:"Alle Sitzungen", allSetups:"Alle Setups", winLoss:"Gewinn / Verlust", winsOnly:"Nur Gewinne", lossesOnly:"Nur Verluste",
     searchNotes:"Notizen durchsuchen…", xsTip:"Auch die anderen Seiten durchsuchen", xsPos:"Position", xsOpp:"Opp", xsTip2:"Tipp", xsFc:"Prognose", xsAlso:"auch", mtAnLots:"Lot", histOppsTipsTip:"Vorhandene Opps & Tipps anzeigen", histFolders:"Ordner", histOppsTips:"Opps & Tipps", histBack:"Zurück", histAllMonths:"Alle Monate", histPositions:"Positionen", histNoDate:"Ohne Datum", histFolderEmpty:"Nichts in Ordnern anzuzeigen.", searchTags:"Tags: FVG,OB (UND)",
@@ -5573,7 +5578,7 @@ const I18N = {
     screenshots:"اسکرین‌شات چارت (چند تایم‌فریم، قبل و بعد)",
     addScreenshot:"+ افزودن اسکرین‌شات",
     shotReorder:"برای جابه‌جایی بکشید — تایم‌فریم بالاتر اول", pasteHint:"روی یک باکس کلیک کن و Ctrl+V / Cmd+V بزن تا مستقیم از کلیپ‌بورد پیست شود. برای هر تایم‌فریم و قبل/بعد یک باکس اضافه کن — مثلاً M1 قبل، M1 بعد، H1 قبل، H1 بعد.",
-    notes:"یادداشت / فیدبک منتور", notesPh:"چی دیدی؟ منتور در ریویو چی گفت؟",
+    notes:"یادداشت / فیدبک منتور", whyEntry:"دلیل ورود", whyFail:"دلیل شکست", whyEntryPh:"چی دیدی؟ چرا وارد شدی؟", whyFailPh:"چی اشتباه شد؟ منتور در ریویو چی گفت؟", notesPh:"چی دیدی؟ منتور در ریویو چی گفت؟",
     saveTrade:"ذخیره معامله", saveTradeEdit:"بروزرسانی ✓",
     allSessions:"همه سشن‌ها", allSetups:"همه ستاپ‌ها", winLoss:"برد / باخت", winsOnly:"فقط بردها", lossesOnly:"فقط باخت‌ها",
     searchNotes:"جستجو در یادداشت‌ها…", xsTip:"جستجو در صفحه‌های دیگر هم", xsPos:"پوزیشن", xsOpp:"فرصت", xsTip2:"نکته", xsFc:"پیش‌بینی", xsAlso:"همچنین", mtAnLots:"لات", histOppsTipsTip:"نمایش فرصت‌ها و نکته‌های موجود", histFolders:"پوشه‌ها", histOppsTips:"فرصت و نکته", histBack:"بازگشت", histAllMonths:"همه ماه‌ها", histPositions:"پوزیشن‌ها", histNoDate:"بدون تاریخ", histFolderEmpty:"چیزی برای نمایش در پوشه‌ها نیست.", searchTags:"تگ‌ها: FVG,OB (AND)",
@@ -9556,6 +9561,7 @@ wire('saveTradeBtn', 'click', async ()=>{
       result: document.getElementById('f_fc_result').value || 'pending',
       tags: Array.from(selectedTags),
       notes: document.getElementById('f_notes').value,
+      failNotes: document.getElementById('f_fail').value,
       shots, thumbDataUrl,
       outcome,
       createdAt: editingTradeId ? (forecasts.find(x=>x.id===editingTradeId)?.createdAt || Date.now()) : Date.now(),
@@ -9605,6 +9611,7 @@ wire('saveTradeBtn', 'click', async ()=>{
       tags: Array.from(selectedTags),
       missReasons: Array.from(oppSelectedMissReasons),
       notes: document.getElementById('f_notes').value,
+      failNotes: document.getElementById('f_fail').value,
       reviewStatus: editingTradeId ? (opportunities.find(x=>x.id===editingTradeId)?.reviewStatus || 'to_review') : 'to_review',
       reviewNotes: editingTradeId ? (opportunities.find(x=>x.id===editingTradeId)?.reviewNotes || '') : '',
       shots, thumbDataUrl,
@@ -9662,6 +9669,7 @@ wire('saveTradeBtn', 'click', async ()=>{
       followed: document.getElementById('f_followed').value,
       emotion: document.getElementById('f_emotion').value,
       notes: document.getElementById('f_notes').value,
+      failNotes: document.getElementById('f_fail').value,
       shots, thumbDataUrl,
       // Target reached or stopped out. null while the position is undecided.
       outcome,
@@ -9703,7 +9711,7 @@ function resetLogForm(){
   document.getElementById('btnLong').classList.remove('sel');
   document.getElementById('btnShort').classList.remove('sel');
   outcome = null; paintOutcome();
-  ['f_entry','f_exit','f_sl','f_tp','f_lot','f_pnl','f_notes',
+  ['f_entry','f_exit','f_sl','f_tp','f_lot','f_pnl','f_notes','f_fail',
    'f_opp_sl','f_opp_tp','f_opp_outcome','f_fc_target','f_tf'].forEach(id=>{
     const el = document.getElementById(id); if(el) el.value='';
   });
@@ -9843,7 +9851,7 @@ function renderOpportunities(){
       if(!tagsF.every(tf => upper.some(tt => tt === tf || tt.startsWith(tf) || tt.includes(tf)))) return false;
     }
     if(searchF){
-      const hay = `${o.notes || ''} ${(o.tags || []).join(' ')} ${(o.missReasons || []).join(' ')} ${o.date || ''}`.toLowerCase();
+      const hay = `${o.notes || ''} ${o.failNotes || ''} ${(o.tags || []).join(' ')} ${(o.missReasons || []).join(' ')} ${o.date || ''}`.toLowerCase();
       if(!hay.includes(searchF)) return false;
     }
     return true;
@@ -10020,6 +10028,7 @@ async function openOppModal(id){
           <div class="lx-st-card">
             <div class="lx-st-lbl">${t('notes')}</div>
             <div class="lx-st-note">${escHtml(o.notes) || '<span class="lx-date-sub">No notes recorded.</span>'}</div>
+            ${o.failNotes ? `<div class="note-h fail">${t('whyFail')}</div><div class="lx-st-note">${escHtml(o.failNotes)}</div>` : ''}
           </div>
           <div class="lx-st-card">
             ${isTip ? '' : `<div class="lx-st-lbl">${t('oppColStatus')}</div><select id="oppStatusSelect" class="lx-st-select">${statusOptions}</select>`}
@@ -10102,7 +10111,7 @@ function renderForecasts(){
       if(!tagsF.every(tf => upper.some(tt => tt === tf || tt.startsWith(tf) || tt.includes(tf)))) return false;
     }
     if(searchF){
-      const hay = `${fc.notes || ''} ${(fc.tags || []).join(' ')} ${fc.date || ''}`.toLowerCase();
+      const hay = `${fc.notes || ''} ${fc.failNotes || ''} ${(fc.tags || []).join(' ')} ${fc.date || ''}`.toLowerCase();
       if(!hay.includes(searchF)) return false;
     }
     return true;
@@ -10265,6 +10274,7 @@ async function openForecastModal(id){
           <div class="lx-st-card">
             <div class="lx-st-lbl">${t('notes')}</div>
             <div class="lx-st-note">${escHtml(fc.notes) || '<span class="lx-date-sub">No forecast notes recorded.</span>'}</div>
+            ${fc.failNotes ? `<div class="note-h fail">${t('whyFail')}</div><div class="lx-st-note">${escHtml(fc.failNotes)}</div>` : ''}
           </div>
           <div class="lx-st-card">
             <div class="lx-st-lbl">${t('fcResultLabel')}</div>
@@ -10765,7 +10775,7 @@ function renderHistory(){
       if(resF === 'be' && out !== 'be') return false;
     }
     if(searchF){
-      const hay = `${tr.notes || ''} ${(tr.tags || []).join(' ')} ${tr.date || ''}`.toLowerCase();
+      const hay = `${tr.notes || ''} ${tr.failNotes || ''} ${(tr.tags || []).join(' ')} ${tr.date || ''}`.toLowerCase();
       if(!hay.includes(searchF)) return false;
     }
     return true;
@@ -11831,6 +11841,7 @@ async function openModal(id, opts){
           <div class="lx-st-box-body">
             ${(manualChips || (tr.tags || []).length) ? `<div class="lx-st-tags">${manualChips}${(tr.tags || []).map(x => `<span class="lx-st-chip">${escHtml(x)}</span>`).join('')}</div>` : ''}
             <div class="lx-st-note">${escHtml(tr.notes || '') || '<span class="lx-date-sub">No notes recorded for this trade.</span>'}</div>
+            ${tr.failNotes ? `<div class="note-h fail">${t('whyFail')}</div><div class="lx-st-note">${escHtml(tr.failNotes)}</div>` : ''}
           </div>
         </div>
         <div class="lx-st-box" id="studioLegsBox"></div>
@@ -11971,6 +11982,7 @@ async function editTrade(id){
   document.getElementById('f_followed').value = tr.followed || 'yes';
   document.getElementById('f_emotion').value = emotionCode(tr.emotion) || 'calm';
   document.getElementById('f_notes').value = tr.notes || '';
+  document.getElementById('f_fail').value = tr.failNotes || '';
   revealPricesIfFilled();
 
   // Restore tags
@@ -12035,6 +12047,7 @@ async function editOpportunity(id){
   tfSetValue('f_tf', o.tf);
   document.getElementById('f_entry').value = o.hypEntry ?? '';
   document.getElementById('f_notes').value = o.notes || '';
+  document.getElementById('f_fail').value = o.failNotes || '';
 
   // Populate opportunity-extra fields
   document.getElementById('f_opp_sl').value = o.hypSL ?? '';
@@ -12102,6 +12115,7 @@ async function editForecast(id){
   tfSetValue('f_tf', fc.tf);
   document.getElementById('sessionField').value = fc.session || getSessionLabel();
   document.getElementById('f_notes').value = fc.notes || '';
+  document.getElementById('f_fail').value = fc.failNotes || '';
   const fcTarget = document.getElementById('f_fc_target');
   if(fcTarget) fcTarget.value = fc.target ?? '';
   const fcResult = document.getElementById('f_fc_result');
@@ -16536,6 +16550,8 @@ wire('clearStagingBtn', 'click',()=>{
   if(typeof setFlOutcome === 'function') setFlOutcome(null);
   const notesEl = document.getElementById('fl_notes');
   if(notesEl) notesEl.value='';
+  const failEl = document.getElementById('fl_fail');
+  if(failEl) failEl.value='';
   if(typeof tfSetValue === 'function') tfSetValue('fl_tf', '');
   const folEl = document.getElementById('fl_followed');
   if(folEl) folEl.value='';
@@ -16672,7 +16688,7 @@ wire('watcher2Row', 'click', ()=> toggleWatcherSlot(2));
 // Save fast entry
 wire('flSaveBtn', 'click', async ()=>{
   if(!flDirection){ showToast(t('toastPickDir')); return; }
-  if(flStaging.length===0 && !document.getElementById('fl_notes').value.trim()){
+  if(flStaging.length===0 && !document.getElementById('fl_notes').value.trim() && !document.getElementById('fl_fail').value.trim()){
     showToast(t('fastLogNeedContent')); return;
   }
   const {dateStr, timeStr} = readDateTime('fl_date','fl_time');
@@ -16702,6 +16718,7 @@ wire('flSaveBtn', 'click', async ()=>{
     direction: flDirection,
     tags: Array.from(flSelectedTags),
     notes: document.getElementById('fl_notes').value,
+    failNotes: document.getElementById('fl_fail').value,
     shots, thumbDataUrl,
     outcome: flOutcome,
     tf: (document.getElementById('fl_tf') || {}).value || '',
@@ -16734,6 +16751,7 @@ wire('flSaveBtn', 'click', async ()=>{
   document.getElementById('flBtnLong').classList.remove('sel');
   document.getElementById('flBtnShort').classList.remove('sel');
   document.getElementById('fl_notes').value='';
+  document.getElementById('fl_fail').value='';
   tfSetValue('fl_tf', '');
   primeDateTime('fl_date','fl_time', true);
   setFastType('trade');
@@ -20818,7 +20836,8 @@ function mt5WireLegsToggle(){
 }
 function mt5NotesAccHtml(tr, src){
   const notes = escHtml(tr.notes || '');
-  const left = `<div><div class="kvsec">${t('notes')}</div>${notes ? `<div class="kvnotes">${notes}</div>` : `<div class="kvnotes" style="color:var(--ink-soft)">—</div>`}</div>`;
+  const fail = tr.failNotes ? `<div class="kvsec">${t('whyFail')}</div><div class="kvnotes">${escHtml(tr.failNotes)}</div>` : '';
+  const left = `<div><div class="kvsec">${t('notes')}</div>${notes ? `<div class="kvnotes">${notes}</div>` : `<div class="kvnotes" style="color:var(--ink-soft)">—</div>`}${fail}</div>`;
   if(!src) return left;
   const pl = src.realizedPl;
   const right = `<div><div class="kvsec">${t('mdMt5Acc')}</div><div class="mdacc">

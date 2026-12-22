@@ -1026,3 +1026,10 @@ html[data-nav="side"][data-side-collapsed="1"] .app-main { margin-left: 78px; }
 
 /* Text boxes use the app font (Poppins, Vazirmatn for Persian), not the browser typewriter default */
 input, textarea, select { font-family: var(--grot); }
+
+/* Trade note: entry reason on the left, reason it failed on the right (stacks when narrow) */
+.note-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.note-split > label { display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0; }
+.note-split textarea { width: 100%; box-sizing: border-box; }
+.note-h { font-size: 12px; font-weight: 600; color: var(--gold); text-transform: none; letter-spacing: 0; }
+.note-h.fail { color: var(--loss); }
