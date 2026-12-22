@@ -1033,3 +1033,9 @@ input, textarea, select { font-family: var(--grot); }
 .note-split textarea { width: 100%; box-sizing: border-box; }
 .note-h { font-size: 12px; font-weight: 600; color: var(--gold); text-transform: none; letter-spacing: 0; }
 .note-h.fail { color: var(--loss); }
+
+/* Conv. row: numbers, Clear All right after them, then tag search and Manage fill the rest */
+#flConvRow .log-clear-btn { margin: 0 !important; flex: 0 0 auto; }
+#flConvRow .log-tag-tools.in-conv { flex: 1 1 0; min-width: 0; display: flex; gap: 8px; margin: 0; }
+#flConvRow .log-tag-search { flex: 1 1 0; min-width: 0; width: auto !important; max-width: none !important; height: 32px !important; }
+#flConvRow .log-tag-mgr-btn { flex: 0 0 auto; height: 32px; }
