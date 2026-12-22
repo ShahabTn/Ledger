@@ -1023,3 +1023,6 @@ html[data-nav="side"][data-side-collapsed="1"] .app-main { margin-left: 78px; }
 
 /* "Open" sits right beside Today in the header */
 .switchstack > #openChip { margin-right: auto !important; }
+
+/* Text boxes use the app font (Poppins, Vazirmatn for Persian), not the browser typewriter default */
+input, textarea, select { font-family: var(--grot); }
