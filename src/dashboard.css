@@ -1020,3 +1020,6 @@ html[data-nav="side"]:not([data-side-collapsed="1"]) .tabs .tab.active .tab-ic s
 html[data-nav="side"] .side-col { position: fixed; }
 html[data-nav="side"] .app-main { margin-left: 200px; }
 html[data-nav="side"][data-side-collapsed="1"] .app-main { margin-left: 78px; }
+
+/* "Open" sits right beside Today in the header */
+.switchstack > #openChip { margin-right: auto !important; }

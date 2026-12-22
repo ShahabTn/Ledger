@@ -1002,6 +1002,48 @@
     new MutationObserver(renderSidePanel).observe(document.documentElement, { attributes: true, attributeFilter: ['data-nav', 'lang'] });
   }
 
+  /* ===== Header box "Open": the running P&L of the positions open in MT5, next to Today.
+     Read only: it never connects or starts MT5 itself. */
+  const OPEN_WORD = { en: 'OPEN', de: 'OFFEN', fa: 'باز' };
+  let openPts = [], openKey = '', openBusy = false, openWait = 0;
+
+  function buildOpenPill(positions, pts, r1, lang) {
+    const word = OPEN_WORD[lang] || OPEN_WORD.en;
+    if (!positions.length) return { cls: 'empty', html: `<div class="islpill"><i></i><span class="dim">${word} —</span></div>` };
+    const n = openTotal(positions), up = n >= 0;
+    const min = Math.min(...pts), span = Math.max(...pts) - min;
+    const line = pts.map((v, i) => `${(2 + i / Math.max(1, pts.length - 1) * 42).toFixed(1)},${(span > 0 ? 16 - (v - min) / span * 14 : 9).toFixed(1)}`).join(' ');
+    const r = r1 > 0 ? `<span class="r">(${up ? '+' : ''}${(n / r1).toFixed(1)}R)</span>` : '';
+    return { cls: up ? 'up' : 'down', html: `<div class="islpill lx-isl-opt2"><svg class="islspark" width="46" height="18" viewBox="0 0 46 18" aria-hidden="true"><polyline points="${line}" fill="none" stroke="var(--${up ? 'win' : 'loss'})" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="isl-lbl">${word}</span><span class="isl-val ${up ? 'pos' : 'neg'}">${up ? '+' : '−'}$${Math.abs(n).toFixed(2)}</span>${r}</div>` };
+  }
+  function openTotal(positions) {
+    return positions.reduce((a, p) => a + (Number(p.profit) || 0) + (Number(p.swap) || 0), 0);
+  }
+
+  async function updateOpenChip() {
+    const el = document.getElementById('openChip');
+    const api = typeof window !== 'undefined' && window.ledgerFS && window.ledgerFS.tpManager;
+    if (!el || openBusy || Date.now() < openWait) return;
+    openBusy = true;
+    let positions = [];
+    try {
+      const r = api && api.request ? await api.request('get_positions', {}) : null;
+      if (r && r.ok && r.data && Array.isArray(r.data.positions)) positions = r.data.positions;
+      else openWait = Date.now() + 10000;
+    } catch (e) { openWait = Date.now() + 10000; }
+    const key = positions.map(p => p.ticket).sort().join(',');
+    if (key !== openKey) { openKey = key; openPts = [0]; }
+    if (positions.length) openPts = openPts.concat(openTotal(positions)).slice(-60);
+    let r1 = 0;
+    try { if (typeof lxToday === 'function') r1 = (lxToday() || {}).r1 || 0; } catch (e) {}
+    const pill = buildOpenPill(positions, openPts, r1, document.documentElement.lang);
+    el.className = 'todaychip ' + pill.cls;
+    if (el._html !== pill.html) { el._html = pill.html; el.innerHTML = pill.html; }
+    openBusy = false;
+  }
+
+  if (typeof document !== 'undefined') setInterval(updateOpenChip, 2000);
+
   function renderDashboard(containerId) {
     if (typeof document === 'undefined') return;
     const host = document.getElementById(containerId || 'dashboardRoot');
