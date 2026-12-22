@@ -6041,21 +6041,29 @@ function spotRender(){
     +   `<b class="mono-keep">${spotFmt(spotData.silverOz, 2)}</b></div>` : '')
     + (spotData.ratio ? `<div class="spotrow"><span>${mtAnEscapeHtml(t('spotRatio'))}</span>`
     +   `<b class="mono-keep">${Number(spotData.ratio).toFixed(1)}</b></div>` : '')
-    + `<p class="spotnote">${mtAnEscapeHtml(t('spotNote'))}</p>`
+    + (spotData.mt5 ? '' : `<p class="spotnote">${mtAnEscapeHtml(t('spotNote'))}</p>`)
     + `<div class="spotfoot"><span>${mtAnEscapeHtml(ageTxt)} · ${mtAnEscapeHtml(spotData.source || '')}`
     +   `${spotData.stale ? ' · ' + mtAnEscapeHtml(t('spotStale')) : ''}</span>`
     +   `<button type="button" class="spotrefresh">${mtAnEscapeHtml(t('newsRefresh'))}</button></div>`;
   const btn = body.querySelector('.spotrefresh');
   if(btn) btn.addEventListener('click', () => { btn.disabled = true; spotLoad(true); });
 }
+/* Gold here is the same price the Live chart shows (same source switch: MT5 / Outside feed / Auto).
+   Silver has no such feed, so it still comes from the public spot service. */
 async function spotLoad(force){
   if(!isElectron || !window.ledgerFS.getGoldSpot){
     spotData = {ok:false};
     spotRender();
     return;
   }
-  try{ spotData = await window.ledgerFS.getGoldSpot({force: !!force}); }
-  catch(e){ spotData = {ok:false}; }
+  let pub = null, q = null;
+  try{ pub = await window.ledgerFS.getGoldSpot({force: !!force}); }catch(e){}
+  try{ if(window.LedgerLive) q = await window.LedgerLive.quote(!!force); }catch(e){}
+  if(q && q.ok){
+    const silver = pub && pub.ok ? pub.silverOz : null;
+    spotData = { ok:true, usdOz:q.price, usdGram:q.price/31.1034768, silverOz:silver,
+      ratio: silver ? q.price/silver : null, fetchedAt:q.at, source:q.source, stale:q.stale, mt5:q.mt5 };
+  } else spotData = pub || {ok:false};
   spotRender();
 }
 function spotPlace(){

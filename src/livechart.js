@@ -90,8 +90,7 @@
     S.note = r.stale ? 'Feed is stale' : '';
   }
 
-  async function tick() {
-    if (!S.el || !S.el.isConnected) { stop(); return; }
+  async function load() {
     if (S.busy) return;
     S.busy = true;
     try {
@@ -113,7 +112,24 @@
         }
       }
     } finally { S.busy = false; }
+  }
+
+  async function tick() {
+    if (!S.el || !S.el.isConnected) { stop(); return; }
+    if (S.busy) return;
+    await load();
     paint();
+  }
+
+  // The price the chart is showing, for anything else that quotes gold (the logo pop-up)
+  async function quote(force) {
+    if (force) S.lastFeed = 0;
+    if (force || !S.updated || Date.now() - S.updated > 20000 || (S.used !== 'mt5' && S.used !== 'feed')) await load();
+    for (var i = 0; S.busy && i < 100; i++) await new Promise(function (r) { setTimeout(r, 150); });
+    if ((S.used !== 'mt5' && S.used !== 'feed') || S.bid == null) return { ok: false };
+    return { ok: true, price: S.bid, at: S.updated, mt5: S.used === 'mt5',
+             source: S.used === 'mt5' ? 'MT5' : (S.feedLabel || 'outside feed').split(',')[0],
+             stale: Date.now() - S.updated > 90000 };
   }
 
   function start() { if (!S.timer) { S.timer = setInterval(tick, POLL_MS); } tick(); }
@@ -330,5 +346,5 @@
     start();
   }
 
-  window.LedgerLive = { mount: mount, _build: build, _state: S, _chartSvg: chartSvg };
+  window.LedgerLive = { mount: mount, quote: quote, _build: build, _state: S, _chartSvg: chartSvg };
 })();
