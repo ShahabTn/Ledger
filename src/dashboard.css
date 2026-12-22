@@ -1009,3 +1009,9 @@ html[data-side-collapsed="1"] #sideWidgets ul { align-items: center; }
   #sideWidgets .sw-last ul { flex-direction: row; justify-content: flex-start; gap: 8px; flex: 0 0 auto; }
   #sideWidgets .sw-last li b { display: none; }
 }
+
+/* Side menu icons in the theme's gold, wide and compact (the active compact tile keeps its dark icon) */
+html[data-nav="side"] .tabs .tab:not(.active) .tab-ic,
+html[data-nav="side"] .side-collapse-btn .side-col-ic { color: var(--gold); }
+html[data-nav="side"]:not([data-side-collapsed="1"]) .tabs .tab.active .tab-ic,
+html[data-nav="side"]:not([data-side-collapsed="1"]) .tabs .tab.active .tab-ic svg { color: var(--gold) !important; stroke: var(--gold) !important; }
