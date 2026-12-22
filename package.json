@@ -35,7 +35,8 @@
       "tp/**/*",
       "cockpit/**/*",
       "!tp/build/**",
-      "!tp/python/**"
+      "!tp/python/**",
+      "!**/prebuilds/darwin-x64/**"
     ],
     "directories": {
       "output": "dist"
