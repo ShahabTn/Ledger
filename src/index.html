@@ -7453,8 +7453,8 @@ document.getElementById('kdSyncBtn')?.addEventListener('click', ()=> runKDriveSy
 /* ===================== AUTOMATIC kDRIVE SYNC =====================
    The Sync button used to be the only way anything reached kDrive over the
    API. Now the same sync runs by itself:
-     - once soon after start, then every 15 minutes,
-     - and 3 minutes after the journal really changed,
+     - once soon after start,
+     - and 3 minutes after the journal really changed (no timed repeat),
    but only while you are not using the window (no click or key for 2 minutes)
    and no dialog is open, so it never lands in the middle of an edit. It runs
    without the overlay; if you click or type while it is still going, the
@@ -7465,7 +7465,6 @@ document.getElementById('kdSyncBtn')?.addEventListener('click', ()=> runKDriveSy
    the kDrive app itself carries every file, and a second writer would only
    fight it. */
 const KD_AUTO_IDLE_MS   = 2 * 60 * 1000;
-const KD_AUTO_EVERY_MS  = 15 * 60 * 1000;
 const KD_AUTO_CHANGE_MS = 3 * 60 * 1000;
 let kdAutoQuiet = false, kdAutoLastRun = 0, kdAutoLastInput = Date.now(), kdAutoBusy = false;
 
@@ -7501,7 +7500,8 @@ async function kdAutoTick(){
   const now = Date.now();
   if(now - kdAutoLastInput < KD_AUTO_IDLE_MS) return;
   if(document.querySelector('.modal-bg.show, #modalBg.show')) return;
-  const isDue = (last, dirty) => (now - last >= KD_AUTO_EVERY_MS) || (dirty && now - last >= KD_AUTO_CHANGE_MS);
+  // Once after start (to pick up other computers' edits), then only when the journal really changed
+  const isDue = (last, dirty) => !last || (dirty && now - last >= KD_AUTO_CHANGE_MS);
   kdAutoBusy = true;
   try{
     const info = await window.ledgerFS.folderSyncInfo();
