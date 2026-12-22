@@ -8284,6 +8284,7 @@ setInterval(tickClock, 1000);
 /* ===================== TABS ===================== */
 /* Missed, Forecast and Q&A live together under one "Notes" tab with a small sub-switch */
 const NOTES_SUBS = ['opphistory', 'forecast', 'questions'];
+var notesBars = [];
 let notesLast = 'opphistory';
 try{ const sv = localStorage.getItem('lx.notes.sub'); if(NOTES_SUBS.includes(sv)) notesLast = sv; }catch(e){}
 window.activateTab = function(tabKey){
@@ -8301,6 +8302,7 @@ window.activateTab = function(tabKey){
   if(isNotes) document.querySelectorAll('.lx-notes-sub button').forEach(bt=>bt.classList.toggle('on', bt.dataset.sub === tabKey));
   if(panelKey==='opphistory') renderOpportunities();
   if(panelKey==='forecast') renderForecasts();
+  if(isNotes) setTimeout(placeNotesBars, 0);
   if(panelKey==='questions'){ renderQuestions(); primeDateTime('q_date','q_time'); }
   if(panelKey==='fastlog'){ updateFLWatcherUI(); primeDateTime('fl_date','fl_time'); }
   if(panelKey==='calendar') renderCalendar();
@@ -8313,8 +8315,27 @@ NOTES_SUBS.forEach(k=>{
   bar.innerHTML = [['opphistory','Missed'],['forecast','Forecast'],['questions','Q&A']]
     .map(x=>`<button type="button" data-sub="${x[0]}"${x[0]===k?' class="on"':''}>${x[1]}</button>`).join('');
   bar.addEventListener('click', e=>{ const bt = e.target.closest('button[data-sub]'); if(bt) window.activateTab(bt.dataset.sub); });
-  pn.insertBefore(bar, pn.firstChild);
+  notesBars.push({ panel: pn, bar: bar });
 });
+/* The switch sits inside each page's own toolbar (next to the "shown" count) to save a row.
+   Q&A builds its toolbar late, so placement is re-checked whenever a Notes page opens. */
+function placeNotesBars(){
+  notesBars.forEach(n=>{
+    const tool = n.panel.querySelector('.lx-hist-bar');
+    if(tool){
+      if(n.bar.parentNode === tool) return;
+      const count = tool.querySelector('.lx-hist-count, .lx-bar-count, [id$="Count"]');
+      let at = count; while(at && at.parentNode !== tool) at = at.parentNode;
+      tool.insertBefore(n.bar, at || null);
+    } else {
+      const top = n.panel.querySelector('.qa-topbar');
+      const add = top && top.querySelector('#qComposeToggle');
+      if(top){ if(n.bar.parentNode !== top) top.insertBefore(n.bar, add || null); }
+      else if(!n.bar.parentNode){ n.panel.insertBefore(n.bar, n.panel.firstChild); }
+    }
+  });
+}
+placeNotesBars();
 document.querySelectorAll('.tab').forEach(tb=>{
   tb.addEventListener('click', ()=>{
     window.activateTab(tb.dataset.tab);
