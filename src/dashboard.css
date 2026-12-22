@@ -945,3 +945,11 @@
 #panel-stats .mtAnCampTools .mtAnEyeBtn:hover,
 #panel-stats .mtAnCampTools .mtAnDayBtn:hover,
 #panel-stats .mtAnCampTools select:hover { background-color: var(--paper-deep) !important; }
+
+/* Period switch lives in the Net P&L box; no separate title row */
+@media (min-width: 1121px) { .dash-kpis { grid-template-columns: 1.55fr 1fr 1fr 1fr 1fr !important; } }
+.dash-toolbar-reset { justify-content: flex-end; min-height: 0; margin: 0; }
+.dash-hero-sw { display: inline-flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; }
+.dash-hero-sw .dash-range { padding: 2px; gap: 1px; }
+.dash-hero-sw .dash-range button { padding: 2px 7px; font-size: 11px; min-height: 0; }
+.dash-hero-period { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -1008,21 +1008,7 @@
     host.innerHTML = `
       <div class="dash-wrap${dndOn ? ' dnd-on' : ''}">
         <!-- Toolbar (Clean: Title + Range Switcher + DnD Reset when active) -->
-        <div class="dash-toolbar">
-          <div class="dash-toolbar-left">
-            <span class="dash-period-title">${escHtml(s.title)}</span>
-            <div class="dash-range">
-              <button type="button" data-dash-range="today" class="${currentRange === 'today' ? 'active' : ''}">Today</button>
-              <button type="button" data-dash-range="week" class="${currentRange === 'week' ? 'active' : ''}">This Week</button>
-              <button type="button" data-dash-range="month" class="${currentRange === 'month' ? 'active' : ''}">This Month</button>
-            </div>
-          </div>
-          ${dndOn ? `<div class="dash-toolbar-right">
-            <span class="dash-dnd-hint">Drag boxes or row grips (⋮⋮) to reorder</span>
-            ${layoutCustom ? `<button type="button" class="dash-reset-btn" id="dashResetLayoutBtn">↺ Reset layout</button>` : ''}
-          </div>` : ''}
-        </div>
-
+        ${dndOn && layoutCustom ? `<div class="dash-toolbar dash-toolbar-reset"><button type="button" class="dash-reset-btn" id="dashResetLayoutBtn">↺ Reset layout</button></div>` : ''}
 
         ${buildNextTradeHtml()}
 
@@ -1031,7 +1017,9 @@
         <button type="button" class="dash-row-grip" draggable="true" data-dash-row-drag="kpis" title="Drag row up or down">⋮⋮</button>
         <div class="dash-kpis">
           <div class="dash-kpi hero" data-dash-card="net" data-dash-group="kpis" draggable="true">
-            <div class="dash-kpi-lbl dash-kpi-lbl-sw"><span>XAUUSD Net P&amp;L</span>${unitSwitchHtml()}</div>
+            <div class="dash-kpi-lbl dash-kpi-lbl-sw"><span title="XAUUSD Net P&amp;L · ${escHtml(s.title)}">Net P&amp;L</span>
+              <span class="dash-hero-sw"><span class="dash-range">${[['today', 'D', 'Today'], ['week', 'W', 'This Week'], ['month', 'M', 'This Month']].map(r => `<button type="button" data-dash-range="${r[0]}" class="${currentRange === r[0] ? 'active' : ''}" title="${r[2]} (whole Dashboard)">${r[1]}</button>`).join('')}</span>${unitSwitchHtml()}</span></div>
+            <div class="dash-hero-period">${escHtml(s.title)}</div>
             <div class="dash-kpi-mid">
               <span class="dash-kpi-num ${s.netPl >= 0 ? 'dash-amber' : 'dash-loss'}">${unitMode === 'R' ? (s.totalR != null ? fmtR(s.totalR, 2) : '—') : fmtMoney(s.netPl)}</span>
               ${buildSparklineSvg(s.eqPoints)}
