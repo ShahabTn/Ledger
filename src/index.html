@@ -7369,7 +7369,7 @@ async function runKDriveSync(dryRun, quiet){
       ledgerMergeRunning = true;
       let ledgerResult;
       try { ledgerResult = await syncKDriveLedgerPerMachine(); }
-      finally { ledgerMergeRunning = false; }
+      finally { ledgerMergeRunning = false; kdAutoReleaseOverlay(); }
       if(!ledgerResult.ok && !ledgerResult.skipped){
         ledgerProblem = ledgerResult.warning ? t('kdLedgerIntegrityWarning').replace('{n}', ledgerResult.missingCount || '?')
                                              : t('kdLedgerConflict') + ': ' + (ledgerResult.error || '?');
@@ -7469,6 +7469,13 @@ const KD_AUTO_EVERY_MS  = 15 * 60 * 1000;
 const KD_AUTO_CHANGE_MS = 3 * 60 * 1000;
 let kdAutoQuiet = false, kdAutoLastRun = 0, kdAutoLastInput = Date.now(), kdAutoBusy = false;
 
+/* An automatic sync may only block while the journal itself is being merged.
+   Once that is done, drop the overlay: the files carry on copying behind the corner chip. */
+function kdAutoReleaseOverlay(){
+  if(!kdAutoQuiet) return;
+  const ov = document.getElementById('globalSyncOverlay');
+  if(ov) ov.style.display = 'none';
+}
 function kdAutoGuardInput(e){
   kdAutoLastInput = Date.now();
   if(!(kdAutoQuiet && globalSyncRunning)) return;
@@ -17217,7 +17224,7 @@ function hideSyncChip(){
 async function syncSharedLedgerGuarded(provider){
   ledgerMergeRunning = true;
   try { return await syncSharedLedger(provider); }
-  finally { ledgerMergeRunning = false; }
+  finally { ledgerMergeRunning = false; kdAutoReleaseOverlay(); }
 }
 
 function beginGlobalSync(label){
