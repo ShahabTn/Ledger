@@ -208,7 +208,7 @@ test('Dashboard P&L-vs-plan chart renders safely and legacy clutter is removed',
   assert(indexHtml.includes('lx-st-grid2x2') && indexHtml.includes('data-open-shots=') && indexHtml.includes('data-st-tab="candles"'));
   assert(indexHtml.includes('Differs from MT5'));
   assert(!indexHtml.includes('id="stCandlesBtn"'), 'Duplicate Candles button should be removed from EA Path header');
-  assert(indexHtml.includes('class="cardseg log-cardseg" id="cardSeg"'), 'Picture card toggle should live inside Log OCR header');
+  assert(!indexHtml.includes('id="cardSeg"'), 'Cards are never added automatically, so there is no toggle');
   assert(indexHtml.includes('id="lbcStartEdit"') && indexHtml.includes('id="lbcUndo"'), 'Lightbox card must open read-only with safe 2-step delete & Undo');
   assert(indexHtml.includes('calpop mtanpop lx-cpop-c lx-cpop-opt2') && indexHtml.includes('lx-cpop-split'), 'Campaign popup should use Option 2 Split Card');
   assert(themesCss.includes('#qComposeToggle') && themesCss.includes('backdrop-filter: blur(10px)'));
