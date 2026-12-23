@@ -230,6 +230,39 @@ test('Every inline <script> block in src/index.html parses with zero JS syntax e
   assert(count >= 2, 'Expected at least 2 inline script blocks in src/index.html');
 });
 
+test('Dashboard Row 2 uses 50/50 split and Live XAUUSD renders D3 40px minimized strip + H/L pins', () => {
+  const dashCss = fs.readFileSync(path.join(rootDir, 'src', 'dashboard.css'), 'utf8');
+  assert(/\.dash-row2\s*\{[^}]*grid-template-columns:\s*1fr\s+1fr/s.test(dashCss), 'Expected .dash-row2 to use 50/50 (1fr 1fr) split');
+  assert(dashCss.includes('.lx-live-split.mini { grid-template-columns: 40px minmax(0, 1fr); }'));
+
+  const liveSrc = fs.readFileSync(path.join(rootDir, 'src', 'livechart.js'), 'utf8');
+  const ctx = { window: {}, localStorage: { getItem: () => null, setItem: () => {} }, Date, Math, Number, String, Object, Array, RegExp, isFinite };
+  vm.runInNewContext(liveSrc, ctx, { filename: 'src/livechart.js' });
+  const live = ctx.window.LedgerLive;
+  assert(live && live._state.rail === 'mini', 'Expected D3 rail to default to 40px mini mode');
+
+  live._state.used = 'feed';
+  live._state.feedLabel = 'Binance XAUUSDT';
+  live._state.bid = 3596.88;
+  live._state.candles = [
+    { t: 1700000000, o: 3592.0, h: 3594.0, l: 3588.84, c: 3591.0 },
+    { t: 1700000060, o: 3591.0, h: 3605.87, l: 3590.5,  c: 3602.0 },
+    { t: 1700000120, o: 3602.0, h: 3603.0,  l: 3595.0,  c: 3596.88 },
+  ];
+
+  const htmlMini = live._build(false);
+  assert(htmlMini.includes('lx-live-split mini'), 'Expected minimized 40px split class');
+  assert(htmlMini.includes('data-live-act="rail"'), 'Expected collapsible rail toggle button');
+  assert(htmlMini.includes('▲ 3605.87') && htmlMini.includes('▼ 3588.84'), 'Expected peak and trough callout pins');
+  assert(!htmlMini.includes('NaN'), 'Live chart produced NaN');
+
+  // Toggle to 104px open blade and verify
+  live._setOpt('rail', 'open');
+  const htmlOpen = live._build(false);
+  assert(htmlOpen.includes('class="lx-live-split"') && !htmlOpen.includes('lx-live-split mini'));
+  assert(htmlOpen.includes('Range $17.03'));
+});
+
 if (!process.exitCode) {
   console.log(`\nAll ${passed} Draft 1 UI tests passed!`);
 }

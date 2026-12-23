@@ -17,11 +17,12 @@
     candles: [], positions: [], bid: null, digits: 2, symbol: 'XAUUSD',
     used: 'none', note: '', lastConnect: 0, lastFeed: 0, feedCandles: [], updated: 0
   };
-  S.size = 'm'; S.n = 40; S.modal = null;
+  S.size = 'm'; S.n = 40; S.modal = null; S.rail = 'mini';
   try {
     var v = localStorage.getItem(KEY); if (v === 'mt5' || v === 'feed' || v === 'auto') S.src = v;
     var sz = localStorage.getItem('lx.live.size'); if (SIZE_H[sz]) S.size = sz;
     var nn = Number(localStorage.getItem('lx.live.n')); if (nn === 30 || nn === 40 || nn === 60 || nn === 120) S.n = nn;
+    var rl = localStorage.getItem('lx.live.rail'); if (rl === 'mini' || rl === 'open') S.rail = rl;
   } catch (e) {}
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -155,13 +156,16 @@
     // Entry always shown; SL/TP only when they are near enough not to squash the candles
     var near = function (v) { return v && v > cLo - span * 1.5 && v < cHi + span * 1.5; };
     if (pos) { lv.push(pos.price_open); if (near(pos.sl)) lv.push(pos.sl); if (near(pos.tp)) lv.push(pos.tp); }
-    var lo = Math.min.apply(null, lv), hi = Math.max.apply(null, lv), pad = (hi - lo) * 0.06 || 0.5;
+    var lo = Math.min.apply(null, lv), hi = Math.max.apply(null, lv), pad = (hi - lo) * 0.08 || 0.5;
     lo -= pad; hi += pad;
-    var W = big ? 900 : 560, H = big ? 500 : 270, L = 6, R = W - 94, T = 12, B = H - 32;
+    var W = big ? 900 : 520, H = big ? 500 : 210, L = 6, R = W - (big ? 86 : 64), T = 16, B = H - 22;
     var Y = function (v) { return +(T + (hi - v) / (hi - lo) * (B - T)).toFixed(1); };
-    var step = (R - L) / C.length, bw = Math.max(1.5, Math.min(big ? 16 : 14, step * 0.62));
+    var step = (R - L) / C.length, bw = Math.max(1.5, Math.min(big ? 16 : 12, step * 0.60));
     var uw = '', dw = '', ub = '', db = '';
+    var hiIdx = 0, loIdx = 0;
     C.forEach(function (k, i) {
+      if (k.h > C[hiIdx].h) hiIdx = i;
+      if (k.l < C[loIdx].l) loIdx = i;
       var x = +(L + i * step + step / 2).toFixed(1), yt = Y(Math.max(k.o, k.c));
       var hh = Math.max(1.2, +(Y(Math.min(k.o, k.c)) - yt).toFixed(1));
       var wk = 'M' + x + ' ' + Y(k.h) + 'V' + Y(k.l);
@@ -170,7 +174,13 @@
     });
     var cur = S.bid != null ? S.bid : C[C.length - 1].c;
     var out = '';
-    for (var g = 1; g <= 3; g++) { var gy = T + (B - T) * g / 4; out += '<line x1="' + L + '" x2="' + R + '" y1="' + gy + '" y2="' + gy + '" stroke="var(--line)" stroke-width="0.6" opacity=".7"/>'; }
+    for (var g = 1; g <= 4; g++) {
+      var frac = (g - 0.5) / 4;
+      var gv = hi - (hi - lo) * frac;
+      var gy = +(T + (B - T) * frac).toFixed(1);
+      out += '<line x1="' + L + '" x2="' + R + '" y1="' + gy + '" y2="' + gy + '" stroke="var(--line)" stroke-width="0.6" opacity=".65"/>' +
+        '<text x="' + (R + 5) + '" y="' + (gy + 3) + '" font-size="' + (big ? 10.5 : 9) + '" fill="var(--ink-soft)" font-family="var(--lx-mono,monospace)">' + fx(gv, S.digits > 1 ? 0 : S.digits) + '</text>';
+    }
     if (pos) {
       var ei = 0;
       for (var q = 0; q < C.length; q++) { if (C[q].t + 60 > pos.time) { ei = q; break; } }
@@ -182,30 +192,40 @@
       '<path d="' + dw + '" stroke="var(--chart-red,#EE6B6B)" stroke-width="1.2" fill="none"/>' +
       '<path d="' + ub + '" fill="var(--chart-green,#62D58B)"/><path d="' + db + '" fill="var(--chart-red,#EE6B6B)"/>';
     function line(v, col, dash) {
-      return '<line x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + col + '" stroke-width="1"' + (dash ? ' stroke-dasharray="4 4"' : '') + '/>';
+      return '<line x1="' + L + '" x2="' + R + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="' + col + '" stroke-width="1"' + (dash ? ' stroke-dasharray="3 3"' : '') + '/>';
     }
+    var tagW = big ? 80 : 58;
     function tag(v, txt, bg, fg, dy) {
-      var y = Y(v) - 9 + (dy || 0);
-      return '<rect x="' + (R + 4) + '" y="' + y + '" width="88" height="18" rx="4" fill="' + bg + '"/>' +
-        '<text x="' + (R + 48) + '" y="' + (y + 13) + '" font-size="11" font-weight="700" text-anchor="middle" fill="' + fg + '">' + txt + '</text>';
+      var y = Y(v) - 8 + (dy || 0);
+      return '<rect x="' + (R + 3) + '" y="' + y + '" width="' + tagW + '" height="16" rx="3.5" fill="' + bg + '"/>' +
+        '<text x="' + (R + 3 + tagW / 2) + '" y="' + (y + 11.5) + '" font-size="' + (big ? 10.5 : 9) + '" font-weight="800" text-anchor="middle" fill="' + fg + '" font-family="var(--lx-mono,monospace)">' + txt + '</text>';
     }
+    // Peak & trough callout pins on the exact high/low candles (clamped inside chart bounds)
+    var clampX = function (x) { return Math.max(L + 30, Math.min(R - 30, x)); };
+    var hx = clampX(+(L + hiIdx * step + step / 2).toFixed(1));
+    var lx = clampX(+(L + loIdx * step + step / 2).toFixed(1));
+    out += '<text x="' + hx + '" y="' + Math.max(10, Y(cHi) - 4).toFixed(1) + '" font-size="' + (big ? 10 : 8.8) + '" font-weight="800" text-anchor="middle" fill="var(--win)" font-family="var(--lx-mono,monospace)">\u25B2 ' + fx(cHi) + '</text>';
+    out += '<text x="' + lx + '" y="' + Math.min(B + 9, Y(cLo) + 10.5).toFixed(1) + '" font-size="' + (big ? 10 : 8.8) + '" font-weight="800" text-anchor="middle" fill="var(--loss)" font-family="var(--lx-mono,monospace)">\u25BC ' + fx(cLo) + '</text>';
+
     if (pos) {
       if (near(pos.tp)) out += line(pos.tp, 'var(--win)', true);
       if (near(pos.sl)) out += line(pos.sl, 'var(--loss)', true);
       out += line(pos.price_open, 'var(--gold)', true);
     }
-    out += line(cur, 'var(--ink)', false);
-    var entryTag = '', curTag = tag(cur, fx(cur), 'var(--ink)', 'var(--paper)');
+    out += line(cur, 'var(--gold)', true);
+    var entryTag = '', curTag = tag(cur, fx(cur), 'var(--gold)', 'var(--lx-accent-fg,#111)');
     if (pos) {
-      entryTag = tag(pos.price_open, 'Entry ' + fx(pos.price_open), 'var(--gold)', 'var(--lx-accent-fg,#17130B)');
-      if (Math.abs(Y(pos.price_open) - Y(cur)) < 20) curTag = tag(cur, fx(cur), 'var(--ink)', 'var(--paper)', Y(cur) <= Y(pos.price_open) ? -13 : 13);
+      entryTag = tag(pos.price_open, (big ? 'Entry ' : 'E ') + fx(pos.price_open), 'var(--ink)', 'var(--paper)');
+      if (Math.abs(Y(pos.price_open) - Y(cur)) < 18) curTag = tag(cur, fx(cur), 'var(--gold)', 'var(--lx-accent-fg,#111)', Y(cur) <= Y(pos.price_open) ? -12 : 12);
     }
     var lastX = +(L + (C.length - 1) * step + step / 2).toFixed(1);
-    out += '<circle cx="' + lastX + '" cy="' + Y(cur) + '" r="2.6" fill="var(--ink)"/><circle cx="' + lastX + '" cy="' + Y(cur) + '" r="3" fill="none" stroke="var(--ink)" stroke-width="1"><animate attributeName="r" values="3;9;3" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0;.8" dur="2s" repeatCount="indefinite"/></circle>';
+    out += '<circle cx="' + lastX + '" cy="' + Y(cur) + '" r="2.6" fill="var(--gold)"/><circle cx="' + lastX + '" cy="' + Y(cur) + '" r="3" fill="none" stroke="var(--gold)" stroke-width="1"><animate attributeName="r" values="3;9;3" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values=".85;0;.85" dur="2s" repeatCount="indefinite"/></circle>';
     out += entryTag + curTag;
-    [4, Math.floor(C.length / 2), C.length - 4].forEach(function (i) {
+    [0, Math.floor(C.length / 2), C.length - 1].forEach(function (i, idx) {
       var d = new Date(C[Math.max(0, Math.min(C.length - 1, i))].t * 1000);
-      out += '<text x="' + (L + i * step + step / 2).toFixed(1) + '" y="' + (H - 6) + '" font-size="11" text-anchor="middle" fill="var(--ink-soft)">' +
+      var tx = idx === 0 ? L : idx === 2 ? R : +(L + i * step + step / 2).toFixed(1);
+      var anc = idx === 0 ? 'start' : idx === 2 ? 'end' : 'middle';
+      out += '<text x="' + tx + '" y="' + (H - 4) + '" font-size="' + (big ? 10.5 : 9) + '" text-anchor="' + anc + '" fill="var(--ink-soft)" font-family="var(--lx-mono,monospace)">' +
         ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</text>';
     });
     return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Live 1-minute XAUUSD chart" style="display:block">' + out + '</svg>';
@@ -263,41 +283,103 @@
   function build(big) {
     var dot = S.used === 'mt5' ? 'var(--win)' : S.used === 'feed' ? 'var(--lx-amber,var(--gold))' : 'var(--loss)';
     var fl = floating();
-    var label = S.used === 'mt5' ? 'From MT5, matches the terminal' : S.used === 'feed' ? 'Outside feed (' + (S.feedLabel || 'estimate') + '): may differ from your broker' : (S.candles.length > 1 ? 'Paused: last known prices' : 'No data');
+    var shortLabel = S.used === 'mt5' ? 'MT5 live' : S.used === 'feed' ? (S.feedLabel || 'Outside feed') : (S.candles.length > 1 ? 'Paused' : 'No data');
+    var fullLabel = S.used === 'mt5' ? 'From MT5, matches the terminal' : S.used === 'feed' ? 'Outside feed (' + (S.feedLabel || 'estimate') + '): may differ from your broker' : (S.candles.length > 1 ? 'Paused: last known prices' : 'No data');
     var sw = MODES.map(function (m) {
       var on = m[0] === S.src;
-      return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-src="' + m[0] + '" aria-pressed="' + on + '" title="' + esc(m[2]) + '">' + m[1] + '</button>';
+      var lbl = (!big && m[0] === 'feed') ? 'Feed' : m[1];
+      return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-src="' + m[0] + '" aria-pressed="' + on + '" title="' + esc(m[2]) + '">' + lbl + '</button>';
     }).join('');
-    var C = S.candles.slice(-S.n), stats = '';
-    if (C.length > 1) {
-      var cur = S.bid != null ? S.bid : C[C.length - 1].c, first = C[0].o, d = cur - first;
-      var hi = Math.max.apply(null, C.map(function (k) { return k.h; })), lo = Math.min.apply(null, C.map(function (k) { return k.l; }));
-      var mins = Math.max(1, Math.round((C[C.length - 1].t - C[0].t) / 60));
-      stats = '<div class="lx-live-price"><span class="lx-live-big">' + fx(cur) + '</span>' +
-        '<span class="lx-live-chg ' + (d >= 0 ? 'dash-win' : 'dash-loss') + '">' + (d >= 0 ? '\u25B2 +' : '\u25BC \u2212') + fx(Math.abs(d)) + ' <small>' + mins + 'm</small></span>' +
-        '<span class="lx-live-hl">H <b>' + fx(hi) + '</b> \u00b7 L <b>' + fx(lo) + '</b></span></div>';
-    }
-    var stale = S.used === 'off';
-    var body = C.length > 1 ? '<div' + (stale ? ' class="lx-live-stale"' : '') + '>' + chartSvg(big) + '</div>' : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices\u2026') + '</div>';
-    var elapsed = (Date.now() / 1000) % 60;
-    var timer = C.length > 1 ? '<div class="lx-live-timer" title="Time until the next 1-minute candle"><i style="animation-delay:-' + elapsed.toFixed(1) + 's"></i></div>' : '';
-    var rails = S.positions.slice(0, 3).map(rail).join('') + (S.positions.length > 3 ? '<div class="lx-live-note">+' + (S.positions.length - 3) + ' more open</div>' : '');
-    var tot = fl == null ? (S.used === 'off' ? '' : 'No open gold positions') :
-      'Floating <b class="' + (fl >= 0 ? 'dash-win' : 'dash-loss') + '">' + money(fl) + '</b> \u00b7 ' + S.positions.length + ' open';
-    var foot = '<div class="lx-live-foot"><span>' + tot + '</span><span>' + esc(label) + '</span></div>' +
-      (S.note ? '<div class="lx-live-note">' + esc(S.note) + (stale && S.src !== 'feed' ? ' <button type="button" class="lx-live-sw" data-live-act="reconnect">Reconnect</button>' : '') + '</div>' : '');
     var cs = [30, 40, 60, 120].map(function (n) {
       var on = n === S.n;
       return '<button type="button" class="lx-live-sw' + (on ? ' on' : '') + '" data-live-set="n:' + n + '" aria-pressed="' + on + '" title="' + n + ' candles">' + n + '</button>';
     }).join('');
     var exp = '<button type="button" class="lx-live-sw lx-live-exp" data-live-act="' + (big ? 'close' : 'expand') + '" title="' + (big ? 'Close' : 'Open a big view') + '">' + (big ? '\u2715' : '\u2922') + '</button>';
-    return '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
-      '<div class="lx-live-ctl"><div class="lx-live-sws" title="Price source">' + sw + '</div><div class="lx-live-sws" title="Candles shown">' + cs + '</div>' + exp + '</div></div>' + stats + body + timer + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') + foot;
+
+    var C = S.candles.slice(-S.n);
+    var hasC = C.length > 1;
+    var cur = hasC ? (S.bid != null ? S.bid : C[C.length - 1].c) : null;
+    var first = hasC ? C[0].o : 0;
+    var d = hasC ? (cur - first) : 0;
+    var hi = hasC ? Math.max.apply(null, C.map(function (k) { return k.h; })) : 0;
+    var lo = hasC ? Math.min.apply(null, C.map(function (k) { return k.l; })) : 0;
+    var rng = hasC ? Math.max(0.01, hi - lo) : 1;
+    var pct = hasC ? Math.max(0, Math.min(100, Math.round((cur - lo) / rng * 100))) : 50;
+    var mins = hasC ? Math.max(1, Math.round((C[C.length - 1].t - C[0].t) / 60)) : 0;
+
+    var stale = S.used === 'off';
+    var body = hasC ? '<div' + (stale ? ' class="lx-live-stale"' : '') + '>' + chartSvg(big) + '</div>' : '<div class="dash-empty">' + esc(S.note || 'Waiting for prices\u2026') + '</div>';
+    var rails = S.positions.slice(0, 3).map(rail).join('') + (S.positions.length > 3 ? '<div class="lx-live-note">+' + (S.positions.length - 3) + ' more open</div>' : '');
+    var tot = fl == null ? (S.used === 'off' ? '' : 'No open gold positions') :
+      'Floating <b class="' + (fl >= 0 ? 'dash-win' : 'dash-loss') + '">' + money(fl) + '</b> \u00b7 ' + S.positions.length + ' open';
+    var noteHtml = S.note ? '<div class="lx-live-note">' + esc(S.note) + (stale && S.src !== 'feed' ? ' <button type="button" class="lx-live-sw" data-live-act="reconnect">Reconnect</button>' : '') + '</div>' : '';
+
+    if (big) {
+      var bigStats = hasC ? '<div class="lx-live-price"><span class="lx-live-big">' + fx(cur) + '</span>' +
+        '<span class="lx-live-chg ' + (d >= 0 ? 'dash-win' : 'dash-loss') + '">' + (d >= 0 ? '\u25B2 +' : '\u25BC \u2212') + fx(Math.abs(d)) + ' <small>' + mins + 'm</small></span>' +
+        '<span class="lx-live-hl" style="margin-left:auto">H <b>' + fx(hi) + '</b> \u00b7 L <b>' + fx(lo) + '</b></span></div>' : '';
+      return '<div class="lx-live-hd"><div class="lx-live-title"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><h3>Live \u00b7 ' + esc(S.symbol) + ' \u00b7 1m</h3></div>' +
+        '<div class="lx-live-ctl"><div class="lx-live-sws" title="Price source">' + sw + '</div><div class="lx-live-sws" title="Candles shown">' + cs + '</div>' + exp + '</div></div>' +
+        bigStats + body + (rails ? '<div class="lx-rails">' + rails + '</div>' : '') +
+        '<div class="lx-live-foot"><span>' + tot + '</span><span>' + esc(fullLabel) + '</span></div>' + noteHtml;
+    }
+
+    // Dashboard Card: Concept D3 (40px Minimized Strip <-> 104px Collapsible Blade)
+    var isMini = S.rail !== 'open';
+    var whole = hasC ? fx(cur).split('.')[0] : '\u2014';
+    var dec = hasC && fx(cur).indexOf('.') >= 0 ? '.' + fx(cur).split('.')[1] : '';
+    var chgStr = hasC ? ((d >= 0 ? '\u25B2 +' : '\u25BC \u2212') + fx(Math.abs(d))) : '';
+    var chgCls = d >= 0 ? 'dash-win' : 'dash-loss';
+    var symShort = /^XAU/i.test(S.symbol) ? 'XAU' : S.symbol;
+
+    var leftRail = '<div class="lx-live-lrail">' +
+      '<button type="button" class="lx-rail-toggle" data-live-act="rail" title="' + (isMini ? 'Expand telemetry blade (104px)' : 'Minimize to 40px strip') + '">' + (isMini ? '\u203A' : '\u2039') + '</button>' +
+      // Open (104px blade) elements
+      '<div class="lx-open-only">' +
+        '<div class="lx-blade-sym"><span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span><span>' + esc(symShort) + ' \u00b7 1m</span></div>' +
+        '<div class="lx-blade-px">' + whole + '<small>' + dec + '</small></div>' +
+        (hasC ? '<div class="lx-blade-chg ' + chgCls + '">' + chgStr + '</div>' : '') +
+      '</div>' +
+      '<div class="lx-vmeter lx-open-only">' +
+        '<div class="lx-vtrack"><b style="height:' + pct + '%"></b><i style="bottom:' + pct + '%"></i></div>' +
+        '<div class="lx-vlabels">' +
+          '<span class="dash-win">' + (hasC ? fx(hi, 1) : '\u2014') + '</span>' +
+          '<span class="dash-amber" style="font-weight:800">' + (hasC ? pct + '%' : '\u2014') + '</span>' +
+          '<span class="dash-loss">' + (hasC ? fx(lo, 1) : '\u2014') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lx-blade-rng lx-open-only">' + (hasC ? 'Range $' + fx(hi - lo) : 'Waiting\u2026') + '</div>' +
+      // Minimized (40px strip) elements
+      '<div class="lx-mini-only lx-mini-col" title="2h range position: ' + pct + '% (L ' + (hasC ? fx(lo) : '\u2014') + ' \u2014 H ' + (hasC ? fx(hi) : '\u2014') + ')">' +
+        '<span class="lx-live-dot" style="background:' + dot + ';color:' + dot + '"></span>' +
+        '<div class="lx-vtrack" style="flex:1;min-height:110px;"><b style="height:' + pct + '%"></b><i style="bottom:' + pct + '%"></i></div>' +
+        '<span class="dash-amber" style="font-family:var(--lx-mono,monospace);font-size:8.5px;font-weight:800;">' + (hasC ? pct + '%' : '\u2014') + '</span>' +
+      '</div>' +
+    '</div>';
+
+    var inlinePrice = '<span class="lx-inline-price">' +
+      '<h3>' + esc(symShort) + ' 1m</h3>' +
+      (hasC ? '<span class="lx-live-big">' + fx(cur) + '</span><span class="lx-live-chg ' + chgCls + '">' + chgStr + ' <small>' + mins + 'm</small></span>' : '') +
+    '</span>';
+
+    var rightPane = '<div class="lx-live-rpane">' +
+      '<div class="lx-live-hd">' +
+        '<div class="lx-live-title">' + inlinePrice + '</div>' +
+        '<div class="lx-live-ctl"><div class="lx-live-sws" title="Price source">' + sw + '</div><div class="lx-live-sws" title="Candles shown">' + cs + '</div>' + exp + '</div>' +
+      '</div>' +
+      body +
+      (rails ? '<div class="lx-rails">' + rails + '</div>' : '') +
+      '<div class="lx-live-foot"><span>' + tot + '</span><span title="' + esc(fullLabel) + '">' + esc(shortLabel) + '</span></div>' +
+      noteHtml +
+    '</div>';
+
+    return '<div class="lx-live-split' + (isMini ? ' mini' : '') + '">' + leftRail + rightPane + '</div>';
   }
 
   function setOpt(k, v) {
     if (k === 'size' && SIZE_H[v]) { S.size = v; try { localStorage.setItem('lx.live.size', v); } catch (e) {} }
     if (k === 'n') { S.n = Number(v); try { localStorage.setItem('lx.live.n', String(S.n)); } catch (e) {} }
+    if (k === 'rail' && (v === 'mini' || v === 'open')) { S.rail = v; try { localStorage.setItem('lx.live.rail', v); } catch (e) {} }
     paint();
   }
 
@@ -327,6 +409,8 @@
     if (!el.__lxLive) {
       el.__lxLive = true;
       el.addEventListener('click', function (e) {
+        var rl = e.target.closest('[data-live-act="rail"]');
+        if (rl) { e.stopPropagation(); setOpt('rail', S.rail === 'open' ? 'mini' : 'open'); return; }
         var st = e.target.closest('[data-live-set]');
         if (st) { e.stopPropagation(); var kv = st.getAttribute('data-live-set').split(':'); setOpt(kv[0], kv[1]); return; }
         var ac = e.target.closest('[data-live-act="expand"]');
@@ -346,5 +430,5 @@
     start();
   }
 
-  window.LedgerLive = { mount: mount, quote: quote, _build: build, _state: S, _chartSvg: chartSvg };
+  window.LedgerLive = { mount: mount, quote: quote, _build: build, _state: S, _chartSvg: chartSvg, _setOpt: setOpt };
 })();
